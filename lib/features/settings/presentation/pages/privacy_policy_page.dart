@@ -9,7 +9,6 @@ class PrivacyPolicyPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
     return Scaffold(
       appBar: AppBar(title: const Text('Privacy Policy')),
       body: ListView(
@@ -34,9 +33,9 @@ class PrivacyPolicyPage extends StatelessWidget {
             title: 'Data stored on your device',
             body:
                 'Where applicable, library data, highlights, notes, bookmarks, '
-                'reading progress, saved vocabulary and locally stored AI '
-                'conversation history remain on your device. PDFs are accessed '
-                'locally and are not uploaded merely for reading. Account-related '
+                'reading progress, saved vocabulary and other locally stored '
+                'study data remain on your device. PDFs are accessed locally '
+                'and are not uploaded merely for reading. Account-related '
                 'information required for Premium may be processed by the '
                 'authentication and membership services.',
           ),
@@ -45,13 +44,10 @@ class PrivacyPolicyPage extends StatelessWidget {
             body:
                 'When you actively request a translation and an offline '
                 'translation is unavailable, selected text may be sent to '
-                'Google Translate. When you actively use the AI Assistant, '
-                'your request and relevant content are sent to the AI backend '
-                'or service configured by the developer. If you attach or '
-                'capture an image for the AI Assistant, that image is '
-                'transmitted to the configured AI service for processing. '
-                'Online current-affairs/news features may also connect to '
-                'the online services used by DarsNexa.',
+                'Google Translate. Online current-affairs/news features may '
+                'also connect to the online services used by DarsNexa.\n\n'
+                'The AI Assistant is currently disabled and is not available '
+                'for use in the production app.',
           ),
           const _Section(
             title: 'Advertising and Google AdMob',
@@ -67,10 +63,8 @@ class PrivacyPolicyPage extends StatelessWidget {
             title: 'Permissions',
             body:
                 'All-files access is used to discover PDFs already on your '
-                'device so you can open them in the reader. Camera is used '
-                'only when you choose to capture or attach an image for the '
-                'AI Assistant. Internet/network access is used for online '
-                'features such as AI Assistant, online translation, '
+                'device so you can open them in the reader. Internet/network '
+                'access is used for online features such as online translation, '
                 'current-affairs/news retrieval and advertising.',
           ),
           const _Section(
