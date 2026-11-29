@@ -16,6 +16,10 @@ import 'package:lexiora/modules/ai_assistant/presentation/pages/ai_chat_page.dar
 
 /// Phase v0.10.0 — the AI Assistant.
 ///
+/// Temporarily disabled for the production release. The module stays intact so
+/// it can be re-enabled later without rebuilding the feature architecture.
+const bool kAiAssistantEnabled = false;
+///
 /// A fully independent [FeatureModule]: it wires its own config, transport,
 /// chat service, data source and repository into DI, contributes the `/ai`
 /// route, and replaces the old "Coming Soon" tile with a live Home entry. The
@@ -32,6 +36,7 @@ class AiAssistantModule extends FeatureModule {
 
   @override
   void registerDependencies(GetIt getIt) {
+    if (!kAiAssistantEnabled) return;
     getIt
       ..registerLazySingleton<AiConfig>(AiConfig.fromEnvironment)
       ..registerLazySingleton<AiApiClient>(
@@ -54,23 +59,27 @@ class AiAssistantModule extends FeatureModule {
   }
 
   @override
-  List<RouteBase> routes(GetIt getIt) => <RouteBase>[
-        GoRoute(
-          path: AppRoutes.aiAssistant,
-          builder: (_, _) => const AiChatPage(),
-        ),
-      ];
+  List<RouteBase> routes(GetIt getIt) => !kAiAssistantEnabled
+      ? const <RouteBase>[]
+      : <RouteBase>[
+          GoRoute(
+            path: AppRoutes.aiAssistant,
+            builder: (_, _) => const AiChatPage(),
+          ),
+        ];
 
   @override
-  List<HomeDestination> homeDestinations(GetIt getIt) => const <HomeDestination>[
-        HomeDestination(
-          id: 'ai_assistant',
-          label: 'AI Assistant',
-          subtitle: 'Chat, ask & learn',
-          icon: Icons.smart_toy_outlined,
-          imageAsset: 'assets/branding/ai_assistant_nav.webp',
-          routePath: AppRoutes.aiAssistant,
-          order: 16,
-        ),
-      ];
+  List<HomeDestination> homeDestinations(GetIt getIt) => !kAiAssistantEnabled
+      ? const <HomeDestination>[]
+      : const <HomeDestination>[
+          HomeDestination(
+            id: 'ai_assistant',
+            label: 'AI Assistant',
+            subtitle: 'Chat, ask & learn',
+            icon: Icons.smart_toy_outlined,
+            imageAsset: 'assets/branding/ai_assistant_nav.webp',
+            routePath: AppRoutes.aiAssistant,
+            order: 16,
+          ),
+        ];
 }
