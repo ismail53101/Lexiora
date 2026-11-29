@@ -9,8 +9,8 @@ import 'package:lexiora/core/navigation/home_destination.dart';
 /// Enforces the navigation rule (v0.8.0): every feature appears exactly once.
 ///
 /// Home hosts all modules — Dictionary, Grammar, Vocabulary, Library, Study Hub
-/// and Flashcards (active) plus Quiz, AI Assistant and Cloud Sync (marked
-/// "Coming Soon"). The Vocabulary module hosts none of the coming-soon tiles
+/// and Flashcards (active) plus Quiz. AI Assistant is temporarily disabled
+/// for the production release. Cloud Sync is marked "Coming Soon". The Vocabulary module hosts none of the coming-soon tiles
 /// (its Coming Soon widget was removed), so nothing is duplicated between Home
 /// and Vocabulary.
 void main() {
@@ -33,7 +33,6 @@ void main() {
       'study_hub',
       'flashcards',
       'quiz',
-      'ai_assistant',
     ]) {
       expect(byId.containsKey(id), isTrue, reason: '"$id" must be a Home tile');
       expect(byId[id]!.comingSoon, isFalse, reason: '"$id" is active');
@@ -41,6 +40,8 @@ void main() {
     }
 
     // Cross-cutting future features live on Home, marked coming-soon.
+    // Temporarily disabled features (such as AI Assistant) are intentionally
+    // absent from Home and therefore are not part of the active tile contract.
     for (final String id in <String>[
       'cloud_sync',
     ]) {
