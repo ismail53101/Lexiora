@@ -215,6 +215,16 @@ class _PdfEditPageState extends State<PdfEditPage> {
                 : () => Navigator.of(context).pop(_didOverwrite),
           ),
           actions: [
+            IconButton(
+              icon: const Icon(Icons.text_fields),
+              tooltip: 'Edit existing PDF text',
+              onPressed: () {
+                final PdfEditingController? controller = _editingController;
+                if (controller != null) {
+                  controller.tool = PdfEditTool.content;
+                }
+              },
+            ),
             if (_saving)
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
@@ -287,14 +297,12 @@ class _PdfEditPageState extends State<PdfEditPage> {
                 ),
               ],
               features: const PdfEditorFeatures(
-                // Existing PDF text is edited through the custom "Edit PDF"
-                // button above. We intentionally hide the package's generic
-                // "Content" button: the underlying content tool is still used,
-                // but the user-facing action now matches Acrobat terminology.
-                // freeText     -> add a new text box; stays editable via the
-                // action bar / tapping the selected box.
+                // Existing PDF text editing is enabled, Acrobat-style.
+                // The text-fields button in the AppBar activates this mode.
+                // freeText     -> add a new text box; stays separately editable.
                 tools: <PdfEditTool>{
                   PdfEditTool.select,
+                  PdfEditTool.content,
                   PdfEditTool.contentDelete,
                   PdfEditTool.freeText,
                   PdfEditTool.image,
