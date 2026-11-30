@@ -119,11 +119,25 @@ final wordProfileProvider = FutureProvider.family<WordProfile, String>(
     } on Object {
       // Curated pack is optional.
     }
-    final result = await ref.watch(getWordProfileProvider).call(wordLower);
-    return result.fold(
-      (failure) => throw StateError(failure.message),
-      (WordProfile profile) => profile,
-    );
+    // A single malformed/missing local dictionary record must never make
+    // the Word Details screen unusable. This is especially important for
+    // reader-selected words that are not present in the bundled dictionary.
+    // Keep a minimal profile and let the online enrichment providers fill it.
+    try {
+      final result = await ref.watch(getWordProfileProvider).call(wordLower);
+      return result.fold(
+        (_) => WordProfile(
+          word: wordLower.trim(),
+          wordLower: wordLower.trim().toLowerCase(),
+        ),
+        (WordProfile profile) => profile,
+      );
+    } on Object {
+      return WordProfile(
+        word: wordLower.trim(),
+        wordLower: wordLower.trim().toLowerCase(),
+      );
+    }
   },
 );
 
