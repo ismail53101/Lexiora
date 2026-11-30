@@ -268,11 +268,13 @@ class _PdfEditPageState extends State<PdfEditPage> {
                   BuildContext context,
                   PdfEditingController editing,
                   PdfViewerController viewer,
-                ) => FilledButton.icon(
-                  icon: const Icon(Icons.edit_document),
-                  label: const Text('Edit PDF'),
-                  tooltip: 'Edit existing PDF text',
-                  onPressed: () => editing.tool = PdfEditTool.content,
+                ) => Tooltip(
+                  message: 'Edit existing PDF text',
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.edit_document),
+                    label: const Text('Edit PDF'),
+                    onPressed: () => editing.tool = PdfEditTool.content,
+                  ),
                 ),
                 (
                   BuildContext context,
