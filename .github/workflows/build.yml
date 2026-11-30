@@ -144,7 +144,7 @@ jobs:
           fi
           test -x "$SDKMANAGER"
           for attempt in 1 2 3 4 5; do
-            if yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "ndk;$NDK_VERSION"; then
+            if "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "ndk;$NDK_VERSION"; then
               break
             fi
             echo "NDK $NDK_VERSION installation failed; retry $attempt/5 in 20 seconds..." >&2
