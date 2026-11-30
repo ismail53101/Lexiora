@@ -36,6 +36,8 @@ class _PdfEditPageState extends State<PdfEditPage> {
   bool _didOverwrite = false;
   bool _pdfListenerAttached = false;
   bool _wasEditingText = false;
+  PdfEditTool? _lastTool;
+  bool _freeTextStyleReset = false;
 
   @override
   void initState() {
@@ -61,26 +63,44 @@ class _PdfEditPageState extends State<PdfEditPage> {
 
   /// Text-box lifecycle (Acrobat-style).
   ///
-  /// When the user finishes typing into a text box we fit the font to the box
-  /// and drop back to the Select tool with that box still selected. A
-  /// selected box is then re-editable at any time through the "Edit text"
-  /// button of [_TextBoxActionBar] (or by tapping the selected box again,
-  /// which the editor handles natively). We deliberately do NOT auto-open the
-  /// editor whenever a box becomes selected: that made boxes impossible to
-  /// move/resize and fought with the editor's own tap-to-edit.
+  /// IMPORTANT (verified in dart_pdf_editor 6.0.0 source): after a NEW
+  /// free-text box is committed the editor does NOT select it, and the Add
+  /// text tool stays armed. So tapping the box again just dropped another
+  /// box on top of it, and the box could never be re-opened. Fix: as soon as
+  /// typing ends we leave the Add text tool and go back to Select. The box is
+  /// then an ordinary object: tap it -> selected (handles + action bar),
+  /// tap "Edit text" (or tap it again) -> editable again, any number of times.
   void _handlePdfEditingChanged(PdfEditingController editing) {
     if (!mounted) return;
 
+    final PdfEditTool? tool = editing.tool;
     final bool editingText = editing.isEditingText;
     final bool justFinishedTyping = _wasEditingText && !editingText;
+    final bool justArmedFreeText =
+        tool == PdfEditTool.freeText && _lastTool != PdfEditTool.freeText;
     _wasEditingText = editingText;
+    _lastTool = tool;
 
-    if (justFinishedTyping && editing.selectedFreeTextStyle != null) {
-      editing.autosizeSelectedTextFont();
-      if (editing.tool == PdfEditTool.freeText) {
-        // Switching to Select keeps the just-committed box selected.
-        editing.tool = PdfEditTool.select;
-      }
+    if (justArmedFreeText && !_freeTextStyleReset) {
+      _freeTextStyleReset = true;
+      // The remembered style can be a faint red (seen on device). Start with
+      // solid black text like Acrobat; the user can still change it after.
+      scheduleMicrotask(() {
+        if (!mounted) return;
+        editing.color = Colors.black;
+        editing.preferences.opacity = 1.0;
+      });
+    }
+
+    if (justFinishedTyping) {
+      // Deferred: the editor closes its session BEFORE it writes the box into
+      // the PDF, so switching tools right now could race the commit.
+      scheduleMicrotask(() {
+        if (!mounted) return;
+        if (editing.tool == PdfEditTool.freeText) {
+          editing.tool = PdfEditTool.select;
+        }
+      });
     }
   }
 
