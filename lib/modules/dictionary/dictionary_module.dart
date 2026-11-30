@@ -39,6 +39,20 @@ class DictionaryModule extends FeatureModule {
 
   @override
   void registerDependencies(GetIt getIt) {
+    // AI Assistant is intentionally disabled for production, but the
+    // Dictionary's own optional enrichment/fallback still needs the shared
+    // Worker transport. Keep these infrastructure services independent from
+    // the Assistant UI/module so disabling that screen cannot break:
+    // offline dictionary -> online translation -> AI dictionary fallback.
+    if (!getIt.isRegistered<AiConfig>()) {
+      getIt.registerLazySingleton<AiConfig>(AiConfig.fromEnvironment);
+    }
+    if (!getIt.isRegistered<AiApiClient>()) {
+      getIt.registerLazySingleton<AiApiClient>(
+        () => AiApiClient(getIt<AiConfig>()),
+      );
+    }
+
     getIt
       ..registerLazySingleton<AiDictionaryCache>(
         () => AiDictionaryCache(getIt<AppDatabase>()),
