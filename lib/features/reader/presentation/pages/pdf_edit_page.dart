@@ -36,8 +36,6 @@ class _PdfEditPageState extends State<PdfEditPage> {
   bool _didOverwrite = false;
   bool _pdfListenerAttached = false;
   bool _wasEditingText = false;
-  (int, int)? _lastSelectedAnnotationSlot;
-  bool _openingExistingText = false;
 
   @override
   void initState() {
@@ -61,63 +59,30 @@ class _PdfEditPageState extends State<PdfEditPage> {
     editing.addListener(() => _handlePdfEditingChanged(editing));
   }
 
+  /// Text-box lifecycle (Acrobat-style).
+  ///
+  /// When the user finishes typing into a text box we fit the font to the box
+  /// and drop back to the Select tool with that box still selected. A
+  /// selected box is then re-editable at any time through the "Edit text"
+  /// button of [_TextBoxActionBar] (or by tapping the selected box again,
+  /// which the editor handles natively). We deliberately do NOT auto-open the
+  /// editor whenever a box becomes selected: that made boxes impossible to
+  /// move/resize and fought with the editor's own tap-to-edit.
   void _handlePdfEditingChanged(PdfEditingController editing) {
-    if (!mounted || _openingExistingText) return;
+    if (!mounted) return;
 
     final bool editingText = editing.isEditingText;
-    final (int, int)? selectedSlot = editing.selectedAnnotationSlot;
-
-    // A text box was just committed. Fit its font to the box before returning
-    // to Select, so text typed into a small box remains fully visible. The
-    // next tap on the same box then selects/opens that existing box instead of
-    // creating another one.
-    if (_wasEditingText && !editingText && editing.selectedFreeTextStyle != null) {
-      editing.autosizeSelectedTextFont();
-      editing.tool = PdfEditTool.select;
-      _lastSelectedAnnotationSlot = selectedSlot;
-      _wasEditingText = false;
-      return;
-    }
-
+    final bool justFinishedTyping = _wasEditingText && !editingText;
     _wasEditingText = editingText;
-    if (editingText || editing.tool != PdfEditTool.select) {
-      if (selectedSlot == null) _lastSelectedAnnotationSlot = null;
-      return;
-    }
 
-    // Selection was cleared; allow the next tap on the same box to trigger
-    // the inline editor again.
-    if (selectedSlot == null) {
-      _lastSelectedAnnotationSlot = null;
-      return;
-    }
-
-    if (selectedSlot == _lastSelectedAnnotationSlot) return;
-    _lastSelectedAnnotationSlot = selectedSlot;
-
-    // Single-tap on an existing free-text box: reopen that exact box rather
-    // than creating a new text box.
-    if (editing.canRestyleSelectedText) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted ||
-            _openingExistingText ||
-            editing.isEditingText ||
-            editing.tool != PdfEditTool.select ||
-            editing.selectedAnnotationSlot != selectedSlot ||
-            !editing.canRestyleSelectedText) {
-          return;
-        }
-
-        _openingExistingText = true;
-        try {
-          editing.requestEditSelectedTextInline();
-        } finally {
-          _openingExistingText = false;
-        }
-      });
+    if (justFinishedTyping && editing.selectedFreeTextStyle != null) {
+      editing.autosizeSelectedTextFont();
+      if (editing.tool == PdfEditTool.freeText) {
+        // Switching to Select keeps the just-committed box selected.
+        editing.tool = PdfEditTool.select;
+      }
     }
   }
-
 
   void _saveAs(Uint8List bytes) {
     if (_saving) return;
@@ -273,7 +238,7 @@ class _PdfEditPageState extends State<PdfEditPage> {
             }
             _attachPdfEditingListener(editing);
 
-            return PdfEditorView(
+            final Widget editor = PdfEditorView(
               controller: editing,
               onSave: _saveAs,
               imagePicker: _pickPdfImage,
@@ -290,10 +255,13 @@ class _PdfEditPageState extends State<PdfEditPage> {
                 ),
               ],
               features: const PdfEditorFeatures(
-                // Keep page-content erase, but hide Content/A editing. Text is
-                // added through freeText and can be reopened from Select.
+                // content      -> tap existing PDF text and rewrite it in place
+                //                 (the Acrobat "Edit PDF" behaviour).
+                // freeText     -> add a new text box; stays editable via the
+                //                 action bar / tapping the selected box.
                 tools: <PdfEditTool>{
                   PdfEditTool.select,
+                  PdfEditTool.content,
                   PdfEditTool.contentDelete,
                   PdfEditTool.freeText,
                   PdfEditTool.image,
@@ -310,9 +278,75 @@ class _PdfEditPageState extends State<PdfEditPage> {
                 reflowView: false,
               ),
             );
+
+            return Column(
+              children: <Widget>[
+                _TextBoxActionBar(controller: editing),
+                Expanded(child: editor),
+              ],
+            );
           },
         ),
       ),
+    );
+  }
+}
+
+/// Acrobat-style contextual actions for a selected text box:
+/// **Edit text** / **Delete** / **Done**.
+///
+/// Shown only while the Select tool has exactly one free-text box selected
+/// and no text is being typed, so it never competes with the keyboard.
+class _TextBoxActionBar extends StatelessWidget {
+  const _TextBoxActionBar({required this.controller});
+
+  final PdfEditingController controller;
+
+  bool _visible() {
+    if (controller.tool != PdfEditTool.select) return false;
+    if (controller.isEditingText) return false;
+    // (PdfAnnotation is not exported by dart_pdf_editor, so rely on inference.)
+    final selected = controller.selectedAnnotation;
+    return selected != null && selected.subtype == 'FreeText';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (BuildContext context, Widget? _) {
+        if (!_visible()) return const SizedBox.shrink();
+        final ColorScheme scheme = Theme.of(context).colorScheme;
+        return Material(
+          color: scheme.surfaceContainerHigh,
+          elevation: 1,
+          child: SizedBox(
+            height: 44,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                TextButton.icon(
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text('Edit text'),
+                  onPressed: controller.requestEditSelectedTextInline,
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  icon: Icon(Icons.delete_outline, size: 18, color: scheme.error),
+                  label: Text('Delete', style: TextStyle(color: scheme.error)),
+                  onPressed: controller.deleteSelected,
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  icon: const Icon(Icons.check, size: 18),
+                  label: const Text('Done'),
+                  onPressed: controller.clearAnnotationSelection,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
