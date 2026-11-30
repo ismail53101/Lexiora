@@ -268,6 +268,16 @@ class _PdfEditPageState extends State<PdfEditPage> {
                   BuildContext context,
                   PdfEditingController editing,
                   PdfViewerController viewer,
+                ) => FilledButton.icon(
+                  icon: const Icon(Icons.edit_document),
+                  label: const Text('Edit PDF'),
+                  tooltip: 'Edit existing PDF text',
+                  onPressed: () => editing.tool = PdfEditTool.content,
+                ),
+                (
+                  BuildContext context,
+                  PdfEditingController editing,
+                  PdfViewerController viewer,
                 ) => IconButton(
                   icon: const Icon(Icons.save_outlined),
                   tooltip: 'Overwrite original PDF',
@@ -275,13 +285,14 @@ class _PdfEditPageState extends State<PdfEditPage> {
                 ),
               ],
               features: const PdfEditorFeatures(
-                // content      -> tap existing PDF text and rewrite it in place
-                //                 (the Acrobat "Edit PDF" behaviour).
+                // Existing PDF text is edited through the custom "Edit PDF"
+                // button above. We intentionally hide the package's generic
+                // "Content" button: the underlying content tool is still used,
+                // but the user-facing action now matches Acrobat terminology.
                 // freeText     -> add a new text box; stays editable via the
-                //                 action bar / tapping the selected box.
+                // action bar / tapping the selected box.
                 tools: <PdfEditTool>{
                   PdfEditTool.select,
-                  PdfEditTool.content,
                   PdfEditTool.contentDelete,
                   PdfEditTool.freeText,
                   PdfEditTool.image,
