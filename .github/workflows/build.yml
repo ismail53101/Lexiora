@@ -126,6 +126,34 @@ jobs:
       - name: Run tests
         run: flutter test
 
+      - name: Repair Android NDK installation
+        # Some hosted runners occasionally restore a corrupted NDK archive.
+        # Gradle then fails with "Archive is not a ZIP archive" while installing
+        # the exact NDK requested by Flutter. Remove the broken install/cache
+        # and install the required version explicitly with retries before the
+        # Flutter release build starts.
+        run: |
+          set -euo pipefail
+          NDK_VERSION="28.2.13676358"
+          NDK_DIR="$ANDROID_HOME/ndk/$NDK_VERSION"
+          rm -rf "$NDK_DIR"
+          rm -rf "$ANDROID_HOME/.temp" "$ANDROID_HOME/.cache"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort | tail -n 1)"
+          fi
+          test -x "$SDKMANAGER"
+          for attempt in 1 2 3 4 5; do
+            if yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "ndk;$NDK_VERSION"; then
+              break
+            fi
+            echo "NDK $NDK_VERSION installation failed; retry $attempt/5 in 20 seconds..." >&2
+            rm -rf "$NDK_DIR" "$ANDROID_HOME/.temp" "$ANDROID_HOME/.cache"
+            sleep 20
+          done
+          test -f "$NDK_DIR/source.properties"
+          grep -F "Pkg.Revision = $NDK_VERSION" "$NDK_DIR/source.properties"
+
       - name: Build release APK
         # SAPIORA_AI_API_KEY / SAPIORA_AI_BASE_URL / SAPIORA_AI_PROVIDER come
         # from repo secrets (Settings -> Secrets and variables -> Actions) so
