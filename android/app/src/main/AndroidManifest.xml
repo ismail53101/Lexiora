@@ -112,10 +112,6 @@
         <provider
             android:name="com.google.android.gms.ads.MobileAdsInitProvider"
             tools:node="remove" />
-        <!-- Do NOT remove MlKitInitProvider. It initializes MlKitContext before
-             google_mlkit_text_recognition creates a TextRecognizer. Removing this
-             provider causes release builds to fail at runtime with:
-             "MlKitContext has not been initialized". -->
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
