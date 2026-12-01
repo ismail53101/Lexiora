@@ -185,10 +185,27 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     unawaited(_load());
   }
 
+  bool _caretCheckQueued = false;
+
   void _onControllerChanged() {
     _trackTyping();
     if (mounted) setState(() {});
-    _scheduleKeyboardCaretVisibility();
+    _queueCaretVisibilityCheck();
+  }
+
+  /// One cheap, coalesced "keep the caret above the keyboard" check per frame.
+  /// Previously every keystroke started a brand-new 8-tick timer that scanned
+  /// every laid-out line again and again, which made typing laggy on long
+  /// documents. The periodic follow is now only used while the keyboard is
+  /// animating (see [didChangeMetrics]).
+  void _queueCaretVisibilityCheck() {
+    if (_caretCheckQueued || !_editing || !mounted) return;
+    if (MediaQuery.viewInsetsOf(context).bottom <= 0) return;
+    _caretCheckQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _caretCheckQueued = false;
+      if (mounted && _editing) _ensureKeyboardCaretVisible();
+    });
   }
 
   /// Keyboard appearance changes the available editor height without changing
@@ -197,9 +214,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
   @override
   void didChangeMetrics() {
     if (!mounted || !_editing) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _ensureKeyboardCaretVisible();
-    });
+    _scheduleKeyboardCaretVisibility();
   }
 
   /// Quds owns the document viewport, so Scaffold resize only reduces the
@@ -777,6 +792,67 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     );
   }
 
+  Object? _styleIdOf(WmlParagraph p) => p.properties.styleId;
+
+  void _setStyleId(WmlParagraph p, Object? id) {
+    try {
+      (p.properties as dynamic).styleId = id;
+    } on Object {
+      // Style id not writable in this Quds version: leave the paragraph as is.
+    }
+  }
+
+  /// Applies Heading/Normal to the paragraph the caret is really in.
+  ///
+  /// Quds resolves the paragraph for `applyHeading` from the laid-out lines. A
+  /// freshly created EMPTY paragraph (after pressing Enter at the end of the
+  /// document) has no laid-out line, so Quds applied the heading to the line
+  /// ABOVE it (the last bullet) and moved the caret there. Here the target is
+  /// the caret's own paragraph; if Quds changed another paragraph instead, that
+  /// change is undone and the style is placed on the right paragraph, and the
+  /// caret stays where the user was typing.
+  void _applyHeadingSafely(int level) {
+    final CaretEngine c = _controller.caret;
+    final List<WmlParagraph> before = _paras;
+    if (before.isEmpty) {
+      _controller.applyHeading(level);
+      return;
+    }
+    final int target = c.paragraphIndex.clamp(0, before.length - 1);
+    final int caretIndex = c.logicalIndex;
+    final List<Object?> ids = <Object?>[for (final WmlParagraph p in before) _styleIdOf(p)];
+
+    _controller.applyHeading(level);
+
+    List<WmlParagraph> after = _paras;
+    if (after.length != before.length) return;
+    int changed = -1;
+    for (int i = 0; i < after.length; i++) {
+      if (_styleIdOf(after[i]) != ids[i]) {
+        changed = i;
+        break;
+      }
+    }
+    if (changed < 0 || changed == target) return;
+
+    // Quds styled the wrong paragraph: take its new style id, revert it, and
+    // give that id to the paragraph the caret is actually in.
+    final Object? newId = _styleIdOf(after[changed]);
+    _controller.undo();
+    after = _paras;
+    if (after.length == before.length && _styleIdOf(after[changed]) != ids[changed]) {
+      _setStyleId(after[changed], ids[changed]); // undo did not restore it
+    }
+    if (after.length != before.length) return;
+    _setStyleId(after[target], newId);
+
+    c.paragraphIndex = target;
+    c.logicalIndex = caretIndex.clamp(0, after[target].text.length).toInt();
+    c.collapseSelection();
+    _controller.relayout();
+    _controller.refresh();
+  }
+
   /// Applies a gallery style (heading or a look made of run + paragraph
   /// formatting) to the paragraph at the caret.
   void _applyStyleSpec(WordStyleSpec st) {
@@ -812,7 +888,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     }
 
     if (st.headingLevel != null) {
-      _controller.applyHeading(st.headingLevel!);
+      _applyHeadingSafely(st.headingLevel!);
       paragraphTweaks();
       return;
     }
@@ -2424,7 +2500,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
               icon: const Icon(Icons.title),
               onSelected: (int level) {
                 _ensureEditing();
-                _controller.applyHeading(level);
+                _applyHeadingSafely(level);
               },
               itemBuilder: (BuildContext context) => const <PopupMenuEntry<int>>[
                 PopupMenuItem<int>(value: 0, child: Text('Normal text')),
@@ -2498,7 +2574,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
               icon: const Icon(Icons.title),
               onSelected: (int level) {
                 _ensureEditing();
-                _controller.applyHeading(level);
+                _applyHeadingSafely(level);
               },
               itemBuilder: (BuildContext context) => const <PopupMenuEntry<int>>[
                 PopupMenuItem<int>(value: 0, child: Text('Normal text')),
