@@ -420,7 +420,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     final String? updatedPath = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
         builder: (_) => PdfEditorScreen(
-          filePath: document.filePath,
+          pdfPath: document.filePath,
           title: document.title,
           initialPage: _initialPage,
         ),
