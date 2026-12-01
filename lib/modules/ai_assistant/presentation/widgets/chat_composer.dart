@@ -11,7 +11,6 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lexiora/core/services/pdf_discovery_service.dart' show DeviceFile;
 import 'package:lexiora/core/services/pdf_import_service.dart';
-import 'package:lexiora/core/services/pdf_ocr_service.dart';
 import 'package:lexiora/modules/ai_assistant/domain/entities/ai_attachment.dart';
 import 'package:lexiora/modules/ai_assistant/presentation/providers/ai_providers.dart';
 import 'package:lexiora/modules/ai_assistant/presentation/widgets/ai_message_tools.dart';
@@ -35,7 +34,6 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
   final FocusNode _focus = FocusNode();
   final ImagePicker _picker = ImagePicker();
   final PdfImportService _pdfPicker = PdfImportService();
-  final PdfOcrService _pdfOcr = PdfOcrService();
   static const Uuid _uuid = Uuid();
   final SpeechToText _speech = SpeechToText();
 
@@ -265,14 +263,10 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
         );
       }
       final DeviceFile file = picked.first;
-      // Always run the existing page-aware OCR preparation. It skips pages
-      // that already have text and fills in scanned pages, which also makes
-      // mixed text/scanned PDFs readable instead of handling only the fully
-      // image-based case.
-      final String readablePath = await _pdfOcr.makeSearchable(
-        documentId: _uuid.v4(),
-        sourcePath: file.path,
-      );
+      // PDF attachments stay as the original document. The AI attachment
+      // system can use any text already present in the PDF; no OCR or PDF
+      // rewriting is performed here.
+      final String readablePath = file.path;
       final String? extracted = await extractPdfPlainText(readablePath);
       if (!mounted) return;
       messenger.showSnackBar(
