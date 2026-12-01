@@ -1548,6 +1548,111 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     }
   }
 
+  /// Resolves a normal tap against the same laid-out lines that are painted
+  /// on screen. The Quds canvas is wrapped in an IgnorePointer and receives
+  /// forwarded events, but after our phone-view reflow its internal pointer
+  /// hit-test can resolve a tap on a lower paragraph to the paragraph above.
+  /// That is especially visible when the keyboard is already open: typing then
+  /// continues in the old paragraph and paragraph styles (Heading, etc.) apply
+  /// to the old paragraph too.
+  ///
+  /// Keep the model caret authoritative: map the screen point -> page -> line
+  /// -> logical character ourselves, then attach the IME to that exact caret.
+  bool _setCaretFromScreenTap(Offset globalPosition) {
+    if (!mounted) return false;
+
+    final Offset position = _editorLocalFromGlobal(globalPosition);
+    final List<dynamic> pages = _controller.documentLaidOut.pages.toList();
+    if (pages.isEmpty) return false;
+
+    final double scale = _controller.viewport.scale * _pointsToPixels;
+    if (scale <= 0) return false;
+
+    final Offset origin = _controller.viewport.origin;
+    final double viewW =
+        _canvasSize.width + _editorExtra - _canvasScrollBar;
+    final double pageWidth = _controller.pageSize.width;
+    final double pagePixelWidth = pageWidth * scale;
+    final double left = viewW > pagePixelWidth + _canvasGutter * 2
+        ? (viewW - pagePixelWidth) / 2
+        : _canvasGutter;
+
+    // The page is painted inside the enlarged canvas with a 64px gutter.
+    // position is local to the visible editor Stack, so add the viewport
+    // origin and the gutter before converting into page coordinates.
+    final double canvasX = position.dx + origin.dx + _canvasGutter;
+    final double canvasY = position.dy + origin.dy;
+
+    dynamic? targetPage;
+    double targetPageTop = 24.0;
+    double bestPageDistance = double.infinity;
+    double pageTop = 24.0;
+
+    for (final dynamic page in pages) {
+      final double height = page.height as double;
+      final double bottom = pageTop + height * scale;
+      if (canvasY >= pageTop && canvasY <= bottom) {
+        targetPage = page;
+        targetPageTop = pageTop;
+        break;
+      }
+      final double distance =
+          canvasY < pageTop ? pageTop - canvasY : canvasY - bottom;
+      if (distance < bestPageDistance) {
+        bestPageDistance = distance;
+        targetPage = page;
+        targetPageTop = pageTop;
+      }
+      pageTop = bottom + 24.0;
+    }
+
+    final dynamic? page = targetPage;
+    if (page == null) return false;
+
+    final List<LaidOutLine> lines =
+        (page.lines as List<dynamic>).cast<LaidOutLine>();
+    if (lines.isEmpty) return false;
+
+    final double localY = (canvasY - targetPageTop) / scale;
+    LaidOutLine? targetLine;
+    double bestLineDistance = double.infinity;
+
+    for (final LaidOutLine line in lines) {
+      // Prefer a line whose vertical box contains the finger. This is
+      // important for empty paragraphs, where there may be no glyphs.
+      final double lineBottom = line.y + line.height;
+      if (localY >= line.y && localY <= lineBottom) {
+        targetLine = line;
+        break;
+      }
+      final double distance =
+          localY < line.y ? line.y - localY : localY - lineBottom;
+      if (distance < bestLineDistance) {
+        bestLineDistance = distance;
+        targetLine = line;
+      }
+    }
+
+    final LaidOutLine? line = targetLine;
+    if (line == null || line.paragraphIndex < 0) return false;
+
+    final double targetX =
+        ((canvasX - left) / scale).clamp(0.0, pageWidth).toDouble();
+    final int index = CaretEngine.hitLogicalIndex(line, targetX);
+
+    final CaretEngine c = _controller.caret;
+    c.selectionAnchorParagraph = line.paragraphIndex;
+    c.selectionAnchor = index;
+    c.paragraphIndex = line.paragraphIndex;
+    c.logicalIndex = index;
+    c.collapseSelection();
+
+    _controller.setMode(OfficeInteractionMode.editing);
+    _controller.attachInput();
+    _controller.refresh();
+    return true;
+  }
+
   /// Sends real tap events to the (otherwise ignored) canvas so that the caret
   /// is placed and the keyboard opens only for a deliberate tap.
   void _forwardTaps(
@@ -1563,17 +1668,23 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     }
     if (select) {
       _beginSelect();
-    } else {
-      _ensureEditing();
+      setState(() => _forwarding = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (int i = 0; i < count; i++) {
+          _dispatchTap(position);
+        }
+        if (mounted) setState(() => _forwarding = false);
+      });
+      return;
     }
-    setState(() => _forwarding = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      for (int i = 0; i < count; i++) {
-        _dispatchTap(position);
-      }
-      if (mounted) setState(() => _forwarding = false);
-    });
+
+    _ensureEditing();
+    // A normal tap must not be routed through the Quds pointer hit-test after
+    // phone-view reflow. Resolve the exact logical caret from the painted
+    // layout first, otherwise a tap on a lower paragraph can keep the caret in
+    // the paragraph above.
+    _setCaretFromScreenTap(position);
   }
 
   bool _extendBusy = false;
