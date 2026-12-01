@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
 import 'package:lexiora/app/di/injector.dart';
 import 'package:lexiora/app/router/app_routes.dart';
 import 'package:lexiora/core/models/normalized_rect.dart';
@@ -27,7 +28,7 @@ import 'package:lexiora/features/library/presentation/providers/library_provider
 import 'package:lexiora/features/notes/domain/entities/note.dart';
 import 'package:lexiora/features/notes/domain/usecases/notes_usecases.dart';
 import 'package:lexiora/features/notes/presentation/providers/notes_providers.dart';
-import 'package:lexiora/features/reader/presentation/pages/pdf_edit_page.dart';
+import 'package:lexiora/features/reader/pdf_editor/presentation/pdf_editor_screen.dart';
 import 'package:lexiora/features/reader/presentation/widgets/reader_bottom_bar.dart';
 import 'package:lexiora/features/reader/presentation/widgets/reader_panels.dart';
 import 'package:lexiora/features/reader/presentation/widgets/reader_selection_toolbar.dart';
@@ -416,16 +417,38 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   Future<void> _openPdfEditor() async {
     final LibraryDocument? document = _document;
     if (document == null) return;
-    final bool? saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => PdfEditPage(
+    final String? updatedPath = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => PdfEditorScreen(
           filePath: document.filePath,
           title: document.title,
+          initialPage: _initialPage,
         ),
       ),
     );
-    if (saved == true && mounted) {
-      setState(() => _readerRevision++);
+    if (updatedPath == null || !mounted) return;
+    final File updatedFile = File(updatedPath);
+    final int updatedSize = await updatedFile.length();
+    if (!mounted) return;
+    setState(() {
+      _document = LibraryDocument(
+        id: document.id,
+        title: document.title,
+        fileName: p.basename(updatedPath),
+        filePath: updatedPath,
+        fileSize: updatedSize,
+        pageCount: document.pageCount,
+        isFavorite: document.isFavorite,
+        importedAt: document.importedAt,
+        coverPath: document.coverPath,
+        categoryId: document.categoryId,
+        lastOpenedAt: document.lastOpenedAt,
+        isManaged: document.isManaged,
+      );
+      _readerRevision++;
+    });
+    if (updatedPath != document.filePath) {
+      await _controller.goToPage(_initialPage);
     }
   }
 
