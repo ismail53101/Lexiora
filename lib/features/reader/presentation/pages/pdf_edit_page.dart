@@ -62,6 +62,8 @@ class _PdfEditPageState extends State<PdfEditPage> {
   bool _wasEditingText = false;
   PdfEditTool? _lastTool;
   bool _freeTextStyleReset = false;
+  (int, int)? _lastSelectedAnnotationSlot;
+  bool _openingExistingText = false;
 
   /// Whether Acrobat-style Edit PDF mode (existing text) is active. While
   /// it is on, no package tool is armed, so the host page overlays receive
@@ -149,6 +151,7 @@ class _PdfEditPageState extends State<PdfEditPage> {
     final bool justFinishedTyping = _wasEditingText && !editingText;
     final bool justArmedFreeText =
         tool == PdfEditTool.freeText && _lastTool != PdfEditTool.freeText;
+    final (int, int)? selectedSlot = editing.selectedAnnotationSlot;
     _wasEditingText = editingText;
     _lastTool = tool;
 
@@ -193,14 +196,57 @@ class _PdfEditPageState extends State<PdfEditPage> {
 
     if (justFinishedTyping) {
       // Deferred: the editor closes its session BEFORE it writes the box into
-      // the PDF, so switching tools right now could race the commit.
+      // the PDF, so fitting and switching tools right now could race the
+      // commit. Once the package has finished writing, the box becomes an
+      // ordinary Select object rather than leaving Add Text armed.
       scheduleMicrotask(() {
         if (!mounted) return;
-        if (editing.tool == PdfEditTool.freeText) {
-          editing.tool = PdfEditTool.select;
+        if (editing.tool != PdfEditTool.freeText) {
+          return;
         }
+        if (editing.selectedFreeTextStyle != null) {
+          editing.autosizeSelectedTextFont();
+        }
+        editing.tool = PdfEditTool.select;
+        _lastSelectedAnnotationSlot = editing.selectedAnnotationSlot;
       });
+      return;
     }
+
+    if (_openingExistingText || editingText || tool != PdfEditTool.select) {
+      if (selectedSlot == null) _lastSelectedAnnotationSlot = null;
+      return;
+    }
+
+    // A selected existing FreeText annotation must reopen in place instead of
+    // arming Add Text or requiring a second, unrelated editing path. The slot
+    // guard prevents the controller notification emitted by opening the
+    // inline editor from recursively reopening it.
+    if (selectedSlot == null) {
+      _lastSelectedAnnotationSlot = null;
+      return;
+    }
+    if (selectedSlot == _lastSelectedAnnotationSlot ||
+        !editing.canRestyleSelectedText) {
+      return;
+    }
+    _lastSelectedAnnotationSlot = selectedSlot;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _openingExistingText ||
+          editing.isEditingText ||
+          editing.tool != PdfEditTool.select ||
+          editing.selectedAnnotationSlot != selectedSlot ||
+          !editing.canRestyleSelectedText) {
+        return;
+      }
+      _openingExistingText = true;
+      try {
+        editing.requestEditSelectedTextInline();
+      } finally {
+        _openingExistingText = false;
+      }
+    });
   }
 
   // ---------------------------------------------------------------------------
