@@ -1614,37 +1614,71 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     if (lines.isEmpty) return false;
 
     final double localY = (canvasY - targetPageTop) / scale;
+
+    // First prefer an actual line box. If the tap falls in the vertical gap
+    // between two lines, choose the line BELOW the tap, not the line above it.
+    // This matters for empty paragraphs: Quds may not create a visual line for
+    // an empty paragraph, so choosing the nearest previous line makes a tap on
+    // a blank line accidentally place the caret in the previous paragraph.
     LaidOutLine? targetLine;
+    int? targetParagraph;
     double bestLineDistance = double.infinity;
 
-    for (final LaidOutLine line in lines) {
-      // Prefer a line whose vertical box contains the finger. This is
-      // important for empty paragraphs, where there may be no glyphs.
+    for (int i = 0; i < lines.length; i++) {
+      final LaidOutLine line = lines[i];
+      if (line.paragraphIndex < 0) continue;
+
       final double lineBottom = line.y + line.height;
       if (localY >= line.y && localY <= lineBottom) {
         targetLine = line;
         break;
       }
-      final double distance =
-          localY < line.y ? line.y - localY : localY - lineBottom;
+
+      if (localY < line.y) {
+        // The finger is in the gap before this line. Prefer this next line
+        // when it is the next visual paragraph; for wrapped lines in the same
+        // paragraph, keep searching for the actual containing/next line.
+        targetLine = line;
+        targetParagraph = line.paragraphIndex;
+        break;
+      }
+
+      final double distance = localY - lineBottom;
       if (distance < bestLineDistance) {
         bestLineDistance = distance;
         targetLine = line;
       }
     }
 
-    final LaidOutLine? line = targetLine;
-    if (line == null || line.paragraphIndex < 0) return false;
+    if (targetLine == null || targetLine.paragraphIndex < 0) return false;
+
+    // If the tap was below the last rendered line and there is an actual
+    // trailing paragraph, put the caret at the start of that paragraph rather
+    // than modifying the last visible paragraph.
+    if (localY > targetLine.y + targetLine.height) {
+      final int lastPara = targetLine.paragraphIndex;
+      if (lastPara + 1 < _paras.length) {
+        targetParagraph = lastPara + 1;
+      }
+    }
 
     final double targetX =
         ((canvasX - left) / scale).clamp(0.0, pageWidth).toDouble();
-    final int index = CaretEngine.hitLogicalIndex(line, targetX);
 
     final CaretEngine c = _controller.caret;
-    c.selectionAnchorParagraph = line.paragraphIndex;
-    c.selectionAnchor = index;
-    c.paragraphIndex = line.paragraphIndex;
-    c.logicalIndex = index;
+    if (targetParagraph != null &&
+        targetParagraph != targetLine.paragraphIndex) {
+      c.selectionAnchorParagraph = targetParagraph;
+      c.selectionAnchor = 0;
+      c.paragraphIndex = targetParagraph;
+      c.logicalIndex = 0;
+    } else {
+      final int index = CaretEngine.hitLogicalIndex(targetLine, targetX);
+      c.selectionAnchorParagraph = targetLine.paragraphIndex;
+      c.selectionAnchor = index;
+      c.paragraphIndex = targetLine.paragraphIndex;
+      c.logicalIndex = index;
+    }
     c.collapseSelection();
 
     _controller.setMode(OfficeInteractionMode.editing);
