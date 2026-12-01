@@ -12,7 +12,6 @@ import 'package:lexiora/core/reader_engine/pdf_engine.dart';
 import 'package:lexiora/core/reader_engine/pdf_reader_controller.dart';
 import 'package:lexiora/core/reader_engine/reader_models.dart';
 import 'package:lexiora/core/reader_engine/word_action.dart';
-import 'package:lexiora/core/services/pdf_ocr_service.dart';
 import 'package:lexiora/core/services/pdf_import_service.dart';
 import 'package:lexiora/core/services/screen_wake_service.dart';
 import 'package:lexiora/core/utils/logger.dart';
@@ -71,7 +70,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   String? _error;
   String? _errorDetails;
   String? _temporarySourcePath;
-  bool _hasOcrCache = false;
   int _initialPage = 1;
   int _pageCount = 0;
   PdfTextSelectionData? _selection;
@@ -145,34 +143,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         return;
       }
 
-      // Device PDFs already have a stable local path and must open directly.
-      // Only the temporary Drive-reader path enters OCR preprocessing, so a
-      // normal local document never gets stuck behind an unnecessary scan.
-      final bool isDriveDocument = _isTemporary && doc.isFromGoogleDrive;
-      final String searchablePath = isDriveDocument
-          ? await sl<PdfOcrService>().makeSearchable(
-              documentId: _id,
-              sourcePath: sourcePath,
-            )
-          : sourcePath;
+      // Open the original PDF directly. The PDF reader is intentionally
+      // read-only here: no OCR/editing preprocessing or replacement copy is
+      // created.
       if (_isTemporary) _temporarySourcePath = sourcePath;
-      _hasOcrCache = isDriveDocument && searchablePath != sourcePath;
-      final LibraryDocument openedDocument = searchablePath == sourcePath
-          ? doc
-          : LibraryDocument(
-              id: doc.id,
-              title: doc.title,
-              fileName: doc.fileName,
-              filePath: searchablePath,
-              fileSize: doc.fileSize,
-              pageCount: doc.pageCount,
-              isFavorite: doc.isFavorite,
-              importedAt: doc.importedAt,
-              coverPath: doc.coverPath,
-              categoryId: doc.categoryId,
-              lastOpenedAt: doc.lastOpenedAt,
-              isManaged: doc.isManaged,
-            );
+      final LibraryDocument openedDocument = doc;
       final progress = _isTemporary
           ? null
           : await ref.read(readingProgressRepositoryProvider).getProgress(_id);
@@ -218,11 +193,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       final String? temporaryPath = _temporarySourcePath ?? _document?.filePath;
       final bool persistentDriveCache =
           temporaryPath?.replaceAll('\\', '/').contains('/drive_cache/') ?? false;
-      // Drive PDFs are temporary reader documents but their downloaded source
-      // and OCR copy are persistent caches. Only delete truly transient files.
-      if (!persistentDriveCache && _hasOcrCache) {
-        unawaited(sl<PdfOcrService>().deleteSearchable(_id));
-      }
+      // Drive PDFs may use a persistent downloaded source cache. Only delete
+      // truly transient files on reader exit.
       if (!persistentDriveCache && temporaryPath != null) {
         unawaited(
           File(temporaryPath).delete().catchError((Object _) => File(temporaryPath)),
