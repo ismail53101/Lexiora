@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:path/path.dart' as p;
 import 'package:lexiora/app/di/injector.dart';
 import 'package:lexiora/app/router/app_routes.dart';
 import 'package:lexiora/core/models/normalized_rect.dart';
@@ -28,7 +27,6 @@ import 'package:lexiora/features/library/presentation/providers/library_provider
 import 'package:lexiora/features/notes/domain/entities/note.dart';
 import 'package:lexiora/features/notes/domain/usecases/notes_usecases.dart';
 import 'package:lexiora/features/notes/presentation/providers/notes_providers.dart';
-import 'package:lexiora/features/reader/pdf_editor/presentation/pdf_editor_screen.dart';
 import 'package:lexiora/features/reader/presentation/widgets/reader_bottom_bar.dart';
 import 'package:lexiora/features/reader/presentation/widgets/reader_panels.dart';
 import 'package:lexiora/features/reader/presentation/widgets/reader_selection_toolbar.dart';
@@ -78,7 +76,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   int _pageCount = 0;
   PdfTextSelectionData? _selection;
   bool _searching = false;
-  int _readerRevision = 0;
   bool _keepScreenAwake = false;
   ReaderScrollAxis _scrollAxis = ReaderScrollAxis.vertical;
   ReaderColorMode _colorMode = ReaderColorMode.day;
@@ -414,43 +411,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     if (page != null) await _controller.goToPage(page);
   }
 
-  Future<void> _openPdfEditor() async {
-    final LibraryDocument? document = _document;
-    if (document == null) return;
-    final String? updatedPath = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
-        builder: (_) => PdfEditorScreen(
-          pdfPath: document.filePath,
-          title: document.title,
-          initialPage: _initialPage,
-        ),
-      ),
-    );
-    if (updatedPath == null || !mounted) return;
-    final File updatedFile = File(updatedPath);
-    final int updatedSize = await updatedFile.length();
-    if (!mounted) return;
-    setState(() {
-      _document = LibraryDocument(
-        id: document.id,
-        title: document.title,
-        fileName: p.basename(updatedPath),
-        filePath: updatedPath,
-        fileSize: updatedSize,
-        pageCount: document.pageCount,
-        isFavorite: document.isFavorite,
-        importedAt: document.importedAt,
-        coverPath: document.coverPath,
-        categoryId: document.categoryId,
-        lastOpenedAt: document.lastOpenedAt,
-        isManaged: document.isManaged,
-      );
-      _readerRevision++;
-    });
-    if (updatedPath != document.filePath) {
-      await _controller.goToPage(_initialPage);
-    }
-  }
 
   Future<String?> _promptText({
     required String title,
@@ -542,11 +502,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
             tooltip: 'Search in document',
             onPressed: _toggleSearch,
           ),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Edit PDF',
-            onPressed: _openPdfEditor,
-          ),
           Semantics(
             toggled: _keepScreenAwake,
             button: true,
@@ -585,12 +540,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: KeyedSubtree(
-              key: ValueKey<int>(_readerRevision),
-              child: sl<PdfEngine>().buildViewer(
-                controller: _controller,
-                config: config,
-              ),
+            child: sl<PdfEngine>().buildViewer(
+              controller: _controller,
+              config: config,
             ),
           ),
           if (_selection != null)
