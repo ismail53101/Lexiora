@@ -47,7 +47,7 @@ dependencies:
   share_plus: ^13.3.0
   speech_to_text: ^7.5.0
   sqlite3_flutter_libs: ^0.6.0+eol
-  syncfusion_flutter_pdf: ^35.2.13
+  syncfusion_flutter_pdf: 35.1.43
   timezone: ^0.11.1
   uuid: ^4.6.0
   quds_office_editor: ^1.6.1
