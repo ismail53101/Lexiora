@@ -10,6 +10,7 @@
 
 import 'dart:typed_data';
 
+import 'package:dart_pdf_editor/dart_pdf_editor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lexiora/features/reader/presentation/widgets/pdf_paragraph_editor.dart';
 import 'package:pdf_document/pdf_document.dart';

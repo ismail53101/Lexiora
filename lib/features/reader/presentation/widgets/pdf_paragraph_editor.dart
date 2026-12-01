@@ -248,8 +248,11 @@ PdfTextBlock? pdfTextBlockAt(
   double? groupLeading;
 
   void closeGroup() {
-    if (current != null && current.isNotEmpty) {
-      groups.add(current);
+    // `current` is captured and reassigned in the loop, so the closure
+    // cannot rely on flow-analysis promotion - hence the explicit `!`
+    // (the engine's own grouping closure does the same).
+    if (current != null && current!.isNotEmpty) {
+      groups.add(current!);
     }
     current = null;
     groupX = null;
@@ -262,7 +265,7 @@ PdfTextBlock? pdfTextBlockAt(
       groupX = line.originX;
       continue;
     }
-    final PdfTextBlockLine previous = current.last;
+    final PdfTextBlockLine previous = current!.last;
     final double pitch = previous.baselineY - line.baselineY;
     final double xtol = math.max(1.0, line.fontSize * 0.1);
     final bool sameColumn = (line.originX - groupX!).abs() <= xtol;
@@ -278,7 +281,7 @@ PdfTextBlock? pdfTextBlockAt(
     }
     if (sameColumn && sameFont && relative && consistentLeading) {
       groupLeading ??= pitch;
-      current.add(line);
+      current!.add(line);
     } else {
       closeGroup();
       current = <PdfTextBlockLine>[line];
@@ -575,7 +578,7 @@ PdfBlockCommitResult _replaceLine({
   controller.apply((PdfEditor editor) {
     replaced = editor.replaceElementText(
       elements,
-      handle,
+      handle!,
       oldMiddle,
       newMiddle,
       fallbackFonts: fallbackFonts,
@@ -700,7 +703,7 @@ class _BlockEditorBackdropPainter extends CustomPainter {
 Path _dashedRectPath(Rect rect, double dashOn, double dashOff) {
   final Path source = Path()..addRect(rect);
   final Path dashed = Path();
-  for (final PathMetric metric in source.computeMetrics()) {
+  for (final metric in source.computeMetrics()) {
     double distance = 0;
     bool draw = true;
     while (distance < metric.length) {
