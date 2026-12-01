@@ -23,7 +23,7 @@ Uint8List _textPdf(String content) {
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R '
         '/Resources << /Font << /F1 5 0 R >> >> >>',
-    '<< /Length ${content.length} >>\nstream\n$content\nendstream',
+    '<< /Length ${content.length} >>\nstream\n${content}\nendstream',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
   ];
   return _assemble(objects);
@@ -38,11 +38,11 @@ Uint8List _scanPdf() {
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R '
         '/Resources << /XObject << /Im1 5 0 R >> >> >>',
-    '<< /Length ${content.length} >>\nstream\n$content\nendstream',
+    '<< /Length ${content.length} >>\nstream\n${content}\nendstream',
     '<< /Type /XObject /Subtype /Image /Width 4 /Height 4 '
         '/ColorSpace /DeviceGray /BitsPerComponent 8 '
         '/Filter /ASCIIHexDecode /Length ${image.length} >>\n'
-        'stream\n$image\nendstream',
+        'stream\n${image}\nendstream',
   ];
   return _assemble(objects);
 }
@@ -91,8 +91,8 @@ const String kColoredContent =
     '(delta epsilon zeta) Tj 0 0 0 rg T* (eta theta iota) Tj ET\n';
 
 /// One absolutely-positioned line in its own text object: editing it into
-/// a two-line wrap has no relative break to cascade through, so a growing
-/// edit must be refused rather than faked.
+/// a two-line wrap has no relative break to cascade through, so the engine
+/// cannot reflow it; the honest fallback corrects the line in place.
 const String kAbsoluteLineContent =
     'BT /F1 12 Tf 72 700 Td (Absolute line one) Tj ET\n';
 
@@ -355,22 +355,31 @@ void main() {
       expect(controller.isModified, isFalse);
     });
 
-    test('a growing absolute single line is refused, not faked', () {
+    test('a growing absolute single line is corrected in place', () {
       final controller = _open(_textPdf(kAbsoluteLineContent));
       final (x, y) = _centerOf(controller, 'Absolute line one');
       final block = pdfTextBlockAt(controller, 0, x, y)!;
       expect(block.lines.length, 1);
       final revisionBefore = controller.revisionId;
 
+      // The engine cannot reflow a lone absolute-positioned line (there is
+      // no following line to cascade into), so the honest fallback applies
+      // the edit as a single-line correction: the same line's text run is
+      // rewritten in place and its position is held.
       final result = commitBlockEdit(
         controller: controller,
         block: block,
         newText: 'Absolute line one plus several more words that would wrap',
       );
 
-      expect(result, PdfBlockCommitResult.unsupported);
-      expect(controller.revisionId, revisionBefore);
-      expect(controller.isModified, isFalse);
+      expect(result, PdfBlockCommitResult.lineReplaced);
+      expect(controller.revisionId, greaterThan(revisionBefore));
+      expect(controller.isModified, isTrue);
+      final reopened = _open(controller.bytes);
+      expect(
+        _joinedText(reopened),
+        'Absolute line one plus several more words that would wrap',
+      );
     });
   });
 
