@@ -1897,11 +1897,17 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
 
     // If the tap was below the last rendered line and there is an actual
     // trailing paragraph, put the caret at the start of that paragraph rather
-    // than modifying the last visible paragraph.
+    // than modifying the last visible paragraph. If the DOCX has no trailing
+    // paragraph at all, create one now. Otherwise a blank-area tap is forced
+    // into the last bullet, which is exactly what made Heading format that
+    // bullet and then insert "ism" before “British Council”.
+    bool createTrailingParagraph = false;
     if (localY > targetLine.y + targetLine.height) {
       final int lastPara = targetLine.paragraphIndex;
       if (lastPara + 1 < _paras.length) {
         targetParagraph = lastPara + 1;
+      } else {
+        createTrailingParagraph = true;
       }
     }
 
@@ -1909,6 +1915,20 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
         ((canvasX - left) / scale).clamp(0.0, pageWidth).toDouble();
 
     final CaretEngine c = _controller.caret;
+    if (createTrailingParagraph) {
+      final int lastPara = targetLine.paragraphIndex;
+      final int end = _paras[lastPara].text.length;
+      c.selectionAnchorParagraph = lastPara;
+      c.selectionAnchor = end;
+      c.paragraphIndex = lastPara;
+      c.logicalIndex = end;
+      c.collapseSelection();
+      _controller.insertParagraphBreak();
+      // insertParagraphBreak creates the paragraph synchronously in Quds, but
+      // the page's _paras snapshot is refreshed by the change listener. Use
+      // the known inserted index instead of depending on that listener timing.
+      targetParagraph = lastPara + 1;
+    }
     if (targetParagraph != null &&
         targetParagraph != targetLine.paragraphIndex) {
       c.selectionAnchorParagraph = targetParagraph;
