@@ -140,10 +140,19 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
   bool _visualDragging = false;
   bool _visualDragMoved = false;
   Offset? _visualDragLastPosition;
+  bool _visualResizing = false;
+  bool _visualResizeMoved = false;
+  int? _visualResizeHandle;
+  Offset? _visualResizeLastPosition;
   bool _frameDragging = false;
   bool _frameDragMoved = false;
   Offset? _frameDragLastPosition;
+  bool _frameResizing = false;
+  bool _frameResizeMoved = false;
+  int? _frameResizeHandle;
+  Offset? _frameResizeLastPosition;
   Timer? _keyboardCaretFollowTimer;
+  bool _controllerRebuildQueued = false;
   List<WmlPageSize>? _origSizes;
   List<WmlPageMargins>? _origMargins;
   static const double _phoneScale = 0.9;
@@ -189,7 +198,18 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
 
   void _onControllerChanged() {
     _trackTyping();
-    if (mounted) setState(() {});
+    // The Quds canvas listens to the controller and repaints itself. Rebuilding
+    // this whole page synchronously for every inserted character makes a
+    // formatted heading flicker on mobile and can briefly paint the previous
+    // line. Keep the outer toolbar responsive, but coalesce it to one rebuild
+    // per frame.
+    if (mounted && !_controllerRebuildQueued) {
+      _controllerRebuildQueued = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _controllerRebuildQueued = false;
+        if (mounted) setState(() {});
+      });
+    }
     _queueCaretVisibilityCheck();
   }
 
@@ -1242,6 +1262,123 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     return rect;
   }
 
+  /// Returns the eight resize-handle index used by Quds, or null when the
+  /// touch is not on a handle. The page wrapper normally consumes touch input
+  /// so it can implement scrolling; handle touches must be claimed here before
+  /// the wrapper turns them into object moves.
+  int? _transformHandleAt(Rect rect, Offset position) {
+    final double scale = _controller.viewport.scale * _pointsToPixels;
+    final double radius = (14.0 * scale).clamp(14.0, 26.0).toDouble();
+    final List<Offset> points = <Offset>[
+      rect.topLeft,
+      Offset(rect.center.dx, rect.top),
+      rect.topRight,
+      Offset(rect.right, rect.center.dy),
+      rect.bottomRight,
+      Offset(rect.center.dx, rect.bottom),
+      rect.bottomLeft,
+      Offset(rect.left, rect.center.dy),
+    ];
+    for (int i = 0; i < points.length; i++) {
+      if ((points[i] - position).distance <= radius) return i;
+    }
+    return null;
+  }
+
+  bool _tryStartVisualResize(Offset position) {
+    if (!_editing || _controller.mode != OfficeInteractionMode.editing) return false;
+    final WmlVisual? selected = _controller.selectedVisual;
+    final Rect? rect = _selectedVisualRect();
+    if (selected == null || !selected.visual.isPicture || rect == null) return false;
+    final int? handle = _transformHandleAt(rect, position);
+    if (handle == null) return false;
+    _visualResizing = true;
+    _visualResizeMoved = false;
+    _visualResizeHandle = handle;
+    _visualResizeLastPosition = position;
+    _controller.beginVisualTransform();
+    _longPress?.cancel();
+    _downPos = null;
+    return true;
+  }
+
+  bool _tryStartFrameResize(Offset position) {
+    if (!_editing || _controller.mode != OfficeInteractionMode.editing) return false;
+    final Rect? rect = _selectedFrameRect();
+    if (rect == null) return false;
+    final int? handle = _transformHandleAt(rect, position);
+    if (handle == null) return false;
+    _frameResizing = true;
+    _frameResizeMoved = false;
+    _frameResizeHandle = handle;
+    _frameResizeLastPosition = position;
+    _controller.beginFrameTransform();
+    _longPress?.cancel();
+    _downPos = null;
+    return true;
+  }
+
+  void _updateVisualResize(Offset position) {
+    final WmlVisual? selected = _controller.selectedVisual;
+    final int? handle = _visualResizeHandle;
+    final Offset? last = _visualResizeLastPosition;
+    if (!_visualResizing || selected == null || handle == null || last == null) return;
+    final double scale = _controller.viewport.scale * _pointsToPixels;
+    if (scale <= 0) return;
+    final Offset delta = (position - last) / scale;
+    if (delta.distance < 0.1) return;
+    final visual = selected.visual;
+    final bool left = handle == 0 || handle == 6 || handle == 7;
+    final bool top = handle == 0 || handle == 1 || handle == 2;
+    final bool horizontal = handle == 0 || handle == 2 || handle == 3 || handle == 4 || handle == 6;
+    final bool vertical = handle == 0 || handle == 1 || handle == 2 || handle == 4 || handle == 5 || handle == 6;
+    final double oldWidth = visual.width;
+    final double oldHeight = visual.height;
+    final double width = horizontal
+        ? (oldWidth + (left ? -delta.dx : delta.dx)).clamp(16.0, 2400.0).toDouble()
+        : oldWidth;
+    final double height = vertical
+        ? (oldHeight + (top ? -delta.dy : delta.dy)).clamp(16.0, 2400.0).toDouble()
+        : oldHeight;
+    _visualResizeMoved = true;
+    _visualResizeLastPosition = position;
+    _controller.previewVisualResize(width: width, height: height);
+    if (left || top) {
+      _controller.previewVisualMove(left ? oldWidth - width : 0, top ? oldHeight - height : 0);
+    }
+    _controller.refresh();
+  }
+
+  void _updateFrameResize(Offset position) {
+    final WmlFrame? frame = _controller.selectedFrame;
+    final int? handle = _frameResizeHandle;
+    final Offset? last = _frameResizeLastPosition;
+    if (!_frameResizing || frame == null || handle == null || last == null) return;
+    final double scale = _controller.viewport.scale * _pointsToPixels;
+    if (scale <= 0) return;
+    final Offset delta = (position - last) / scale;
+    if (delta.distance < 0.1) return;
+    final bool left = handle == 0 || handle == 6 || handle == 7;
+    final bool top = handle == 0 || handle == 1 || handle == 2;
+    final bool horizontal = handle == 0 || handle == 2 || handle == 3 || handle == 4 || handle == 6;
+    final bool vertical = handle == 0 || handle == 1 || handle == 2 || handle == 4 || handle == 5 || handle == 6;
+    final double oldWidth = frame.width;
+    final double oldHeight = frame.height;
+    final double width = horizontal
+        ? (oldWidth + (left ? -delta.dx : delta.dx)).clamp(36.0, 2400.0).toDouble()
+        : oldWidth;
+    final double height = vertical
+        ? (oldHeight + (top ? -delta.dy : delta.dy)).clamp(28.0, 1800.0).toDouble()
+        : oldHeight;
+    _frameResizeMoved = true;
+    _frameResizeLastPosition = position;
+    _controller.previewFrameResize(width: width, height: height);
+    if (left || top) {
+      _controller.previewFrameMove(left ? oldWidth - width : 0, top ? oldHeight - height : 0);
+    }
+    _controller.refresh();
+  }
+
   bool _tryStartVisualDrag(Offset position) {
     if (!_editing || _controller.mode != OfficeInteractionMode.editing) {
       return false;
@@ -1346,9 +1483,31 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     if (mounted) setState(() {});
   }
 
+  void _endVisualResize() {
+    if (!_visualResizing) return;
+    _visualResizing = false;
+    _visualResizeLastPosition = null;
+    if (_visualResizeMoved) _controller.commitVisualTransform();
+    _visualResizeMoved = false;
+    _visualResizeHandle = null;
+    if (mounted) setState(() {});
+  }
+
+  void _endFrameResize() {
+    if (!_frameResizing) return;
+    _frameResizing = false;
+    _frameResizeLastPosition = null;
+    if (_frameResizeMoved) _controller.commitFrameTransform();
+    _frameResizeMoved = false;
+    _frameResizeHandle = null;
+    if (mounted) setState(() {});
+  }
+
   void _onWordPointerDown(PointerDownEvent event) {
     if (_forwarding || event.kind != PointerDeviceKind.touch) return;
     final Offset localPosition = _editorLocalFromGlobal(event.position);
+    if (_tryStartVisualResize(localPosition)) return;
+    if (_tryStartFrameResize(localPosition)) return;
     if (_tryStartVisualDrag(localPosition)) return;
     if (_tryStartFrameDrag(localPosition)) return;
     _touchPositions[event.pointer] = event.position;
@@ -1375,6 +1534,14 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
 
   void _onWordPointerMove(PointerMoveEvent event) {
     if (event.kind != PointerDeviceKind.touch) return;
+    if (_visualResizing) {
+      _updateVisualResize(_editorLocalFromGlobal(event.position));
+      return;
+    }
+    if (_frameResizing) {
+      _updateFrameResize(_editorLocalFromGlobal(event.position));
+      return;
+    }
     if (_visualDragging) {
       _updateVisualDrag(_editorLocalFromGlobal(event.position));
       return;
@@ -2136,6 +2303,14 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
   }
 
   void _onWordPointerEnd(PointerEvent event) {
+    if (_visualResizing) {
+      _endVisualResize();
+      return;
+    }
+    if (_frameResizing) {
+      _endFrameResize();
+      return;
+    }
     if (_visualDragging) {
       _endVisualDrag();
       return;
