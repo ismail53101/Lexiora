@@ -327,6 +327,17 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
 
   List<WmlParagraph> get _paras => _controller.document.paragraphs.toList();
 
+  /// Quds keeps an attached TextInputConnection alive when the caret is moved
+  /// by our phone-view hit-test. On Android that can leave the keyboard's
+  /// editing buffer attached to the old paragraph even though the painted
+  /// caret is already on the new one. Rebind the bridge so the next character
+  /// is committed through the same paragraph that the canvas displays.
+  void _rebindInputToCaret() {
+    if (!_editing || !_controller.config.allowsMutation) return;
+    _controller.detachInput();
+    _controller.attachInput();
+  }
+
   void _snapshotTyping() {
     final List<WmlParagraph> paras = _paras;
     if (paras.isEmpty) return;
@@ -842,6 +853,10 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     final int caretIndex = c.logicalIndex;
     final List<Object?> ids = <Object?>[for (final WmlParagraph p in before) _styleIdOf(p)];
 
+    // Toolbar focus can leave Android's IME connection pointing at the
+    // previous visible paragraph. Rebind before Quds resolves _activeParagraph
+    // so heading and the following typed text use this exact target.
+    _rebindInputToCaret();
     _controller.applyHeading(level);
 
     List<WmlParagraph> after = _paras;
@@ -870,6 +885,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     c.logicalIndex = caretIndex.clamp(0, after[target].text.length).toInt();
     c.collapseSelection();
     _controller.relayout();
+    _rebindInputToCaret();
     _controller.refresh();
   }
 
@@ -1945,7 +1961,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     c.collapseSelection();
 
     _controller.setMode(OfficeInteractionMode.editing);
-    _controller.attachInput();
+    _rebindInputToCaret();
     _controller.refresh();
     return true;
   }
