@@ -31,46 +31,87 @@ class PdfrxReaderView extends StatefulWidget {
   State<PdfrxReaderView> createState() => _PdfrxReaderViewState();
 }
 
-class _PdfReadLollipopPainter extends CustomPainter {
-  const _PdfReadLollipopPainter({required this.start, required this.color});
+/// Sleek Apple Books / Notion style selection handle (thin vertical bar +
+/// bordered circular dot with soft shadow and active drag aura) replacing the
+/// old lollipop handle.
+class _ModernSelectionHandlePainter extends CustomPainter {
+  const _ModernSelectionHandlePainter({
+    required this.isStart,
+    required this.color,
+    required this.isDragging,
+  });
 
-  final bool start;
+  final bool isStart;
   final Color color;
+  final bool isDragging;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const double radius = 7;
+    const double dotRadius = 5.5;
+    const double stemWidth = 2.4;
     final double centerX = size.width / 2;
-    final Paint line = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    final Paint circle = Paint()..color = color;
-    if (start) {
-      canvas.drawCircle(const Offset(18, radius), radius, circle);
-      canvas.drawLine(
-        Offset(centerX, radius * 2 + 2),
-        Offset(centerX, size.height),
-        line,
-      );
-    } else {
-      canvas.drawLine(
-        Offset(centerX, 0),
-        Offset(centerX, size.height - radius * 2 - 2),
-        line,
-      );
-      canvas.drawCircle(
-        Offset(centerX, size.height - radius),
-        radius,
-        circle,
-      );
+
+    final Offset dotCenter = isStart
+        ? Offset(centerX, dotRadius + 3)
+        : Offset(centerX, size.height - dotRadius - 3);
+
+    final double stemTop = isStart ? dotCenter.dy + dotRadius - 1 : 0;
+    final double stemBottom =
+        isStart ? size.height : dotCenter.dy - dotRadius + 1;
+
+    // Subtle tactile halo while dragging the handle
+    if (isDragging) {
+      final Paint haloPaint = Paint()
+        ..color = color.withValues(alpha: 0.22)
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true;
+      canvas.drawCircle(dotCenter, dotRadius + 5, haloPaint);
     }
+
+    // Soft drop shadow for clear contrast on light & dark pages
+    final Paint shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.22)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+    canvas.drawCircle(dotCenter.translate(0, 1), dotRadius, shadowPaint);
+
+    // Sleek vertical stem
+    final Paint stemPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(
+          centerX - stemWidth / 2,
+          stemTop,
+          centerX + stemWidth / 2,
+          stemBottom,
+        ),
+        const Radius.circular(2),
+      ),
+      stemPaint,
+    );
+
+    // Crisp circular knob with white border ring
+    final Paint dotPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    final Paint ringPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..isAntiAlias = true;
+
+    canvas.drawCircle(dotCenter, dotRadius, dotPaint);
+    canvas.drawCircle(dotCenter, dotRadius, ringPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _PdfReadLollipopPainter oldDelegate) =>
-      oldDelegate.start != start || oldDelegate.color != color;
+  bool shouldRepaint(covariant _ModernSelectionHandlePainter oldDelegate) =>
+      oldDelegate.isStart != isStart ||
+      oldDelegate.color != color ||
+      oldDelegate.isDragging != isDragging;
 }
 
 class _PdfrxReaderViewState extends State<PdfrxReaderView> {
@@ -174,19 +215,12 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
         if (searcher != null) searcher.pageTextMatchPaintCallback,
       ],
       textSelectionParams: PdfTextSelectionParams(
-        // Match the PDF editor's mobile selection behavior explicitly instead
-        // of relying on pdfrx pointer-kind detection on Android devices.
         enableSelectionHandles: true,
         showContextMenuAutomatically: true,
         buildSelectionHandle: _buildSelectionHandle,
         calcSelectionHandleOffset: _selectionHandleOffset,
         onTextSelectionChange: _onSelectionChange,
       ),
-      // Double-tap zooms to a comfortable close-up on the tapped point (tap
-      // again to zoom back out). PdfOverlayInteractionRegion is pdfrx's
-      // sanctioned overlay for tap-like gestures — it classifies gestures
-      // without competing with the viewer in the gesture arena, so text
-      // selection, pinch-zoom and panning keep working.
       viewerOverlayBuilder: (
         BuildContext context,
         Size size,
@@ -195,9 +229,6 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
           <Widget>[
             PdfOverlayInteractionRegion(
               onDoubleTap: (PdfOverlayInteractionDetails details) {
-                // The controller converts the tap to document coordinates
-                // itself — passing the raw position straight to setZoom was
-                // what made the view jump to the first page.
                 widget.controller.toggleDoubleTapZoom(
                   globalPosition: details.globalPosition,
                   localPosition: details.localPosition,
@@ -216,18 +247,17 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
-    final Color color = const Color(0xFF1976D2).withValues(
-      alpha: state == PdfViewerTextSelectionAnchorHandleState.normal
-          ? 0.88
-          : 1,
-    );
+    final Color primary = Theme.of(context).colorScheme.primary;
+    final bool isDragging =
+        state != PdfViewerTextSelectionAnchorHandleState.normal;
     return SizedBox(
-      width: 36,
-      height: 34,
+      width: 40,
+      height: 36,
       child: CustomPaint(
-        painter: _PdfReadLollipopPainter(
-          start: anchor.type == PdfTextSelectionAnchorType.a,
-          color: color,
+        painter: _ModernSelectionHandlePainter(
+          isStart: anchor.type == PdfTextSelectionAnchorType.a,
+          color: primary,
+          isDragging: isDragging,
         ),
       ),
     );
@@ -238,7 +268,7 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
-    const double halfWidth = 18;
+    const double halfWidth = 20;
     final bool start = anchor.type == PdfTextSelectionAnchorType.a;
     switch (anchor.direction) {
       case PdfTextDirection.rtl:
@@ -270,7 +300,7 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
   void _paintOverlays(Canvas canvas, Rect pageRect, PdfPage page) {
     for (final ReaderOverlayRect overlay in widget.config.overlays) {
       if (overlay.pageNumber != page.pageNumber) continue;
-      final Paint paint = Paint();
+      final Paint paint = Paint()..isAntiAlias = true;
       for (final NormalizedRect r in overlay.rects) {
         final Rect rect = Rect.fromLTWH(
           pageRect.left + r.left * pageRect.width,
@@ -280,23 +310,102 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
         );
         switch (overlay.style) {
           case ReaderOverlayStyle.highlight:
+            final Rect padded = rect.inflate(1.0);
             paint
               ..style = PaintingStyle.fill
-              ..color = Color(overlay.colorValue).withValues(alpha: 0.38);
-            canvas.drawRRect(RRect.fromRectXY(rect, 2, 2), paint);
+              ..color = Color(overlay.colorValue).withValues(alpha: 0.36);
+            canvas.drawRRect(RRect.fromRectXY(padded, 4, 4), paint);
           case ReaderOverlayStyle.underline:
             paint
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 2
+              ..strokeWidth = 2.2
+              ..strokeCap = StrokeCap.round
               ..color = Color(overlay.colorValue);
             canvas.drawLine(
-              Offset(rect.left, rect.bottom),
-              Offset(rect.right, rect.bottom),
+              Offset(rect.left, rect.bottom + 1),
+              Offset(rect.right, rect.bottom + 1),
               paint,
             );
         }
       }
     }
+  }
+
+  /// Merges word-level fragment boxes on the same horizontal line into a
+  /// single continuous [NormalizedRect] so highlights never look fragmented.
+  List<NormalizedRect> _mergeLineRects(List<NormalizedRect> rawRects) {
+    if (rawRects.isEmpty) return const <NormalizedRect>[];
+    if (rawRects.length == 1) return List<NormalizedRect>.unmodifiable(rawRects);
+
+    final List<NormalizedRect> sorted = List<NormalizedRect>.from(rawRects)
+      ..sort((NormalizedRect a, NormalizedRect b) {
+        final int topCmp = a.top.compareTo(b.top);
+        return topCmp != 0 ? topCmp : a.left.compareTo(b.left);
+      });
+
+    final List<List<NormalizedRect>> lines = <List<NormalizedRect>>[];
+    double currentLineTop = sorted.first.top;
+    double currentLineBottom = sorted.first.bottom;
+    lines.add(<NormalizedRect>[sorted.first]);
+
+    for (int i = 1; i < sorted.length; i++) {
+      final NormalizedRect rect = sorted[i];
+      final double overlapY = math.min(currentLineBottom, rect.bottom) -
+          math.max(currentLineTop, rect.top);
+      final double lineHeight = currentLineBottom - currentLineTop;
+      final double rectHeight = rect.bottom - rect.top;
+      final double minHeight = math.min(lineHeight, rectHeight);
+
+      final bool sameLine = minHeight > 0
+          ? overlapY > minHeight * 0.4
+          : ((currentLineTop + currentLineBottom) / 2 -
+                      (rect.top + rect.bottom) / 2)
+                  .abs() <=
+              0.005;
+
+      if (sameLine) {
+        lines.last.add(rect);
+        currentLineTop = math.min(currentLineTop, rect.top);
+        currentLineBottom = math.max(currentLineBottom, rect.bottom);
+      } else {
+        lines.add(<NormalizedRect>[rect]);
+        currentLineTop = rect.top;
+        currentLineBottom = rect.bottom;
+      }
+    }
+
+    final List<NormalizedRect> merged = <NormalizedRect>[];
+    for (final List<NormalizedRect> line in lines) {
+      line.sort((NormalizedRect a, NormalizedRect b) => a.left.compareTo(b.left));
+
+      NormalizedRect current = line.first;
+      for (int i = 1; i < line.length; i++) {
+        final NormalizedRect next = line[i];
+        final double avgHeight =
+            ((current.bottom - current.top) + (next.bottom - next.top)) / 2;
+        final double maxHorizontalGap = math.max(avgHeight * 1.8, 0.015);
+
+        if (next.left <= current.right + maxHorizontalGap) {
+          final double newLeft = math.min(current.left, next.left);
+          final double newTop = math.min(current.top, next.top);
+          final double newRight = math.max(current.right, next.right);
+          final double newBottom = math.max(current.bottom, next.bottom);
+
+          current = NormalizedRect(
+            left: newLeft,
+            top: newTop,
+            width: newRight - newLeft,
+            height: newBottom - newTop,
+          );
+        } else {
+          merged.add(current);
+          current = next;
+        }
+      }
+      merged.add(current);
+    }
+
+    return List<NormalizedRect>.unmodifiable(merged);
   }
 
   void _onSelectionChange(PdfTextSelection selection) {
@@ -325,12 +434,12 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
       final PdfPage page = pages[pageNo - 1];
       final double w = page.width;
       final double h = page.height;
-      final List<NormalizedRect> rects = <NormalizedRect>[];
+      final List<NormalizedRect> rawRects = <NormalizedRect>[];
       for (final PdfTextFragmentBoundingRect fr
           in range.enumerateFragmentBoundingRects()) {
         final PdfRect b = fr.bounds;
         if (b.isEmpty) continue;
-        rects.add(
+        rawRects.add(
           NormalizedRect(
             left: b.left / w,
             top: (h - b.top) / h,
@@ -340,7 +449,11 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
         );
       }
       result.add(
-        PdfPageSelection(pageNumber: pageNo, text: range.text, rects: rects),
+        PdfPageSelection(
+          pageNumber: pageNo,
+          text: range.text,
+          rects: _mergeLineRects(rawRects),
+        ),
       );
     }
     return PdfTextSelectionData(text: text, pages: result);
