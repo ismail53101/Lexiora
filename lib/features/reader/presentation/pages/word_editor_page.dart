@@ -4556,10 +4556,10 @@ class _WordEditorState extends State<WordEditor> {
                         }
                       },
                       child: ColoredBox(
-                        // Dark band shown between pages, like the reference.
-                        color: _darkUi
-                            ? const Color(0xFF0E0F11)
-                            : const Color(0xFF3A3C40),
+                        // Word-style mobile canvas: the document surface fills
+                        // the entire viewport. Never expose a gray page frame
+                        // at either side, including while zooming.
+                        color: _darkPaper ? const Color(0xFF1F232A) : Colors.white,
                         child: SingleChildScrollView(
                           controller: _verticalScrollController,
                           child: _buildPagesColumn(),
