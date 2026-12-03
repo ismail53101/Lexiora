@@ -3128,6 +3128,9 @@ class WordEditor extends StatefulWidget {
   /// Optional path to an existing .docx, .wdoc.json, or .txt file to open.
   final String? initialFilePath;
 
+  /// Alias for [initialFilePath] for convenience in Darsnexa.
+  final String? filePath;
+
   /// Optional raw bytes of an existing .docx, .wdoc.json, or .txt file.
   final Uint8List? initialFileBytes;
 
@@ -3147,6 +3150,7 @@ class WordEditor extends StatefulWidget {
     super.key,
     this.initialDocument,
     this.initialFilePath,
+    this.filePath,
     this.initialFileBytes,
     this.initialFileName,
     this.onDocumentSaved,
@@ -3225,17 +3229,20 @@ class _WordEditorState extends State<WordEditor> {
       _activeBlockId = _doc.blocks.first.id;
     }
 
-    if (widget.initialFilePath != null || widget.initialFileBytes != null) {
+    if (_effectiveFilePath != null || widget.initialFileBytes != null) {
       _loadInitialExternalFile();
     }
   }
 
+  String? get _effectiveFilePath => widget.initialFilePath ?? widget.filePath;
+
   @override
   void didUpdateWidget(covariant WordEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialFilePath != oldWidget.initialFilePath ||
+    final oldPath = oldWidget.initialFilePath ?? oldWidget.filePath;
+    if (_effectiveFilePath != oldPath ||
         widget.initialFileBytes != oldWidget.initialFileBytes) {
-      if (widget.initialFilePath != null || widget.initialFileBytes != null) {
+      if (_effectiveFilePath != null || widget.initialFileBytes != null) {
         _loadInitialExternalFile();
       }
     } else if (widget.initialDocument != oldWidget.initialDocument &&
@@ -3276,8 +3283,47 @@ class _WordEditorState extends State<WordEditor> {
           fileName: widget.initialFileName,
         );
       } else {
-        loaded = await _DocumentImporter.fromFile(File(widget.initialFilePath!));
+        loaded = await _loadFileFromPath(_effectiveFilePath!);
       }
+      if (!mounted) return;
+      _undoRedo.clear();
+      _doc = loaded;
+      _titleController.text = _doc.title;
+      _isDirty = false;
+      _syncControllersWithDoc();
+      setState(() {
+        _isLoadingFile = false;
+        _activeBlockId =
+            _doc.blocks.whereType<ParagraphBlock>().firstOrNull?.id;
+        _stats = DocumentStats.compute(_doc);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingFile = false;
+        _loadError = 'Could not open file: $e';
+      });
+    }
+  }
+
+  Future<WordDocument> _loadFileFromPath(String rawPath) async {
+    final trimmed = rawPath.trim();
+    final File file = trimmed.startsWith('file://')
+        ? File.fromUri(Uri.parse(trimmed))
+        : File(trimmed);
+    if (!await file.exists()) {
+      throw FileSystemException('File not found', file.path);
+    }
+    return _DocumentImporter.fromFile(file);
+  }
+
+  Future<void> openExternalFile(String rawPath) async {
+    setState(() {
+      _isLoadingFile = true;
+      _loadError = null;
+    });
+    try {
+      final loaded = await _loadFileFromPath(rawPath);
       if (!mounted) return;
       _undoRedo.clear();
       _doc = loaded;
@@ -4475,16 +4521,8 @@ class _WordEditorState extends State<WordEditor> {
         ],
         IconButton(
           tooltip: 'Headings Outline',
-          icon: const Icon(Icons.toc_rounded, size: 21),
+          icon: const Icon(Icons.toc_rounded, size: 20),
           onPressed: _openHeadingsOutlineSheet,
-        ),
-        IconButton(
-          tooltip: 'Find',
-          icon: const Icon(Icons.search_rounded, size: 21),
-          onPressed: () => setState(() {
-            _showFindBar = !_showFindBar;
-            _showReplaceRow = false;
-          }),
         ),
         // Page count pill (matches video's page box)
         InkWell(
@@ -4518,6 +4556,12 @@ class _WordEditorState extends State<WordEditor> {
             switch (value) {
               case 'docs':
                 _openDocumentMenuSheet();
+                break;
+              case 'find':
+                setState(() {
+                  _showFindBar = !_showFindBar;
+                  _showReplaceRow = false;
+                });
                 break;
               case 'save':
                 _saveDocument();
@@ -4564,7 +4608,8 @@ class _WordEditorState extends State<WordEditor> {
             }
           },
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 'docs', child: Text('Documents & Files')),
+            const PopupMenuItem(value: 'docs', child: Text('Open / Documents')),
+            const PopupMenuItem(value: 'find', child: Text('Find')),
             const PopupMenuItem(value: 'save', child: Text('Save Now')),
             const PopupMenuItem(value: 'replace', child: Text('Find & Replace')),
             const PopupMenuItem(value: 'select_all', child: Text('Select All')),
@@ -6832,8 +6877,71 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
+  Future<List<File>> _scanDeviceWordFiles() async {
+    final found = <File>[];
+    final seen = <String>{};
+    final dirs = <Directory>[];
+    try {
+      dirs.add(await getApplicationDocumentsDirectory());
+    } catch (_) {}
+    try {
+      final ext = await getExternalStorageDirectory();
+      if (ext != null) dirs.add(ext);
+    } catch (_) {}
+    dirs.add(Directory('/storage/emulated/0/Download'));
+    dirs.add(Directory('/storage/emulated/0/Documents'));
+
+    for (final dir in dirs) {
+      try {
+        if (!await dir.exists()) continue;
+        for (final entity in dir.listSync(followLinks: false)) {
+          if (entity is File) {
+            final lower = entity.path.toLowerCase();
+            if ((lower.endsWith('.docx') || lower.endsWith('.txt')) &&
+                seen.add(entity.path)) {
+              found.add(entity);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    return found;
+  }
+
+  void _openByPathDialog() {
+    final ctrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Open Word File (.docx / .txt)'),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(
+            labelText: 'File Path',
+            hintText: '/storage/emulated/0/Download/Assignment.docx',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final p = ctrl.text.trim();
+              Navigator.pop(ctx);
+              if (p.isNotEmpty) openExternalFile(p);
+            },
+            child: const Text('Open'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _openDocumentMenuSheet() async {
     final savedDocs = await _DocumentStorageService.listDocuments();
+    final deviceFiles = await _scanDeviceWordFiles();
     if (!mounted) return;
 
     showModalBottomSheet(
@@ -6879,6 +6987,14 @@ class _WordEditorState extends State<WordEditor> {
                   },
                 ),
                 ActionChip(
+                  avatar: const Icon(Icons.folder_open_outlined, size: 18),
+                  label: const Text('Open Path'),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _openByPathDialog();
+                  },
+                ),
+                ActionChip(
                   avatar: const Icon(Icons.delete_sweep_outlined, size: 18),
                   label: const Text('Clear'),
                   onPressed: () {
@@ -6888,6 +7004,24 @@ class _WordEditorState extends State<WordEditor> {
                 ),
               ],
             ),
+            if (deviceFiles.isNotEmpty) ...[
+              const Divider(height: 24),
+              const Text('Device Word Files (.docx / .txt)',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              ...deviceFiles.map((f) {
+                final name = f.path.split(Platform.pathSeparator).last;
+                return ListTile(
+                  leading: const Icon(Icons.article_outlined),
+                  title: Text(name),
+                  subtitle: Text(f.path, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    openExternalFile(f.path);
+                  },
+                );
+              }),
+            ],
             const Divider(height: 24),
             const Text('Saved Documents',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
