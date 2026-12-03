@@ -3222,6 +3222,10 @@ class _WordEditorState extends State<WordEditor> {
   static const double _maxZoom = 2.5;
   // Thin gap between pages (the page itself always spans the full width).
   static const double _pageGap = 8.0;
+  // On-screen size of document text at zoom 1.0 relative to its real size.
+  // 0.84 gives the same line length / text size as the Word app on a phone
+  // (about 65-70 characters per line with Times New Roman 12.5pt body text).
+  static const double _baseTextScale = 0.84;
   int _pinchPointers = 0;
   double _pinchRefScale = 1.0;
   double _imageGestureStartWidth = 0;
@@ -4400,8 +4404,12 @@ class _WordEditorState extends State<WordEditor> {
           usedH = 0;
         }
       }
+      double used = h;
+      if (pages.length > 1 && pages.last.isEmpty && block is ParagraphBlock) {
+        used = math.max(0.0, h - block.attributes.spaceBefore);
+      }
       pages.last.add(block);
-      usedH += h;
+      usedH += used;
       lastWasHeading = isHeading;
     }
 
@@ -5135,10 +5143,10 @@ class _WordEditorState extends State<WordEditor> {
     // in, then the whole page is painted at the requested zoom. The physical
     // page therefore stays fitted to the phone while text/images actually
     // become smaller/larger.
-    // Zoom 1.0 = the whole A4/Letter page fitted to the screen width, exactly
-    // like the Word app: text keeps its real document size and is scaled with
-    // the page. Zooming changes the layout width (reflow), not the margins.
-    final virtualW = ps.logicalWidth / zoom;
+    // Zoom 1.0 = Word-app reading size: text is shown at _baseTextScale of its
+    // real size, independent of the phone's width. Zooming reflows the page
+    // (layout width changes), and FittedBox below scales it to the screen.
+    final virtualW = screenW / (_baseTextScale * zoom);
     final virtualPageH = virtualW / ps.aspectRatio;
     final pages = _paginateBlocks(virtualW);
 
@@ -5172,7 +5180,7 @@ class _WordEditorState extends State<WordEditor> {
                     totalPages: pages.length,
                   ),
                   const SizedBox(height: 6),
-                  ..._buildBlocksForPage(pages[p]),
+                  ..._buildBlocksForPage(pages[p], atPageTop: p > 0),
                 ],
               ),
               Padding(
@@ -5272,7 +5280,8 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
-  List<Widget> _buildBlocksForPage(List<DocumentBlock> pageBlocks) {
+  List<Widget> _buildBlocksForPage(List<DocumentBlock> pageBlocks,
+      {bool atPageTop = false}) {
     final widgets = <Widget>[];
     final numberedCounters = <int, int>{};
 
@@ -5303,7 +5312,8 @@ class _WordEditorState extends State<WordEditor> {
         if (block.attributes.listType != ListType.numbered) {
           numberedCounters.clear();
         }
-        widgets.add(_buildParagraphWidget(block, numberedCounters));
+        widgets.add(_buildParagraphWidget(block, numberedCounters,
+            atPageTop: atPageTop && i == 0));
       } else if (block is ImageBlock) {
         numberedCounters.clear();
         widgets.add(_buildImageWidget(block));
@@ -5317,8 +5327,9 @@ class _WordEditorState extends State<WordEditor> {
 
   Widget _buildParagraphWidget(
     ParagraphBlock block,
-    Map<int, int> numberedCounters,
-  ) {
+    Map<int, int> numberedCounters, {
+    bool atPageTop = false,
+  }) {
     final ctrl = _blockControllers[block.id];
     final focus = _blockFocusNodes[block.id];
     if (ctrl == null || focus == null) return const SizedBox.shrink();
@@ -5389,7 +5400,8 @@ class _WordEditorState extends State<WordEditor> {
       key: _blockKeys[block.id],
       child: Container(
         margin: EdgeInsets.only(
-          top: attrs.spaceBefore,
+          // Like Word, space-before is dropped at the top of a page.
+          top: atPageTop ? 0.0 : attrs.spaceBefore,
           bottom: attrs.spaceAfter,
           left: totalLeftIndent,
         ),
