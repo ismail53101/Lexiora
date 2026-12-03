@@ -278,11 +278,16 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         final double maxHorizontalGap = math.max(avgHeight * 1.8, 0.015);
 
         if (next.left <= current.right + maxHorizontalGap) {
+          final double newLeft = math.min(current.left, next.left);
+          final double newTop = math.min(current.top, next.top);
+          final double newRight = math.max(current.right, next.right);
+          final double newBottom = math.max(current.bottom, next.bottom);
+
           current = NormalizedRect(
-            left: math.min(current.left, next.left),
-            top: math.min(current.top, next.top),
-            right: math.max(current.right, next.right),
-            bottom: math.max(current.bottom, next.bottom),
+            left: newLeft,
+            top: newTop,
+            width: newRight - newLeft,
+            height: newBottom - newTop,
           );
         } else {
           merged.add(current);
