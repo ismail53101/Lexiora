@@ -130,6 +130,13 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
   bool _ribbonOpen = false;
   final _TypingStyle _typing = _TypingStyle();
   bool _applyingTyping = false;
+  // Heading chosen on an EMPTY paragraph. Quds cannot resolve an empty
+  // paragraph (it has no laid-out line) and would style the line above, so the
+  // real Heading style is committed when the first character is typed.
+  int? _pendingHeadingLevel;
+  int _pendingHeadingPara = -1;
+  bool _pendingHeadingQueued = false;
+  bool _commitingHeading = false;
   int _snapPara = 0;
   int _snapLen = 0;
   int _snapCaret = 0;
@@ -197,6 +204,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
   bool _caretCheckQueued = false;
 
   void _onControllerChanged() {
+    _maybeCommitPendingHeading();
     _trackTyping();
     // The Quds canvas listens to the controller and repaints itself. Rebuilding
     // this whole page synchronously for every inserted character makes a
@@ -823,70 +831,146 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     );
   }
 
-  Object? _styleIdOf(WmlParagraph p) => p.properties.styleId;
+  /// Puts the model caret back on [para]/[index] and re-attaches the keyboard
+  /// to it. Quds moves the caret (and the Android IME buffer) to the paragraph
+  /// it styled, which is what made typing land at the start of the line above
+  /// and made Backspace do nothing. Done now and once more after the frame,
+  /// because the IME attach is asynchronous.
+  void _restoreCaret(int para, int index) {
+    final List<WmlParagraph> paras = _paras;
+    if (paras.isEmpty) return;
+    final int p = para.clamp(0, paras.length - 1).toInt();
+    final int i = index.clamp(0, paras[p].text.length).toInt();
+    final CaretEngine c = _controller.caret;
+    c.selectionAnchorParagraph = p;
+    c.selectionAnchor = i;
+    c.paragraphIndex = p;
+    c.logicalIndex = i;
+    c.collapseSelection();
+    _controller.relayout();
+    _rebindInputToCaret();
+    _controller.refresh();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_editing) return;
+      final List<WmlParagraph> now = _paras;
+      if (now.isEmpty) return;
+      final int pp = p.clamp(0, now.length - 1).toInt();
+      final CaretEngine cc = _controller.caret;
+      if (cc.paragraphIndex != pp) {
+        final int ii = i.clamp(0, now[pp].text.length).toInt();
+        cc.selectionAnchorParagraph = pp;
+        cc.selectionAnchor = ii;
+        cc.paragraphIndex = pp;
+        cc.logicalIndex = ii;
+        cc.collapseSelection();
+        _controller.refresh();
+      }
+      _rebindInputToCaret();
+    });
+  }
 
-  void _setStyleId(WmlParagraph p, Object? id) {
-    try {
-      (p.properties as dynamic).styleId = id;
-    } on Object {
-      // Style id not writable in this Quds version: leave the paragraph as is.
+  /// Run formatting of Word's built-in heading look, taken from a heading that
+  /// already exists in the document when there is one.
+  void _headingLook(int level, _TypingStyle out) {
+    out.clear();
+    if (level <= 0) {
+      final WmlRunProps d = WmlRunProps();
+      out.bold = d.bold;
+      out.italic = d.italic;
+      out.underline = d.underline != WmlUnderline.none;
+      out.color = d.color;
+      out.sizeHalf = d.fontSizeHalfPoints;
+      return;
     }
+    final String want = 'heading$level';
+    for (final WmlParagraph p in _paras) {
+      final String id =
+          (p.properties.styleId ?? '').toString().toLowerCase().replaceAll(' ', '');
+      if (id != want) continue;
+      for (final WmlInline inline in p.inlines) {
+        if (inline is WmlRun) {
+          out.bold = inline.properties.bold;
+          out.color = inline.properties.color;
+          out.sizeHalf = inline.properties.fontSizeHalfPoints;
+          return;
+        }
+      }
+    }
+    const Map<int, int> halfPoints = <int, int>{1: 32, 2: 28, 3: 26, 4: 24};
+    out.bold = true;
+    out.color = '0F4761';
+    out.sizeHalf = halfPoints[level] ?? 24;
   }
 
   /// Applies Heading/Normal to the paragraph the caret is really in.
-  ///
-  /// Quds resolves the paragraph for `applyHeading` from the laid-out lines. A
-  /// freshly created EMPTY paragraph (after pressing Enter at the end of the
-  /// document) has no laid-out line, so Quds applied the heading to the line
-  /// ABOVE it (the last bullet) and moved the caret there. Here the target is
-  /// the caret's own paragraph; if Quds changed another paragraph instead, that
-  /// change is undone and the style is placed on the right paragraph, and the
-  /// caret stays where the user was typing.
   void _applyHeadingSafely(int level) {
-    final CaretEngine c = _controller.caret;
     final List<WmlParagraph> before = _paras;
     if (before.isEmpty) {
       _controller.applyHeading(level);
       return;
     }
-    final int target = c.paragraphIndex.clamp(0, before.length - 1);
-    final int caretIndex = c.logicalIndex;
-    final List<Object?> ids = <Object?>[for (final WmlParagraph p in before) _styleIdOf(p)];
+    final CaretEngine c = _controller.caret;
+    final int target = c.paragraphIndex.clamp(0, before.length - 1).toInt();
+    final WmlParagraph para = before[target];
 
-    // Toolbar focus can leave Android's IME connection pointing at the
-    // previous visible paragraph. Rebind before Quds resolves _activeParagraph
-    // so heading and the following typed text use this exact target.
+    if (para.text.isEmpty) {
+      // Empty paragraph (e.g. a new line below the last bullet). Show the
+      // heading look right away, keep the caret here and make the real Heading
+      // style land on THIS paragraph as soon as it has its first character.
+      _pendingHeadingLevel = level;
+      _pendingHeadingPara = target;
+      _headingLook(level, _typing);
+      _restoreCaret(target, 0);
+      _snapshotTyping();
+      _primeEmptyParagraph();
+      if (mounted) setState(() {});
+      return;
+    }
+
+    _pendingHeadingLevel = null;
+    final int caretIndex = c.logicalIndex.clamp(0, para.text.length).toInt();
     _rebindInputToCaret();
     _controller.applyHeading(level);
+    // Whatever Quds did with the caret, the user keeps typing where they were.
+    _restoreCaret(target, caretIndex);
+  }
 
-    List<WmlParagraph> after = _paras;
-    if (after.length != before.length) return;
-    int changed = -1;
-    for (int i = 0; i < after.length; i++) {
-      if (_styleIdOf(after[i]) != ids[i]) {
-        changed = i;
-        break;
+  /// Runs once the empty paragraph that got a Heading gets its first character.
+  void _maybeCommitPendingHeading() {
+    final int? level = _pendingHeadingLevel;
+    if (level == null || _commitingHeading || _pendingHeadingQueued) return;
+    final List<WmlParagraph> paras = _paras;
+    final int p = _pendingHeadingPara;
+    if (p < 0 || p >= paras.length) {
+      _pendingHeadingLevel = null;
+      return;
+    }
+    if (_controller.caret.paragraphIndex != p) {
+      _pendingHeadingLevel = null; // caret left before anything was typed
+      return;
+    }
+    if (paras[p].text.isEmpty) return;
+    _pendingHeadingQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendingHeadingQueued = false;
+      final int? lvl = _pendingHeadingLevel;
+      _pendingHeadingLevel = null;
+      if (!mounted || lvl == null) return;
+      final List<WmlParagraph> now = _paras;
+      if (p >= now.length || now[p].text.isEmpty) return;
+      final CaretEngine c = _controller.caret;
+      if (c.paragraphIndex != p) return;
+      final int end = c.logicalIndex.clamp(0, now[p].text.length).toInt();
+      _commitingHeading = true;
+      try {
+        _typing.clear(); // the heading style now provides the formatting
+        _controller.relayout();
+        _controller.applyHeading(lvl);
+      } finally {
+        _commitingHeading = false;
       }
-    }
-    if (changed < 0 || changed == target) return;
-
-    // Quds styled the wrong paragraph: take its new style id, revert it, and
-    // give that id to the paragraph the caret is actually in.
-    final Object? newId = _styleIdOf(after[changed]);
-    _controller.undo();
-    after = _paras;
-    if (after.length == before.length && _styleIdOf(after[changed]) != ids[changed]) {
-      _setStyleId(after[changed], ids[changed]); // undo did not restore it
-    }
-    if (after.length != before.length) return;
-    _setStyleId(after[target], newId);
-
-    c.paragraphIndex = target;
-    c.logicalIndex = caretIndex.clamp(0, after[target].text.length).toInt();
-    c.collapseSelection();
-    _controller.relayout();
-    _rebindInputToCaret();
-    _controller.refresh();
+      _restoreCaret(p, end);
+    });
   }
 
   /// Applies a gallery style (heading or a look made of run + paragraph
@@ -929,6 +1013,29 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
       return;
     }
     final CaretEngine c = _controller.caret;
+    final List<WmlParagraph> allParas = _paras;
+    if (allParas.isNotEmpty &&
+        allParas[c.paragraphIndex.clamp(0, allParas.length - 1).toInt()]
+            .text
+            .isEmpty) {
+      // Empty paragraph: style what is typed next (selecting an empty
+      // paragraph would style the line above it).
+      final int emptyPara =
+          c.paragraphIndex.clamp(0, allParas.length - 1).toInt();
+      _pendingHeadingLevel = null;
+      _typing.clear();
+      if (st.sizePt != null) _typing.sizeHalf = (st.sizePt! * 2).round();
+      if (st.bold != null) _typing.bold = st.bold!;
+      if (st.italic != null) _typing.italic = st.italic!;
+      if (st.color != null) _typing.color = st.color!;
+      _restoreCaret(emptyPara, 0);
+      _snapshotTyping();
+      _primeEmptyParagraph();
+      paragraphTweaks();
+      _restoreCaret(emptyPara, 0);
+      if (mounted) setState(() {});
+      return;
+    }
     final int anchorPara = c.selectionAnchorParagraph;
     final int anchor = c.selectionAnchor;
     final int para = c.paragraphIndex;
@@ -1057,7 +1164,10 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
           _insertBlankPage();
         },
         find: _findInDocument,
-        close: () => setState(() => _ribbonOpen = false),
+        close: () {
+          setState(() => _ribbonOpen = false);
+          _rebindInputToCaret();
+        },
       );
 
   void _applyRun(void Function(WmlRunProps props) update) {
