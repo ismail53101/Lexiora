@@ -2608,8 +2608,15 @@ class _WordExportService {
       }
     }
 
-    final pgW = (doc.pageSettings.logicalWidth * 20).round();
-    final pgH = (doc.pageSettings.logicalHeight * 20).round();
+    // Exact paper sizes in twips (A4 = 11906 x 16838, Letter = 12240 x 15840)
+    // so Word / WPS report a true A4 page instead of "Custom size".
+    final bool isLandscape =
+        doc.pageSettings.orientation == PageOrientation.landscape;
+    final bool isA4Page = doc.pageSettings.pageSize == PageSizeOption.a4;
+    final int shortTwips = isA4Page ? 11906 : 12240;
+    final int longTwips = isA4Page ? 16838 : 15840;
+    final pgW = isLandscape ? longTwips : shortTwips;
+    final pgH = isLandscape ? shortTwips : longTwips;
     final mTop = (doc.pageSettings.marginTop * 20).round();
     final mBottom = (doc.pageSettings.marginBottom * 20).round();
     final mLeft = (doc.pageSettings.marginLeft * 20).round();
@@ -2832,8 +2839,13 @@ class _WordExportService {
     final file = File('${dir.path}/${_sanitizeFileName(doc.title)}.pdf');
 
     final ps = doc.pageSettings;
-    final pageW = ps.logicalWidth;
-    final pageH = ps.logicalHeight;
+    // True paper size in points: A4 = 595.28 x 841.89, Letter = 612 x 792.
+    final bool pdfLandscape = ps.orientation == PageOrientation.landscape;
+    final bool pdfA4 = ps.pageSize == PageSizeOption.a4;
+    final double shortPt = pdfA4 ? 595.28 : 612.0;
+    final double longPt = pdfA4 ? 841.89 : 792.0;
+    final pageW = pdfLandscape ? longPt : shortPt;
+    final pageH = pdfLandscape ? shortPt : longPt;
     final contentW = pageW - ps.marginLeft - ps.marginRight;
 
     final pagesContent = <StringBuffer>[StringBuffer()];
@@ -2973,7 +2985,7 @@ class _WordExportService {
       final cId = pId + 1;
       final stream = pagesContent[i].toString();
       objects.add(
-        '$pId 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toStringAsFixed(0)} ${pageH.toStringAsFixed(0)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents $cId 0 R >>\nendobj\n',
+        '$pId 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toStringAsFixed(2)} ${pageH.toStringAsFixed(2)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents $cId 0 R >>\nendobj\n',
       );
       objects.add(
         '$cId 0 obj\n<< /Length ${stream.length} >>\nstream\n$stream\nendstream\nendobj\n',
@@ -3135,6 +3147,23 @@ int _crc32(List<int> data) {
 // SECTION 6: PRIMARY WIDGET - WordEditor (Darsnexa Modern UI/UX)
 // =============================================================================
 
+/// Drag callbacks for [ImmediateMultiDragGestureRecognizer].
+class _ImmediateDrag extends Drag {
+  _ImmediateDrag(this._onUpdate, this._onDone);
+
+  final void Function(DragUpdateDetails details) _onUpdate;
+  final VoidCallback _onDone;
+
+  @override
+  void update(DragUpdateDetails details) => _onUpdate(details);
+
+  @override
+  void end(DragEndDetails details) => _onDone();
+
+  @override
+  void cancel() => _onDone();
+}
+
 class WordEditor extends StatefulWidget {
   /// Optional pre-loaded WordDocument model.
   final WordDocument? initialDocument;
@@ -3223,6 +3252,14 @@ class _WordEditorState extends State<WordEditor> {
   // Thin gap between pages (the page itself always spans the full width).
   static const double _pageGap = 8.0;
   final ScrollController _horizontalScrollController = ScrollController();
+  // Reading/editing view. false = Word-style "mobile view": one continuous
+  // page reflowed to the screen (pinch zoom reflows the text). true = "Print
+  // Layout": real A4/Letter pages. Save / Print / PDF are always A4 either way.
+  bool _printLayout = false;
+  // On-screen size of document text at zoom 1.0 relative to its real size
+  // (matches the Word app on a phone: about 65-70 characters per line).
+  static const double _baseTextScale = 0.84;
+  bool _imageDragActive = false;
   final Map<String, double> _paraHeightCache = <String, double>{};
   int _pinchPointers = 0;
   double _pinchRefScale = 1.0;
@@ -4729,6 +4766,9 @@ class _WordEditorState extends State<WordEditor> {
               case 'ui_theme':
                 setState(() => _darkUi = !_darkUi);
                 break;
+              case 'print_layout':
+                setState(() => _printLayout = !_printLayout);
+                break;
               case 'paper_theme':
                 setState(() {
                   _darkPaper = !_darkPaper;
@@ -4770,6 +4810,12 @@ class _WordEditorState extends State<WordEditor> {
             PopupMenuItem(
               value: 'paper_theme',
               child: Text(_darkPaper ? 'White Paper Canvas' : 'Dark Paper Canvas'),
+            ),
+            PopupMenuItem(
+              value: 'print_layout',
+              child: Text(_printLayout
+                  ? 'Mobile View (reflow)'
+                  : 'Print Layout (A4 pages)'),
             ),
             const PopupMenuDivider(),
             PopupMenuItem(
@@ -5173,7 +5219,86 @@ class _WordEditorState extends State<WordEditor> {
   // A4 / LETTER MULTI-PAGE CANVAS (Video-Style)
   // ---------------------------------------------------------------------------
 
-  Widget _buildPagesColumn() {
+  Widget _buildPagesColumn() =>
+      _printLayout ? _buildPrintLayoutColumn() : _buildContinuousColumn();
+
+  /// Word-style mobile view: the whole document is one continuous page that
+  /// is reflowed to the screen width. Pinch zoom changes the text size and
+  /// reflows (no sideways scrolling). The real A4 page count is still
+  /// computed so the page indicator / stats match what gets saved or printed.
+  Widget _buildContinuousColumn() {
+    final ps = _doc.pageSettings;
+    final screenW = MediaQuery.of(context).size.width;
+    final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
+    final virtualW = screenW / (_baseTextScale * zoom);
+    final virtualPageH = virtualW / ps.aspectRatio;
+    _pageScale = screenW / virtualW;
+    _pageVirtualW = virtualW;
+    _pageVirtualH = virtualPageH;
+    // Page count of the printed/saved document (A4 or Letter, real layout).
+    _paginateBlocks(ps.logicalWidth);
+
+    final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
+    final breakColor = _darkPaper ? Colors.white24 : Colors.black26;
+
+    final children = <Widget>[];
+    var chunk = <DocumentBlock>[];
+    void flush() {
+      if (chunk.isEmpty) return;
+      children.addAll(_buildBlocksForPage(chunk));
+      chunk = <DocumentBlock>[];
+    }
+
+    for (final block in _doc.blocks) {
+      if (block is PageBreakBlock) {
+        flush();
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              Expanded(child: Divider(color: breakColor, height: 1)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('Page break',
+                    style: TextStyle(fontSize: 9, color: breakColor)),
+              ),
+              Expanded(child: Divider(color: breakColor, height: 1)),
+            ],
+          ),
+        ));
+      } else {
+        chunk.add(block);
+      }
+    }
+    flush();
+
+    return SizedBox(
+      width: screenW,
+      child: FittedBox(
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.topCenter,
+        child: Container(
+          key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
+          width: virtualW,
+          constraints: BoxConstraints(minHeight: virtualPageH),
+          color: pageBg,
+          padding: EdgeInsets.fromLTRB(
+            ps.marginLeft,
+            ps.marginTop * 0.6,
+            ps.marginRight,
+            ps.marginBottom * 0.6,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Print Layout: real A4/Letter pages (see the comments inside).
+  Widget _buildPrintLayoutColumn() {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width;
     final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
@@ -5652,17 +5777,12 @@ class _WordEditorState extends State<WordEditor> {
             Positioned(
               right: 2,
               bottom: 2,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (_) => _recordUndoSnapshot(),
-                onPanUpdate: (details) {
-                  // details.delta is in screen pixels; the page is scaled.
-                  final dx = details.delta.dx / (_pageScale <= 0 ? 1 : _pageScale);
-                  resizeTo(img.width + dx);
-                },
+              child: _immediateDrag(
+                onBegin: _recordUndoSnapshot,
+                onMove: (d) => resizeTo(img.width + d.dx),
                 child: Container(
-                  width: 30,
-                  height: 30,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
                     color: primary,
                     shape: BoxShape.circle,
@@ -5670,7 +5790,7 @@ class _WordEditorState extends State<WordEditor> {
                   ),
                   child: const Icon(
                     Icons.open_in_full,
-                    size: 15,
+                    size: 16,
                     color: Colors.white,
                   ),
                 ),
@@ -5688,76 +5808,91 @@ class _WordEditorState extends State<WordEditor> {
       child: imageContent,
     );
 
-    // One finger = drag the image. Two fingers = pinch the image itself.
-    return Align(
-      alignment: align,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          if (_isReadOnlyMode) {
-            _previewImageDialog(img);
-            return;
-          }
+    // Tap selects the image. Once it is selected, dragging it moves it.
+    // The drag uses an "immediate" recognizer: a normal pan/scale recognizer
+    // needs twice the movement of the page scroll view before it wins, so the
+    // page scrolled instead of the image moving.
+    Widget tappable = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (_isReadOnlyMode) {
+          _previewImageDialog(img);
+          return;
+        }
+        FocusScope.of(context).unfocus();
+        setState(() {
+          _selectedImageBlockId = img.id;
+          _selectedTableBlockId = null;
+          _activeBlockId = null;
+        });
+      },
+      child: imageContent,
+    );
+
+    if (isSelected) {
+      tappable = _immediateDrag(
+        onBegin: () {
           FocusScope.of(context).unfocus();
-          setState(() {
-            _selectedImageBlockId = img.id;
-            _selectedTableBlockId = null;
-            _activeBlockId = null;
-          });
+          _recordUndoSnapshot();
         },
-        onScaleStart: _isReadOnlyMode
-            ? null
-            : (details) {
-                FocusScope.of(context).unfocus();
-                _recordUndoSnapshot();
-                _imageGestureStartWidth = img.width;
-                _imageGestureStartOffsetX = img.offsetX;
-                _imageGestureStartOffsetY = img.offsetY;
-                _imageGestureStartFocal = details.focalPoint;
-                setState(() {
-                  _selectedImageBlockId = img.id;
-                  _selectedTableBlockId = null;
-                  _activeBlockId = null;
-                });
-              },
-        onScaleUpdate: _isReadOnlyMode
-            ? null
-            : (details) {
-                setState(() {
-                  if (details.pointerCount >= 2) {
-                    final nw = (_imageGestureStartWidth * details.scale)
-                        .clamp(60.0, _imageMaxWidth())
-                        .toDouble();
-                    img.width = nw;
-                    img.height = nw / ratio;
-                    img.offsetX = _clampImageOffsetX(img, img.offsetX, nw);
-                  } else {
-                    // TOTAL finger movement since the gesture began, converted
-                    // from screen pixels to page units. (focalPointDelta is
-                    // only the change since the last frame, which made the
-                    // image snap back and jitter.)
-                    final scale = _pageScale <= 0 ? 1.0 : _pageScale;
-                    final total =
-                        (details.focalPoint - _imageGestureStartFocal) / scale;
-                    img.offsetX = _clampImageOffsetX(
-                      img,
-                      _imageGestureStartOffsetX + total.dx,
-                      math.min(img.width, _imageMaxWidth()),
-                    );
-                    final maxVertical =
-                        math.max(0.0, _pageVirtualH - img.height) / 2;
-                    img.offsetY = (_imageGestureStartOffsetY + total.dy)
-                        .clamp(-maxVertical, maxVertical)
-                        .toDouble();
-                  }
-                });
-                _markDirty(scheduleStats: false);
-              },
-        onScaleEnd: _isReadOnlyMode
-            ? null
-            : (_) => _markDirty(scheduleStats: false),
-        child: imageContent,
-      ),
+        onMove: (d) {
+          setState(() {
+            img.offsetX = _clampImageOffsetX(
+              img,
+              img.offsetX + d.dx,
+              math.min(img.width, _imageMaxWidth()),
+            );
+            final maxVertical = math.max(0.0, _pageVirtualH - img.height) / 2;
+            img.offsetY =
+                (img.offsetY + d.dy).clamp(-maxVertical, maxVertical).toDouble();
+          });
+          _markDirty(scheduleStats: false);
+        },
+        child: tappable,
+      );
+    }
+
+    return Align(alignment: align, child: tappable);
+  }
+
+  /// A drag that starts winning as soon as the finger moves, ahead of the
+  /// surrounding scroll views. [onMove] receives the movement in page units.
+  Widget _immediateDrag({
+    required Widget child,
+    required void Function(Offset deltaInPageUnits) onMove,
+    VoidCallback? onBegin,
+    VoidCallback? onFinish,
+  }) {
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: <Type, GestureRecognizerFactory>{
+        ImmediateMultiDragGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<
+                ImmediateMultiDragGestureRecognizer>(
+          () => ImmediateMultiDragGestureRecognizer(),
+          (ImmediateMultiDragGestureRecognizer recognizer) {
+            recognizer.onStart = (Offset position) {
+              // One finger drives the drag; a second finger is left to the
+              // page-level pinch zoom.
+              if (_imageDragActive) return null;
+              _imageDragActive = true;
+              onBegin?.call();
+              return _ImmediateDrag(
+                (DragUpdateDetails d) {
+                  final scale = _pageScale <= 0 ? 1.0 : _pageScale;
+                  onMove(d.delta / scale);
+                },
+                () {
+                  _imageDragActive = false;
+                  _markDirty(scheduleStats: false);
+                  onFinish?.call();
+                },
+              );
+            };
+          },
+        ),
+      },
+      child: child,
     );
   }
 
@@ -6345,6 +6480,21 @@ class _WordEditorState extends State<WordEditor> {
                   label: Text('Page ${idx + 1}'),
                   onPressed: () {
                     Navigator.pop(ctx);
+                    if (!_printLayout) {
+                      // Continuous view: jump proportionally to that page.
+                      if (_verticalScrollController.hasClients) {
+                        final max =
+                            _verticalScrollController.position.maxScrollExtent;
+                        _verticalScrollController.animateTo(
+                          (max * idx / math.max(1, _computedPageCount))
+                              .clamp(0.0, max)
+                              .toDouble(),
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOut,
+                        );
+                      }
+                      return;
+                    }
                     final keyCtx = _pageKeys[idx]?.currentContext;
                     if (keyCtx != null) {
                       Scrollable.ensureVisible(
