@@ -1503,7 +1503,22 @@ class _DocumentImporter {
 
     // 3. .docx OpenXML ZIP
     final archive = _PureZipReader.read(bytes);
-    final docXmlBytes = archive['word/document.xml'];
+    Uint8List? findArchiveEntry(String target) {
+      if (archive.containsKey(target)) return archive[target];
+      final lowerTarget = target.toLowerCase();
+      for (final e in archive.entries) {
+        if (e.key.toLowerCase() == lowerTarget) return e.value;
+      }
+      return null;
+    }
+
+    String decodeXml(Uint8List raw) {
+      var s = utf8.decode(raw, allowMalformed: true);
+      if (s.startsWith('\uFEFF')) s = s.substring(1);
+      return s;
+    }
+
+    final docXmlBytes = findArchiveEntry('word/document.xml');
     if (docXmlBytes == null) {
       // Fallback: check if it's actually JSON or plain text saved with wrong ext
       final asText = utf8.decode(bytes, allowMalformed: true).trimLeft();
@@ -1518,7 +1533,7 @@ class _DocumentImporter {
 
     // Parse relationships (hyperlinks & images)
     final rels = <String, String>{};
-    final relsBytes = archive['word/_rels/document.xml.rels'];
+    final relsBytes = findArchiveEntry('word/_rels/document.xml.rels');
     if (relsBytes != null) {
       final relsDom = _PureXmlParser.parse(utf8.decode(relsBytes, allowMalformed: true));
       void walkRels(_XmlNode node) {
@@ -1537,7 +1552,7 @@ class _DocumentImporter {
     // Parse numbering.xml (bullet vs decimal)
     final abstractNumFormats = <String, String>{};
     final numToAbstract = <String, String>{};
-    final numBytes = archive['word/numbering.xml'];
+    final numBytes = findArchiveEntry('word/numbering.xml');
     if (numBytes != null) {
       final numDom = _PureXmlParser.parse(utf8.decode(numBytes, allowMalformed: true));
       void walkNum(_XmlNode node) {
@@ -1558,7 +1573,7 @@ class _DocumentImporter {
       walkNum(numDom);
     }
 
-    final docDom = _PureXmlParser.parse(utf8.decode(docXmlBytes, allowMalformed: true));
+    final docDom = _PureXmlParser.parse(decodeXml(docXmlBytes));
     final body = _findFirstDescendant(docDom, 'body') ?? docDom;
 
     final blocks = <DocumentBlock>[];
@@ -1587,6 +1602,14 @@ class _DocumentImporter {
             }
           }
           break;
+        case 'AlternateContent':
+          final choice = node.firstChild('Choice') ?? node.firstChild('Fallback');
+          if (choice != null) {
+            for (final child in choice.children) {
+              await processNode(child);
+            }
+          }
+          break;
         case 'sectPr':
           pageSettings = _parseSectPr(node, pageSettings);
           break;
@@ -1598,7 +1621,7 @@ class _DocumentImporter {
     }
 
     // Parse header1.xml / footer1.xml if present
-    final hdrBytes = archive['word/header1.xml'];
+    final hdrBytes = findArchiveEntry('word/header1.xml');
     if (hdrBytes != null) {
       final hdrDom = _PureXmlParser.parse(utf8.decode(hdrBytes, allowMalformed: true));
       final hdrText = _extractPlainText(hdrDom).trim();
@@ -1608,7 +1631,7 @@ class _DocumentImporter {
         );
       }
     }
-    final ftrBytes = archive['word/footer1.xml'];
+    final ftrBytes = findArchiveEntry('word/footer1.xml');
     if (ftrBytes != null) {
       final ftrDom = _PureXmlParser.parse(utf8.decode(ftrBytes, allowMalformed: true));
       final ftrText = _extractPlainText(ftrDom).trim();
@@ -1751,6 +1774,8 @@ class _DocumentImporter {
         listType = (fmt == 'decimal' || fmt == 'lowerLetter' || fmt == 'lowerRoman')
             ? ListType.numbered
             : ListType.bullet;
+      } else if (pStyle.contains('listbullet')) {
+        listType = ListType.bullet;
       }
 
       attrs = attrs.copyWith(
@@ -1802,11 +1827,72 @@ class _DocumentImporter {
           strikethrough: strike,
           superscript: vert == 'superscript',
           subscript: vert == 'subscript',
-          fontSize: szHalf != null ? (szHalf / 2.0).clamp(8.0, 72.0) : null,
+          fontSize: (attrs.styleType == ParagraphStyleType.normal && szHalf != null)
+              ? (szHalf / 2.0).clamp(9.0, 32.0)
+              : null,
           colorValue: colorVal,
           highlightColorValue: hlVal,
           fontFamily: font,
         );
+      }
+
+      Future<void> handleDrawingOrPict(_XmlNode dpNode) async {
+        final blip = _findFirstDescendant(dpNode, 'blip') ??
+            _findFirstDescendant(dpNode, 'imagedata');
+        final rId = blip?.attr('embed') ?? blip?.attr('id');
+        if (rId != null && rels.containsKey(rId)) {
+          final target = rels[rId]!;
+          final mediaKey = target.startsWith('word/')
+              ? target
+              : 'word/${target.replaceFirst(RegExp(r'^/'), '')}';
+          Uint8List? imgBytes = archive[mediaKey];
+          if (imgBytes == null) {
+            final lowerKey = mediaKey.toLowerCase();
+            for (final e in archive.entries) {
+              if (e.key.toLowerCase() == lowerKey) {
+                imgBytes = e.value;
+                break;
+              }
+            }
+          }
+          if (imgBytes != null && imgBytes.isNotEmpty) {
+            double ratio = 4 / 3;
+            double w = 220;
+            try {
+              final codec = await ui.instantiateImageCodec(imgBytes);
+              final frame = await codec.getNextFrame();
+              if (frame.image.height > 0) {
+                ratio = frame.image.width / frame.image.height;
+                w = math.min(260.0, frame.image.width.toDouble());
+              }
+            } catch (_) {}
+            blocks.add(ImageBlock(
+              id: _generateId(),
+              base64Data: base64Encode(imgBytes),
+              width: w,
+              height: w / ratio,
+              aspectRatio: ratio,
+              alignment: switch (attrs.alignment) {
+                TextAlignOption.left => ImageAlignment.left,
+                TextAlignOption.right => ImageAlignment.right,
+                _ => ImageAlignment.center,
+              },
+            ));
+          }
+        }
+        final txbx = _findFirstDescendant(dpNode, 'txbxContent');
+        if (txbx != null) {
+          for (final tp in txbx.findChildren('p')) {
+            await _parseParagraphIntoBlocks(
+              tp,
+              blocks,
+              rels,
+              archive,
+              numToAbstract,
+              abstractNumFormats,
+            );
+          }
+        }
       }
 
       for (final child in rNode.children) {
@@ -1822,41 +1908,18 @@ class _DocumentImporter {
           } else {
             runs.add(TextRun(text: ' ', style: style));
           }
-        } else if (child.localName == 'drawing' || child.localName == 'pict') {
-          final blip = _findFirstDescendant(child, 'blip') ??
-              _findFirstDescendant(child, 'imagedata');
-          final rId = blip?.attr('embed') ?? blip?.attr('id');
-          if (rId != null && rels.containsKey(rId)) {
-            final target = rels[rId]!;
-            final mediaKey = target.startsWith('word/')
-                ? target
-                : 'word/${target.replaceFirst(RegExp(r'^/'), '')}';
-            final imgBytes = archive[mediaKey];
-            if (imgBytes != null && imgBytes.isNotEmpty) {
-              double ratio = 4 / 3;
-              double w = 220;
-              try {
-                final codec = await ui.instantiateImageCodec(imgBytes);
-                final frame = await codec.getNextFrame();
-                if (frame.image.height > 0) {
-                  ratio = frame.image.width / frame.image.height;
-                  w = math.min(260.0, frame.image.width.toDouble());
-                }
-              } catch (_) {}
-              blocks.add(ImageBlock(
-                id: _generateId(),
-                base64Data: base64Encode(imgBytes),
-                width: w,
-                height: w / ratio,
-                aspectRatio: ratio,
-                alignment: switch (attrs.alignment) {
-                  TextAlignOption.left => ImageAlignment.left,
-                  TextAlignOption.right => ImageAlignment.right,
-                  _ => ImageAlignment.center,
-                },
-              ));
+        } else if (child.localName == 'AlternateContent') {
+          final choice =
+              child.firstChild('Choice') ?? child.firstChild('Fallback');
+          if (choice != null) {
+            for (final c in choice.children) {
+              if (c.localName == 'drawing' || c.localName == 'pict') {
+                await handleDrawingOrPict(c);
+              }
             }
           }
+        } else if (child.localName == 'drawing' || child.localName == 'pict') {
+          await handleDrawingOrPict(child);
         }
       }
     }
@@ -3168,6 +3231,29 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   @override
+  void didUpdateWidget(covariant WordEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialFilePath != oldWidget.initialFilePath ||
+        widget.initialFileBytes != oldWidget.initialFileBytes) {
+      if (widget.initialFilePath != null || widget.initialFileBytes != null) {
+        _loadInitialExternalFile();
+      }
+    } else if (widget.initialDocument != oldWidget.initialDocument &&
+        widget.initialDocument != null) {
+      _undoRedo.clear();
+      _doc = widget.initialDocument!.deepCopy();
+      _titleController.text = _doc.title;
+      _isDirty = false;
+      _loadError = null;
+      _syncControllersWithDoc();
+      setState(() {
+        _activeBlockId = _doc.blocks.whereType<ParagraphBlock>().firstOrNull?.id;
+        _stats = DocumentStats.compute(_doc);
+      });
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (widget.initialDarkMode != null) {
@@ -4387,6 +4473,11 @@ class _WordEditorState extends State<WordEditor> {
             onPressed: _undoRedo.canRedo ? _performRedo : null,
           ),
         ],
+        IconButton(
+          tooltip: 'Headings Outline',
+          icon: const Icon(Icons.toc_rounded, size: 21),
+          onPressed: _openHeadingsOutlineSheet,
+        ),
         IconButton(
           tooltip: 'Find',
           icon: const Icon(Icons.search_rounded, size: 21),
@@ -5799,6 +5890,85 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
   // DIALOGS & BOTTOM SHEETS
   // ---------------------------------------------------------------------------
+
+  void _openHeadingsOutlineSheet() {
+    final headings = _doc.blocks.whereType<ParagraphBlock>().where((b) {
+      final st = b.attributes.styleType;
+      return st == ParagraphStyleType.title ||
+          st == ParagraphStyleType.subtitle ||
+          st == ParagraphStyleType.heading1 ||
+          st == ParagraphStyleType.heading2 ||
+          st == ParagraphStyleType.heading3 ||
+          st == ParagraphStyleType.heading4;
+    }).toList();
+
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Document Headings (${headings.length})',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            if (headings.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('No headings found in this document.'),
+              )
+            else
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: headings.length,
+                  itemBuilder: (_, i) {
+                    final h = headings[i];
+                    final indent = switch (h.attributes.styleType) {
+                      ParagraphStyleType.heading2 => 16.0,
+                      ParagraphStyleType.heading3 => 28.0,
+                      ParagraphStyleType.heading4 => 40.0,
+                      _ => 0.0,
+                    };
+                    return ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.only(left: indent, right: 8),
+                      leading: Text(
+                        h.attributes.styleType.name.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      title: Text(
+                        h.plainText.isEmpty ? '(Empty Heading)' : h.plainText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        if (_isReadOnlyMode) {
+                          setState(() => _isReadOnlyMode = false);
+                        }
+                        setState(() => _activeBlockId = h.id);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          _ensureBlockVisible(h.id);
+                          _blockFocusNodes[h.id]?.requestFocus();
+                        });
+                      },
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   void _openPageNavigatorSheet() {
     showModalBottomSheet(
