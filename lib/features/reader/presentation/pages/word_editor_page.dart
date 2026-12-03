@@ -5230,19 +5230,29 @@ class _WordEditorState extends State<WordEditor> {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width;
     final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
-    final virtualW = screenW / (_baseTextScale * zoom);
-    final virtualPageH = virtualW / ps.aspectRatio;
-    _pageScale = screenW / virtualW;
-    _pageVirtualW = virtualW;
-    _pageVirtualH = virtualPageH;
-    // Page count of the printed/saved document (A4 or Letter, real layout).
-    _paginateBlocks(ps.logicalWidth);
+
+    // Keep the document's layout width stable. Zoom is a visual transform,
+    // not a new text-layout width. This is the important Word-mobile behavior:
+    // pinch zoom changes the apparent size of text/images without turning a
+    // normal line into "Se / me / ster" because the paragraph was reflowed.
+    final layoutW = screenW;
+    final pageH = layoutW / ps.aspectRatio;
+    final displayW = layoutW * zoom;
+    final displayH = pageH * zoom;
+
+    _pageScale = 1.0;
+    _pageVirtualW = layoutW;
+    _pageVirtualH = pageH;
+
+    // Keep pagination based on the stable mobile layout, not on zoom.
+    _paginateBlocks(layoutW);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
     final breakColor = _darkPaper ? Colors.white24 : Colors.black26;
 
     final children = <Widget>[];
     var chunk = <DocumentBlock>[];
+
     void flush() {
       if (chunk.isEmpty) return;
       children.addAll(_buildBlocksForPage(chunk));
@@ -5259,8 +5269,10 @@ class _WordEditorState extends State<WordEditor> {
               Expanded(child: Divider(color: breakColor, height: 1)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text('Page break',
-                    style: TextStyle(fontSize: 9, color: breakColor)),
+                child: Text(
+                  'Page break',
+                  style: TextStyle(fontSize: 9, color: breakColor),
+                ),
               ),
               Expanded(child: Divider(color: breakColor, height: 1)),
             ],
@@ -5272,31 +5284,50 @@ class _WordEditorState extends State<WordEditor> {
     }
     flush();
 
+    final page = Container(
+      key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
+      width: layoutW,
+      constraints: BoxConstraints(minHeight: pageH),
+      color: pageBg,
+      padding: EdgeInsets.fromLTRB(
+        screenW < 600 ? 20.0 : ps.marginLeft,
+        ps.marginTop * 0.6,
+        screenW < 600 ? 20.0 : ps.marginRight,
+        ps.marginBottom * 0.6,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+
+    // The outer white canvas remains screen-wide at every zoom. Only the
+    // document surface is visually magnified/shrunk, so no page border/frame
+    // appears and text layout remains stable.
     return SizedBox(
       width: screenW,
-      child: FittedBox(
-        fit: BoxFit.fitWidth,
-        alignment: Alignment.topCenter,
-        child: Container(
-          key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
-          width: virtualW,
-          constraints: BoxConstraints(minHeight: virtualPageH),
-          color: pageBg,
-          padding: EdgeInsets.fromLTRB(
-            ps.marginLeft,
-            ps.marginTop * 0.6,
-            ps.marginRight,
-            ps.marginBottom * 0.6,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+      height: displayH,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: zoom > 1.0
+            ? const ClampingScrollPhysics()
+            : const NeverScrollableScrollPhysics(),
+        child: SizedBox(
+          width: math.max(screenW, displayW),
+          height: displayH,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Transform.scale(
+              scale: zoom,
+              alignment: Alignment.topCenter,
+              transformHitTests: true,
+              child: page,
+            ),
           ),
         ),
       ),
     );
   }
-
   /// Print Layout: real A4/Letter pages (see the comments inside).
   Widget _buildPrintLayoutColumn() {
     final ps = _doc.pageSettings;
