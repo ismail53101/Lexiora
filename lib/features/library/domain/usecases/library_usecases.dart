@@ -100,7 +100,9 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
           final String pathKey = _pathKey(file.path);
           if (!scannedPaths.add(pathKey)) continue;
           final String title = _titleOf(file.name);
-          final String contentKey = libraryDedupKey(title, file.size);
+          // Preserve the real filename (including .doc/.docx/.pdf) so the
+          // library can correctly classify Word files after discovery.
+          final String contentKey = libraryDedupKey(file.name, file.size);
           LibraryDocument? match = _firstUnmatched(
             byPath[pathKey],
             matchedIds,
@@ -134,7 +136,8 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
             LibraryDocument(
               id: id,
               title: title,
-              fileName: title,
+              // Keep the extension for correct PDF/Word classification.
+              fileName: file.name,
               filePath: file.path,
               fileSize: file.size,
               pageCount: 0,
