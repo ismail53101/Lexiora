@@ -3218,6 +3218,9 @@ class _WordEditorState extends State<WordEditor> {
   bool _darkPaper = false; // Crisp white A4 paper by default like mobile Word
   double _zoomScale = 1.0;
   double _baseZoomScale = 1.0;
+  double _imageGestureStartWidth = 0;
+  double _imageGestureStartOffsetX = 0;
+  double _imageGestureStartOffsetY = 0;
   int _computedPageCount = 1;
 
   bool _showFindBar = false;
@@ -5055,75 +5058,105 @@ class _WordEditorState extends State<WordEditor> {
   Widget _buildPagesColumn() {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width - 20;
-    final targetW = math.min(screenW, ps.logicalWidth) * _zoomScale;
-    final scaleRatio = targetW / ps.logicalWidth;
-    final targetPageH = targetW / ps.aspectRatio;
 
-    final pages = _paginateBlocks(targetW);
+    // The document has one stable layout size. Zoom is purely visual, so
+    // changing zoom no longer changes the page's text layout/reflow.
+    final baseW = math.min(screenW, ps.logicalWidth);
+    final baseH = baseW / ps.aspectRatio;
+    final baseScale = baseW / ps.logicalWidth;
+    final pages = _paginateBlocks(baseW);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
-    final showPageBorder = _zoomScale >= 1.0;
     final borderColor = _darkPaper ? Colors.white12 : Colors.black12;
+    final zoomedOut = _zoomScale < 1.0;
+    final visualW = zoomedOut ? screenW : baseW * _zoomScale;
+    final visualH = baseH * _zoomScale;
+
+    Widget buildPageContent(int p) {
+      final showFrame = !zoomedOut;
+      return Container(
+        width: baseW,
+        height: baseH,
+        decoration: BoxDecoration(
+          color: pageBg,
+          borderRadius: BorderRadius.circular(4),
+          border: showFrame
+              ? Border.all(color: borderColor)
+              : Border.all(color: Colors.transparent, width: 0),
+          boxShadow: showFrame
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : const [],
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            ps.marginLeft * baseScale,
+            ps.marginTop * baseScale * 0.6,
+            ps.marginRight * baseScale,
+            ps.marginBottom * baseScale * 0.6,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildHeaderFooterArea(
+                    isHeader: true,
+                    pageNum: p + 1,
+                    totalPages: pages.length,
+                  ),
+                  const SizedBox(height: 6),
+                  ..._buildBlocksForPage(pages[p]),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: _buildHeaderFooterArea(
+                  isHeader: false,
+                  pageNum: p + 1,
+                  totalPages: pages.length,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Column(
       children: [
         for (int p = 0; p < pages.length; p++) ...[
-          Container(
+          SizedBox(
             key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
-            width: targetW,
-            constraints: BoxConstraints(minHeight: targetPageH),
-            margin: const EdgeInsets.only(bottom: 14),
-            decoration: BoxDecoration(
-              color: pageBg,
-              borderRadius: BorderRadius.circular(4),
-              border: showPageBorder
-                  ? Border.all(color: borderColor)
-                  : Border.all(color: Colors.transparent, width: 0),
-              boxShadow: showPageBorder
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+            width: visualW,
+            height: visualH,
+            child: zoomedOut
+                ? ColoredBox(
+                    color: pageBg,
+                    child: Center(
+                      child: Transform.scale(
+                        scale: _zoomScale,
+                        alignment: Alignment.topCenter,
+                        child: buildPageContent(p),
                       ),
-                    ]
-                  : const [],
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                ps.marginLeft * scaleRatio,
-                ps.marginTop * scaleRatio * 0.6,
-                ps.marginRight * scaleRatio,
-                ps.marginBottom * scaleRatio * 0.6,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildHeaderFooterArea(
-                        isHeader: true,
-                        pageNum: p + 1,
-                        totalPages: pages.length,
-                      ),
-                      const SizedBox(height: 6),
-                      ..._buildBlocksForPage(pages[p]),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: _buildHeaderFooterArea(
-                      isHeader: false,
-                      pageNum: p + 1,
-                      totalPages: pages.length,
+                    ),
+                  )
+                : Center(
+                    child: Transform.scale(
+                      scale: _zoomScale,
+                      alignment: Alignment.topCenter,
+                      child: buildPageContent(p),
                     ),
                   ),
-                ],
-              ),
-            ),
           ),
+          const SizedBox(height: 14),
         ],
       ],
     );
@@ -5476,34 +5509,13 @@ class _WordEditorState extends State<WordEditor> {
       child: imageContent,
     );
 
-    if (isSelected) {
-      imageContent = GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onPanStart: (_) => _recordUndoSnapshot(),
-        onPanUpdate: (details) {
-          setState(() {
-            final maxHorizontal =
-                math.max(0.0, _doc.pageSettings.logicalWidth - img.width) / 2;
-            final maxVertical =
-                math.max(0.0, _doc.pageSettings.logicalHeight - img.height) / 2;
-            img.offsetX = (img.offsetX + details.delta.dx).clamp(
-              -maxHorizontal,
-              maxHorizontal,
-            );
-            img.offsetY = (img.offsetY + details.delta.dy).clamp(
-              -maxVertical,
-              maxVertical,
-            );
-          });
-          _markDirty(scheduleStats: false);
-        },
-        child: imageContent,
-      );
-    }
-
+    // One finger = move the selected image.
+    // Two fingers = pinch the image itself larger/smaller.
+    // The page-level two-finger zoom remains available everywhere else.
     return Align(
       alignment: align,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {
           if (_isReadOnlyMode) {
             _previewImageDialog(img);
@@ -5516,6 +5528,54 @@ class _WordEditorState extends State<WordEditor> {
             _activeBlockId = null;
           });
         },
+        onScaleStart: _isReadOnlyMode
+            ? null
+            : (_) {
+                FocusScope.of(context).unfocus();
+                _recordUndoSnapshot();
+                _imageGestureStartWidth = img.width;
+                _imageGestureStartOffsetX = img.offsetX;
+                _imageGestureStartOffsetY = img.offsetY;
+                setState(() {
+                  _selectedImageBlockId = img.id;
+                  _selectedTableBlockId = null;
+                  _activeBlockId = null;
+                });
+              },
+        onScaleUpdate: _isReadOnlyMode
+            ? null
+            : (details) {
+                setState(() {
+                  if (details.pointerCount >= 2) {
+                    final nextW =
+                        (_imageGestureStartWidth * details.scale).clamp(60.0, 500.0);
+                    img.width = nextW;
+                    img.height = nextW /
+                        (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
+                  } else {
+                    final maxHorizontal = math.max(
+                          0.0,
+                          _doc.pageSettings.logicalWidth - img.width,
+                        ) /
+                        2;
+                    final maxVertical = math.max(
+                          0.0,
+                          _doc.pageSettings.logicalHeight - img.height,
+                        ) /
+                        2;
+                    img.offsetX = (_imageGestureStartOffsetX +
+                            details.focalPointDelta.dx)
+                        .clamp(-maxHorizontal, maxHorizontal);
+                    img.offsetY = (_imageGestureStartOffsetY +
+                            details.focalPointDelta.dy)
+                        .clamp(-maxVertical, maxVertical);
+                  }
+                });
+                _markDirty(scheduleStats: false);
+              },
+        onScaleEnd: _isReadOnlyMode
+            ? null
+            : (_) => _markDirty(scheduleStats: false),
         child: imageContent,
       ),
     );
