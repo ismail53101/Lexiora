@@ -4531,7 +4531,7 @@ class _WordEditorState extends State<WordEditor> {
                       onScaleStart: (details) {
                         _baseZoomScale = _zoomScale;
                         _pinchPointers = details.pointerCount;
-                        _pinchRefScale = details.scale;
+                        _pinchRefScale = 1.0;
                       },
                       onScaleUpdate: (details) {
                         if (details.pointerCount < 2) return;
