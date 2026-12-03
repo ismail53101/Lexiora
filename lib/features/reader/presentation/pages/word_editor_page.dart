@@ -3131,6 +3131,12 @@ class WordEditor extends StatefulWidget {
   /// Alias for [initialFilePath] for convenience in Darsnexa.
   final String? filePath;
 
+  /// Optional [File] object to open directly from Darsnexa Library.
+  final File? file;
+
+  /// Optional document title override.
+  final String? title;
+
   /// Optional raw bytes of an existing .docx, .wdoc.json, or .txt file.
   final Uint8List? initialFileBytes;
 
@@ -3151,6 +3157,8 @@ class WordEditor extends StatefulWidget {
     this.initialDocument,
     this.initialFilePath,
     this.filePath,
+    this.file,
+    this.title,
     this.initialFileBytes,
     this.initialFileName,
     this.onDocumentSaved,
@@ -3234,12 +3242,14 @@ class _WordEditorState extends State<WordEditor> {
     }
   }
 
-  String? get _effectiveFilePath => widget.initialFilePath ?? widget.filePath;
+  String? get _effectiveFilePath =>
+      widget.initialFilePath ?? widget.filePath ?? widget.file?.path;
 
   @override
   void didUpdateWidget(covariant WordEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final oldPath = oldWidget.initialFilePath ?? oldWidget.filePath;
+    final oldPath =
+        oldWidget.initialFilePath ?? oldWidget.filePath ?? oldWidget.file?.path;
     if (_effectiveFilePath != oldPath ||
         widget.initialFileBytes != oldWidget.initialFileBytes) {
       if (_effectiveFilePath != null || widget.initialFileBytes != null) {
@@ -3288,6 +3298,9 @@ class _WordEditorState extends State<WordEditor> {
       if (!mounted) return;
       _undoRedo.clear();
       _doc = loaded;
+      if (widget.title != null && widget.title!.trim().isNotEmpty) {
+        _doc.title = widget.title!.trim();
+      }
       _titleController.text = _doc.title;
       _isDirty = false;
       _syncControllersWithDoc();
