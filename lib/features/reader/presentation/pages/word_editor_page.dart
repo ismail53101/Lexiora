@@ -5320,19 +5320,24 @@ class _WordEditorState extends State<WordEditor> {
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
 
+    // Word mobile uses a narrow, screen-relative page margin rather than
+    // exposing the full desktop/A4 page margins. Keep the document's stored
+    // margins on larger screens, but make the mobile canvas text fill the
+    // viewport like Word/WPS.
+    final isPhone = screenW < 600;
+    final mobileHorizontalMargin = isPhone ? 20.0 : null;
+
     Widget buildPage(int p) {
       return Container(
         key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
         width: virtualW,
         constraints: BoxConstraints(minHeight: virtualPageH),
-        // Edge-to-edge page: no border, radius or shadow, so nothing shows on
-        // either side at any zoom level.
         color: pageBg,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            ps.marginLeft,
+            mobileHorizontalMargin ?? ps.marginLeft,
             ps.marginTop,
-            ps.marginRight,
+            mobileHorizontalMargin ?? ps.marginRight,
             ps.marginBottom,
           ),
           child: Column(
