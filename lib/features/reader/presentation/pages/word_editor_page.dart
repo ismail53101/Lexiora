@@ -3231,6 +3231,11 @@ class _WordEditorState extends State<WordEditor> {
   double _imageGestureStartWidth = 0;
   double _imageGestureStartOffsetX = 0;
   double _imageGestureStartOffsetY = 0;
+  Offset _imageGestureStartFocal = Offset.zero;
+  // Set by _buildPagesColumn: how the page is currently laid out / scaled.
+  double _pageScale = 1.0; // on-screen px per layout unit
+  double _pageVirtualW = 595.0;
+  double _pageVirtualH = 842.0;
   int _computedPageCount = 1;
 
   bool _showFindBar = false;
@@ -4882,6 +4887,11 @@ class _WordEditorState extends State<WordEditor> {
           children: [
             const Text('Image:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
             IconButton(
+              tooltip: 'Delete Image',
+              icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+              onPressed: () => _deleteBlock(img.id),
+            ),
+            IconButton(
               tooltip: 'Decrease size',
               icon: const Icon(Icons.zoom_out, size: 20),
               onPressed: () => _resizeImage(img, 0.85),
@@ -4949,11 +4959,6 @@ class _WordEditorState extends State<WordEditor> {
               tooltip: 'Move Down',
               icon: const Icon(Icons.arrow_downward, size: 18),
               onPressed: () => _moveBlock(img.id, 1),
-            ),
-            IconButton(
-              tooltip: 'Delete Image',
-              icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
-              onPressed: () => _deleteBlock(img.id),
             ),
           ],
         );
@@ -5148,6 +5153,9 @@ class _WordEditorState extends State<WordEditor> {
     // (layout width changes), and FittedBox below scales it to the screen.
     final virtualW = screenW / (_baseTextScale * zoom);
     final virtualPageH = virtualW / ps.aspectRatio;
+    _pageScale = screenW / virtualW;
+    _pageVirtualW = virtualW;
+    _pageVirtualH = virtualPageH;
     final pages = _paginateBlocks(virtualW);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
@@ -5493,6 +5501,25 @@ class _WordEditorState extends State<WordEditor> {
   // IMAGE WIDGET WITH RESIZE HANDLES
   // ---------------------------------------------------------------------------
 
+  /// Widest an image may be: the text area of the page at the current zoom.
+  double _imageMaxWidth() {
+    final ps = _doc.pageSettings;
+    return math.max(60.0, _pageVirtualW - ps.marginLeft - ps.marginRight);
+  }
+
+  /// Keeps a dragged image inside the page's text area.
+  double _clampImageOffsetX(ImageBlock img, double x, double shownW) {
+    final free = math.max(0.0, _imageMaxWidth() - shownW);
+    switch (img.alignment) {
+      case ImageAlignment.left:
+        return x.clamp(0.0, free).toDouble();
+      case ImageAlignment.right:
+        return x.clamp(-free, 0.0).toDouble();
+      case ImageAlignment.center:
+        return x.clamp(-free / 2, free / 2).toDouble();
+    }
+  }
+
   Widget _buildImageWidget(ImageBlock img, {double? maxWidthOverride}) {
     final isSelected = !_isReadOnlyMode && _selectedImageBlockId == img.id;
     final align = switch (img.alignment) {
@@ -5500,30 +5527,56 @@ class _WordEditorState extends State<WordEditor> {
       ImageAlignment.right => Alignment.centerRight,
       ImageAlignment.center => Alignment.center,
     };
+    final primary = Theme.of(context).colorScheme.primary;
+    final double ratio = img.aspectRatio > 0 ? img.aspectRatio : 1.0;
+    final double maxW = maxWidthOverride ?? _imageMaxWidth();
+    final double displayW = math.min(img.width, maxW);
+    final double displayH = displayW / ratio;
 
-    final displayW = maxWidthOverride != null
-        ? math.min(img.width, maxWidthOverride)
-        : img.width;
-    final displayH = displayW / (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
+    void resizeTo(double w) {
+      setState(() {
+        final nw = w.clamp(60.0, _imageMaxWidth()).toDouble();
+        img.width = nw;
+        img.height = nw / ratio;
+        img.offsetX = _clampImageOffsetX(img, img.offsetX, nw);
+      });
+      _markDirty(scheduleStats: false);
+    }
+
+    Widget roundButton(IconData icon, VoidCallback onTap, {Color? bg}) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          width: 32,
+          height: 32,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: bg ?? Colors.black.withOpacity(0.72),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 1.5),
+          ),
+          child: Icon(icon, size: 18, color: Colors.white),
+        ),
+      );
+    }
 
     Widget imageContent = Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: isSelected
-          ? BoxDecoration(
-              border: Border.all(
-                color: Theme.of(context).colorScheme.primary,
-                width: 2,
-              ),
-            )
+      // foregroundDecoration paints the selection border WITHOUT changing the
+      // layout. A normal border added 2px on every side when selected, which
+      // made the image (and the text below it) jump on every tap.
+      foregroundDecoration: isSelected
+          ? BoxDecoration(border: Border.all(color: primary, width: 2))
           : null,
       child: Stack(
-        clipBehavior: Clip.none,
         children: [
           Image.memory(
             img.bytes,
             width: displayW,
             height: displayH,
             fit: BoxFit.contain,
+            gaplessPlayback: true,
             errorBuilder: (_, __, ___) => Container(
               width: 140,
               height: 90,
@@ -5532,33 +5585,53 @@ class _WordEditorState extends State<WordEditor> {
             ),
           ),
           if (isSelected)
+            // Smaller / bigger / delete, right on the image (all inside its
+            // bounds so they can always be tapped).
             Positioned(
-              right: -10,
-              bottom: -10,
+              top: 6,
+              left: 4,
+              right: 4,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      roundButton(Icons.remove, () => resizeTo(img.width * 0.85)),
+                      roundButton(Icons.add, () => resizeTo(img.width * 1.15)),
+                      roundButton(
+                        Icons.delete_outline,
+                        () => _deleteBlock(img.id),
+                        bg: Colors.red.shade600,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (isSelected)
+            Positioned(
+              right: 2,
+              bottom: 2,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onPanStart: (_) => _recordUndoSnapshot(),
                 onPanUpdate: (details) {
-                  setState(() {
-                    final nextW =
-                        (img.width + details.delta.dx).clamp(60.0, 500.0);
-                    img.width = nextW;
-                    img.height = nextW /
-                        (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
-                  });
-                  _markDirty(scheduleStats: false);
+                  // details.delta is in screen pixels; the page is scaled.
+                  final dx = details.delta.dx / (_pageScale <= 0 ? 1 : _pageScale);
+                  resizeTo(img.width + dx);
                 },
                 child: Container(
-                  width: 24,
-                  height: 24,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
+                    color: primary,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2),
                   ),
                   child: const Icon(
                     Icons.open_in_full,
-                    size: 13,
+                    size: 15,
                     color: Colors.white,
                   ),
                 ),
@@ -5569,13 +5642,14 @@ class _WordEditorState extends State<WordEditor> {
     );
 
     imageContent = Transform.translate(
-      offset: Offset(img.offsetX, img.offsetY),
+      offset: Offset(
+        _clampImageOffsetX(img, img.offsetX, displayW),
+        img.offsetY,
+      ),
       child: imageContent,
     );
 
-    // One finger = move the selected image.
-    // Two fingers = pinch the image itself larger/smaller.
-    // The page-level two-finger zoom remains available everywhere else.
+    // One finger = drag the image. Two fingers = pinch the image itself.
     return Align(
       alignment: align,
       child: GestureDetector(
@@ -5594,12 +5668,13 @@ class _WordEditorState extends State<WordEditor> {
         },
         onScaleStart: _isReadOnlyMode
             ? null
-            : (_) {
+            : (details) {
                 FocusScope.of(context).unfocus();
                 _recordUndoSnapshot();
                 _imageGestureStartWidth = img.width;
                 _imageGestureStartOffsetX = img.offsetX;
                 _imageGestureStartOffsetY = img.offsetY;
+                _imageGestureStartFocal = details.focalPoint;
                 setState(() {
                   _selectedImageBlockId = img.id;
                   _selectedTableBlockId = null;
@@ -5611,28 +5686,30 @@ class _WordEditorState extends State<WordEditor> {
             : (details) {
                 setState(() {
                   if (details.pointerCount >= 2) {
-                    final nextW =
-                        (_imageGestureStartWidth * details.scale).clamp(60.0, 500.0);
-                    img.width = nextW;
-                    img.height = nextW /
-                        (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
+                    final nw = (_imageGestureStartWidth * details.scale)
+                        .clamp(60.0, _imageMaxWidth())
+                        .toDouble();
+                    img.width = nw;
+                    img.height = nw / ratio;
+                    img.offsetX = _clampImageOffsetX(img, img.offsetX, nw);
                   } else {
-                    final maxHorizontal = math.max(
-                          0.0,
-                          _doc.pageSettings.logicalWidth - img.width,
-                        ) /
-                        2;
-                    final maxVertical = math.max(
-                          0.0,
-                          _doc.pageSettings.logicalHeight - img.height,
-                        ) /
-                        2;
-                    img.offsetX = (_imageGestureStartOffsetX +
-                            details.focalPointDelta.dx)
-                        .clamp(-maxHorizontal, maxHorizontal);
-                    img.offsetY = (_imageGestureStartOffsetY +
-                            details.focalPointDelta.dy)
-                        .clamp(-maxVertical, maxVertical);
+                    // TOTAL finger movement since the gesture began, converted
+                    // from screen pixels to page units. (focalPointDelta is
+                    // only the change since the last frame, which made the
+                    // image snap back and jitter.)
+                    final scale = _pageScale <= 0 ? 1.0 : _pageScale;
+                    final total =
+                        (details.focalPoint - _imageGestureStartFocal) / scale;
+                    img.offsetX = _clampImageOffsetX(
+                      img,
+                      _imageGestureStartOffsetX + total.dx,
+                      math.min(img.width, _imageMaxWidth()),
+                    );
+                    final maxVertical =
+                        math.max(0.0, _pageVirtualH - img.height) / 2;
+                    img.offsetY = (_imageGestureStartOffsetY + total.dy)
+                        .clamp(-maxVertical, maxVertical)
+                        .toDouble();
                   }
                 });
                 _markDirty(scheduleStats: false);
@@ -5648,8 +5725,9 @@ class _WordEditorState extends State<WordEditor> {
   void _resizeImage(ImageBlock img, double factor) {
     _recordUndoSnapshot();
     setState(() {
-      img.width = (img.width * factor).clamp(60.0, 500.0);
+      img.width = (img.width * factor).clamp(60.0, _imageMaxWidth()).toDouble();
       img.height = img.width / (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
+      img.offsetX = _clampImageOffsetX(img, img.offsetX, img.width);
     });
     _markDirty(scheduleStats: false);
   }
