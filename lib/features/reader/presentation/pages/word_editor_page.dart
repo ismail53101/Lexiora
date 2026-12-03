@@ -4289,11 +4289,12 @@ class _WordEditorState extends State<WordEditor> {
   /// just like mobile Word/WPS.
   List<List<DocumentBlock>> _paginateBlocks(double targetPageWidth) {
     final ps = _doc.pageSettings;
-    final scale = targetPageWidth / ps.logicalWidth;
     final pageH = targetPageWidth / ps.aspectRatio;
+    final layoutScale = targetPageWidth / ps.logicalWidth;
     final usableH =
-        pageH - (ps.marginTop + ps.marginBottom) * scale * 0.65 - 64.0;
-    final contentW = targetPageWidth - (ps.marginLeft + ps.marginRight) * scale;
+        pageH - (ps.marginTop + ps.marginBottom) * layoutScale * 0.65 - 64.0;
+    final contentW =
+        targetPageWidth - (ps.marginLeft + ps.marginRight) * layoutScale;
 
     final pages = <List<DocumentBlock>>[[]];
     double usedH = 0;
@@ -4304,7 +4305,9 @@ class _WordEditorState extends State<WordEditor> {
           block.attributes,
           isDarkCanvas: _darkPaper,
         );
-        final fontSize = (base.fontSize ?? 12.5) * scale;
+        // Text is rendered at its real document size and scaled visually
+        // with the page. Do not multiply fontSize by layoutScale here.
+        final fontSize = base.fontSize ?? 12.5;
         final charsPerLine = math.max(
           18,
           ((contentW - block.attributes.indentLeft) / (fontSize * 0.52)).floor(),
@@ -4316,7 +4319,7 @@ class _WordEditorState extends State<WordEditor> {
             block.attributes.spaceAfter +
             6;
       } else if (block is ImageBlock) {
-        return block.height * scale + 16;
+        return block.height + 16;
       } else if (block is TableBlock) {
         return block.rows * 38.0 + 20;
       }
@@ -4378,10 +4381,7 @@ class _WordEditorState extends State<WordEditor> {
                       onScaleStart: (_) => _baseZoomScale = _zoomScale,
                       onScaleUpdate: (details) {
                         if (details.pointerCount >= 2) {
-                          setState(() {
-                            _zoomScale =
-                                (_baseZoomScale * details.scale).clamp(0.6, 2.0);
-                          });
+                          _setZoomScale(_baseZoomScale * details.scale);
                         }
                       },
                       onTap: () {
@@ -4409,6 +4409,12 @@ class _WordEditorState extends State<WordEditor> {
       ),
     );
   }
+  void _setZoomScale(double value) {
+    final double next = value.clamp(0.6, 2.0).toDouble();
+    if ((next - _zoomScale).abs() < 0.001) return;
+    setState(() => _zoomScale = next);
+  }
+
   PreferredSizeWidget _buildModernAppBar(Color chromeBg, Color textPrimary) {
     return AppBar(
       backgroundColor: chromeBg,
@@ -4591,13 +4597,13 @@ class _WordEditorState extends State<WordEditor> {
                 });
                 break;
               case 'zoom_in':
-                setState(() => _zoomScale = (_zoomScale + 0.15).clamp(0.6, 2.0));
+                _setZoomScale(_zoomScale + 0.15);
                 break;
               case 'zoom_out':
-                setState(() => _zoomScale = (_zoomScale - 0.15).clamp(0.6, 2.0));
+                _setZoomScale(_zoomScale - 0.15);
                 break;
               case 'zoom_reset':
-                setState(() => _zoomScale = 1.0);
+                _setZoomScale(1.0);
                 break;
               case 'export_docx':
                 _exportAndShare('docx');
@@ -5031,75 +5037,97 @@ class _WordEditorState extends State<WordEditor> {
   Widget _buildPagesColumn() {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width - 20;
-    final targetW = math.min(screenW, ps.logicalWidth) * _zoomScale;
-    final scaleRatio = targetW / ps.logicalWidth;
-    final targetPageH = targetW / ps.aspectRatio;
+    final zoom = _zoomScale.clamp(0.6, 2.0).toDouble();
 
-    final pages = _paginateBlocks(targetW);
+    // This is the key behavior from the preserved old Word editor:
+    // the virtual page gets wider when zooming out and narrower when zooming
+    // in, then the whole page is painted at the requested zoom. The physical
+    // page therefore stays fitted to the phone while text/images actually
+    // become smaller/larger.
+    final virtualW = screenW / zoom;
+    final scaleRatio = virtualW / ps.logicalWidth;
+    final virtualPageH = virtualW / ps.aspectRatio;
+    final pages = _paginateBlocks(virtualW);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
     final borderColor = _darkPaper ? Colors.white12 : Colors.black12;
-    final showPageBorder = _zoomScale >= 1.0;
+    final showPageBorder = zoom >= 1.0;
+
+    Widget buildPage(int p) {
+      return Container(
+        key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
+        width: virtualW,
+        constraints: BoxConstraints(minHeight: virtualPageH),
+        decoration: BoxDecoration(
+          color: pageBg,
+          borderRadius: BorderRadius.circular(4),
+          border: showPageBorder
+              ? Border.all(color: borderColor)
+              : Border.all(color: Colors.transparent, width: 0),
+          boxShadow: showPageBorder
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : const [],
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            ps.marginLeft * scaleRatio,
+            ps.marginTop * scaleRatio * 0.6,
+            ps.marginRight * scaleRatio,
+            ps.marginBottom * scaleRatio * 0.6,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildHeaderFooterArea(
+                    isHeader: true,
+                    pageNum: p + 1,
+                    totalPages: pages.length,
+                  ),
+                  const SizedBox(height: 6),
+                  ..._buildBlocksForPage(pages[p]),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: _buildHeaderFooterArea(
+                  isHeader: false,
+                  pageNum: p + 1,
+                  totalPages: pages.length,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Column(
       children: [
         for (int p = 0; p < pages.length; p++) ...[
-          Container(
-            key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
-            width: targetW,
-            constraints: BoxConstraints(minHeight: targetPageH),
-            margin: const EdgeInsets.only(bottom: 14),
-            decoration: BoxDecoration(
-              color: pageBg,
-              borderRadius: BorderRadius.circular(4),
-              border: showPageBorder
-                  ? Border.all(color: borderColor)
-                  : Border.all(color: Colors.transparent, width: 0),
-              boxShadow: showPageBorder
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : const [],
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                ps.marginLeft * scaleRatio,
-                ps.marginTop * scaleRatio * 0.6,
-                ps.marginRight * scaleRatio,
-                ps.marginBottom * scaleRatio * 0.6,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildHeaderFooterArea(
-                        isHeader: true,
-                        pageNum: p + 1,
-                        totalPages: pages.length,
-                      ),
-                      const SizedBox(height: 6),
-                      ..._buildBlocksForPage(pages[p]),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: _buildHeaderFooterArea(
-                      isHeader: false,
-                      pageNum: p + 1,
-                      totalPages: pages.length,
-                    ),
-                  ),
-                ],
+          SizedBox(
+            width: screenW,
+            height: virtualPageH * zoom,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Transform.scale(
+                scale: zoom,
+                alignment: Alignment.topCenter,
+                transformHitTests: true,
+                child: buildPage(p),
               ),
             ),
           ),
+          SizedBox(height: 14 * zoom),
         ],
       ],
     );
