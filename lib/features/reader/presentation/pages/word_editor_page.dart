@@ -4371,7 +4371,6 @@ class _WordEditorState extends State<WordEditor> {
           children: [
             if (_showFindBar) _buildFindReplaceBar(chromeBg, textPrimary),
             if (!_isReadOnlyMode) _buildContextualBar(chromeBg),
-            if (_loadError != null) _buildErrorBanner(),
             Expanded(
               child: _isLoadingFile
                   ? const Center(child: CircularProgressIndicator())
