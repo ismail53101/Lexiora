@@ -4527,24 +4527,31 @@ class _WordEditorState extends State<WordEditor> {
               child: _isLoadingFile
                   ? const Center(child: CircularProgressIndicator())
                   : GestureDetector(
+                      behavior: HitTestBehavior.translucent,
                       onScaleStart: (details) {
                         _baseZoomScale = _zoomScale;
                         _pinchPointers = details.pointerCount;
-                        _pinchRefScale = 1.0;
+                        _pinchRefScale = details.scale;
                       },
                       onScaleUpdate: (details) {
                         if (details.pointerCount < 2) return;
-                        // When a finger is added/lifted Flutter restarts the
-                        // scale at 1.0; re-base so the page never jumps.
+                        // Flutter can restart ScaleGestureRecognizer when a
+                        // second pointer is added. Rebase once at that moment
+                        // so pinch starts immediately instead of requiring a
+                        // large finger movement.
                         if (details.pointerCount != _pinchPointers) {
                           _pinchPointers = details.pointerCount;
                           _baseZoomScale = _zoomScale;
                           _pinchRefScale = details.scale;
                         }
-                        final double rel = _pinchRefScale == 0
-                            ? 1.0
-                            : details.scale / _pinchRefScale;
+                        final double ref =
+                            _pinchRefScale.abs() < 0.0001 ? 1.0 : _pinchRefScale;
+                        final double rel = details.scale / ref;
                         _setZoomScale(_baseZoomScale * rel);
+                      },
+                      onScaleEnd: (_) {
+                        _pinchPointers = 0;
+                        _pinchRefScale = 1.0;
                       },
                       onTap: () {
                         if (_selectedImageBlockId != null ||
@@ -5412,10 +5419,19 @@ class _WordEditorState extends State<WordEditor> {
           for (int p = 0; p < pages.length; p++) ...[
             SizedBox(
               width: displayW,
-              child: FittedBox(
-                fit: BoxFit.fitWidth,
+              height: virtualPageH * (displayW / virtualW),
+              child: Align(
                 alignment: Alignment.topCenter,
-                child: buildPage(p),
+                child: Transform.scale(
+                  scale: displayW / virtualW,
+                  alignment: Alignment.topCenter,
+                  transformHitTests: true,
+                  child: SizedBox(
+                    width: virtualW,
+                    height: virtualPageH,
+                    child: buildPage(p),
+                  ),
+                ),
               ),
             ),
             if (p < pages.length - 1) const SizedBox(height: _pageGap),
