@@ -5337,10 +5337,13 @@ class _WordEditorState extends State<WordEditor> {
     // The page layout is the REAL A4/Letter page (595pt wide), so line breaks
     // and the page count match Word/WPS (a 6-page document stays 6 pages).
     //  * zoom 1.0   : page fitted to the screen width.
-    // Keep the document layout width fixed at the real page width.
-    // Zoom is visual only: it must not change paragraph wrapping/page count.
-    final virtualW = ps.logicalWidth;
-    final displayW = screenW * zoom;
+    // Word-style zoom: below 100%, increase the virtual page width so the
+    // page still fits the phone width while the text becomes progressively
+    // smaller. Above 100%, keep the real page width and allow horizontal
+    // scrolling. This matches Word mobile instead of shrinking the whole
+    // white page into a centered card.
+    final virtualW = ps.logicalWidth / math.min(zoom, 1.0);
+    final displayW = screenW * math.max(zoom, 1.0);
     final virtualPageH = virtualW / ps.aspectRatio;
     _pageScale = displayW / virtualW;
     _pageVirtualW = virtualW;
@@ -5420,17 +5423,7 @@ class _WordEditorState extends State<WordEditor> {
         ],
       ),
     );
-    if (displayW <= screenW + 0.5) {
-      // Keep the mobile canvas full-width even when the page is visually
-      // zoomed out. The page itself has no border/frame.
-      return SizedBox(
-        width: screenW,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: column,
-        ),
-      );
-    }
+    if (displayW <= screenW + 0.5) return column;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       controller: _horizontalScrollController,
