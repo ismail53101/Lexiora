@@ -4290,40 +4290,67 @@ class _WordEditorState extends State<WordEditor> {
   // AUTOMATIC A4 PAGINATION (Video-Style Multi-Page Flow)
   // ---------------------------------------------------------------------------
 
-  /// Splits document blocks into A4/Letter pages based on explicit PageBreaks
-  /// and estimated vertical height so long .docx files flow across crisp pages
-  /// just like mobile Word/WPS.
+  /// Splits document blocks into A4/Letter pages.
+  ///
+  /// Layout is done at the real page width ([targetPageWidth] is the page's
+  /// logical width at the current zoom), so line breaks match what is painted.
+  /// Rules that keep it looking like Word instead of leaving gaps:
+  ///  * a heading/title is never left alone at the bottom of a page: it moves
+  ///    to the next page together with the first lines of the block after it;
+  ///  * a block that directly follows a heading always stays with it;
+  ///  * a long paragraph is not pushed to the next page when most of it fits;
+  ///    the page simply grows a little (pages are elastic), which avoids big
+  ///    blank areas.
   List<List<DocumentBlock>> _paginateBlocks(double targetPageWidth) {
     final ps = _doc.pageSettings;
     final pageH = targetPageWidth / ps.aspectRatio;
-    final layoutScale = targetPageWidth / ps.logicalWidth;
-    final usableH =
-        pageH - (ps.marginTop + ps.marginBottom) * layoutScale * 0.65 - 64.0;
-    final contentW =
-        targetPageWidth - (ps.marginLeft + ps.marginRight) * layoutScale;
+    // Real margins plus room for the header/footer rows.
+    final usableH = pageH - ps.marginTop - ps.marginBottom - 52.0;
+    final contentW = targetPageWidth - ps.marginLeft - ps.marginRight;
 
-    final pages = <List<DocumentBlock>>[[]];
-    double usedH = 0;
+    bool isHeadingStyle(ParagraphStyleType t) =>
+        t == ParagraphStyleType.title ||
+        t == ParagraphStyleType.subtitle ||
+        t == ParagraphStyleType.heading1 ||
+        t == ParagraphStyleType.heading2 ||
+        t == ParagraphStyleType.heading3 ||
+        t == ParagraphStyleType.heading4;
 
-    double estimateBlockHeight(DocumentBlock block) {
+    double estimateBlockHeight(DocumentBlock block, {int? maxLines}) {
       if (block is ParagraphBlock) {
         final base = RichBlockEditingController.baseStyleForParagraph(
           block.attributes,
           isDarkCanvas: _darkPaper,
         );
-        // Text is rendered at its real document size and scaled visually
-        // with the page. Do not multiply fontSize by layoutScale here.
-        final fontSize = base.fontSize ?? 12.5;
+        final baseSize = base.fontSize ?? 12.5;
+        // Effective size: weighted by text length, tallest run for line height.
+        double weighted = 0;
+        int total = 0;
+        double tallest = baseSize;
+        for (final r in block.runs) {
+          if (r.text.isEmpty) continue;
+          final f = r.style.fontSize ?? baseSize;
+          weighted += f * r.text.length;
+          total += r.text.length;
+          if (f > tallest) tallest = f;
+        }
+        final avgSize = total == 0 ? baseSize : weighted / total;
+        final indent = block.attributes.indentLeft +
+            block.attributes.listLevel * 20.0 +
+            (block.attributes.listType == ListType.none ? 0.0 : 22.0);
         final charsPerLine = math.max(
-          18,
-          ((contentW - block.attributes.indentLeft) / (fontSize * 0.52)).floor(),
+          12,
+          ((contentW - indent) / (avgSize * 0.52)).floor(),
         );
-        final textLen = math.max(1, block.plainText.length);
-        final lines = (textLen / charsPerLine).ceil();
-        return lines * fontSize * block.attributes.lineSpacing +
+        int lines = 0;
+        for (final part in block.plainText.split('\n')) {
+          lines += math.max(1, (part.length / charsPerLine).ceil());
+        }
+        if (maxLines != null) lines = math.min(lines, maxLines);
+        return lines * tallest * block.attributes.lineSpacing +
+            3.0 +
             block.attributes.spaceBefore +
-            block.attributes.spaceAfter +
-            6;
+            block.attributes.spaceAfter;
       } else if (block is ImageBlock) {
         return block.height + 16;
       } else if (block is TableBlock) {
@@ -4332,19 +4359,50 @@ class _WordEditorState extends State<WordEditor> {
       return 24;
     }
 
-    for (final block in _doc.blocks) {
+    final blocks = _doc.blocks;
+    final pages = <List<DocumentBlock>>[[]];
+    double usedH = 0;
+    bool lastWasHeading = false;
+
+    for (int i = 0; i < blocks.length; i++) {
+      final block = blocks[i];
       if (block is PageBreakBlock) {
         pages.add([]);
         usedH = 0;
+        lastWasHeading = false;
         continue;
       }
       final h = estimateBlockHeight(block);
-      if (pages.last.isNotEmpty && usedH + h > usableH) {
-        pages.add([]);
-        usedH = 0;
+      final bool isHeading =
+          block is ParagraphBlock && isHeadingStyle(block.attributes.styleType);
+
+      if (pages.last.isNotEmpty && !lastWasHeading) {
+        final remaining = usableH - usedH;
+        bool fits;
+        if (isHeading) {
+          // Heading + first lines of what follows must fit together.
+          double need = h;
+          if (i + 1 < blocks.length && blocks[i + 1] is! PageBreakBlock) {
+            need += estimateBlockHeight(blocks[i + 1], maxLines: 3);
+          }
+          fits = need <= remaining;
+        } else if (h <= remaining) {
+          fits = true;
+        } else if (block is ParagraphBlock) {
+          // Most of the paragraph fits: let the page grow instead of leaving
+          // a big blank area at the bottom.
+          fits = remaining >= h * 0.4 && (h - remaining) <= pageH * 0.2;
+        } else {
+          fits = false;
+        }
+        if (!fits) {
+          pages.add([]);
+          usedH = 0;
+        }
       }
       pages.last.add(block);
       usedH += h;
+      lastWasHeading = isHeading;
     }
 
     _computedPageCount = pages.length;
@@ -5077,8 +5135,10 @@ class _WordEditorState extends State<WordEditor> {
     // in, then the whole page is painted at the requested zoom. The physical
     // page therefore stays fitted to the phone while text/images actually
     // become smaller/larger.
-    final virtualW = screenW / zoom;
-    final scaleRatio = virtualW / ps.logicalWidth;
+    // Zoom 1.0 = the whole A4/Letter page fitted to the screen width, exactly
+    // like the Word app: text keeps its real document size and is scaled with
+    // the page. Zooming changes the layout width (reflow), not the margins.
+    final virtualW = ps.logicalWidth / zoom;
     final virtualPageH = virtualW / ps.aspectRatio;
     final pages = _paginateBlocks(virtualW);
 
@@ -5094,10 +5154,10 @@ class _WordEditorState extends State<WordEditor> {
         color: pageBg,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            ps.marginLeft * scaleRatio,
-            ps.marginTop * scaleRatio * 0.6,
-            ps.marginRight * scaleRatio,
-            ps.marginBottom * scaleRatio * 0.6,
+            ps.marginLeft,
+            ps.marginTop,
+            ps.marginRight,
+            ps.marginBottom,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
