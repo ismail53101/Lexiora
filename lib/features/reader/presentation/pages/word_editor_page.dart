@@ -3218,6 +3218,12 @@ class _WordEditorState extends State<WordEditor> {
   bool _darkPaper = false; // Crisp white A4 paper by default like mobile Word
   double _zoomScale = 1.0;
   double _baseZoomScale = 1.0;
+  static const double _minZoom = 0.5;
+  static const double _maxZoom = 2.5;
+  // Thin gap between pages (the page itself always spans the full width).
+  static const double _pageGap = 8.0;
+  int _pinchPointers = 0;
+  double _pinchRefScale = 1.0;
   double _imageGestureStartWidth = 0;
   double _imageGestureStartOffsetX = 0;
   double _imageGestureStartOffsetY = 0;
@@ -4378,11 +4384,24 @@ class _WordEditorState extends State<WordEditor> {
               child: _isLoadingFile
                   ? const Center(child: CircularProgressIndicator())
                   : GestureDetector(
-                      onScaleStart: (_) => _baseZoomScale = _zoomScale,
+                      onScaleStart: (details) {
+                        _baseZoomScale = _zoomScale;
+                        _pinchPointers = details.pointerCount;
+                        _pinchRefScale = 1.0;
+                      },
                       onScaleUpdate: (details) {
-                        if (details.pointerCount >= 2) {
-                          _setZoomScale(_baseZoomScale * details.scale);
+                        if (details.pointerCount < 2) return;
+                        // When a finger is added/lifted Flutter restarts the
+                        // scale at 1.0; re-base so the page never jumps.
+                        if (details.pointerCount != _pinchPointers) {
+                          _pinchPointers = details.pointerCount;
+                          _baseZoomScale = _zoomScale;
+                          _pinchRefScale = details.scale;
                         }
+                        final double rel = _pinchRefScale == 0
+                            ? 1.0
+                            : details.scale / _pinchRefScale;
+                        _setZoomScale(_baseZoomScale * rel);
                       },
                       onTap: () {
                         if (_selectedImageBlockId != null ||
@@ -4393,13 +4412,15 @@ class _WordEditorState extends State<WordEditor> {
                           });
                         }
                       },
-                      child: SingleChildScrollView(
-                        controller: _verticalScrollController,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 14,
+                      child: ColoredBox(
+                        // Dark band shown between pages, like the reference.
+                        color: _darkUi
+                            ? const Color(0xFF0E0F11)
+                            : const Color(0xFF3A3C40),
+                        child: SingleChildScrollView(
+                          controller: _verticalScrollController,
+                          child: _buildPagesColumn(),
                         ),
-                        child: Center(child: _buildPagesColumn()),
                       ),
                     ),
             ),
@@ -4410,9 +4431,21 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
   void _setZoomScale(double value) {
-    final double next = value.clamp(0.6, 2.0).toDouble();
-    if ((next - _zoomScale).abs() < 0.001) return;
+    final double next = value.clamp(_minZoom, _maxZoom).toDouble();
+    final double prev = _zoomScale;
+    if ((next - prev).abs() < 0.001) return;
+    final bool hasScroll = _verticalScrollController.hasClients;
+    final double offset = hasScroll ? _verticalScrollController.offset : 0.0;
     setState(() => _zoomScale = next);
+    if (hasScroll && prev > 0) {
+      // Keep the reader at the same place in the document while zooming.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_verticalScrollController.hasClients) return;
+        final double max = _verticalScrollController.position.maxScrollExtent;
+        _verticalScrollController
+            .jumpTo((offset * (next / prev)).clamp(0.0, max).toDouble());
+      });
+    }
   }
 
   PreferredSizeWidget _buildModernAppBar(Color chromeBg, Color textPrimary) {
@@ -5036,8 +5069,8 @@ class _WordEditorState extends State<WordEditor> {
 
   Widget _buildPagesColumn() {
     final ps = _doc.pageSettings;
-    final screenW = MediaQuery.of(context).size.width - 20;
-    final zoom = _zoomScale.clamp(0.6, 2.0).toDouble();
+    final screenW = MediaQuery.of(context).size.width;
+    final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
 
     // This is the key behavior from the preserved old Word editor:
     // the virtual page gets wider when zooming out and narrower when zooming
@@ -5050,30 +5083,15 @@ class _WordEditorState extends State<WordEditor> {
     final pages = _paginateBlocks(virtualW);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
-    final borderColor = _darkPaper ? Colors.white12 : Colors.black12;
-    final showPageBorder = zoom >= 1.0;
 
     Widget buildPage(int p) {
       return Container(
         key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
         width: virtualW,
         constraints: BoxConstraints(minHeight: virtualPageH),
-        decoration: BoxDecoration(
-          color: pageBg,
-          borderRadius: BorderRadius.circular(4),
-          border: showPageBorder
-              ? Border.all(color: borderColor)
-              : Border.all(color: Colors.transparent, width: 0),
-          boxShadow: showPageBorder
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : const [],
-        ),
+        // Edge-to-edge page: no border, radius or shadow, so nothing shows on
+        // either side at any zoom level.
+        color: pageBg,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             ps.marginLeft * scaleRatio,
@@ -5111,25 +5129,29 @@ class _WordEditorState extends State<WordEditor> {
       );
     }
 
-    return Column(
-      children: [
-        for (int p = 0; p < pages.length; p++) ...[
-          SizedBox(
-            width: screenW,
-            height: virtualPageH * zoom,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: Transform.scale(
-                scale: zoom,
+    // The page is laid out at virtualW and then scaled to exactly screenW by a
+    // FittedBox. Unlike Align + Transform.scale, FittedBox scales layout too,
+    // so (1) the page really is virtualW wide (no squeezing and no side
+    // borders when zooming out) and (2) its height follows its content, so
+    // text can never run outside the page or overlap the next one.
+    return SizedBox(
+      width: screenW,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (int p = 0; p < pages.length; p++) ...[
+            SizedBox(
+              width: screenW,
+              child: FittedBox(
+                fit: BoxFit.fitWidth,
                 alignment: Alignment.topCenter,
-                transformHitTests: true,
                 child: buildPage(p),
               ),
             ),
-          ),
-          SizedBox(height: 14 * zoom),
+            if (p < pages.length - 1) const SizedBox(height: _pageGap),
+          ],
         ],
-      ],
+      ),
     );
   }
   Widget _buildHeaderFooterArea({
