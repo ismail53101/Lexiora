@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -57,7 +56,6 @@ enum PageNumberPosition {
 
 enum ToolbarCategory { text, paragraph, insert, document }
 
-/// Inline formatting attributes for a run of text.
 class TextStyleAttributes {
   final bool bold;
   final bool italic;
@@ -185,7 +183,6 @@ class TextStyleAttributes {
       );
 }
 
-/// A contiguous run of text sharing the same inline formatting.
 class TextRun {
   String text;
   TextStyleAttributes style;
@@ -217,7 +214,6 @@ class TextRun {
   }
 }
 
-/// Paragraph-level attributes.
 class ParagraphAttributes {
   final ParagraphStyleType styleType;
   final TextAlignOption alignment;
@@ -307,7 +303,6 @@ class ParagraphAttributes {
   }
 }
 
-/// Base class for all document blocks.
 abstract class DocumentBlock {
   final String id;
   BlockType get type;
@@ -333,7 +328,6 @@ abstract class DocumentBlock {
   }
 }
 
-/// Rich text paragraph block.
 class ParagraphBlock extends DocumentBlock {
   List<TextRun> runs;
   ParagraphAttributes attributes;
@@ -351,8 +345,6 @@ class ParagraphBlock extends DocumentBlock {
 
   bool get isEmpty => plainText.isEmpty;
 
-  /// Normalizes runs by removing empty runs (keeping at least one) and merging
-  /// adjacent runs that share identical formatting.
   void normalizeRuns() {
     final cleaned = <TextRun>[];
     for (final run in runs) {
@@ -371,7 +363,6 @@ class ParagraphBlock extends DocumentBlock {
     runs = cleaned;
   }
 
-  /// Returns the TextStyleAttributes active at [offset].
   TextStyleAttributes styleAt(int offset) {
     if (runs.isEmpty) return const TextStyleAttributes();
     int pos = 0;
@@ -383,7 +374,6 @@ class ParagraphBlock extends DocumentBlock {
     return runs.last.style;
   }
 
-  /// Replaces character range [start, end) with [replacement] using [style].
   void replaceRange(
     int start,
     int end,
@@ -413,7 +403,6 @@ class ParagraphBlock extends DocumentBlock {
         }
         newRuns.add(run.copyWith());
       } else {
-        // Overlapping run
         if (rStart < s) {
           newRuns.add(TextRun(
             text: run.text.substring(0, s - rStart),
@@ -443,7 +432,6 @@ class ParagraphBlock extends DocumentBlock {
     normalizeRuns();
   }
 
-  /// Applies a transform to the style of characters in [start, end).
   void formatRange(
     int start,
     int end,
@@ -499,7 +487,6 @@ class ParagraphBlock extends DocumentBlock {
     normalizeRuns();
   }
 
-  /// Splits this paragraph at [offset] and returns the right-hand runs.
   List<TextRun> splitAt(int offset) {
     final total = plainText.length;
     final splitPos = offset.clamp(0, total);
@@ -566,7 +553,6 @@ class ParagraphBlock extends DocumentBlock {
   }
 }
 
-/// Embedded image block with base64 persistence, dimensions, alignment, and wrap.
 class ImageBlock extends DocumentBlock {
   String base64Data;
   double width;
@@ -637,7 +623,6 @@ class ImageBlock extends DocumentBlock {
   }
 }
 
-/// Cell data inside a TableBlock.
 class TableCellData {
   List<TextRun> runs;
   TextAlignOption alignment;
@@ -696,7 +681,6 @@ class TableCellData {
   }
 }
 
-/// Editable table block supporting rows, columns, merge/split, borders, and styling.
 class TableBlock extends DocumentBlock {
   int rows;
   int cols;
@@ -752,7 +736,6 @@ class TableBlock extends DocumentBlock {
     return true;
   }
 
-  /// Merges [r, c] with its right neighbor (or below if at last column).
   bool mergeAdjacentCell(int r, int c) {
     if (r < 0 || r >= rows || c < 0 || c >= cols) return false;
     final cell = cells[r][c];
@@ -802,7 +785,6 @@ class TableBlock extends DocumentBlock {
     return false;
   }
 
-  /// Splits a merged cell back into individual 1x1 cells.
   bool splitCell(int r, int c) {
     if (r < 0 || r >= rows || c < 0 || c >= cols) return false;
     final cell = cells[r][c];
@@ -878,7 +860,6 @@ class TableBlock extends DocumentBlock {
   }
 }
 
-/// Explicit page break block.
 class PageBreakBlock extends DocumentBlock {
   PageBreakBlock({required super.id});
 
@@ -901,7 +882,6 @@ class PageBreakBlock extends DocumentBlock {
   }
 }
 
-/// Header or Footer configuration.
 class HeaderFooterConfig {
   final String text;
   final bool bold;
@@ -961,7 +941,6 @@ class HeaderFooterConfig {
   }
 }
 
-/// Page layout settings (A4/Letter, Portrait/Landscape, Margins, Header/Footer, Page Numbers).
 class PageSettings {
   final PageSizeOption pageSize;
   final PageOrientation orientation;
@@ -977,8 +956,8 @@ class PageSettings {
   const PageSettings({
     this.pageSize = PageSizeOption.a4,
     this.orientation = PageOrientation.portrait,
-    this.marginTop = 36.0,
-    this.marginBottom = 36.0,
+    this.marginTop = 38.0,
+    this.marginBottom = 38.0,
     this.marginLeft = 36.0,
     this.marginRight = 36.0,
     this.header = const HeaderFooterConfig(),
@@ -987,7 +966,6 @@ class PageSettings {
     this.pageNumberPosition = PageNumberPosition.footerRight,
   });
 
-  /// Logical canvas width in logical pixels (scaled for mobile readability).
   double get logicalWidth {
     final baseW = pageSize == PageSizeOption.a4 ? 595.0 : 612.0;
     final baseH = pageSize == PageSizeOption.a4 ? 842.0 : 792.0;
@@ -999,6 +977,8 @@ class PageSettings {
     final baseH = pageSize == PageSizeOption.a4 ? 842.0 : 792.0;
     return orientation == PageOrientation.portrait ? baseH : baseW;
   }
+
+  double get aspectRatio => logicalWidth / logicalHeight;
 
   PageSettings copyWith({
     PageSizeOption? pageSize,
@@ -1049,8 +1029,8 @@ class PageSettings {
         (e) => e.name == json['orientation'],
         orElse: () => PageOrientation.portrait,
       ),
-      marginTop: (json['marginTop'] as num?)?.toDouble() ?? 36.0,
-      marginBottom: (json['marginBottom'] as num?)?.toDouble() ?? 36.0,
+      marginTop: (json['marginTop'] as num?)?.toDouble() ?? 38.0,
+      marginBottom: (json['marginBottom'] as num?)?.toDouble() ?? 38.0,
       marginLeft: (json['marginLeft'] as num?)?.toDouble() ?? 36.0,
       marginRight: (json['marginRight'] as num?)?.toDouble() ?? 36.0,
       header: json['header'] is Map<String, dynamic>
@@ -1068,7 +1048,6 @@ class PageSettings {
   }
 }
 
-/// Top-level WordDocument model.
 class WordDocument {
   final String id;
   String title;
@@ -1129,7 +1108,6 @@ class WordDocument {
   }
 }
 
-/// Live document statistics.
 class DocumentStats {
   final int wordCount;
   final int charCountNoSpaces;
@@ -1145,12 +1123,12 @@ class DocumentStats {
     required this.pageCount,
   });
 
-  static DocumentStats compute(WordDocument doc) {
+  static DocumentStats compute(WordDocument doc, {int? computedPages}) {
     int words = 0;
     int charsNoSpaces = 0;
     int charsWithSpaces = 0;
     int paragraphs = 0;
-    int pages = 1;
+    int explicitPages = 1;
 
     final wordRegex = RegExp(r'\S+');
 
@@ -1172,7 +1150,7 @@ class DocumentStats {
           }
         }
       } else if (block is PageBreakBlock) {
-        pages++;
+        explicitPages++;
       }
     }
 
@@ -1181,12 +1159,11 @@ class DocumentStats {
       charCountNoSpaces: charsNoSpaces,
       charCountWithSpaces: charsWithSpaces,
       paragraphCount: paragraphs,
-      pageCount: pages,
+      pageCount: computedPages ?? explicitPages,
     );
   }
 }
 
-/// Search match location inside a paragraph block.
 class FindMatch {
   final String blockId;
   final int start;
@@ -1206,7 +1183,776 @@ String _generateId() {
 }
 
 // =============================================================================
-// SECTION 2: UNDO / REDO MANAGER
+// SECTION 2: PURE-DART ZIP READER & XML PARSER + DOCX IMPORTER
+// =============================================================================
+
+/// Minimal pure-Dart ZIP archive reader (supports Stored=0 & Deflate=8).
+class _PureZipReader {
+  static Map<String, Uint8List> read(Uint8List bytes) {
+    final files = <String, Uint8List>{};
+    if (bytes.length < 22) {
+      throw const FormatException('File is too small to be a valid .docx archive.');
+    }
+
+    // Locate End of Central Directory (0x06054B50) from the end
+    int eocdOffset = -1;
+    final minOffset = math.max(0, bytes.length - 65557);
+    for (int i = bytes.length - 22; i >= minOffset; i--) {
+      if (bytes[i] == 0x50 &&
+          bytes[i + 1] == 0x4B &&
+          bytes[i + 2] == 0x05 &&
+          bytes[i + 3] == 0x06) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset < 0) {
+      throw const FormatException('Invalid .docx file (ZIP directory not found).');
+    }
+
+    final bd = ByteData.sublistView(bytes);
+    final totalEntries = bd.getUint16(eocdOffset + 10, Endian.little);
+    final centralOffset = bd.getUint32(eocdOffset + 16, Endian.little);
+
+    int pos = centralOffset;
+    final rawInflate = ZLibDecoder(raw: true);
+
+    for (int i = 0; i < totalEntries && pos + 46 <= bytes.length; i++) {
+      final sig = bd.getUint32(pos, Endian.little);
+      if (sig != 0x02014B50) break;
+
+      final method = bd.getUint16(pos + 10, Endian.little);
+      final compSize = bd.getUint32(pos + 20, Endian.little);
+      final nameLen = bd.getUint16(pos + 28, Endian.little);
+      final extraLen = bd.getUint16(pos + 30, Endian.little);
+      final commentLen = bd.getUint16(pos + 32, Endian.little);
+      final localOffset = bd.getUint32(pos + 42, Endian.little);
+
+      final name = utf8.decode(
+        bytes.sublist(pos + 46, pos + 46 + nameLen),
+        allowMalformed: true,
+      );
+      pos += 46 + nameLen + extraLen + commentLen;
+
+      if (name.endsWith('/') || localOffset + 30 > bytes.length) continue;
+
+      final lSig = bd.getUint32(localOffset, Endian.little);
+      if (lSig != 0x04034B50) continue;
+
+      final lNameLen = bd.getUint16(localOffset + 26, Endian.little);
+      final lExtraLen = bd.getUint16(localOffset + 28, Endian.little);
+      final dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      final dataEnd = math.min(bytes.length, dataStart + compSize);
+      if (dataStart > dataEnd) continue;
+
+      final slice = bytes.sublist(dataStart, dataEnd);
+      if (method == 0) {
+        files[name] = slice;
+      } else if (method == 8) {
+        try {
+          files[name] = Uint8List.fromList(rawInflate.convert(slice));
+        } catch (_) {
+          // Fallback if zlib header present
+          files[name] = Uint8List.fromList(zlib.decode(slice));
+        }
+      }
+    }
+    return files;
+  }
+}
+
+/// Lightweight pure-Dart XML DOM node for parsing OpenXML documents.
+class _XmlNode {
+  final String name;
+  final Map<String, String> attributes;
+  final List<_XmlNode> children;
+  String text;
+
+  _XmlNode(
+    this.name, {
+    Map<String, String>? attributes,
+    List<_XmlNode>? children,
+    this.text = '',
+  })  : attributes = attributes ?? {},
+        children = children ?? [];
+
+  String get localName {
+    final idx = name.indexOf(':');
+    return idx >= 0 ? name.substring(idx + 1) : name;
+  }
+
+  _XmlNode? firstChild(String local) {
+    for (final c in children) {
+      if (c.localName == local) return c;
+    }
+    return null;
+  }
+
+  Iterable<_XmlNode> findChildren(String local) =>
+      children.where((c) => c.localName == local);
+
+  String? attr(String key) {
+    if (attributes.containsKey(key)) return attributes[key];
+    for (final e in attributes.entries) {
+      final kLocal = e.key.contains(':') ? e.key.split(':').last : e.key;
+      if (kLocal == key) return e.value;
+    }
+    return null;
+  }
+
+  String get innerText {
+    if (children.isEmpty) return text;
+    final buf = StringBuffer(text);
+    for (final c in children) {
+      buf.write(c.innerText);
+    }
+    return buf.toString();
+  }
+}
+
+class _PureXmlParser {
+  final String src;
+  int _pos = 0;
+
+  _PureXmlParser(this.src);
+
+  static _XmlNode parse(String xml) {
+    final p = _PureXmlParser(xml);
+    return p._parseRoot();
+  }
+
+  _XmlNode _parseRoot() {
+    final root = _XmlNode('root');
+    while (_pos < src.length) {
+      _skipMisc();
+      if (_pos >= src.length) break;
+      if (src[_pos] == '<') {
+        if (src.startsWith('<?', _pos) ||
+            src.startsWith('<!', _pos)) {
+          _skipSpecial();
+        } else if (src.startsWith('</', _pos)) {
+          break;
+        } else {
+          root.children.add(_parseElement());
+        }
+      } else {
+        _pos++;
+      }
+    }
+    return root;
+  }
+
+  void _skipMisc() {
+    while (_pos < src.length) {
+      final c = src.codeUnitAt(_pos);
+      if (c <= 32) {
+        _pos++;
+      } else {
+        break;
+      }
+    }
+  }
+
+  void _skipSpecial() {
+    if (src.startsWith('<!--', _pos)) {
+      final end = src.indexOf('-->', _pos + 4);
+      _pos = end >= 0 ? end + 3 : src.length;
+    } else if (src.startsWith('<![CDATA[', _pos)) {
+      final end = src.indexOf(']]>', _pos + 9);
+      _pos = end >= 0 ? end + 3 : src.length;
+    } else {
+      final end = src.indexOf('>', _pos);
+      _pos = end >= 0 ? end + 1 : src.length;
+    }
+  }
+
+  _XmlNode _parseElement() {
+    _pos++; // skip '<'
+    final nameStart = _pos;
+    while (_pos < src.length && !_isWsOrTagEnd(src.codeUnitAt(_pos))) {
+      _pos++;
+    }
+    final name = src.substring(nameStart, _pos);
+    final attrs = <String, String>{};
+
+    while (_pos < src.length) {
+      _skipMisc();
+      if (_pos >= src.length) break;
+      if (src.startsWith('/>', _pos)) {
+        _pos += 2;
+        return _XmlNode(name, attributes: attrs);
+      }
+      if (src[_pos] == '>') {
+        _pos++;
+        break;
+      }
+      // Parse attribute
+      final aStart = _pos;
+      while (_pos < src.length &&
+          src[_pos] != '=' &&
+          src[_pos] != '>' &&
+          !_isWsOrTagEnd(src.codeUnitAt(_pos))) {
+        _pos++;
+      }
+      final aName = src.substring(aStart, _pos);
+      _skipMisc();
+      if (_pos < src.length && src[_pos] == '=') {
+        _pos++;
+        _skipMisc();
+        if (_pos < src.length && (src[_pos] == '"' || src[_pos] == "'")) {
+          final quote = src[_pos++];
+          final vStart = _pos;
+          final vEnd = src.indexOf(quote, _pos);
+          if (vEnd >= 0) {
+            attrs[aName] = _unescape(src.substring(vStart, vEnd));
+            _pos = vEnd + 1;
+          } else {
+            _pos = src.length;
+          }
+        }
+      }
+    }
+
+    final node = _XmlNode(name, attributes: attrs);
+    while (_pos < src.length) {
+      if (src.startsWith('</', _pos)) {
+        final closeEnd = src.indexOf('>', _pos);
+        _pos = closeEnd >= 0 ? closeEnd + 1 : src.length;
+        break;
+      } else if (src.startsWith('<![CDATA[', _pos)) {
+        final end = src.indexOf(']]>', _pos + 9);
+        if (end >= 0) {
+          node.text += src.substring(_pos + 9, end);
+          _pos = end + 3;
+        } else {
+          _pos = src.length;
+        }
+      } else if (src.startsWith('<?', _pos) || src.startsWith('<!--', _pos)) {
+        _skipSpecial();
+      } else if (src[_pos] == '<') {
+        node.children.add(_parseElement());
+      } else {
+        final tStart = _pos;
+        final nextLt = src.indexOf('<', _pos);
+        _pos = nextLt >= 0 ? nextLt : src.length;
+        node.text += _unescape(src.substring(tStart, _pos));
+      }
+    }
+    return node;
+  }
+
+  bool _isWsOrTagEnd(int c) =>
+      c <= 32 || c == 62 /* > */ || c == 47 /* / */;
+
+  static String _unescape(String s) {
+    if (!s.contains('&')) return s;
+    return s
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&apos;', "'")
+        .replaceAllMapped(RegExp(r'&#(\d+);'), (m) {
+          final code = int.tryParse(m.group(1)!);
+          return code != null ? String.fromCharCode(code) : m.group(0)!;
+        })
+        .replaceAllMapped(RegExp(r'&#x([0-9a-fA-F]+);'), (m) {
+          final code = int.tryParse(m.group(1)!, radix: 16);
+          return code != null ? String.fromCharCode(code) : m.group(0)!;
+        });
+  }
+}
+
+/// Imports .docx, .wdoc.json, and .txt files into a [WordDocument].
+class _DocumentImporter {
+  static Future<WordDocument> fromFile(File file) async {
+    final bytes = await file.readAsBytes();
+    final name = file.path.split(Platform.pathSeparator).last;
+    return fromBytes(bytes, fileName: name);
+  }
+
+  static Future<WordDocument> fromBytes(
+    Uint8List bytes, {
+    String? fileName,
+  }) async {
+    final lower = (fileName ?? '').toLowerCase();
+    final title = (fileName ?? 'Imported Document')
+        .replaceAll(RegExp(r'\.(docx|wdoc\.json|json|txt)$', caseSensitive: false), '');
+
+    // 1. Native .wdoc.json
+    if (lower.endsWith('.json')) {
+      final decoded = jsonDecode(utf8.decode(bytes));
+      if (decoded is Map<String, dynamic>) {
+        return WordDocument.fromJson(decoded);
+      }
+      throw const FormatException('Invalid .wdoc.json structure.');
+    }
+
+    // 2. Plain text .txt
+    if (lower.endsWith('.txt')) {
+      final text = utf8.decode(bytes, allowMalformed: true);
+      final lines = text.split(RegExp(r'\r?\n'));
+      final blocks = lines
+          .map((l) => ParagraphBlock(id: _generateId(), runs: [TextRun(text: l)]))
+          .toList();
+      return WordDocument(
+        title: title,
+        blocks: blocks.isEmpty ? [ParagraphBlock(id: _generateId())] : blocks,
+      );
+    }
+
+    // 3. .docx OpenXML ZIP
+    final archive = _PureZipReader.read(bytes);
+    final docXmlBytes = archive['word/document.xml'];
+    if (docXmlBytes == null) {
+      // Fallback: check if it's actually JSON or plain text saved with wrong ext
+      final asText = utf8.decode(bytes, allowMalformed: true).trimLeft();
+      if (asText.startsWith('{')) {
+        final decoded = jsonDecode(asText);
+        if (decoded is Map<String, dynamic>) {
+          return WordDocument.fromJson(decoded);
+        }
+      }
+      throw const FormatException('No word/document.xml found inside .docx file.');
+    }
+
+    // Parse relationships (hyperlinks & images)
+    final rels = <String, String>{};
+    final relsBytes = archive['word/_rels/document.xml.rels'];
+    if (relsBytes != null) {
+      final relsDom = _PureXmlParser.parse(utf8.decode(relsBytes, allowMalformed: true));
+      void walkRels(_XmlNode node) {
+        if (node.localName == 'Relationship') {
+          final id = node.attr('Id');
+          final target = node.attr('Target');
+          if (id != null && target != null) rels[id] = target;
+        }
+        for (final c in node.children) {
+          walkRels(c);
+        }
+      }
+      walkRels(relsDom);
+    }
+
+    // Parse numbering.xml (bullet vs decimal)
+    final abstractNumFormats = <String, String>{};
+    final numToAbstract = <String, String>{};
+    final numBytes = archive['word/numbering.xml'];
+    if (numBytes != null) {
+      final numDom = _PureXmlParser.parse(utf8.decode(numBytes, allowMalformed: true));
+      void walkNum(_XmlNode node) {
+        if (node.localName == 'abstractNum') {
+          final absId = node.attr('abstractNumId');
+          final lvl = node.firstChild('lvl');
+          final fmt = lvl?.firstChild('numFmt')?.attr('val');
+          if (absId != null && fmt != null) abstractNumFormats[absId] = fmt;
+        } else if (node.localName == 'num') {
+          final nId = node.attr('numId');
+          final absId = node.firstChild('abstractNumId')?.attr('val');
+          if (nId != null && absId != null) numToAbstract[nId] = absId;
+        }
+        for (final c in node.children) {
+          walkNum(c);
+        }
+      }
+      walkNum(numDom);
+    }
+
+    final docDom = _PureXmlParser.parse(utf8.decode(docXmlBytes, allowMalformed: true));
+    final body = _findFirstDescendant(docDom, 'body') ?? docDom;
+
+    final blocks = <DocumentBlock>[];
+    PageSettings pageSettings = const PageSettings();
+
+    Future<void> processNode(_XmlNode node) async {
+      switch (node.localName) {
+        case 'p':
+          await _parseParagraphIntoBlocks(
+            node,
+            blocks,
+            rels,
+            archive,
+            numToAbstract,
+            abstractNumFormats,
+          );
+          break;
+        case 'tbl':
+          blocks.add(_parseTable(node));
+          break;
+        case 'sdt':
+          final content = node.firstChild('sdtContent');
+          if (content != null) {
+            for (final child in content.children) {
+              await processNode(child);
+            }
+          }
+          break;
+        case 'sectPr':
+          pageSettings = _parseSectPr(node, pageSettings);
+          break;
+      }
+    }
+
+    for (final child in body.children) {
+      await processNode(child);
+    }
+
+    // Parse header1.xml / footer1.xml if present
+    final hdrBytes = archive['word/header1.xml'];
+    if (hdrBytes != null) {
+      final hdrDom = _PureXmlParser.parse(utf8.decode(hdrBytes, allowMalformed: true));
+      final hdrText = _extractPlainText(hdrDom).trim();
+      if (hdrText.isNotEmpty) {
+        pageSettings = pageSettings.copyWith(
+          header: HeaderFooterConfig(text: hdrText),
+        );
+      }
+    }
+    final ftrBytes = archive['word/footer1.xml'];
+    if (ftrBytes != null) {
+      final ftrDom = _PureXmlParser.parse(utf8.decode(ftrBytes, allowMalformed: true));
+      final ftrText = _extractPlainText(ftrDom).trim();
+      if (ftrText.isNotEmpty) {
+        pageSettings = pageSettings.copyWith(
+          footer: HeaderFooterConfig(text: ftrText),
+        );
+      }
+    }
+
+    if (blocks.isEmpty) {
+      // Fallback: extract any text nodes so document is never blank
+      final fallback = _extractPlainText(body).trim();
+      blocks.add(ParagraphBlock(
+        id: _generateId(),
+        runs: [TextRun(text: fallback)],
+      ));
+    }
+
+    return WordDocument(
+      title: title,
+      blocks: blocks,
+      pageSettings: pageSettings,
+    );
+  }
+
+  static _XmlNode? _findFirstDescendant(_XmlNode node, String local) {
+    if (node.localName == local) return node;
+    for (final c in node.children) {
+      final found = _findFirstDescendant(c, local);
+      if (found != null) return found;
+    }
+    return null;
+  }
+
+  static String _extractPlainText(_XmlNode node) {
+    final buf = StringBuffer();
+    void walk(_XmlNode n) {
+      if (n.localName == 't' || n.localName == 'delText') {
+        buf.write(n.text);
+      } else if (n.localName == 'tab') {
+        buf.write('\t');
+      } else if (n.localName == 'br') {
+        buf.write('\n');
+      }
+      for (final c in n.children) {
+        walk(c);
+      }
+    }
+    walk(node);
+    return buf.toString();
+  }
+
+  static PageSettings _parseSectPr(_XmlNode sectPr, PageSettings current) {
+    final pgSz = sectPr.firstChild('pgSz');
+    final pgMar = sectPr.firstChild('pgMar');
+    var ps = current;
+
+    if (pgSz != null) {
+      final wTwips = int.tryParse(pgSz.attr('w') ?? '') ?? 11906;
+      final hTwips = int.tryParse(pgSz.attr('h') ?? '') ?? 16838;
+      final orient = pgSz.attr('orient') == 'landscape' || wTwips > hTwips
+          ? PageOrientation.landscape
+          : PageOrientation.portrait;
+      // Letter is 12240 twips wide (8.5in), A4 is 11906 twips wide
+      final size = (wTwips - 12240).abs() < (wTwips - 11906).abs()
+          ? PageSizeOption.letter
+          : PageSizeOption.a4;
+      ps = ps.copyWith(pageSize: size, orientation: orient);
+    }
+
+    if (pgMar != null) {
+      double twipsToPt(String? v, double fallback) {
+        final t = double.tryParse(v ?? '');
+        return t != null ? (t / 20.0).clamp(12.0, 72.0) : fallback;
+      }
+
+      ps = ps.copyWith(
+        marginTop: twipsToPt(pgMar.attr('top'), ps.marginTop),
+        marginBottom: twipsToPt(pgMar.attr('bottom'), ps.marginBottom),
+        marginLeft: twipsToPt(pgMar.attr('left'), ps.marginLeft),
+        marginRight: twipsToPt(pgMar.attr('right'), ps.marginRight),
+      );
+    }
+    return ps;
+  }
+
+  static Future<void> _parseParagraphIntoBlocks(
+    _XmlNode pNode,
+    List<DocumentBlock> blocks,
+    Map<String, String> rels,
+    Map<String, Uint8List> archive,
+    Map<String, String> numToAbstract,
+    Map<String, String> abstractNumFormats,
+  ) async {
+    final pPr = pNode.firstChild('pPr');
+    var attrs = const ParagraphAttributes();
+
+    if (pPr != null) {
+      final pStyle = pPr.firstChild('pStyle')?.attr('val')?.toLowerCase() ?? '';
+      final styleType = switch (pStyle) {
+        'title' => ParagraphStyleType.title,
+        'subtitle' => ParagraphStyleType.subtitle,
+        'heading1' || '1' => ParagraphStyleType.heading1,
+        'heading2' || '2' => ParagraphStyleType.heading2,
+        'heading3' || '3' => ParagraphStyleType.heading3,
+        'heading4' || '4' => ParagraphStyleType.heading4,
+        'quote' || 'intensequote' => ParagraphStyleType.quote,
+        'code' => ParagraphStyleType.code,
+        _ => ParagraphStyleType.normal,
+      };
+
+      final jc = pPr.firstChild('jc')?.attr('val');
+      final align = switch (jc) {
+        'center' => TextAlignOption.center,
+        'right' || 'end' => TextAlignOption.right,
+        'both' || 'distribute' => TextAlignOption.justify,
+        _ => TextAlignOption.left,
+      };
+
+      double indentLeft = 0;
+      double firstLine = 0;
+      final ind = pPr.firstChild('ind');
+      if (ind != null) {
+        indentLeft = ((double.tryParse(ind.attr('left') ?? '') ?? 0) / 20.0)
+            .clamp(0.0, 144.0);
+        firstLine = ((double.tryParse(ind.attr('firstLine') ?? '') ?? 0) / 20.0)
+            .clamp(0.0, 72.0);
+      }
+
+      ListType listType = ListType.none;
+      int listLevel = 0;
+      final numPr = pPr.firstChild('numPr');
+      if (numPr != null) {
+        final ilvl = int.tryParse(numPr.firstChild('ilvl')?.attr('val') ?? '') ?? 0;
+        final numId = numPr.firstChild('numId')?.attr('val');
+        listLevel = ilvl.clamp(0, 4);
+        final absId = numId != null ? numToAbstract[numId] : null;
+        final fmt = absId != null ? abstractNumFormats[absId] : null;
+        listType = (fmt == 'decimal' || fmt == 'lowerLetter' || fmt == 'lowerRoman')
+            ? ListType.numbered
+            : ListType.bullet;
+      }
+
+      attrs = attrs.copyWith(
+        styleType: styleType,
+        alignment: align,
+        indentLeft: indentLeft,
+        firstLineIndent: firstLine,
+        listType: listType,
+        listLevel: listLevel,
+      );
+    }
+
+    final runs = <TextRun>[];
+    bool hasPageBreak = false;
+
+    Future<void> parseRun(_XmlNode rNode, {String? linkUrl}) async {
+      final rPr = rNode.firstChild('rPr');
+      var style = TextStyleAttributes(linkUrl: linkUrl);
+
+      if (rPr != null) {
+        bool isOn(_XmlNode? n) {
+          if (n == null) return false;
+          final v = n.attr('val');
+          return v == null || (v != '0' && v != 'false');
+        }
+
+        final bold = isOn(rPr.firstChild('b'));
+        final italic = isOn(rPr.firstChild('i'));
+        final uNode = rPr.firstChild('u');
+        final underline = uNode != null && uNode.attr('val') != 'none';
+        final strike = isOn(rPr.firstChild('strike'));
+        final vert = rPr.firstChild('vertAlign')?.attr('val');
+        final szHalf = double.tryParse(rPr.firstChild('sz')?.attr('val') ?? '');
+        final colorHex = rPr.firstChild('color')?.attr('val');
+        int? colorVal;
+        if (colorHex != null &&
+            colorHex != 'auto' &&
+            RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(colorHex)) {
+          colorVal = int.parse('FF$colorHex', radix: 16);
+        }
+        final hlName = rPr.firstChild('highlight')?.attr('val');
+        final hlVal = _mapWordHighlight(hlName);
+        final font = rPr.firstChild('rFonts')?.attr('ascii');
+
+        style = style.copyWith(
+          bold: bold,
+          italic: italic,
+          underline: underline,
+          strikethrough: strike,
+          superscript: vert == 'superscript',
+          subscript: vert == 'subscript',
+          fontSize: szHalf != null ? (szHalf / 2.0).clamp(8.0, 72.0) : null,
+          colorValue: colorVal,
+          highlightColorValue: hlVal,
+          fontFamily: font,
+        );
+      }
+
+      for (final child in rNode.children) {
+        if (child.localName == 't' || child.localName == 'delText') {
+          if (child.text.isNotEmpty) {
+            runs.add(TextRun(text: child.text, style: style));
+          }
+        } else if (child.localName == 'tab') {
+          runs.add(TextRun(text: '    ', style: style));
+        } else if (child.localName == 'br') {
+          if (child.attr('type') == 'page') {
+            hasPageBreak = true;
+          } else {
+            runs.add(TextRun(text: ' ', style: style));
+          }
+        } else if (child.localName == 'drawing' || child.localName == 'pict') {
+          final blip = _findFirstDescendant(child, 'blip') ??
+              _findFirstDescendant(child, 'imagedata');
+          final rId = blip?.attr('embed') ?? blip?.attr('id');
+          if (rId != null && rels.containsKey(rId)) {
+            final target = rels[rId]!;
+            final mediaKey = target.startsWith('word/')
+                ? target
+                : 'word/${target.replaceFirst(RegExp(r'^/'), '')}';
+            final imgBytes = archive[mediaKey];
+            if (imgBytes != null && imgBytes.isNotEmpty) {
+              double ratio = 4 / 3;
+              double w = 220;
+              try {
+                final codec = await ui.instantiateImageCodec(imgBytes);
+                final frame = await codec.getNextFrame();
+                if (frame.image.height > 0) {
+                  ratio = frame.image.width / frame.image.height;
+                  w = math.min(260.0, frame.image.width.toDouble());
+                }
+              } catch (_) {}
+              blocks.add(ImageBlock(
+                id: _generateId(),
+                base64Data: base64Encode(imgBytes),
+                width: w,
+                height: w / ratio,
+                aspectRatio: ratio,
+                alignment: switch (attrs.alignment) {
+                  TextAlignOption.left => ImageAlignment.left,
+                  TextAlignOption.right => ImageAlignment.right,
+                  _ => ImageAlignment.center,
+                },
+              ));
+            }
+          }
+        }
+      }
+    }
+
+    for (final child in pNode.children) {
+      if (child.localName == 'r') {
+        await parseRun(child);
+      } else if (child.localName == 'hyperlink') {
+        final rId = child.attr('id');
+        final url = rId != null ? rels[rId] : null;
+        for (final hr in child.findChildren('r')) {
+          await parseRun(hr, linkUrl: url);
+        }
+      }
+    }
+
+    if (runs.isNotEmpty || !hasPageBreak) {
+      final para = ParagraphBlock(
+        id: _generateId(),
+        runs: runs.isEmpty ? [TextRun(text: '')] : runs,
+        attributes: attrs,
+      );
+      para.normalizeRuns();
+      blocks.add(para);
+    }
+    if (hasPageBreak) {
+      blocks.add(PageBreakBlock(id: _generateId()));
+    }
+  }
+
+  static TableBlock _parseTable(_XmlNode tblNode) {
+    final rowNodes = tblNode.findChildren('tr').toList();
+    final rowsData = <List<TableCellData>>[];
+    int maxCols = 1;
+
+    for (final tr in rowNodes) {
+      final rowCells = <TableCellData>[];
+      for (final tc in tr.findChildren('tc')) {
+        final tcPr = tc.firstChild('tcPr');
+        final gridSpan =
+            int.tryParse(tcPr?.firstChild('gridSpan')?.attr('val') ?? '') ?? 1;
+        final shdFill = tcPr?.firstChild('shd')?.attr('fill');
+        int? bgVal;
+        if (shdFill != null &&
+            shdFill != 'auto' &&
+            RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(shdFill)) {
+          bgVal = int.parse('FF$shdFill', radix: 16);
+        }
+        final cellText = tc
+            .findChildren('p')
+            .map(_extractPlainText)
+            .where((s) => s.isNotEmpty)
+            .join('\n');
+        rowCells.add(TableCellData(
+          runs: [TextRun(text: cellText)],
+          backgroundColorValue: bgVal,
+          colSpan: gridSpan,
+        ));
+        for (int g = 1; g < gridSpan; g++) {
+          rowCells.add(TableCellData(isMergedPlaceholder: true));
+        }
+      }
+      if (rowCells.length > maxCols) maxCols = rowCells.length;
+      if (rowCells.isNotEmpty) rowsData.add(rowCells);
+    }
+
+    for (final row in rowsData) {
+      while (row.length < maxCols) {
+        row.add(TableCellData());
+      }
+    }
+
+    return TableBlock(
+      id: _generateId(),
+      rows: rowsData.isEmpty ? 1 : rowsData.length,
+      cols: maxCols,
+      cells: rowsData.isEmpty ? null : rowsData,
+    );
+  }
+
+  static int? _mapWordHighlight(String? name) {
+    return switch (name) {
+      'yellow' => 0xFFFFEB3B,
+      'green' => 0xFFA5D6A7,
+      'cyan' => 0xFF80DEEA,
+      'magenta' => 0xFFF48FB1,
+      'blue' => 0xFF90CAF9,
+      'red' => 0xFFEF9A9A,
+      'lightGray' => 0xFFE0E0E0,
+      _ => null,
+    };
+  }
+}
+
+// =============================================================================
+// SECTION 3: UNDO / REDO MANAGER
 // =============================================================================
 
 class _EditorSnapshot {
@@ -1290,12 +2036,9 @@ class _UndoRedoManager {
 }
 
 // =============================================================================
-// SECTION 3: RICH TEXT EDITING CONTROLLER
+// SECTION 4: RICH TEXT EDITING CONTROLLER
 // =============================================================================
 
-/// Custom TextEditingController that renders inline TextRuns, ParagraphStyle,
-/// hyperlinks, and Find highlights while preserving 1-to-1 character offsets
-/// with Flutter's native Android/iOS TextField & IME.
 class RichBlockEditingController extends TextEditingController {
   ParagraphBlock block;
   TextStyleAttributes activeTypingStyle;
@@ -1332,19 +2075,16 @@ class RichBlockEditingController extends TextEditingController {
     }
   }
 
-  /// Applies text diffs from native IME/keyboard input into [block.runs].
   void commitTextChangeToBlock(String newText) {
     if (newText == _lastSyncedText) return;
     final oldText = _lastSyncedText;
 
-    // Find common prefix
     int prefix = 0;
     final minLen = math.min(oldText.length, newText.length);
     while (prefix < minLen && oldText.codeUnitAt(prefix) == newText.codeUnitAt(prefix)) {
       prefix++;
     }
 
-    // Find common suffix
     int oldSuffix = oldText.length;
     int newSuffix = newText.length;
     while (oldSuffix > prefix &&
@@ -1364,46 +2104,46 @@ class RichBlockEditingController extends TextEditingController {
     ParagraphAttributes attrs, {
     required bool isDarkCanvas,
   }) {
-    final defaultColor = isDarkCanvas ? const Color(0xFFE6E8EC) : const Color(0xFF1F2328);
+    final defaultColor = isDarkCanvas ? const Color(0xFFE6E8EC) : const Color(0xFF1A1D21);
     switch (attrs.styleType) {
       case ParagraphStyleType.title:
         return TextStyle(
-          fontSize: 26,
+          fontSize: 22,
           fontWeight: FontWeight.w700,
           color: defaultColor,
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.subtitle:
         return TextStyle(
-          fontSize: 17,
+          fontSize: 15,
           fontWeight: FontWeight.w400,
           color: isDarkCanvas ? const Color(0xFFA0A8B3) : const Color(0xFF57606A),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.heading1:
         return TextStyle(
-          fontSize: 21,
+          fontSize: 18,
           fontWeight: FontWeight.w700,
           color: isDarkCanvas ? const Color(0xFF79B8FF) : const Color(0xFF1B4F9C),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.heading2:
         return TextStyle(
-          fontSize: 18,
+          fontSize: 15.5,
           fontWeight: FontWeight.w600,
           color: isDarkCanvas ? const Color(0xFF9ECBFF) : const Color(0xFF245FB3),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.heading3:
         return TextStyle(
-          fontSize: 15.5,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: defaultColor,
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.heading4:
         return TextStyle(
-          fontSize: 14,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           fontStyle: FontStyle.italic,
           color: defaultColor,
@@ -1411,21 +2151,21 @@ class RichBlockEditingController extends TextEditingController {
         );
       case ParagraphStyleType.quote:
         return TextStyle(
-          fontSize: 14.5,
+          fontSize: 13,
           fontStyle: FontStyle.italic,
           color: isDarkCanvas ? const Color(0xFFB3BAC4) : const Color(0xFF4A5568),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.code:
         return TextStyle(
-          fontSize: 13,
+          fontSize: 12,
           fontFamily: 'monospace',
           color: isDarkCanvas ? const Color(0xFFD2A8FF) : const Color(0xFF24292F),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.normal:
         return TextStyle(
-          fontSize: 14.5,
+          fontSize: 12.5,
           fontWeight: FontWeight.w400,
           color: defaultColor,
           height: attrs.lineSpacing,
@@ -1447,10 +2187,10 @@ class RichBlockEditingController extends TextEditingController {
     double? effectiveSize = attrs.fontSize ?? base.fontSize;
     final fontFeatures = <ui.FontFeature>[];
     if (attrs.superscript) {
-      effectiveSize = (effectiveSize ?? 14.5) * 0.72;
+      effectiveSize = (effectiveSize ?? 12.5) * 0.72;
       fontFeatures.add(const ui.FontFeature.superscripts());
     } else if (attrs.subscript) {
-      effectiveSize = (effectiveSize ?? 14.5) * 0.72;
+      effectiveSize = (effectiveSize ?? 12.5) * 0.72;
       fontFeatures.add(const ui.FontFeature.subscripts());
     }
 
@@ -1496,7 +2236,6 @@ class RichBlockEditingController extends TextEditingController {
       return TextSpan(style: base, text: '');
     }
 
-    // Build character-accurate spans from block.runs
     final children = <InlineSpan>[];
     int pos = 0;
 
@@ -1507,8 +2246,6 @@ class RichBlockEditingController extends TextEditingController {
       pos = rEnd;
 
       final runStyle = _resolveRunStyle(base, run.style);
-
-      // Split run by any overlapping Find matches
       final overlapping = matchesForBlock
           .where((m) => m.end > rStart && m.start < rEnd)
           .toList()
@@ -1551,23 +2288,21 @@ class RichBlockEditingController extends TextEditingController {
       }
     }
 
-    // Safety fallback if runs drifted from text length
     if (pos != currentText.length) {
       return TextSpan(text: currentText, style: base);
     }
-
     return TextSpan(style: base, children: children);
   }
 }
 
 // =============================================================================
-// SECTION 4: PERSISTENCE & PURE-DART EXPORT (DOCX, PDF, TXT)
+// SECTION 5: PERSISTENCE & PURE-DART EXPORT (DOCX, PDF, TXT)
 // =============================================================================
 
 class _DocumentStorageService {
   static Future<Directory> _docsDir() async {
     final appDir = await getApplicationDocumentsDirectory();
-    final dir = Directory('${appDir.path}/word_editor_docs');
+    final dir = Directory('${appDir.path}/darsnexa_word_docs');
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
@@ -1578,8 +2313,7 @@ class _DocumentStorageService {
     doc.updatedAt = DateTime.now();
     final dir = await _docsDir();
     final file = File('${dir.path}/${doc.id}.wdoc.json');
-    final encoded = jsonEncode(doc.toJson());
-    await file.writeAsString(encoded, flush: true);
+    await file.writeAsString(jsonEncode(doc.toJson()), flush: true);
     return file;
   }
 
@@ -1599,9 +2333,7 @@ class _DocumentStorageService {
           if (decoded is Map<String, dynamic>) {
             docs.add(WordDocument.fromJson(decoded));
           }
-        } catch (_) {
-          // Skip corrupted file without crashing the list
-        }
+        } catch (_) {}
       }
       docs.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       return docs;
@@ -1619,7 +2351,6 @@ class _DocumentStorageService {
   }
 }
 
-/// Pure-Dart export service for TXT, DOCX (OpenXML ZIP), and PDF 1.4.
 class _WordExportService {
   static String toPlainText(WordDocument doc) {
     final buf = StringBuffer();
@@ -1627,7 +2358,6 @@ class _WordExportService {
       buf.writeln('[Header: ${doc.pageSettings.header.text}]');
       buf.writeln();
     }
-
     int numCounter = 0;
     for (final block in doc.blocks) {
       if (block is ParagraphBlock) {
@@ -1661,7 +2391,6 @@ class _WordExportService {
         buf.writeln('\n--- Page Break ---\n');
       }
     }
-
     if (doc.pageSettings.footer.text.isNotEmpty) {
       buf.writeln();
       buf.writeln('[Footer: ${doc.pageSettings.footer.text}]');
@@ -1671,23 +2400,20 @@ class _WordExportService {
 
   static Future<File> exportTxt(WordDocument doc) async {
     final dir = await getTemporaryDirectory();
-    final safeName = _sanitizeFileName(doc.title);
-    final file = File('${dir.path}/$safeName.txt');
+    final file = File('${dir.path}/${_sanitizeFileName(doc.title)}.txt');
     await file.writeAsString(toPlainText(doc), flush: true);
     return file;
   }
 
   static Future<File> exportDocx(WordDocument doc) async {
     final dir = await getTemporaryDirectory();
-    final safeName = _sanitizeFileName(doc.title);
-    final file = File('${dir.path}/$safeName.docx');
+    final file = File('${dir.path}/${_sanitizeFileName(doc.title)}.docx');
 
     final zipEntries = <_ZipEntry>[];
     final mediaRels = <String>[];
     final hyperlinkRels = <String, String>{};
-    int relIdCounter = 2; // rId1 reserved for styles
+    int relIdCounter = 2;
 
-    // Collect images & hyperlinks
     int imgIndex = 1;
     final imageRelMap = <String, String>{};
     for (final block in doc.blocks) {
@@ -1704,14 +2430,12 @@ class _WordExportService {
         for (final run in block.runs) {
           if (run.style.linkUrl != null &&
               !hyperlinkRels.containsKey(run.style.linkUrl)) {
-            final rId = 'rId${relIdCounter++}';
-            hyperlinkRels[run.style.linkUrl!] = rId;
+            hyperlinkRels[run.style.linkUrl!] = 'rId${relIdCounter++}';
           }
         }
       }
     }
 
-    // Header & Footer relationships
     String? headerRelId;
     if (doc.pageSettings.header.text.isNotEmpty ||
         (doc.pageSettings.showPageNumbers &&
@@ -1756,7 +2480,6 @@ class _WordExportService {
       );
     }
 
-    // [Content_Types].xml
     zipEntries.add(_ZipEntry(
       '[Content_Types].xml',
       utf8.encode('''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1770,7 +2493,6 @@ class _WordExportService {
 </Types>'''),
     ));
 
-    // _rels/.rels
     zipEntries.add(_ZipEntry(
       '_rels/.rels',
       utf8.encode('''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1779,7 +2501,6 @@ class _WordExportService {
 </Relationships>'''),
     ));
 
-    // word/_rels/document.xml.rels
     zipEntries.add(_ZipEntry(
       'word/_rels/document.xml.rels',
       utf8.encode('''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1788,7 +2509,6 @@ class _WordExportService {
 </Relationships>'''),
     ));
 
-    // word/document.xml
     final bodyXml = StringBuffer();
     int numCounter = 0;
     for (final block in doc.blocks) {
@@ -1807,13 +2527,10 @@ class _WordExportService {
         bodyXml.writeln(_buildTableXml(block));
       } else if (block is ImageBlock && imageRelMap.containsKey(block.id)) {
         numCounter = 0;
-        bodyXml.writeln(
-          _buildImageXml(block, imageRelMap[block.id]!),
-        );
+        bodyXml.writeln(_buildImageXml(block, imageRelMap[block.id]!));
       }
     }
 
-    // Page size in twips (1 pt = 20 twips)
     final pgW = (doc.pageSettings.logicalWidth * 20).round();
     final pgH = (doc.pageSettings.logicalHeight * 20).round();
     final mTop = (doc.pageSettings.marginTop * 20).round();
@@ -1839,8 +2556,7 @@ class _WordExportService {
 </w:document>''';
 
     zipEntries.add(_ZipEntry('word/document.xml', utf8.encode(documentXml)));
-    final zipBytes = _buildZip(zipEntries);
-    await file.writeAsBytes(zipBytes, flush: true);
+    await file.writeAsBytes(_buildZip(zipEntries), flush: true);
     return file;
   }
 
@@ -1924,9 +2640,7 @@ class _WordExportService {
       if (run.style.underline || run.style.linkUrl != null) {
         rPr.write('<w:u w:val="single"/>');
       }
-      if (run.style.strikethrough) {
-        rPr.write('<w:strike/>');
-      }
+      if (run.style.strikethrough) rPr.write('<w:strike/>');
       if (run.style.superscript) {
         rPr.write('<w:vertAlign w:val="superscript"/>');
       } else if (run.style.subscript) {
@@ -1980,9 +2694,7 @@ class _WordExportService {
                 .toUpperCase()
             : null;
         rowsXml.write('<w:tc><w:tcPr>');
-        if (cell.colSpan > 1) {
-          rowsXml.write('<w:gridSpan w:val="${cell.colSpan}"/>');
-        }
+        if (cell.colSpan > 1) rowsXml.write('<w:gridSpan w:val="${cell.colSpan}"/>');
         if (fillHex != null) {
           rowsXml.write('<w:shd w:val="clear" w:color="auto" w:fill="$fillHex"/>');
         }
@@ -2038,13 +2750,9 @@ class _WordExportService {
 </w:p>''';
   }
 
-  /// Pure-Dart multi-page PDF 1.4 generator preserving page size, orientation,
-  /// margins, headers, footers, page numbers, text wrapping, headings, lists,
-  /// and tables.
   static Future<File> exportPdf(WordDocument doc) async {
     final dir = await getTemporaryDirectory();
-    final safeName = _sanitizeFileName(doc.title);
-    final file = File('${dir.path}/$safeName.pdf');
+    final file = File('${dir.path}/${_sanitizeFileName(doc.title)}.pdf');
 
     final ps = doc.pageSettings;
     final pageW = ps.logicalWidth;
@@ -2094,9 +2802,7 @@ class _WordExportService {
 
         y -= block.attributes.spaceBefore;
         for (final line in wrappedLines) {
-          if (y - lineHeight < ps.marginBottom) {
-            nextPage();
-          }
+          if (y - lineHeight < ps.marginBottom) nextPage();
           final x = ps.marginLeft + indent;
           pagesContent.last.writeln(
             'BT $fontKey ${fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td (${_pdfEscape(line)}) Tj ET',
@@ -2109,9 +2815,7 @@ class _WordExportService {
         const rowH = 22.0;
         final colW = contentW / math.max(1, block.cols);
         for (final row in block.cells) {
-          if (y - rowH < ps.marginBottom) {
-            nextPage();
-          }
+          if (y - rowH < ps.marginBottom) nextPage();
           for (int c = 0; c < row.length; c++) {
             final cell = row[c];
             if (cell.isMergedPlaceholder) continue;
@@ -2139,7 +2843,6 @@ class _WordExportService {
       }
     }
 
-    // Add Headers, Footers & Page Numbers to every page
     final totalPages = pagesContent.length;
     for (int i = 0; i < totalPages; i++) {
       final buf = pagesContent[i];
@@ -2169,9 +2872,7 @@ class _WordExportService {
       }
     }
 
-    // Assemble PDF 1.4 objects
     final objects = <String>[];
-    // 1: Catalog, 2: Pages, 3: F1 Helvetica, 4: F2 Helvetica-Bold
     final pageIds = <int>[];
     int nextObjId = 5;
     for (int i = 0; i < pagesContent.length; i++) {
@@ -2272,7 +2973,6 @@ class _ZipEntry {
   _ZipEntry(this.name, this.bytes);
 }
 
-/// Minimal pure-Dart ZIP builder using raw Deflate (ZLibCodec(raw: true)).
 Uint8List _buildZip(List<_ZipEntry> entries) {
   final out = BytesBuilder();
   final central = BytesBuilder();
@@ -2284,11 +2984,10 @@ Uint8List _buildZip(List<_ZipEntry> entries) {
     final compressed = rawDeflate.encode(entry.bytes);
     final localOffset = out.length;
 
-    // Local file header
     out.add(_u32(0x04034B50));
     out.add(_u16(20));
     out.add(_u16(0));
-    out.add(_u16(8)); // Deflate
+    out.add(_u16(8));
     out.add(_u16(0));
     out.add(_u16(0));
     out.add(_u32(crc));
@@ -2299,7 +2998,6 @@ Uint8List _buildZip(List<_ZipEntry> entries) {
     out.add(nameBytes);
     out.add(compressed);
 
-    // Central directory header
     central.add(_u32(0x02014B50));
     central.add(_u16(20));
     central.add(_u16(20));
@@ -2324,7 +3022,6 @@ Uint8List _buildZip(List<_ZipEntry> entries) {
   final centralBytes = central.toBytes();
   out.add(centralBytes);
 
-  // End of central directory
   out.add(_u32(0x06054B50));
   out.add(_u16(0));
   out.add(_u16(0));
@@ -2358,24 +3055,40 @@ int _crc32(List<int> data) {
 }
 
 // =============================================================================
-// SECTION 5: PRIMARY WIDGET - WordEditor
+// SECTION 6: PRIMARY WIDGET - WordEditor (Darsnexa Modern UI/UX)
 // =============================================================================
 
 class WordEditor extends StatefulWidget {
-  /// Optional existing document to open.
+  /// Optional pre-loaded WordDocument model.
   final WordDocument? initialDocument;
 
-  /// Optional callback invoked whenever the document is saved.
+  /// Optional path to an existing .docx, .wdoc.json, or .txt file to open.
+  final String? initialFilePath;
+
+  /// Optional raw bytes of an existing .docx, .wdoc.json, or .txt file.
+  final Uint8List? initialFileBytes;
+
+  /// Optional filename when opening from [initialFileBytes].
+  final String? initialFileName;
+
+  /// Optional callback invoked when the document is saved.
   final ValueChanged<WordDocument>? onDocumentSaved;
 
-  /// Initial dark mode state (defaults to system/theme brightness if null).
+  /// Initial UI dark mode state (defaults to system/theme brightness).
   final bool? initialDarkMode;
+
+  /// Whether to open in Read/Preview mode first (like mobile Word/WPS).
+  final bool startInReadMode;
 
   const WordEditor({
     super.key,
     this.initialDocument,
+    this.initialFilePath,
+    this.initialFileBytes,
+    this.initialFileName,
     this.onDocumentSaved,
     this.initialDarkMode,
+    this.startInReadMode = false,
   });
 
   @override
@@ -2386,21 +3099,17 @@ class _WordEditorState extends State<WordEditor> {
   late WordDocument _doc;
   final _UndoRedoManager _undoRedo = _UndoRedoManager();
 
-  // Controllers & FocusNodes keyed by block.id
   final Map<String, RichBlockEditingController> _blockControllers = {};
   final Map<String, FocusNode> _blockFocusNodes = {};
   final Map<String, GlobalKey> _blockKeys = {};
+  final Map<int, GlobalKey> _pageKeys = {};
 
-  // Table cell controllers keyed by "tableId:r:c"
   final Map<String, TextEditingController> _tableCellControllers = {};
-  final Map<String, FocusNode> _tableCellFocusNodes = {};
-
   final ScrollController _verticalScrollController = ScrollController();
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _findController = TextEditingController();
   final TextEditingController _replaceController = TextEditingController();
 
-  // Active editor state
   String? _activeBlockId;
   String? _selectedImageBlockId;
   String? _selectedTableBlockId;
@@ -2412,19 +3121,22 @@ class _WordEditorState extends State<WordEditor> {
   ToolbarCategory _toolbarCategory = ToolbarCategory.text;
   bool _isDirty = false;
   bool _isSaving = false;
+  bool _isLoadingFile = false;
+  String? _loadError;
   bool _isEditingTitle = false;
-  bool _darkMode = false;
+  bool _isReadOnlyMode = false;
+  bool _darkUi = true;
+  bool _darkPaper = false; // Crisp white A4 paper by default like mobile Word
   double _zoomScale = 1.0;
   double _baseZoomScale = 1.0;
+  int _computedPageCount = 1;
 
-  // Find & Replace state
   bool _showFindBar = false;
   bool _showReplaceRow = false;
   bool _caseSensitiveFind = false;
   List<FindMatch> _findMatches = [];
   int _activeMatchIndex = -1;
 
-  // Autosave & Stats
   Timer? _autosaveTimer;
   Timer? _statsTimer;
   DocumentStats _stats = const DocumentStats(
@@ -2435,14 +3147,13 @@ class _WordEditorState extends State<WordEditor> {
     pageCount: 1,
   );
 
-  // Internal rich-text clipboard
   List<TextRun>? _internalCopiedRuns;
-
   final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void initState() {
     super.initState();
+    _isReadOnlyMode = widget.startInReadMode;
     _doc = widget.initialDocument?.deepCopy() ?? WordDocument();
     _titleController.text = _doc.title;
     _stats = DocumentStats.compute(_doc);
@@ -2450,15 +3161,55 @@ class _WordEditorState extends State<WordEditor> {
     if (_doc.blocks.isNotEmpty && _doc.blocks.first is ParagraphBlock) {
       _activeBlockId = _doc.blocks.first.id;
     }
+
+    if (widget.initialFilePath != null || widget.initialFileBytes != null) {
+      _loadInitialExternalFile();
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (widget.initialDarkMode != null) {
-      _darkMode = widget.initialDarkMode!;
+      _darkUi = widget.initialDarkMode!;
     } else {
-      _darkMode = Theme.of(context).brightness == Brightness.dark;
+      _darkUi = Theme.of(context).brightness == Brightness.dark;
+    }
+  }
+
+  Future<void> _loadInitialExternalFile() async {
+    setState(() {
+      _isLoadingFile = true;
+      _loadError = null;
+    });
+    try {
+      final WordDocument loaded;
+      if (widget.initialFileBytes != null) {
+        loaded = await _DocumentImporter.fromBytes(
+          widget.initialFileBytes!,
+          fileName: widget.initialFileName,
+        );
+      } else {
+        loaded = await _DocumentImporter.fromFile(File(widget.initialFilePath!));
+      }
+      if (!mounted) return;
+      _undoRedo.clear();
+      _doc = loaded;
+      _titleController.text = _doc.title;
+      _isDirty = false;
+      _syncControllersWithDoc();
+      setState(() {
+        _isLoadingFile = false;
+        _activeBlockId =
+            _doc.blocks.whereType<ParagraphBlock>().firstOrNull?.id;
+        _stats = DocumentStats.compute(_doc);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingFile = false;
+        _loadError = 'Could not open file: $e';
+      });
     }
   }
 
@@ -2467,7 +3218,6 @@ class _WordEditorState extends State<WordEditor> {
     _autosaveTimer?.cancel();
     _statsTimer?.cancel();
     if (_isDirty) {
-      // Best-effort flush on exit
       _DocumentStorageService.saveDocument(_doc);
     }
     for (final c in _blockControllers.values) {
@@ -2478,9 +3228,6 @@ class _WordEditorState extends State<WordEditor> {
     }
     for (final c in _tableCellControllers.values) {
       c.dispose();
-    }
-    for (final f in _tableCellFocusNodes.values) {
-      f.dispose();
     }
     _verticalScrollController.dispose();
     _titleController.dispose();
@@ -2496,7 +3243,6 @@ class _WordEditorState extends State<WordEditor> {
   void _syncControllersWithDoc() {
     final validBlockIds = _doc.blocks.map((b) => b.id).toSet();
 
-    // Dispose removed paragraph controllers
     _blockControllers.keys
         .where((id) => !validBlockIds.contains(id))
         .toList()
@@ -2521,7 +3267,7 @@ class _WordEditorState extends State<WordEditor> {
           final ctrl = RichBlockEditingController(
             block: block,
             activeTypingStyle: _activeTypingStyle,
-            isDarkCanvas: _darkMode,
+            isDarkCanvas: _darkPaper,
             matchesForBlock: blockMatches,
             activeMatch: activeMatch,
           );
@@ -2539,7 +3285,7 @@ class _WordEditorState extends State<WordEditor> {
           _blockControllers[block.id] = ctrl;
           _blockFocusNodes[block.id] = focus;
         } else {
-          existing.isDarkCanvas = _darkMode;
+          existing.isDarkCanvas = _darkPaper;
           existing.matchesForBlock = blockMatches;
           existing.activeMatch = activeMatch;
           existing.syncFromBlock(block);
@@ -2581,7 +3327,6 @@ class _WordEditorState extends State<WordEditor> {
         if (mounted) setState(() {});
       }
     } else {
-      // Trigger contextual toolbar update when selection changes
       if (mounted) setState(() {});
     }
   }
@@ -2610,7 +3355,7 @@ class _WordEditorState extends State<WordEditor> {
       _statsTimer = Timer(const Duration(milliseconds: 250), () {
         if (mounted) {
           setState(() {
-            _stats = DocumentStats.compute(_doc);
+            _stats = DocumentStats.compute(_doc, computedPages: _computedPageCount);
           });
         }
       });
@@ -2636,14 +3381,12 @@ class _WordEditorState extends State<WordEditor> {
     final ctrl = _blockControllers[block.id];
     if (ctrl == null) return;
 
-    // Detect newline insertion (Enter key pressed on Android/iOS/Desktop)
     if (newValue.contains('\n')) {
       final nlIndex = newValue.indexOf('\n');
       final beforeNl = newValue.substring(0, nlIndex);
       final afterNl = newValue.substring(nlIndex + 1);
 
       _recordUndoSnapshot();
-      // Commit text before newline
       ctrl.commitTextChangeToBlock(beforeNl + afterNl);
       _splitParagraphAt(block, beforeNl.length);
       return;
@@ -2662,7 +3405,6 @@ class _WordEditorState extends State<WordEditor> {
     final idx = _indexOfBlock(block.id);
     if (idx < 0) return;
 
-    // Word behavior: Pressing Enter on an empty list/checklist item exits list mode
     if (block.attributes.listType != ListType.none && block.isEmpty) {
       block.attributes = block.attributes.copyWith(
         listType: ListType.none,
@@ -2720,7 +3462,6 @@ class _WordEditorState extends State<WordEditor> {
 
     _recordUndoSnapshot();
 
-    // If in a list/checklist at offset 0, un-list first
     if (block.attributes.listType != ListType.none) {
       block.attributes = block.attributes.copyWith(
         listType: ListType.none,
@@ -2796,19 +3537,9 @@ class _WordEditorState extends State<WordEditor> {
     }
   }
 
-  void _selectCurrentParagraph() {
-    final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
-    if (ctrl == null) return;
-    ctrl.selection = TextSelection(baseOffset: 0, extentOffset: ctrl.text.length);
-    setState(() {
-      _allBlocksSelected = false;
-    });
-  }
-
   Future<void> _copySelection() async {
     if (_allBlocksSelected) {
-      final plain = _WordExportService.toPlainText(_doc);
-      await Clipboard.setData(ClipboardData(text: plain));
+      await Clipboard.setData(ClipboardData(text: _WordExportService.toPlainText(_doc)));
       _showToast('Copied document text');
       return;
     }
@@ -2861,7 +3592,6 @@ class _WordEditorState extends State<WordEditor> {
     final start = ctrl.selection.isValid ? ctrl.selection.start : block.plainText.length;
     final end = ctrl.selection.isValid ? ctrl.selection.end : start;
 
-    // Use rich runs if clipboard matches our internal rich copy
     if (_internalCopiedRuns != null &&
         _internalCopiedRuns!.map((r) => r.text).join() == clipText) {
       int insertAt = start;
@@ -2911,7 +3641,7 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
-  // FORMATTING ACTIONS (INLINE & PARAGRAPH)
+  // FORMATTING ACTIONS
   // ---------------------------------------------------------------------------
 
   void _applyInlineFormat(
@@ -2932,7 +3662,6 @@ class _WordEditorState extends State<WordEditor> {
       return;
     }
 
-    // If inside a table cell, format the table cell's first run
     if (_selectedTableBlockId != null &&
         _selectedTableRow != null &&
         _selectedTableCol != null) {
@@ -3025,11 +3754,7 @@ class _WordEditorState extends State<WordEditor> {
   void _toggleList(ListType targetType) {
     _applyParagraphTransform((a) {
       if (a.listType == targetType) {
-        return a.copyWith(
-          listType: ListType.none,
-          listLevel: 0,
-          isChecked: false,
-        );
+        return a.copyWith(listType: ListType.none, listLevel: 0, isChecked: false);
       }
       return a.copyWith(listType: targetType, isChecked: false);
     });
@@ -3081,7 +3806,7 @@ class _WordEditorState extends State<WordEditor> {
     setState(() {
       _activeBlockId = snap.activeBlockId ??
           (_doc.blocks.isNotEmpty ? _doc.blocks.first.id : null);
-      _stats = DocumentStats.compute(_doc);
+      _stats = DocumentStats.compute(_doc, computedPages: _computedPageCount);
     });
     if (_activeBlockId != null && _blockControllers.containsKey(_activeBlockId)) {
       final ctrl = _blockControllers[_activeBlockId]!;
@@ -3092,7 +3817,7 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
-  // INSERT: IMAGE, TABLE, PAGE BREAK, HYPERLINK
+  // INSERT: IMAGE, TABLE, PAGE BREAK
   // ---------------------------------------------------------------------------
 
   Future<void> _pickAndInsertImage(ImageSource source) async {
@@ -3109,28 +3834,25 @@ class _WordEditorState extends State<WordEditor> {
         return;
       }
 
-      // Decode dimensions to preserve aspect ratio
       final codec = await ui.instantiateImageCodec(bytes);
       final frame = await codec.getNextFrame();
       final imgW = frame.image.width.toDouble();
       final imgH = frame.image.height.toDouble();
       final ratio = imgH > 0 ? imgW / imgH : 4 / 3;
       const initialW = 240.0;
-      final initialH = initialW / ratio;
 
       _recordUndoSnapshot();
       final imageBlock = ImageBlock(
         id: _generateId(),
         base64Data: base64Encode(bytes),
         width: initialW,
-        height: initialH,
+        height: initialW / ratio,
         aspectRatio: ratio,
       );
 
       final insertIdx = _indexOfBlock(_activeBlockId);
       final pos = insertIdx >= 0 ? insertIdx + 1 : _doc.blocks.length;
       _doc.blocks.insert(pos, imageBlock);
-      // Ensure there is always a paragraph after an image to continue typing
       if (pos + 1 >= _doc.blocks.length ||
           _doc.blocks[pos + 1] is! ParagraphBlock) {
         _doc.blocks.insert(pos + 1, ParagraphBlock(id: _generateId()));
@@ -3149,11 +3871,7 @@ class _WordEditorState extends State<WordEditor> {
 
   void _insertTable(int rows, int cols) {
     _recordUndoSnapshot();
-    final table = TableBlock(
-      id: _generateId(),
-      rows: rows,
-      cols: cols,
-    );
+    final table = TableBlock(id: _generateId(), rows: rows, cols: cols);
     final insertIdx = _indexOfBlock(_activeBlockId);
     final pos = insertIdx >= 0 ? insertIdx + 1 : _doc.blocks.length;
     _doc.blocks.insert(pos, table);
@@ -3244,9 +3962,7 @@ class _WordEditorState extends State<WordEditor> {
     if (_findMatches.isEmpty) return;
     setState(() {
       _activeMatchIndex = (_activeMatchIndex + delta) % _findMatches.length;
-      if (_activeMatchIndex < 0) {
-        _activeMatchIndex += _findMatches.length;
-      }
+      if (_activeMatchIndex < 0) _activeMatchIndex += _findMatches.length;
     });
     _syncControllersWithDoc();
     _ensureBlockVisible(_findMatches[_activeMatchIndex].blockId);
@@ -3259,8 +3975,7 @@ class _WordEditorState extends State<WordEditor> {
     if (block == null) return;
 
     _recordUndoSnapshot();
-    final replacement = _replaceController.text;
-    block.replaceRange(match.start, match.end, replacement);
+    block.replaceRange(match.start, match.end, _replaceController.text);
     _syncControllersWithDoc();
     _markDirty();
     _runFind(_findController.text, jumpToFirst: false);
@@ -3281,7 +3996,6 @@ class _WordEditorState extends State<WordEditor> {
     for (final entry in byBlock.entries) {
       final block = _findParagraph(entry.key);
       if (block == null) continue;
-      // Replace from back to front so offsets stay valid
       final sorted = entry.value..sort((a, b) => b.start.compareTo(a.start));
       for (final m in sorted) {
         block.replaceRange(m.start, m.end, replacement);
@@ -3296,7 +4010,7 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
-  // DOCUMENT MANAGEMENT, SAVE, EXPORT, SHARE
+  // SAVE, OPEN, EXPORT, SHARE
   // ---------------------------------------------------------------------------
 
   Future<void> _saveDocument({bool silent = false}) async {
@@ -3310,12 +4024,12 @@ class _WordEditorState extends State<WordEditor> {
           _isDirty = false;
           _isSaving = false;
         });
-        if (!silent) _showToast('Document saved');
+        if (!silent) _showToast('Saved');
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        if (!silent) _showError('Failed to save document: $e');
+        if (!silent) _showError('Failed to save: $e');
       }
     }
   }
@@ -3329,6 +4043,7 @@ class _WordEditorState extends State<WordEditor> {
     _selectedTableBlockId = null;
     _allBlocksSelected = false;
     _isDirty = false;
+    _loadError = null;
     _syncControllersWithDoc();
     setState(() {
       _stats = DocumentStats.compute(_doc);
@@ -3341,7 +4056,7 @@ class _WordEditorState extends State<WordEditor> {
       builder: (ctx) => AlertDialog(
         title: const Text('Clear Document?'),
         content: const Text(
-          'This will remove all content in the current document. You can undo this action.',
+          'This removes all content in the current document. You can undo this action.',
         ),
         actions: [
           TextButton(
@@ -3369,31 +4084,16 @@ class _WordEditorState extends State<WordEditor> {
 
   Future<void> _exportAndShare(String format) async {
     try {
-      File file;
-      switch (format) {
-        case 'docx':
-          file = await _WordExportService.exportDocx(_doc);
-          break;
-        case 'pdf':
-          file = await _WordExportService.exportPdf(_doc);
-          break;
-        case 'txt':
-        default:
-          file = await _WordExportService.exportTxt(_doc);
-          break;
-      }
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        subject: _doc.title,
-      );
+      final File file = switch (format) {
+        'docx' => await _WordExportService.exportDocx(_doc),
+        'pdf' => await _WordExportService.exportPdf(_doc),
+        _ => await _WordExportService.exportTxt(_doc),
+      };
+      await Share.shareXFiles([XFile(file.path)], subject: _doc.title);
     } catch (e) {
       _showError('Export/Share failed: $e');
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // UI FEEDBACK HELPERS
-  // ---------------------------------------------------------------------------
 
   void _showToast(String message) {
     if (!mounted) return;
@@ -3419,76 +4119,186 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
+  // AUTOMATIC A4 PAGINATION (Video-Style Multi-Page Flow)
+  // ---------------------------------------------------------------------------
+
+  /// Splits document blocks into A4/Letter pages based on explicit PageBreaks
+  /// and estimated vertical height so long .docx files flow across crisp pages
+  /// just like mobile Word/WPS.
+  List<List<DocumentBlock>> _paginateBlocks(double targetPageWidth) {
+    final ps = _doc.pageSettings;
+    final scale = targetPageWidth / ps.logicalWidth;
+    final pageH = targetPageWidth / ps.aspectRatio;
+    final usableH =
+        pageH - (ps.marginTop + ps.marginBottom) * scale * 0.65 - 64.0;
+    final contentW = targetPageWidth - (ps.marginLeft + ps.marginRight) * scale;
+
+    final pages = <List<DocumentBlock>>[[]];
+    double usedH = 0;
+
+    double estimateBlockHeight(DocumentBlock block) {
+      if (block is ParagraphBlock) {
+        final base = RichBlockEditingController.baseStyleForParagraph(
+          block.attributes,
+          isDarkCanvas: _darkPaper,
+        );
+        final fontSize = (base.fontSize ?? 12.5) * scale;
+        final charsPerLine = math.max(
+          18,
+          ((contentW - block.attributes.indentLeft) / (fontSize * 0.52)).floor(),
+        );
+        final textLen = math.max(1, block.plainText.length);
+        final lines = (textLen / charsPerLine).ceil();
+        return lines * fontSize * block.attributes.lineSpacing +
+            block.attributes.spaceBefore +
+            block.attributes.spaceAfter +
+            6;
+      } else if (block is ImageBlock) {
+        return block.height * scale + 16;
+      } else if (block is TableBlock) {
+        return block.rows * 38.0 + 20;
+      }
+      return 24;
+    }
+
+    for (final block in _doc.blocks) {
+      if (block is PageBreakBlock) {
+        pages.add([]);
+        usedH = 0;
+        continue;
+      }
+      final h = estimateBlockHeight(block);
+      if (pages.last.isNotEmpty && usedH + h > usableH) {
+        pages.add([]);
+        usedH = 0;
+      }
+      pages.last.add(block);
+      usedH += h;
+    }
+
+    _computedPageCount = pages.length;
+    return pages;
+  }
+
+  // ---------------------------------------------------------------------------
   // BUILD
   // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
-    final uiBg = _darkMode ? const Color(0xFF121418) : const Color(0xFFE8ECF2);
-    final surfaceBg = _darkMode ? const Color(0xFF1B1E24) : Colors.white;
-    final textPrimary = _darkMode ? Colors.white : const Color(0xFF1F2328);
+    final uiBg = _darkUi ? const Color(0xFF14161A) : const Color(0xFFF0F2F5);
+    final chromeBg = _darkUi ? const Color(0xFF1E2026) : Colors.white;
+    final textPrimary = _darkUi ? const Color(0xFFF3F4F6) : const Color(0xFF1F2328);
 
     return Theme(
-      data: _darkMode
+      data: _darkUi
           ? ThemeData.dark(useMaterial3: true)
           : ThemeData.light(useMaterial3: true),
       child: Scaffold(
         backgroundColor: uiBg,
         resizeToAvoidBottomInset: true,
-        appBar: _buildAppBar(surfaceBg, textPrimary),
+        appBar: _buildModernAppBar(chromeBg, textPrimary),
+        floatingActionButton: _isReadOnlyMode
+            ? FloatingActionButton.extended(
+                onPressed: () => setState(() => _isReadOnlyMode = false),
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit'),
+              )
+            : null,
         body: Column(
           children: [
-            if (_showFindBar) _buildFindReplaceBar(surfaceBg, textPrimary),
-            _buildContextualBar(surfaceBg),
+            if (_showFindBar) _buildFindReplaceBar(chromeBg, textPrimary),
+            if (!_isReadOnlyMode) _buildContextualBar(chromeBg),
+            if (_loadError != null) _buildErrorBanner(),
             Expanded(
-              child: GestureDetector(
-                onScaleStart: (_) => _baseZoomScale = _zoomScale,
-                onScaleUpdate: (details) {
-                  if (details.pointerCount >= 2) {
-                    setState(() {
-                      _zoomScale =
-                          (_baseZoomScale * details.scale).clamp(0.6, 2.0);
-                    });
-                  }
-                },
-                onTap: () {
-                  // Deselect image/table if tapping outside
-                  if (_selectedImageBlockId != null ||
-                      _selectedTableBlockId != null) {
-                    setState(() {
-                      _selectedImageBlockId = null;
-                      _selectedTableBlockId = null;
-                    });
-                  }
-                },
-                child: SingleChildScrollView(
-                  controller: _verticalScrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 16,
-                  ),
-                  child: Center(
-                    child: _buildPagesColumn(),
-                  ),
-                ),
-              ),
+              child: _isLoadingFile
+                  ? const Center(child: CircularProgressIndicator())
+                  : GestureDetector(
+                      onScaleStart: (_) => _baseZoomScale = _zoomScale,
+                      onScaleUpdate: (details) {
+                        if (details.pointerCount >= 2) {
+                          setState(() {
+                            _zoomScale =
+                                (_baseZoomScale * details.scale).clamp(0.6, 2.0);
+                          });
+                        }
+                      },
+                      onTap: () {
+                        if (_selectedImageBlockId != null ||
+                            _selectedTableBlockId != null) {
+                          setState(() {
+                            _selectedImageBlockId = null;
+                            _selectedTableBlockId = null;
+                          });
+                        }
+                      },
+                      child: SingleChildScrollView(
+                        controller: _verticalScrollController,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 14,
+                        ),
+                        child: Center(child: _buildPagesColumn()),
+                      ),
+                    ),
             ),
-            _buildBottomToolbar(surfaceBg),
+            if (!_isReadOnlyMode) _buildModernBottomToolbar(chromeBg),
           ],
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(Color surfaceBg, Color textPrimary) {
+  Widget _buildErrorBanner() {
+    return Material(
+      color: Colors.red.shade800,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _loadError!,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+              ),
+            ),
+            TextButton(
+              onPressed: () => setState(() => _loadError = null),
+              child: const Text('Dismiss', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildModernAppBar(Color chromeBg, Color textPrimary) {
     return AppBar(
-      backgroundColor: surfaceBg,
-      elevation: 1,
+      backgroundColor: chromeBg,
+      elevation: 0,
+      scrolledUnderElevation: 2,
       titleSpacing: 4,
-      leading: IconButton(
-        tooltip: 'Documents & File Menu',
-        icon: const Icon(Icons.description_outlined),
-        onPressed: _openDocumentMenuSheet,
+      leadingWidth: 68,
+      leading: TextButton(
+        onPressed: () {
+          if (!_isReadOnlyMode) {
+            FocusScope.of(context).unfocus();
+            _saveDocument(silent: true);
+            setState(() => _isReadOnlyMode = true);
+          } else {
+            Navigator.maybePop(context);
+          }
+        },
+        child: Text(
+          _isReadOnlyMode ? 'Back' : 'Done',
+          style: TextStyle(
+            color: textPrimary,
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+          ),
+        ),
       ),
       title: _isEditingTitle
           ? TextField(
@@ -3496,7 +4306,7 @@ class _WordEditorState extends State<WordEditor> {
               autofocus: true,
               style: TextStyle(
                 color: textPrimary,
-                fontSize: 16,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
               decoration: const InputDecoration(
@@ -3534,60 +4344,92 @@ class _WordEditorState extends State<WordEditor> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: textPrimary,
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      if (_isDirty)
+                      if (_isDirty) ...[
+                        const SizedBox(width: 6),
                         Container(
-                          width: 8,
-                          height: 8,
+                          width: 7,
+                          height: 7,
                           decoration: const BoxDecoration(
                             color: Colors.amber,
                             shape: BoxShape.circle,
                           ),
                         ),
+                      ],
                     ],
                   ),
                   Text(
                     _isSaving
                         ? 'Saving...'
-                        : _isDirty
-                            ? 'Unsaved changes • ${_stats.wordCount} words'
-                            : 'Saved • ${_stats.wordCount} words',
+                        : '${_stats.wordCount} words • ${_doc.pageSettings.pageSize.name.toUpperCase()}',
                     style: TextStyle(
                       fontSize: 11,
-                      color: textPrimary.withOpacity(0.6),
+                      color: textPrimary.withOpacity(0.55),
                     ),
                   ),
                 ],
               ),
             ),
       actions: [
+        if (!_isReadOnlyMode) ...[
+          IconButton(
+            tooltip: 'Undo',
+            icon: const Icon(Icons.undo_rounded, size: 21),
+            onPressed: _undoRedo.canUndo ? _performUndo : null,
+          ),
+          IconButton(
+            tooltip: 'Redo',
+            icon: const Icon(Icons.redo_rounded, size: 21),
+            onPressed: _undoRedo.canRedo ? _performRedo : null,
+          ),
+        ],
         IconButton(
-          tooltip: 'Undo',
-          icon: const Icon(Icons.undo),
-          onPressed: _undoRedo.canUndo ? _performUndo : null,
+          tooltip: 'Find',
+          icon: const Icon(Icons.search_rounded, size: 21),
+          onPressed: () => setState(() {
+            _showFindBar = !_showFindBar;
+            _showReplaceRow = false;
+          }),
+        ),
+        // Page count pill (matches video's page box)
+        InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: _openPageNavigatorSheet,
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              border: Border.all(color: textPrimary.withOpacity(0.55), width: 1.4),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Text(
+              '$_computedPageCount',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: textPrimary,
+              ),
+            ),
+          ),
         ),
         IconButton(
-          tooltip: 'Redo',
-          icon: const Icon(Icons.redo),
-          onPressed: _undoRedo.canRedo ? _performRedo : null,
+          tooltip: 'Share DOCX',
+          icon: const Icon(Icons.ios_share_rounded, size: 20),
+          onPressed: () => _exportAndShare('docx'),
         ),
         PopupMenuButton<String>(
-          tooltip: 'More options',
+          tooltip: 'Menu',
           onSelected: (value) {
             switch (value) {
+              case 'docs':
+                _openDocumentMenuSheet();
+                break;
               case 'save':
                 _saveDocument();
-                break;
-              case 'find':
-                setState(() {
-                  _showFindBar = !_showFindBar;
-                  _showReplaceRow = false;
-                });
                 break;
               case 'replace':
                 setState(() {
@@ -3601,9 +4443,12 @@ class _WordEditorState extends State<WordEditor> {
               case 'word_count':
                 _showWordCountDialog();
                 break;
-              case 'theme':
+              case 'ui_theme':
+                setState(() => _darkUi = !_darkUi);
+                break;
+              case 'paper_theme':
                 setState(() {
-                  _darkMode = !_darkMode;
+                  _darkPaper = !_darkPaper;
                   _syncControllersWithDoc();
                 });
                 break;
@@ -3628,14 +4473,19 @@ class _WordEditorState extends State<WordEditor> {
             }
           },
           itemBuilder: (_) => [
+            const PopupMenuItem(value: 'docs', child: Text('Documents & Files')),
             const PopupMenuItem(value: 'save', child: Text('Save Now')),
-            const PopupMenuItem(value: 'find', child: Text('Find')),
             const PopupMenuItem(value: 'replace', child: Text('Find & Replace')),
             const PopupMenuItem(value: 'select_all', child: Text('Select All')),
             const PopupMenuItem(value: 'word_count', child: Text('Word Count & Stats')),
+            const PopupMenuDivider(),
             PopupMenuItem(
-              value: 'theme',
-              child: Text(_darkMode ? 'Light Mode' : 'Dark Mode'),
+              value: 'ui_theme',
+              child: Text(_darkUi ? 'Light App Theme' : 'Dark App Theme'),
+            ),
+            PopupMenuItem(
+              value: 'paper_theme',
+              child: Text(_darkPaper ? 'White Paper Canvas' : 'Dark Paper Canvas'),
             ),
             const PopupMenuDivider(),
             PopupMenuItem(
@@ -3645,9 +4495,9 @@ class _WordEditorState extends State<WordEditor> {
             const PopupMenuItem(value: 'zoom_out', child: Text('Zoom Out')),
             const PopupMenuItem(value: 'zoom_reset', child: Text('Reset Zoom (100%)')),
             const PopupMenuDivider(),
-            const PopupMenuItem(value: 'export_docx', child: Text('Share / Export DOCX')),
-            const PopupMenuItem(value: 'export_pdf', child: Text('Share / Export PDF')),
-            const PopupMenuItem(value: 'export_txt', child: Text('Share / Export TXT')),
+            const PopupMenuItem(value: 'export_docx', child: Text('Export & Share DOCX')),
+            const PopupMenuItem(value: 'export_pdf', child: Text('Export & Share PDF')),
+            const PopupMenuItem(value: 'export_txt', child: Text('Export & Share TXT')),
           ],
         ),
       ],
@@ -3677,12 +4527,17 @@ class _WordEditorState extends State<WordEditor> {
                   child: TextField(
                     controller: _findController,
                     style: TextStyle(fontSize: 14, color: textPrimary),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Find in document...',
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      filled: true,
+                      fillColor: textPrimary.withOpacity(0.06),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
                       contentPadding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                     onChanged: (q) => _runFind(q),
                   ),
@@ -3735,12 +4590,17 @@ class _WordEditorState extends State<WordEditor> {
                     child: TextField(
                       controller: _replaceController,
                       style: TextStyle(fontSize: 14, color: textPrimary),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Replace with...',
                         isDense: true,
-                        border: OutlineInputBorder(),
+                        filled: true,
+                        fillColor: textPrimary.withOpacity(0.06),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
                         contentPadding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       ),
                     ),
                   ),
@@ -3763,11 +4623,10 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
-  // CONTEXTUAL TOOLBAR (Text Selection / Image / Table / Hyperlink)
+  // CONTEXTUAL TOOLBAR
   // ---------------------------------------------------------------------------
 
   Widget _buildContextualBar(Color surfaceBg) {
-    // 1. Image selected
     if (_selectedImageBlockId != null) {
       final img = _doc.blocks
           .whereType<ImageBlock>()
@@ -3857,7 +4716,6 @@ class _WordEditorState extends State<WordEditor> {
       }
     }
 
-    // 2. Table selected
     if (_selectedTableBlockId != null) {
       final table = _doc.blocks
           .whereType<TableBlock>()
@@ -3953,7 +4811,6 @@ class _WordEditorState extends State<WordEditor> {
       }
     }
 
-    // 3. Text Selection OR Cursor on Hyperlink
     final activeLink = _activeTypingStyle.linkUrl;
     if (_hasTextSelection || activeLink != null) {
       return _contextualShell(
@@ -4018,9 +4875,7 @@ class _WordEditorState extends State<WordEditor> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: surfaceBg,
-        border: Border(
-          bottom: BorderSide(color: Colors.grey.withOpacity(0.25)),
-        ),
+        border: Border(bottom: BorderSide(color: Colors.grey.withOpacity(0.2))),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -4031,44 +4886,36 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
-  // DOCUMENT PAGES & CANVAS RENDERING
+  // A4 / LETTER MULTI-PAGE CANVAS (Video-Style)
   // ---------------------------------------------------------------------------
 
   Widget _buildPagesColumn() {
     final ps = _doc.pageSettings;
-    final screenW = MediaQuery.of(context).size.width - 24;
+    final screenW = MediaQuery.of(context).size.width - 20;
     final targetW = math.min(screenW, ps.logicalWidth) * _zoomScale;
     final scaleRatio = targetW / ps.logicalWidth;
+    final targetPageH = targetW / ps.aspectRatio;
 
-    // Split blocks into pages at PageBreakBlock boundaries
-    final pages = <List<DocumentBlock>>[[]];
-    for (final block in _doc.blocks) {
-      if (block is PageBreakBlock) {
-        pages.add([]);
-      } else {
-        pages.last.add(block);
-      }
-    }
+    final pages = _paginateBlocks(targetW);
 
-    final pageBg = _darkMode ? const Color(0xFF1F232A) : Colors.white;
-    final borderColor = _darkMode ? Colors.white12 : Colors.black12;
+    final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
+    final borderColor = _darkPaper ? Colors.white12 : Colors.black12;
 
     return Column(
       children: [
         for (int p = 0; p < pages.length; p++) ...[
           Container(
+            key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
             width: targetW,
-            constraints: BoxConstraints(
-              minHeight: ps.logicalHeight * scaleRatio * 0.65,
-            ),
-            margin: const EdgeInsets.only(bottom: 20),
+            constraints: BoxConstraints(minHeight: targetPageH),
+            margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
               color: pageBg,
               borderRadius: BorderRadius.circular(4),
               border: Border.all(color: borderColor),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(_darkMode ? 0.45 : 0.12),
+                  color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -4082,60 +4929,33 @@ class _WordEditorState extends State<WordEditor> {
                 ps.marginBottom * scaleRatio * 0.6,
               ),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildHeaderFooterArea(
-                    isHeader: true,
-                    pageNum: p + 1,
-                    totalPages: pages.length,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildHeaderFooterArea(
+                        isHeader: true,
+                        pageNum: p + 1,
+                        totalPages: pages.length,
+                      ),
+                      const SizedBox(height: 6),
+                      ..._buildBlocksForPage(pages[p]),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  ..._buildBlocksForPage(pages[p]),
-                  const SizedBox(height: 24),
-                  _buildHeaderFooterArea(
-                    isHeader: false,
-                    pageNum: p + 1,
-                    totalPages: pages.length,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: _buildHeaderFooterArea(
+                      isHeader: false,
+                      pageNum: p + 1,
+                      totalPages: pages.length,
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-          if (p < pages.length - 1)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.insert_page_break, size: 16, color: Colors.grey),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Page Break (Page ${p + 2})',
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
-                  ),
-                  const SizedBox(width: 6),
-                  InkWell(
-                    onTap: () {
-                      // Remove the p-th PageBreakBlock
-                      int seen = 0;
-                      for (int i = 0; i < _doc.blocks.length; i++) {
-                        if (_doc.blocks[i] is PageBreakBlock) {
-                          if (seen == p) {
-                            _recordUndoSnapshot();
-                            _doc.blocks.removeAt(i);
-                            _markDirty();
-                            setState(() {});
-                            break;
-                          }
-                          seen++;
-                        }
-                      }
-                    },
-                    child: const Icon(Icons.close, size: 16, color: Colors.red),
-                  ),
-                ],
-              ),
-            ),
         ],
       ],
     );
@@ -4164,27 +4984,17 @@ class _WordEditorState extends State<WordEditor> {
       TextAlignOption.left => TextAlign.left,
     };
 
-    final mutedColor = _darkMode ? Colors.white54 : Colors.black54;
-    final pageText = showNumHere ? 'Page $pageNum of $totalPages' : '';
+    final mutedColor = _darkPaper ? Colors.white54 : Colors.black54;
+    final pageText = showNumHere ? '$pageNum / $totalPages' : '';
 
     return GestureDetector(
-      onTap: () => _openHeaderFooterDialog(isHeader: isHeader),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: isHeader
-                ? BorderSide(color: Colors.grey.withOpacity(0.15))
-                : BorderSide.none,
-            top: !isHeader
-                ? BorderSide(color: Colors.grey.withOpacity(0.15))
-                : BorderSide.none,
-          ),
-        ),
+      onTap: _isReadOnlyMode ? null : () => _openHeaderFooterDialog(isHeader: isHeader),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(
           children: [
             if (showNumHere && posName.endsWith('Left'))
-              Text(pageText, style: TextStyle(fontSize: 10.5, color: mutedColor)),
+              Text(pageText, style: TextStyle(fontSize: 10, color: mutedColor)),
             Expanded(
               child: Text(
                 config.text,
@@ -4200,9 +5010,9 @@ class _WordEditorState extends State<WordEditor> {
               ),
             ),
             if (showNumHere && posName.endsWith('Center'))
-              Text(pageText, style: TextStyle(fontSize: 10.5, color: mutedColor)),
+              Text(pageText, style: TextStyle(fontSize: 10, color: mutedColor)),
             if (showNumHere && posName.endsWith('Right'))
-              Text(pageText, style: TextStyle(fontSize: 10.5, color: mutedColor)),
+              Text(pageText, style: TextStyle(fontSize: 10, color: mutedColor)),
           ],
         ),
       ),
@@ -4216,14 +5026,13 @@ class _WordEditorState extends State<WordEditor> {
     for (int i = 0; i < pageBlocks.length; i++) {
       final block = pageBlocks[i];
 
-      // Support square-wrapped images alongside the next paragraph
       if (block is ImageBlock &&
           (block.wrapMode == ImageWrapMode.squareLeft ||
               block.wrapMode == ImageWrapMode.squareRight) &&
           i + 1 < pageBlocks.length &&
           pageBlocks[i + 1] is ParagraphBlock) {
         final nextPara = pageBlocks[i + 1] as ParagraphBlock;
-        final imgWidget = _buildImageWidget(block, maxWidthOverride: 130);
+        final imgWidget = _buildImageWidget(block, maxWidthOverride: 120);
         final paraWidget = _buildParagraphWidget(nextPara, numberedCounters);
         widgets.add(
           Row(
@@ -4233,7 +5042,7 @@ class _WordEditorState extends State<WordEditor> {
                 : [Expanded(child: paraWidget), const SizedBox(width: 10), imgWidget],
           ),
         );
-        i++; // Skip nextPara since it was paired
+        i++;
         continue;
       }
 
@@ -4269,13 +5078,17 @@ class _WordEditorState extends State<WordEditor> {
       TextAlignOption.left => TextAlign.left,
     };
 
+    final paperTextColor = _darkPaper ? Colors.white : Colors.black87;
+
     Widget? leadingPrefix;
     if (attrs.listType == ListType.bullet) {
       final bullets = ['•', '◦', '▪'];
-      final symbol = bullets[attrs.listLevel % bullets.length];
       leadingPrefix = Padding(
         padding: const EdgeInsets.only(right: 8, top: 2),
-        child: Text(symbol, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        child: Text(
+          bullets[attrs.listLevel % bullets.length],
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: paperTextColor),
+        ),
       );
     } else if (attrs.listType == ListType.numbered) {
       final lvl = attrs.listLevel;
@@ -4288,29 +5101,34 @@ class _WordEditorState extends State<WordEditor> {
               : '$count)';
       leadingPrefix = Padding(
         padding: const EdgeInsets.only(right: 8, top: 2),
-        child: Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500)),
+        child: Text(
+          label,
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: paperTextColor),
+        ),
       );
     } else if (attrs.listType == ListType.checklist) {
       leadingPrefix = GestureDetector(
-        onTap: () {
-          _recordUndoSnapshot();
-          setState(() {
-            block.attributes = attrs.copyWith(isChecked: !attrs.isChecked);
-          });
-          _markDirty();
-        },
+        onTap: _isReadOnlyMode
+            ? null
+            : () {
+                _recordUndoSnapshot();
+                setState(() {
+                  block.attributes = attrs.copyWith(isChecked: !attrs.isChecked);
+                });
+                _markDirty();
+              },
         child: Padding(
           padding: const EdgeInsets.only(right: 8, top: 2),
           child: Icon(
             attrs.isChecked ? Icons.check_box : Icons.check_box_outline_blank,
-            size: 20,
+            size: 18,
             color: attrs.isChecked ? Theme.of(context).colorScheme.primary : Colors.grey,
           ),
         ),
       );
     }
 
-    final totalLeftIndent = attrs.indentLeft + (attrs.listLevel * 22.0);
+    final totalLeftIndent = attrs.indentLeft + (attrs.listLevel * 20.0);
     final isQuote = attrs.styleType == ParagraphStyleType.quote;
     final isCode = attrs.styleType == ParagraphStyleType.code;
 
@@ -4323,15 +5141,15 @@ class _WordEditorState extends State<WordEditor> {
           left: totalLeftIndent,
         ),
         padding: isQuote
-            ? const EdgeInsets.only(left: 12, top: 4, bottom: 4)
+            ? const EdgeInsets.only(left: 10, top: 3, bottom: 3)
             : isCode
-                ? const EdgeInsets.all(10)
+                ? const EdgeInsets.all(8)
                 : EdgeInsets.zero,
         decoration: BoxDecoration(
           color: _allBlocksSelected
               ? Theme.of(context).colorScheme.primary.withOpacity(0.14)
               : isCode
-                  ? (_darkMode ? const Color(0xFF161920) : const Color(0xFFF6F8FA))
+                  ? (_darkPaper ? const Color(0xFF161920) : const Color(0xFFF6F8FA))
                   : null,
           border: isQuote
               ? Border(
@@ -4350,7 +5168,8 @@ class _WordEditorState extends State<WordEditor> {
             Expanded(
               child: Focus(
                 onKeyEvent: (_, event) {
-                  if (event is KeyDownEvent &&
+                  if (!_isReadOnlyMode &&
+                      event is KeyDownEvent &&
                       event.logicalKey == LogicalKeyboardKey.backspace &&
                       ctrl.selection.isCollapsed &&
                       ctrl.selection.baseOffset == 0) {
@@ -4362,6 +5181,7 @@ class _WordEditorState extends State<WordEditor> {
                 child: TextField(
                   controller: ctrl,
                   focusNode: focus,
+                  readOnly: _isReadOnlyMode,
                   maxLines: null,
                   keyboardType: TextInputType.multiline,
                   textInputAction: TextInputAction.newline,
@@ -4371,17 +5191,17 @@ class _WordEditorState extends State<WordEditor> {
                   selectionControls: MaterialTextSelectionHandleControls(),
                   style: RichBlockEditingController.baseStyleForParagraph(
                     attrs,
-                    isDarkCanvas: _darkMode,
+                    isDarkCanvas: _darkPaper,
                   ),
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 2),
-                    hintText: _doc.blocks.length == 1 && block.isEmpty
+                    contentPadding: const EdgeInsets.symmetric(vertical: 1.5),
+                    hintText: _doc.blocks.length == 1 && block.isEmpty && !_isReadOnlyMode
                         ? 'Start typing your document...'
                         : null,
                     hintStyle: TextStyle(
-                      color: _darkMode ? Colors.white30 : Colors.black26,
+                      color: _darkPaper ? Colors.white30 : Colors.black26,
                     ),
                   ),
                   onChanged: (val) => _handleParagraphChanged(block, val),
@@ -4407,7 +5227,7 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   Widget _buildImageWidget(ImageBlock img, {double? maxWidthOverride}) {
-    final isSelected = _selectedImageBlockId == img.id;
+    final isSelected = !_isReadOnlyMode && _selectedImageBlockId == img.id;
     final align = switch (img.alignment) {
       ImageAlignment.left => Alignment.centerLeft,
       ImageAlignment.right => Alignment.centerRight,
@@ -4423,6 +5243,10 @@ class _WordEditorState extends State<WordEditor> {
       alignment: align,
       child: GestureDetector(
         onTap: () {
+          if (_isReadOnlyMode) {
+            _previewImageDialog(img);
+            return;
+          }
           FocusScope.of(context).unfocus();
           setState(() {
             _selectedImageBlockId = img.id;
@@ -4449,8 +5273,8 @@ class _WordEditorState extends State<WordEditor> {
                 height: displayH,
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => Container(
-                  width: 160,
-                  height: 100,
+                  width: 140,
+                  height: 90,
                   color: Colors.grey.shade300,
                   child: const Center(child: Icon(Icons.broken_image)),
                 ),
@@ -4533,7 +5357,7 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   Widget _buildTableWidget(TableBlock table) {
-    final isTableSelected = _selectedTableBlockId == table.id;
+    final isTableSelected = !_isReadOnlyMode && _selectedTableBlockId == table.id;
     final bColor = Color(table.borderColorValue);
     final borderSide = BorderSide(color: bColor, width: 1);
 
@@ -4554,7 +5378,7 @@ class _WordEditorState extends State<WordEditor> {
     };
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 10),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: isTableSelected
           ? BoxDecoration(
               border: Border.all(
@@ -4581,18 +5405,17 @@ class _WordEditorState extends State<WordEditor> {
 
   Widget _buildTableCellWidget(TableBlock table, int r, int c) {
     final cell = table.cells[r][c];
-    if (cell.isMergedPlaceholder) {
-      return const SizedBox.shrink();
-    }
+    if (cell.isMergedPlaceholder) return const SizedBox.shrink();
+
     final key = '${table.id}:$r:$c';
     final ctrl = _tableCellControllers.putIfAbsent(
       key,
       () => TextEditingController(text: cell.plainText),
     );
-    if (ctrl.text != cell.plainText) {
-      ctrl.text = cell.plainText;
-    }
-    final isActiveCell = _selectedTableBlockId == table.id &&
+    if (ctrl.text != cell.plainText) ctrl.text = cell.plainText;
+
+    final isActiveCell = !_isReadOnlyMode &&
+        _selectedTableBlockId == table.id &&
         _selectedTableRow == r &&
         _selectedTableCol == c;
 
@@ -4609,6 +5432,7 @@ class _WordEditorState extends State<WordEditor> {
 
     return GestureDetector(
       onTap: () {
+        if (_isReadOnlyMode) return;
         setState(() {
           _selectedTableBlockId = table.id;
           _selectedTableRow = r;
@@ -4626,15 +5450,16 @@ class _WordEditorState extends State<WordEditor> {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: TextField(
           controller: ctrl,
+          readOnly: _isReadOnlyMode,
           maxLines: null,
           textAlign: cellAlign,
           style: TextStyle(
-            fontSize: style.fontSize ?? 13,
+            fontSize: style.fontSize ?? 12,
             fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
             fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
             color: style.colorValue != null
                 ? Color(style.colorValue!)
-                : (_darkMode ? Colors.white : Colors.black87),
+                : (_darkPaper ? Colors.white : Colors.black87),
           ),
           decoration: const InputDecoration(
             border: InputBorder.none,
@@ -4642,6 +5467,7 @@ class _WordEditorState extends State<WordEditor> {
             contentPadding: EdgeInsets.zero,
           ),
           onTap: () {
+            if (_isReadOnlyMode) return;
             setState(() {
               _selectedTableBlockId = table.id;
               _selectedTableRow = r;
@@ -4661,36 +5487,44 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
-  // BOTTOM TOOLBAR (TEXT, PARAGRAPH, INSERT, DOCUMENT)
+  // MODERNIZED BOTTOM TOOLBAR (Darsnexa Pill UI)
   // ---------------------------------------------------------------------------
 
-  Widget _buildBottomToolbar(Color surfaceBg) {
+  Widget _buildModernBottomToolbar(Color chromeBg) {
     final activePara = _findParagraph(_activeBlockId);
     final attrs = activePara?.attributes ?? const ParagraphAttributes();
 
     return Container(
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
       decoration: BoxDecoration(
-        color: surfaceBg,
-        border: Border(top: BorderSide(color: Colors.grey.withOpacity(0.25))),
+        color: chromeBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.grey.withOpacity(0.18)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(_darkUi ? 0.4 : 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Category tabs + Paste quick button
-            SizedBox(
-              height: 36,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Row(
                 children: [
-                  _categoryTab(ToolbarCategory.text, 'Text'),
-                  _categoryTab(ToolbarCategory.paragraph, 'Paragraph'),
-                  _categoryTab(ToolbarCategory.insert, 'Insert'),
-                  _categoryTab(ToolbarCategory.document, 'Document'),
+                  _modernCategoryChip(ToolbarCategory.text, 'Text'),
+                  _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph'),
+                  _modernCategoryChip(ToolbarCategory.insert, 'Insert'),
+                  _modernCategoryChip(ToolbarCategory.document, 'Layout'),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Paste',
-                    icon: const Icon(Icons.paste, size: 18),
+                    icon: const Icon(Icons.content_paste_rounded, size: 18),
                     onPressed: _pasteAtCursor,
                   ),
                 ],
@@ -4718,20 +5552,18 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
-  Widget _categoryTab(ToolbarCategory cat, String label) {
+  Widget _modernCategoryChip(ToolbarCategory cat, String label) {
     final selected = _toolbarCategory == cat;
     final primary = Theme.of(context).colorScheme.primary;
-    return InkWell(
+    return GestureDetector(
       onTap: () => setState(() => _toolbarCategory = cat),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        margin: const EdgeInsets.only(right: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? primary : Colors.transparent,
-              width: 2,
-            ),
-          ),
+          color: selected ? primary.withOpacity(0.15) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           label,
@@ -4753,7 +5585,7 @@ class _WordEditorState extends State<WordEditor> {
       TextButton(
         onPressed: _openFontSheet,
         child: Text(
-          '${s.fontFamily ?? 'Default'} • ${(s.fontSize ?? 14.5).round()}',
+          '${s.fontFamily ?? 'Default'} • ${(s.fontSize ?? 12.5).round()}',
           style: const TextStyle(fontSize: 12.5),
         ),
       ),
@@ -4761,14 +5593,14 @@ class _WordEditorState extends State<WordEditor> {
         tooltip: 'Decrease Font Size',
         icon: const Icon(Icons.text_decrease, size: 19),
         onPressed: () => _applyInlineFormat(
-          (st) => st.copyWith(fontSize: ((st.fontSize ?? 14.5) - 2).clamp(8.0, 72.0)),
+          (st) => st.copyWith(fontSize: ((st.fontSize ?? 12.5) - 2).clamp(8.0, 72.0)),
         ),
       ),
       IconButton(
         tooltip: 'Increase Font Size',
         icon: const Icon(Icons.text_increase, size: 19),
         onPressed: () => _applyInlineFormat(
-          (st) => st.copyWith(fontSize: ((st.fontSize ?? 14.5) + 2).clamp(8.0, 72.0)),
+          (st) => st.copyWith(fontSize: ((st.fontSize ?? 12.5) + 2).clamp(8.0, 72.0)),
         ),
       ),
       IconButton(
@@ -4942,29 +5774,8 @@ class _WordEditorState extends State<WordEditor> {
   List<Widget> _buildDocumentToolbarActions() {
     return [
       TextButton.icon(
-        icon: const Icon(Icons.search, size: 18),
-        label: const Text('Find'),
-        onPressed: () => setState(() {
-          _showFindBar = true;
-          _showReplaceRow = false;
-        }),
-      ),
-      TextButton.icon(
-        icon: const Icon(Icons.find_replace, size: 18),
-        label: const Text('Replace'),
-        onPressed: () => setState(() {
-          _showFindBar = true;
-          _showReplaceRow = true;
-        }),
-      ),
-      TextButton.icon(
-        icon: const Icon(Icons.analytics_outlined, size: 18),
-        label: Text('${_stats.wordCount} words'),
-        onPressed: _showWordCountDialog,
-      ),
-      TextButton.icon(
         icon: const Icon(Icons.pages_outlined, size: 18),
-        label: const Text('Page Layout'),
+        label: const Text('Page Setup'),
         onPressed: _openPageSettingsSheet,
       ),
       TextButton.icon(
@@ -4977,12 +5788,57 @@ class _WordEditorState extends State<WordEditor> {
         label: const Text('Footer'),
         onPressed: () => _openHeaderFooterDialog(isHeader: false),
       ),
+      TextButton.icon(
+        icon: const Icon(Icons.analytics_outlined, size: 18),
+        label: Text('${_stats.wordCount} words'),
+        onPressed: _showWordCountDialog,
+      ),
     ];
   }
 
   // ---------------------------------------------------------------------------
   // DIALOGS & BOTTOM SHEETS
   // ---------------------------------------------------------------------------
+
+  void _openPageNavigatorSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Pages ($_computedPageCount)',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: List.generate(_computedPageCount, (idx) {
+                return ActionChip(
+                  label: Text('Page ${idx + 1}'),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    final keyCtx = _pageKeys[idx]?.currentContext;
+                    if (keyCtx != null) {
+                      Scrollable.ensureVisible(
+                        keyCtx,
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOut,
+                      );
+                    }
+                  },
+                );
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   void _openColorPickerSheet({required bool isHighlight}) {
     final colors = <Color>[
@@ -5003,7 +5859,6 @@ class _WordEditorState extends State<WordEditor> {
       const Color(0xFFE0E0E0),
       Colors.white,
     ];
-
     int r = 25, g = 118, b = 210;
 
     showModalBottomSheet(
@@ -5021,10 +5876,7 @@ class _WordEditorState extends State<WordEditor> {
                   children: [
                     Text(
                       isHighlight ? 'Text Highlight Color' : 'Text Color',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const Spacer(),
                     TextButton(
@@ -5120,7 +5972,7 @@ class _WordEditorState extends State<WordEditor> {
 
   void _openFontSheet() {
     final families = ['Default', 'serif', 'sans-serif', 'monospace', 'cursive'];
-    final sizes = [10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0, 36.0];
+    final sizes = [10.0, 11.0, 12.0, 12.5, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0];
 
     showModalBottomSheet(
       context: context,
@@ -5154,8 +6006,8 @@ class _WordEditorState extends State<WordEditor> {
               spacing: 8,
               children: sizes.map((sz) {
                 return ChoiceChip(
-                  label: Text('${sz.round()}'),
-                  selected: (_activeTypingStyle.fontSize ?? 14.5).round() == sz.round(),
+                  label: Text('$sz'),
+                  selected: (_activeTypingStyle.fontSize ?? 12.5) == sz,
                   onSelected: (_) {
                     _applyInlineFormat((s) => s.copyWith(fontSize: sz));
                     Navigator.pop(ctx);
@@ -5171,15 +6023,15 @@ class _WordEditorState extends State<WordEditor> {
 
   void _openHeadingsSheet() {
     final styles = [
-      (ParagraphStyleType.normal, 'Normal', 14.5, FontWeight.normal),
+      (ParagraphStyleType.normal, 'Normal', 13.0, FontWeight.normal),
       (ParagraphStyleType.title, 'Title', 22.0, FontWeight.bold),
-      (ParagraphStyleType.subtitle, 'Subtitle', 16.0, FontWeight.w400),
-      (ParagraphStyleType.heading1, 'Heading 1', 19.0, FontWeight.bold),
-      (ParagraphStyleType.heading2, 'Heading 2', 17.0, FontWeight.w600),
-      (ParagraphStyleType.heading3, 'Heading 3', 15.0, FontWeight.w600),
-      (ParagraphStyleType.heading4, 'Heading 4', 14.0, FontWeight.w600),
-      (ParagraphStyleType.quote, 'Quote', 14.5, FontWeight.normal),
-      (ParagraphStyleType.code, 'Code / Preformatted', 13.0, FontWeight.normal),
+      (ParagraphStyleType.subtitle, 'Subtitle', 15.0, FontWeight.w400),
+      (ParagraphStyleType.heading1, 'Heading 1', 18.0, FontWeight.bold),
+      (ParagraphStyleType.heading2, 'Heading 2', 15.5, FontWeight.w600),
+      (ParagraphStyleType.heading3, 'Heading 3', 14.0, FontWeight.w600),
+      (ParagraphStyleType.heading4, 'Heading 4', 13.0, FontWeight.w600),
+      (ParagraphStyleType.quote, 'Quote', 13.0, FontWeight.normal),
+      (ParagraphStyleType.code, 'Code / Preformatted', 12.0, FontWeight.normal),
     ];
 
     showModalBottomSheet(
@@ -5271,10 +6123,7 @@ class _WordEditorState extends State<WordEditor> {
               ),
               Row(
                 children: [
-                  SizedBox(
-                    width: 110,
-                    child: Text('1st Line: ${firstLine.round()}pt'),
-                  ),
+                  SizedBox(width: 110, child: Text('1st Line: ${firstLine.round()}pt')),
                   Expanded(
                     child: Slider(
                       value: firstLine,
@@ -5629,8 +6478,8 @@ class _WordEditorState extends State<WordEditor> {
                   const Text('Margins: '),
                   TextButton(
                     onPressed: () => setSheet(() => ps = ps.copyWith(
-                          marginTop: 36,
-                          marginBottom: 36,
+                          marginTop: 38,
+                          marginBottom: 38,
                           marginLeft: 36,
                           marginRight: 36,
                         )),
@@ -5775,7 +6624,7 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _showWordCountDialog() {
-    final s = DocumentStats.compute(_doc);
+    final s = DocumentStats.compute(_doc, computedPages: _computedPageCount);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -5828,9 +6677,9 @@ class _WordEditorState extends State<WordEditor> {
           controller: scrollCtrl,
           padding: const EdgeInsets.all(16),
           children: [
-            const Text('Document Menu',
+            const Text('Darsnexa Word Documents',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
