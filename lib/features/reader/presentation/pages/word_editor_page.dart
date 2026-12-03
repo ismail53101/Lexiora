@@ -205,6 +205,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
 
   void _onControllerChanged() {
     _maybeCommitPendingHeading();
+    _dbgCheckTyped();
     _trackTyping();
     // The Quds canvas listens to the controller and repaints itself. Rebuilding
     // this whole page synchronously for every inserted character makes a
@@ -903,7 +904,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
   }
 
   /// Applies Heading/Normal to the paragraph the caret is really in.
-  void _applyHeadingSafely(int level) {
+  void _applyHeadingCore(int level) {
     final List<WmlParagraph> before = _paras;
     if (before.isEmpty) {
       _controller.applyHeading(level);
@@ -933,6 +934,83 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
     _controller.applyHeading(level);
     // Whatever Quds did with the caret, the user keeps typing where they were.
     _restoreCaret(target, caretIndex);
+  }
+
+  // ---- Temporary diagnostics (remove once the heading bug is confirmed fixed)
+  bool _dbgArmed = false;
+  List<int> _dbgLens = <int>[];
+
+  String _dbgState(String tag) {
+    final CaretEngine c = _controller.caret;
+    final List<WmlParagraph> paras = _paras;
+    final int from = paras.length > 4 ? paras.length - 4 : 0;
+    final String tail = <String>[
+      for (int i = from; i < paras.length; i++) '$i:${paras[i].text.length}'
+    ].join(' ');
+    int lines = 0;
+    try {
+      for (final dynamic page in _controller.documentLaidOut.pages.toList()) {
+        for (final LaidOutLine l
+            in (page.lines as List<dynamic>).cast<LaidOutLine>()) {
+          if (l.paragraphIndex == c.paragraphIndex) lines++;
+        }
+      }
+    } on Object {
+      lines = -1;
+    }
+    return '$tag caret=(${c.paragraphIndex},${c.logicalIndex}) '
+        'anchor=(${c.selectionAnchorParagraph},${c.selectionAnchor}) '
+        'paras=${paras.length} tail=[$tail] linesAtCaret=$lines';
+  }
+
+  void _dbgShow(String msg) {
+    if (!mounted) return;
+    final ScaffoldMessengerState m = ScaffoldMessenger.of(context);
+    m.hideCurrentSnackBar();
+    m.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 25),
+      content: Text(msg, style: const TextStyle(fontSize: 11)),
+    ));
+  }
+
+  void _dbgCheckTyped() {
+    if (!_dbgArmed) return;
+    final List<int> now = <int>[for (final WmlParagraph p in _paras) p.text.length];
+    if (now.length == _dbgLens.length) {
+      bool same = true;
+      for (int i = 0; i < now.length; i++) {
+        if (now[i] != _dbgLens[i]) same = false;
+      }
+      if (same) return;
+    }
+    _dbgArmed = false;
+    _dbgShow('FIX2 AFTER TYPING\n${_dbgState('')}');
+  }
+
+  /// The painted caret can sit in a different (empty) paragraph than the one
+  /// the model caret points at. In that case the user's intent is the empty
+  /// paragraph they see, so the caret is moved there before a style is applied.
+  void _normalizeCaretForStyle() {
+    final CaretEngine c = _controller.caret;
+    final List<WmlParagraph> paras = _paras;
+    if (paras.isEmpty) return;
+    final int ap = c.selectionAnchorParagraph;
+    if (ap == c.paragraphIndex || ap < 0 || ap >= paras.length) return;
+    if (!paras[ap].text.isEmpty) return;
+    c.selectionAnchor = 0;
+    c.paragraphIndex = ap;
+    c.logicalIndex = 0;
+    c.collapseSelection();
+  }
+
+  void _applyHeadingSafely(int level) {
+    final String b = _dbgState('BEFORE');
+    _normalizeCaretForStyle();
+    final String n = _dbgState('NORMALIZED');
+    _applyHeadingCore(level);
+    _dbgLens = <int>[for (final WmlParagraph p in _paras) p.text.length];
+    _dbgArmed = true;
+    _dbgShow('FIX2 HEADING\n$b\n$n\n${_dbgState('AFTER')}\nNow type one letter.');
   }
 
   /// Runs once the empty paragraph that got a Heading gets its first character.
