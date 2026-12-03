@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,6 +64,8 @@ class ReaderPage extends ConsumerStatefulWidget {
 }
 
 class _ReaderPageState extends ConsumerState<ReaderPage> {
+  static const double _maxDimmerOpacity = 0.65;
+
   late final PdfReaderController _controller;
   final TextEditingController _searchField = TextEditingController();
 
@@ -74,7 +77,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   int _pageCount = 0;
   PdfTextSelectionData? _selection;
   bool _searching = false;
+  bool _isImmersive = false;
   bool _keepScreenAwake = false;
+  double _dimmerOpacity = 0.0;
   ReaderScrollAxis _scrollAxis = ReaderScrollAxis.vertical;
   ReaderColorMode _colorMode = ReaderColorMode.day;
   List<int> _highlightColors = const <int>[0xFFFFF176];
@@ -151,15 +156,18 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       final progress = _isTemporary
           ? null
           : await ref.read(readingProgressRepositoryProvider).getProgress(_id);
-      _scrollAxis = settings.readingScrollAxis;
-      _colorMode = settings.readerColorMode;
-      _highlightColors = settings.highlightColors;
-      _document = openedDocument;
-      _pageCount = openedDocument.pageCount;
+      if (!mounted) return;
       final int maxPage = doc.pageCount > 0 ? doc.pageCount : 1000000;
-      _initialPage = settings.autoResume
-          ? (progress?.lastPage ?? 1).clamp(1, maxPage)
-          : 1;
+      setState(() {
+        _scrollAxis = settings.readingScrollAxis;
+        _colorMode = settings.readerColorMode;
+        _highlightColors = settings.highlightColors;
+        _document = openedDocument;
+        _pageCount = openedDocument.pageCount;
+        _initialPage = settings.autoResume
+            ? (progress?.lastPage ?? 1).clamp(1, maxPage)
+            : 1;
+      });
 
       if (!_isTemporary) {
         await ref.read(markDocumentOpenedProvider).call(_id);
@@ -188,16 +196,20 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
 
   @override
   void dispose() {
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     unawaited(sl<ScreenWakeService>().setKeepScreenOn(false));
     if (_isTemporary) {
       final String? temporaryPath = _temporarySourcePath ?? _document?.filePath;
       final bool persistentDriveCache =
-          temporaryPath?.replaceAll('\\', '/').contains('/drive_cache/') ?? false;
+          temporaryPath?.replaceAll('\\', '/').contains('/drive_cache/') ??
+              false;
       // Drive PDFs may use a persistent downloaded source cache. Only delete
       // truly transient files on reader exit.
       if (!persistentDriveCache && temporaryPath != null) {
         unawaited(
-          File(temporaryPath).delete().catchError((Object _) => File(temporaryPath)),
+          File(temporaryPath)
+              .delete()
+              .catchError((Object _) => File(temporaryPath)),
         );
       }
     }
@@ -206,12 +218,89 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     super.dispose();
   }
 
+  /// Sorts word-level bounding boxes top-to-bottom and left-to-right, then
+  /// merges horizontally adjacent boxes on the same text line into continuous
+  /// [NormalizedRect]s.
+  List<NormalizedRect> _mergeLineRects(List<NormalizedRect> rawRects) {
+    if (rawRects.isEmpty) return const <NormalizedRect>[];
+    if (rawRects.length == 1) return List<NormalizedRect>.unmodifiable(rawRects);
+
+    final List<NormalizedRect> sorted = List<NormalizedRect>.from(rawRects)
+      ..sort((NormalizedRect a, NormalizedRect b) {
+        final int topCmp = a.top.compareTo(b.top);
+        return topCmp != 0 ? topCmp : a.left.compareTo(b.left);
+      });
+
+    // Group boxes into visual lines using vertical overlap so slight ascender/
+    // descender differences on the same line stay together.
+    final List<List<NormalizedRect>> lines = <List<NormalizedRect>>[];
+    double currentLineTop = sorted.first.top;
+    double currentLineBottom = sorted.first.bottom;
+    lines.add(<NormalizedRect>[sorted.first]);
+
+    for (int i = 1; i < sorted.length; i++) {
+      final NormalizedRect rect = sorted[i];
+      final double overlapY = math.min(currentLineBottom, rect.bottom) -
+          math.max(currentLineTop, rect.top);
+      final double lineHeight = currentLineBottom - currentLineTop;
+      final double rectHeight = rect.bottom - rect.top;
+      final double minHeight = math.min(lineHeight, rectHeight);
+
+      final bool sameLine = minHeight > 0
+          ? overlapY > minHeight * 0.4
+          : ((currentLineTop + currentLineBottom) / 2 -
+                      (rect.top + rect.bottom) / 2)
+                  .abs() <=
+              0.005;
+
+      if (sameLine) {
+        lines.last.add(rect);
+        currentLineTop = math.min(currentLineTop, rect.top);
+        currentLineBottom = math.max(currentLineBottom, rect.bottom);
+      } else {
+        lines.add(<NormalizedRect>[rect]);
+        currentLineTop = rect.top;
+        currentLineBottom = rect.bottom;
+      }
+    }
+
+    final List<NormalizedRect> merged = <NormalizedRect>[];
+    for (final List<NormalizedRect> line in lines) {
+      line.sort((NormalizedRect a, NormalizedRect b) => a.left.compareTo(b.left));
+
+      NormalizedRect current = line.first;
+      for (int i = 1; i < line.length; i++) {
+        final NormalizedRect next = line[i];
+        final double avgHeight =
+            ((current.bottom - current.top) + (next.bottom - next.top)) / 2;
+        // Bridge normal inter-word spaces (~0.2–0.6× line height) without
+        // merging across wide multi-column gutters.
+        final double maxHorizontalGap = math.max(avgHeight * 1.8, 0.015);
+
+        if (next.left <= current.right + maxHorizontalGap) {
+          current = NormalizedRect(
+            left: math.min(current.left, next.left),
+            top: math.min(current.top, next.top),
+            right: math.max(current.right, next.right),
+            bottom: math.max(current.bottom, next.bottom),
+          );
+        } else {
+          merged.add(current);
+          current = next;
+        }
+      }
+      merged.add(current);
+    }
+
+    return List<NormalizedRect>.unmodifiable(merged);
+  }
+
   List<ReaderOverlayRect> _overlays(List<Highlight> highlights) => highlights
       .map(
         (Highlight h) => ReaderOverlayRect(
           id: h.id,
           pageNumber: h.pageNumber,
-          rects: h.rects,
+          rects: _mergeLineRects(h.rects),
           colorValue: h.colorValue,
           style: h.type == AnnotationType.underline
               ? ReaderOverlayStyle.underline
@@ -219,6 +308,24 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         ),
       )
       .toList();
+
+  void _setImmersive(bool immersive) {
+    if (_isImmersive == immersive) return;
+    setState(() => _isImmersive = immersive);
+    unawaited(
+      SystemChrome.setEnabledSystemUIMode(
+        immersive ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
+      ),
+    );
+  }
+
+  void _toggleImmersive() {
+    if (_selection != null || _searching) {
+      if (_isImmersive) _setImmersive(false);
+      return;
+    }
+    _setImmersive(!_isImmersive);
+  }
 
   void _onPageChanged(int page) {
     if (_isTemporary) return;
@@ -237,7 +344,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
 
   void _onSelectionChanged(PdfTextSelectionData sel) {
     if (!mounted) return;
-    setState(() => _selection = sel.isEmpty ? null : sel);
+    final PdfTextSelectionData? nextSelection = sel.isEmpty ? null : sel;
+    if (nextSelection != null && _isImmersive) {
+      _setImmersive(false);
+    }
+    setState(() => _selection = nextSelection);
   }
 
   Future<void> _addHighlight(int color, AnnotationType type) async {
@@ -272,8 +383,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     final PdfTextSelectionData? sel = _selection;
     if (sel == null) return;
     final int page = sel.primaryPage ?? _controller.currentPage.value;
-    final List<NormalizedRect> rects =
-        sel.pages.isNotEmpty ? sel.pages.first.rects : const <NormalizedRect>[];
+    final List<NormalizedRect> rects = sel.pages.isNotEmpty
+        ? _mergeLineRects(sel.pages.first.rects)
+        : const <NormalizedRect>[];
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final String? text = await _promptText(title: 'Add note', hint: 'Your note');
     if (text == null || text.isEmpty) return;
@@ -364,8 +476,12 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   }
 
   void _toggleSearch() {
+    final bool nextSearching = !_searching;
+    if (nextSearching && _isImmersive) {
+      _setImmersive(false);
+    }
     setState(() {
-      _searching = !_searching;
+      _searching = nextSearching;
       if (!_searching) {
         _searchField.clear();
         _controller.clearSearch();
@@ -383,6 +499,118 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     if (page != null) await _controller.goToPage(page);
   }
 
+  Future<void> _showDisplaySettingsSheet() {
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setSheetState) {
+            final ThemeData theme = Theme.of(context);
+            final int dimPercent =
+                ((_dimmerOpacity / _maxDimmerOpacity) * 100).round();
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Display & comfort',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Icon(Icons.brightness_6_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Eye-comfort dimmer',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        Text(
+                          '$dimPercent%',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Slider(
+                      value: _dimmerOpacity,
+                      min: 0.0,
+                      max: _maxDimmerOpacity,
+                      divisions: 13,
+                      label: '$dimPercent%',
+                      onChanged: (double value) {
+                        setState(() => _dimmerOpacity = value);
+                        setSheetState(() {});
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Scroll direction',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ReaderScrollAxis>(
+                        segments: const <ButtonSegment<ReaderScrollAxis>>[
+                          ButtonSegment<ReaderScrollAxis>(
+                            value: ReaderScrollAxis.vertical,
+                            icon: Icon(Icons.swap_vert),
+                            label: Text('Vertical'),
+                          ),
+                          ButtonSegment<ReaderScrollAxis>(
+                            value: ReaderScrollAxis.horizontal,
+                            icon: Icon(Icons.swap_horiz),
+                            label: Text('Horizontal'),
+                          ),
+                        ],
+                        selected: <ReaderScrollAxis>{_scrollAxis},
+                        onSelectionChanged: (Set<ReaderScrollAxis> selection) {
+                          final ReaderScrollAxis nextAxis = selection.first;
+                          setState(() => _scrollAxis = nextAxis);
+                          setSheetState(() {});
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(
+                        _keepScreenAwake
+                            ? Icons.screen_lock_portrait
+                            : Icons.screen_lock_portrait_outlined,
+                      ),
+                      title: const Text('Keep screen awake'),
+                      subtitle: const Text(
+                        'Prevent the display from sleeping while reading',
+                      ),
+                      value: _keepScreenAwake,
+                      onChanged: (bool enabled) async {
+                        await _setKeepScreenAwake(enabled);
+                        if (sheetContext.mounted) {
+                          setSheetState(() {});
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   Future<String?> _promptText({
     required String title,
@@ -460,61 +688,128 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       onSelectionChanged: _onSelectionChanged,
     );
 
+    final double appBarHeight = _isImmersive
+        ? 0
+        : (_searching ? kToolbarHeight + 60 : kToolbarHeight);
+
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
-          onPressed: _leaveReader,
-        ),
-        title: Text(_document!.title, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            icon: Icon(_searching ? Icons.search_off : Icons.search),
-            tooltip: 'Search in document',
-            onPressed: _toggleSearch,
-          ),
-          Semantics(
-            toggled: _keepScreenAwake,
-            button: true,
-            label: _keepScreenAwake
-                ? 'Keep screen awake is on'
-                : 'Keep screen awake is off',
-            child: _keepScreenAwake
-                ? IconButton.filledTonal(
-                    icon: const Icon(Icons.screen_lock_portrait),
-                    tooltip: 'Keep screen awake: ON',
-                    onPressed: () => _setKeepScreenAwake(false),
-                  )
-                : IconButton(
-                    icon: const Icon(Icons.screen_lock_portrait_outlined),
-                    tooltip: 'Keep screen awake: OFF',
-                    onPressed: () => _setKeepScreenAwake(true),
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(appBarHeight),
+        child: IgnorePointer(
+          ignoring: _isImmersive,
+          child: AnimatedOpacity(
+            opacity: _isImmersive ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            child: _isImmersive
+                ? const SizedBox.shrink()
+                : AppBar(
+                    leading: IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      tooltip: 'Back',
+                      onPressed: _leaveReader,
+                    ),
+                    title: Text(
+                      _document!.title,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    actions: [
+                      IconButton(
+                        icon: Icon(_searching ? Icons.search_off : Icons.search),
+                        tooltip: 'Search in document',
+                        onPressed: _toggleSearch,
+                      ),
+                      _BookmarkToggle(
+                        documentId: _id,
+                        controller: _controller,
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.tune),
+                        tooltip: 'Display & comfort settings',
+                        onPressed: _showDisplaySettingsSheet,
+                      ),
+                    ],
+                    bottom: _searching
+                        ? _SearchBar(
+                            field: _searchField,
+                            controller: _controller,
+                          )
+                        : null,
                   ),
           ),
-          _BookmarkToggle(documentId: _id, controller: _controller),
-        ],
-        bottom: _searching
-            ? _SearchBar(field: _searchField, controller: _controller)
-            : null,
-      ),
-      bottomNavigationBar: ReaderBottomBar(
-        controller: _controller,
-        pageCount: _pageCount,
-        onGoToPage: _goToPageDialog,
-        onCycleColorMode: _cycleColorMode,
-        onOpenPanels: () => showReaderPanels(
-          context,
-          documentId: _id,
-          controller: _controller,
         ),
+      ),
+      bottomNavigationBar: AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        child: _isImmersive
+            ? const SizedBox.shrink()
+            : ReaderBottomBar(
+                controller: _controller,
+                pageCount: _pageCount,
+                onGoToPage: _goToPageDialog,
+                onCycleColorMode: _cycleColorMode,
+                onOpenPanels: () => showReaderPanels(
+                  context,
+                  documentId: _id,
+                  controller: _controller,
+                ),
+              ),
       ),
       body: Stack(
         children: [
           Positioned.fill(
-            child: sl<PdfEngine>().buildViewer(
-              controller: _controller,
-              config: config,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: _toggleImmersive,
+              child: sl<PdfEngine>().buildViewer(
+                controller: _controller,
+                config: config,
+              ),
+            ),
+          ),
+          if (_dimmerOpacity > 0)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: Colors.black.withValues(alpha: _dimmerOpacity),
+                ),
+              ),
+            ),
+          Positioned(
+            right: 16,
+            bottom: 16,
+            child: SafeArea(
+              child: IgnorePointer(
+                child: AnimatedOpacity(
+                  opacity: _isImmersive ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 200),
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: _controller.currentPage,
+                    builder: (BuildContext context, int page, _) {
+                      final String label = _pageCount > 0
+                          ? '$page / $_pageCount'
+                          : '$page';
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.65),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          label,
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
             ),
           ),
           if (_selection != null)
@@ -534,8 +829,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                     final List<WordAction> actions = text == null
                         ? const <WordAction>[]
                         : registry.actions
-                            .where((WordAction a) =>
-                                isSingleWord || a.supportsPhrase)
+                            .where(
+                              (WordAction a) =>
+                                  isSingleWord || a.supportsPhrase,
+                            )
                             .toList(growable: false);
                     return ReaderSelectionToolbar(
                       colors: _highlightColors,
@@ -578,8 +875,11 @@ class _BookmarkToggle extends StatelessWidget {
         return Consumer(
           builder: (BuildContext context, WidgetRef ref, _) {
             final bool bookmarked = ref
-                .watch(isPageBookmarkedProvider(
-                    (documentId: documentId, page: page)))
+                .watch(
+                  isPageBookmarkedProvider(
+                    (documentId: documentId, page: page),
+                  ),
+                )
                 .maybeWhen(data: (bool v) => v, orElse: () => false);
             return IconButton(
               icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border),
@@ -631,7 +931,9 @@ class _SearchBar extends StatelessWidget implements PreferredSizeWidget {
               child: Text(
                 s.isSearching
                     ? '…'
-                    : (s.hasMatches ? '${s.currentMatch}/${s.totalMatches}' : '0/0'),
+                    : (s.hasMatches
+                        ? '${s.currentMatch}/${s.totalMatches}'
+                        : '0/0'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
