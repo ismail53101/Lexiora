@@ -4527,7 +4527,6 @@ class _WordEditorState extends State<WordEditor> {
               child: _isLoadingFile
                   ? const Center(child: CircularProgressIndicator())
                   : GestureDetector(
-                      behavior: HitTestBehavior.translucent,
                       onScaleStart: (details) {
                         _baseZoomScale = _zoomScale;
                         _pinchPointers = details.pointerCount;
@@ -4535,23 +4534,17 @@ class _WordEditorState extends State<WordEditor> {
                       },
                       onScaleUpdate: (details) {
                         if (details.pointerCount < 2) return;
-                        // Flutter can restart ScaleGestureRecognizer when a
-                        // second pointer is added. Rebase once at that moment
-                        // so pinch starts immediately instead of requiring a
-                        // large finger movement.
+                        // When a finger is added/lifted Flutter restarts the
+                        // scale at 1.0; re-base so the page never jumps.
                         if (details.pointerCount != _pinchPointers) {
                           _pinchPointers = details.pointerCount;
                           _baseZoomScale = _zoomScale;
                           _pinchRefScale = details.scale;
                         }
-                        final double ref =
-                            _pinchRefScale.abs() < 0.0001 ? 1.0 : _pinchRefScale;
-                        final double rel = details.scale / ref;
+                        final double rel = _pinchRefScale == 0
+                            ? 1.0
+                            : details.scale / _pinchRefScale;
                         _setZoomScale(_baseZoomScale * rel);
-                      },
-                      onScaleEnd: (_) {
-                        _pinchPointers = 0;
-                        _pinchRefScale = 1.0;
                       },
                       onTap: () {
                         if (_selectedImageBlockId != null ||
@@ -4563,10 +4556,10 @@ class _WordEditorState extends State<WordEditor> {
                         }
                       },
                       child: ColoredBox(
-                        // Word-style mobile canvas: the document surface fills
-                        // the entire viewport. Never expose a gray page frame
-                        // at either side, including while zooming.
-                        color: _darkPaper ? const Color(0xFF1F232A) : Colors.white,
+                        // Dark band shown between pages, like the reference.
+                        color: _darkUi
+                            ? const Color(0xFF0E0F11)
+                            : const Color(0xFF3A3C40),
                         child: SingleChildScrollView(
                           controller: _verticalScrollController,
                           child: _buildPagesColumn(),
@@ -5237,33 +5230,19 @@ class _WordEditorState extends State<WordEditor> {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width;
     final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
-
-    // Keep the document's layout width stable. Zoom is a visual transform,
-    // not a new text-layout width. This is the important Word-mobile behavior:
-    // pinch zoom changes the apparent size of text/images without turning a
-    // normal line into "Se / me / ster" because the paragraph was reflowed.
-    // Keep the visible mobile document screen-wide at every zoom level.
-    // Below 100%, widen the layout first and then scale it back to the
-    // viewport. This makes text smaller without creating a centered page
-    // frame/border. At 100%+ the page can grow for horizontal panning.
-    final layoutW = screenW / math.min(zoom, 1.0);
-    final pageH = layoutW / ps.aspectRatio;
-    final displayW = screenW * math.max(zoom, 1.0);
-    final displayH = pageH * (displayW / layoutW);
-
-    _pageScale = 1.0;
-    _pageVirtualW = layoutW;
-    _pageVirtualH = pageH;
-
-    // Keep pagination based on the stable mobile layout, not on zoom.
-    _paginateBlocks(layoutW);
+    final virtualW = screenW / (_baseTextScale * zoom);
+    final virtualPageH = virtualW / ps.aspectRatio;
+    _pageScale = screenW / virtualW;
+    _pageVirtualW = virtualW;
+    _pageVirtualH = virtualPageH;
+    // Page count of the printed/saved document (A4 or Letter, real layout).
+    _paginateBlocks(ps.logicalWidth);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
     final breakColor = _darkPaper ? Colors.white24 : Colors.black26;
 
     final children = <Widget>[];
     var chunk = <DocumentBlock>[];
-
     void flush() {
       if (chunk.isEmpty) return;
       children.addAll(_buildBlocksForPage(chunk));
@@ -5280,10 +5259,8 @@ class _WordEditorState extends State<WordEditor> {
               Expanded(child: Divider(color: breakColor, height: 1)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  'Page break',
-                  style: TextStyle(fontSize: 9, color: breakColor),
-                ),
+                child: Text('Page break',
+                    style: TextStyle(fontSize: 9, color: breakColor)),
               ),
               Expanded(child: Divider(color: breakColor, height: 1)),
             ],
@@ -5295,50 +5272,31 @@ class _WordEditorState extends State<WordEditor> {
     }
     flush();
 
-    final page = Container(
-      key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
-      width: layoutW,
-      constraints: BoxConstraints(minHeight: pageH),
-      color: pageBg,
-      padding: EdgeInsets.fromLTRB(
-        screenW < 600 ? 20.0 : ps.marginLeft,
-        ps.marginTop * 0.6,
-        screenW < 600 ? 20.0 : ps.marginRight,
-        ps.marginBottom * 0.6,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    );
-
-    // The outer white canvas remains screen-wide at every zoom. Only the
-    // document surface is visually magnified/shrunk, so no page border/frame
-    // appears and text layout remains stable.
     return SizedBox(
       width: screenW,
-      height: displayH,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: zoom > 1.0
-            ? const ClampingScrollPhysics()
-            : const NeverScrollableScrollPhysics(),
-        child: SizedBox(
-          width: math.max(screenW, displayW),
-          height: displayH,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Transform.scale(
-              scale: zoom,
-              alignment: Alignment.topCenter,
-              transformHitTests: true,
-              child: page,
-            ),
+      child: FittedBox(
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.topCenter,
+        child: Container(
+          key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
+          width: virtualW,
+          constraints: BoxConstraints(minHeight: virtualPageH),
+          color: pageBg,
+          padding: EdgeInsets.fromLTRB(
+            ps.marginLeft,
+            ps.marginTop * 0.6,
+            ps.marginRight,
+            ps.marginBottom * 0.6,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
       ),
     );
   }
+
   /// Print Layout: real A4/Letter pages (see the comments inside).
   Widget _buildPrintLayoutColumn() {
     final ps = _doc.pageSettings;
@@ -5348,11 +5306,10 @@ class _WordEditorState extends State<WordEditor> {
     // The page layout is the REAL A4/Letter page (595pt wide), so line breaks
     // and the page count match Word/WPS (a 6-page document stays 6 pages).
     //  * zoom 1.0   : page fitted to the screen width.
-    // Word-style zoom: below 100%, increase the virtual page width so the
-    // page still fits the phone width while the text becomes progressively
-    // smaller. Above 100%, keep the real page width and allow horizontal
-    // scrolling. This matches Word mobile instead of shrinking the whole
-    // white page into a centered card.
+    //  * zoom > 1.0 : the same page is just magnified (scroll sideways); text
+    //                 does not reflow, so the page count never changes.
+    //  * zoom < 1.0 : the page is laid out wider so it still fills the screen
+    //                 (reflow), like the Word app's zoom-out.
     final virtualW = ps.logicalWidth / math.min(zoom, 1.0);
     final displayW = screenW * math.max(zoom, 1.0);
     final virtualPageH = virtualW / ps.aspectRatio;
@@ -5363,24 +5320,19 @@ class _WordEditorState extends State<WordEditor> {
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
 
-    // Word mobile uses a narrow, screen-relative page margin rather than
-    // exposing the full desktop/A4 page margins. Keep the document's stored
-    // margins on larger screens, but make the mobile canvas text fill the
-    // viewport like Word/WPS.
-    final isPhone = screenW < 600;
-    final mobileHorizontalMargin = isPhone ? 20.0 : null;
-
     Widget buildPage(int p) {
       return Container(
         key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
         width: virtualW,
         constraints: BoxConstraints(minHeight: virtualPageH),
+        // Edge-to-edge page: no border, radius or shadow, so nothing shows on
+        // either side at any zoom level.
         color: pageBg,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            mobileHorizontalMargin ?? ps.marginLeft,
+            ps.marginLeft,
             ps.marginTop,
-            mobileHorizontalMargin ?? ps.marginRight,
+            ps.marginRight,
             ps.marginBottom,
           ),
           child: Column(
@@ -5423,19 +5375,10 @@ class _WordEditorState extends State<WordEditor> {
           for (int p = 0; p < pages.length; p++) ...[
             SizedBox(
               width: displayW,
-              height: virtualPageH * (displayW / virtualW),
-              child: Align(
+              child: FittedBox(
+                fit: BoxFit.fitWidth,
                 alignment: Alignment.topCenter,
-                child: Transform.scale(
-                  scale: displayW / virtualW,
-                  alignment: Alignment.topCenter,
-                  transformHitTests: true,
-                  child: SizedBox(
-                    width: virtualW,
-                    height: virtualPageH,
-                    child: buildPage(p),
-                  ),
-                ),
+                child: buildPage(p),
               ),
             ),
             if (p < pages.length - 1) const SizedBox(height: _pageGap),
