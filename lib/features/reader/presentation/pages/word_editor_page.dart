@@ -3222,10 +3222,8 @@ class _WordEditorState extends State<WordEditor> {
   static const double _maxZoom = 2.5;
   // Thin gap between pages (the page itself always spans the full width).
   static const double _pageGap = 8.0;
-  // On-screen size of document text at zoom 1.0 relative to its real size.
-  // 0.84 gives the same line length / text size as the Word app on a phone
-  // (about 65-70 characters per line with Times New Roman 12.5pt body text).
-  static const double _baseTextScale = 0.84;
+  final ScrollController _horizontalScrollController = ScrollController();
+  final Map<String, double> _paraHeightCache = <String, double>{};
   int _pinchPointers = 0;
   double _pinchRefScale = 1.0;
   double _imageGestureStartWidth = 0;
@@ -3407,6 +3405,7 @@ class _WordEditorState extends State<WordEditor> {
       c.dispose();
     }
     _verticalScrollController.dispose();
+    _horizontalScrollController.dispose();
     _titleController.dispose();
     _findController.dispose();
     _replaceController.dispose();
@@ -4299,6 +4298,72 @@ class _WordEditorState extends State<WordEditor> {
   // AUTOMATIC A4 PAGINATION (Video-Style Multi-Page Flow)
   // ---------------------------------------------------------------------------
 
+  /// Real height of a paragraph when laid out at [width], measured with the
+  /// same fonts/sizes it is painted with (cached), so page counts match what a
+  /// real word processor produces instead of relying on a character estimate.
+  double _measureParagraph(ParagraphBlock block, double width, {int? maxLines}) {
+    final attrs = block.attributes;
+    final sig = StringBuffer()
+      ..write(block.id)
+      ..write('|')
+      ..write(width.round())
+      ..write('|')
+      ..write(maxLines ?? 0)
+      ..write('|')
+      ..write(attrs.styleType.index)
+      ..write(':')
+      ..write(attrs.lineSpacing)
+      ..write(':')
+      ..write(attrs.indentLeft)
+      ..write(':')
+      ..write(attrs.spaceBefore)
+      ..write(':')
+      ..write(attrs.spaceAfter)
+      ..write(':')
+      ..write(attrs.listType.index)
+      ..write(':')
+      ..write(attrs.listLevel);
+    for (final r in block.runs) {
+      sig.write(
+          '|${r.text.hashCode}:${r.text.length}:${r.style.fontSize}:${r.style.bold}:${r.style.italic}:${r.style.fontFamily}');
+    }
+    final key = sig.toString();
+    final cached = _paraHeightCache[key];
+    if (cached != null) return cached;
+
+    final base = RichBlockEditingController.baseStyleForParagraph(
+      attrs,
+      isDarkCanvas: _darkPaper,
+    );
+    final indent = attrs.indentLeft +
+        attrs.listLevel * 20.0 +
+        (attrs.listType == ListType.none ? 0.0 : 22.0);
+    final painter = TextPainter(
+      text: TextSpan(
+        style: base,
+        children: <InlineSpan>[
+          for (final r in block.runs)
+            TextSpan(
+              text: r.text,
+              style: TextStyle(
+                fontSize: r.style.fontSize,
+                fontWeight: r.style.bold ? FontWeight.w700 : null,
+                fontStyle: r.style.italic ? FontStyle.italic : null,
+                fontFamily: r.style.fontFamily,
+              ),
+            ),
+        ],
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: maxLines,
+    )..layout(maxWidth: math.max(40.0, width - indent));
+    final h = painter.height + 3.0 + attrs.spaceBefore + attrs.spaceAfter;
+    painter.dispose();
+    if (_paraHeightCache.length > 4000) _paraHeightCache.clear();
+    _paraHeightCache[key] = h;
+    return h;
+  }
+
   /// Splits document blocks into A4/Letter pages.
   ///
   /// Layout is done at the real page width ([targetPageWidth] is the page's
@@ -4314,7 +4379,7 @@ class _WordEditorState extends State<WordEditor> {
     final ps = _doc.pageSettings;
     final pageH = targetPageWidth / ps.aspectRatio;
     // Real margins plus room for the header/footer rows.
-    final usableH = pageH - ps.marginTop - ps.marginBottom - 52.0;
+    final usableH = pageH - ps.marginTop - ps.marginBottom - 40.0;
     final contentW = targetPageWidth - ps.marginLeft - ps.marginRight;
 
     bool isHeadingStyle(ParagraphStyleType t) =>
@@ -4327,41 +4392,11 @@ class _WordEditorState extends State<WordEditor> {
 
     double estimateBlockHeight(DocumentBlock block, {int? maxLines}) {
       if (block is ParagraphBlock) {
-        final base = RichBlockEditingController.baseStyleForParagraph(
-          block.attributes,
-          isDarkCanvas: _darkPaper,
-        );
-        final baseSize = base.fontSize ?? 12.5;
-        // Effective size: weighted by text length, tallest run for line height.
-        double weighted = 0;
-        int total = 0;
-        double tallest = baseSize;
-        for (final r in block.runs) {
-          if (r.text.isEmpty) continue;
-          final f = r.style.fontSize ?? baseSize;
-          weighted += f * r.text.length;
-          total += r.text.length;
-          if (f > tallest) tallest = f;
-        }
-        final avgSize = total == 0 ? baseSize : weighted / total;
-        final indent = block.attributes.indentLeft +
-            block.attributes.listLevel * 20.0 +
-            (block.attributes.listType == ListType.none ? 0.0 : 22.0);
-        final charsPerLine = math.max(
-          12,
-          ((contentW - indent) / (avgSize * 0.52)).floor(),
-        );
-        int lines = 0;
-        for (final part in block.plainText.split('\n')) {
-          lines += math.max(1, (part.length / charsPerLine).ceil());
-        }
-        if (maxLines != null) lines = math.min(lines, maxLines);
-        return lines * tallest * block.attributes.lineSpacing +
-            3.0 +
-            block.attributes.spaceBefore +
-            block.attributes.spaceAfter;
+        return _measureParagraph(block, contentW, maxLines: maxLines);
       } else if (block is ImageBlock) {
-        return block.height + 16;
+        final shownW = math.min(block.width, contentW);
+        final ratio = block.aspectRatio > 0 ? block.aspectRatio : 1.0;
+        return shownW / ratio + 16;
       } else if (block is TableBlock) {
         return block.rows * 38.0 + 20;
       }
@@ -4400,7 +4435,7 @@ class _WordEditorState extends State<WordEditor> {
         } else if (block is ParagraphBlock) {
           // Most of the paragraph fits: let the page grow instead of leaving
           // a big blank area at the bottom.
-          fits = remaining >= h * 0.4 && (h - remaining) <= pageH * 0.2;
+          fits = remaining >= h * 0.5 && (h - remaining) <= pageH * 0.12;
         } else {
           fits = false;
         }
@@ -5143,17 +5178,17 @@ class _WordEditorState extends State<WordEditor> {
     final screenW = MediaQuery.of(context).size.width;
     final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
 
-    // This is the key behavior from the preserved old Word editor:
-    // the virtual page gets wider when zooming out and narrower when zooming
-    // in, then the whole page is painted at the requested zoom. The physical
-    // page therefore stays fitted to the phone while text/images actually
-    // become smaller/larger.
-    // Zoom 1.0 = Word-app reading size: text is shown at _baseTextScale of its
-    // real size, independent of the phone's width. Zooming reflows the page
-    // (layout width changes), and FittedBox below scales it to the screen.
-    final virtualW = screenW / (_baseTextScale * zoom);
+    // The page layout is the REAL A4/Letter page (595pt wide), so line breaks
+    // and the page count match Word/WPS (a 6-page document stays 6 pages).
+    //  * zoom 1.0   : page fitted to the screen width.
+    //  * zoom > 1.0 : the same page is just magnified (scroll sideways); text
+    //                 does not reflow, so the page count never changes.
+    //  * zoom < 1.0 : the page is laid out wider so it still fills the screen
+    //                 (reflow), like the Word app's zoom-out.
+    final virtualW = ps.logicalWidth / math.min(zoom, 1.0);
+    final displayW = screenW * math.max(zoom, 1.0);
     final virtualPageH = virtualW / ps.aspectRatio;
-    _pageScale = screenW / virtualW;
+    _pageScale = displayW / virtualW;
     _pageVirtualW = virtualW;
     _pageVirtualH = virtualPageH;
     final pages = _paginateBlocks(virtualW);
@@ -5205,19 +5240,16 @@ class _WordEditorState extends State<WordEditor> {
       );
     }
 
-    // The page is laid out at virtualW and then scaled to exactly screenW by a
-    // FittedBox. Unlike Align + Transform.scale, FittedBox scales layout too,
-    // so (1) the page really is virtualW wide (no squeezing and no side
-    // borders when zooming out) and (2) its height follows its content, so
-    // text can never run outside the page or overlap the next one.
-    return SizedBox(
-      width: screenW,
+    // FittedBox scales layout too, so each page is displayW wide and as tall
+    // as its content (text can never run outside the page).
+    final column = SizedBox(
+      width: displayW,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (int p = 0; p < pages.length; p++) ...[
             SizedBox(
-              width: screenW,
+              width: displayW,
               child: FittedBox(
                 fit: BoxFit.fitWidth,
                 alignment: Alignment.topCenter,
@@ -5229,7 +5261,14 @@ class _WordEditorState extends State<WordEditor> {
         ],
       ),
     );
+    if (displayW <= screenW + 0.5) return column;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      controller: _horizontalScrollController,
+      child: column,
+    );
   }
+
   Widget _buildHeaderFooterArea({
     required bool isHeader,
     required int pageNum,
