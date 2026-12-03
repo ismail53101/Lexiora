@@ -558,6 +558,9 @@ class ImageBlock extends DocumentBlock {
   double width;
   double height;
   double aspectRatio;
+  /// Paint-time position offset inside the page.
+  double offsetX;
+  double offsetY;
   ImageAlignment alignment;
   ImageWrapMode wrapMode;
   String? caption;
@@ -568,6 +571,8 @@ class ImageBlock extends DocumentBlock {
     this.width = 240,
     this.height = 180,
     this.aspectRatio = 4 / 3,
+    this.offsetX = 0,
+    this.offsetY = 0,
     this.alignment = ImageAlignment.center,
     this.wrapMode = ImageWrapMode.inlineBlock,
     this.caption,
@@ -585,6 +590,8 @@ class ImageBlock extends DocumentBlock {
         width: width,
         height: height,
         aspectRatio: aspectRatio,
+        offsetX: offsetX,
+        offsetY: offsetY,
         alignment: alignment,
         wrapMode: wrapMode,
         caption: caption,
@@ -598,6 +605,8 @@ class ImageBlock extends DocumentBlock {
         'width': width,
         'height': height,
         'aspectRatio': aspectRatio,
+        'offsetX': offsetX,
+        'offsetY': offsetY,
         'alignment': alignment.name,
         'wrapMode': wrapMode.name,
         if (caption != null) 'caption': caption,
@@ -610,6 +619,8 @@ class ImageBlock extends DocumentBlock {
       width: (json['width'] as num?)?.toDouble() ?? 240,
       height: (json['height'] as num?)?.toDouble() ?? 180,
       aspectRatio: (json['aspectRatio'] as num?)?.toDouble() ?? (4 / 3),
+      offsetX: (json['offsetX'] as num?)?.toDouble() ?? 0,
+      offsetY: (json['offsetY'] as num?)?.toDouble() ?? 0,
       alignment: ImageAlignment.values.firstWhere(
         (e) => e.name == json['alignment'],
         orElse: () => ImageAlignment.center,
@@ -1872,6 +1883,8 @@ class _DocumentImporter {
               width: w,
               height: w / ratio,
               aspectRatio: ratio,
+              offsetX: 0,
+              offsetY: 0,
               alignment: switch (attrs.alignment) {
                 TextAlignOption.left => ImageAlignment.left,
                 TextAlignOption.right => ImageAlignment.right,
@@ -5048,6 +5061,7 @@ class _WordEditorState extends State<WordEditor> {
     final pages = _paginateBlocks(targetW);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
+    final showPageBorder = _zoomScale >= 1.0;
     final borderColor = _darkPaper ? Colors.white12 : Colors.black12;
 
     return Column(
@@ -5061,14 +5075,18 @@ class _WordEditorState extends State<WordEditor> {
             decoration: BoxDecoration(
               color: pageBg,
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: borderColor),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              border: showPageBorder
+                  ? Border.all(color: borderColor)
+                  : Border.all(color: Colors.transparent, width: 0),
+              boxShadow: showPageBorder
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(_darkUi ? 0.45 : 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : const [],
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
@@ -5337,7 +5355,9 @@ class _WordEditorState extends State<WordEditor> {
                   textAlign: align,
                   scrollPadding: const EdgeInsets.only(bottom: 120, top: 40),
                   enableInteractiveSelection: true,
-                  selectionControls: MaterialTextSelectionHandleControls(),
+                  // Use Flutter's platform-adaptive selection controls.
+                  // Keep handle movement responsive on Android.
+                  dragStartBehavior: DragStartBehavior.down,
                   style: RichBlockEditingController.baseStyleForParagraph(
                     attrs,
                     isDarkCanvas: _darkPaper,
@@ -5388,6 +5408,98 @@ class _WordEditorState extends State<WordEditor> {
         : img.width;
     final displayH = displayW / (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
 
+    Widget imageContent = Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      decoration: isSelected
+          ? BoxDecoration(
+              border: Border.all(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
+            )
+          : null,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Image.memory(
+            img.bytes,
+            width: displayW,
+            height: displayH,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Container(
+              width: 140,
+              height: 90,
+              color: Colors.grey.shade300,
+              child: const Center(child: Icon(Icons.broken_image)),
+            ),
+          ),
+          if (isSelected)
+            Positioned(
+              right: -10,
+              bottom: -10,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (_) => _recordUndoSnapshot(),
+                onPanUpdate: (details) {
+                  setState(() {
+                    final nextW =
+                        (img.width + details.delta.dx).clamp(60.0, 500.0);
+                    img.width = nextW;
+                    img.height = nextW /
+                        (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
+                  });
+                  _markDirty(scheduleStats: false);
+                },
+                child: Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: const Icon(
+                    Icons.open_in_full,
+                    size: 13,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    imageContent = Transform.translate(
+      offset: Offset(img.offsetX, img.offsetY),
+      child: imageContent,
+    );
+
+    if (isSelected) {
+      imageContent = GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onPanStart: (_) => _recordUndoSnapshot(),
+        onPanUpdate: (details) {
+          setState(() {
+            final maxHorizontal =
+                math.max(0.0, _doc.pageSettings.logicalWidth - img.width) / 2;
+            final maxVertical =
+                math.max(0.0, _doc.pageSettings.logicalHeight - img.height) / 2;
+            img.offsetX = (img.offsetX + details.delta.dx).clamp(
+              -maxHorizontal,
+              maxHorizontal,
+            );
+            img.offsetY = (img.offsetY + details.delta.dy).clamp(
+              -maxVertical,
+              maxVertical,
+            );
+          });
+          _markDirty(scheduleStats: false);
+        },
+        child: imageContent,
+      );
+    }
+
     return Align(
       alignment: align,
       child: GestureDetector(
@@ -5403,66 +5515,7 @@ class _WordEditorState extends State<WordEditor> {
             _activeBlockId = null;
           });
         },
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          decoration: isSelected
-              ? BoxDecoration(
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  ),
-                )
-              : null,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Image.memory(
-                img.bytes,
-                width: displayW,
-                height: displayH,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Container(
-                  width: 140,
-                  height: 90,
-                  color: Colors.grey.shade300,
-                  child: const Center(child: Icon(Icons.broken_image)),
-                ),
-              ),
-              if (isSelected)
-                Positioned(
-                  right: -10,
-                  bottom: -10,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (_) => _recordUndoSnapshot(),
-                    onPanUpdate: (details) {
-                      setState(() {
-                        final nextW = (img.width + details.delta.dx).clamp(60.0, 500.0);
-                        img.width = nextW;
-                        img.height = nextW /
-                            (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
-                      });
-                      _markDirty(scheduleStats: false);
-                    },
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: const Icon(
-                        Icons.open_in_full,
-                        size: 13,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        child: imageContent,
       ),
     );
   }
