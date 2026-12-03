@@ -5242,10 +5242,14 @@ class _WordEditorState extends State<WordEditor> {
     // not a new text-layout width. This is the important Word-mobile behavior:
     // pinch zoom changes the apparent size of text/images without turning a
     // normal line into "Se / me / ster" because the paragraph was reflowed.
-    final layoutW = screenW;
+    // Keep the visible mobile document screen-wide at every zoom level.
+    // Below 100%, widen the layout first and then scale it back to the
+    // viewport. This makes text smaller without creating a centered page
+    // frame/border. At 100%+ the page can grow for horizontal panning.
+    final layoutW = screenW / math.min(zoom, 1.0);
     final pageH = layoutW / ps.aspectRatio;
-    final displayW = layoutW * zoom;
-    final displayH = pageH * zoom;
+    final displayW = screenW * math.max(zoom, 1.0);
+    final displayH = pageH * (displayW / layoutW);
 
     _pageScale = 1.0;
     _pageVirtualW = layoutW;
