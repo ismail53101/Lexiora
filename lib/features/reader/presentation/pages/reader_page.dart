@@ -34,13 +34,125 @@ import 'package:lexiora/features/reading_progress/domain/usecases/reading_progre
 import 'package:lexiora/features/reading_progress/presentation/providers/reading_progress_providers.dart';
 import 'package:lexiora/features/settings/presentation/providers/settings_providers.dart';
 
-/// The PDF reading screen. Loads the document and its remembered page, wires
-/// highlights → overlays, selection → the selection toolbar, page changes →
-/// reading progress, and hosts search + the bookmarks/notes/highlights panels.
-///
-/// Every state (loading, error, loaded) renders a full Scaffold with an AppBar,
-/// and load failures show an explained [ErrorView] with Retry/Back — so the
-/// reader can never present a blank, chromeless screen.
+/// Sleek iOS / Apple Books style selection handle (thin vertical bar + dot)
+/// replacing the bulky Material teardrop/lollypop handle.
+class ModernTextSelectionControls extends MaterialTextSelectionControls {
+  ModernTextSelectionControls({required this.handleColor});
+
+  final Color handleColor;
+
+  static const double _dotRadius = 5.5;
+  static const double _stemWidth = 2.2;
+  static const double _hitWidth = 24.0;
+
+  @override
+  Size getHandleSize(double textLineHeight) {
+    return Size(_hitWidth, textLineHeight + _dotRadius * 2 + 4);
+  }
+
+  @override
+  Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight) {
+    final Size size = getHandleSize(textLineHeight);
+    switch (type) {
+      case TextSelectionHandleType.left:
+        return Offset(size.width / 2, size.height - 2);
+      case TextSelectionHandleType.right:
+        return Offset(size.width / 2, _dotRadius * 2 + 2);
+      case TextSelectionHandleType.collapsed:
+        return Offset(size.width / 2, _dotRadius * 2 + 2);
+    }
+  }
+
+  @override
+  Widget buildHandle(
+    BuildContext context,
+    TextSelectionHandleType type,
+    double textLineHeight, [
+    VoidCallback? onTap,
+  ]) {
+    final Size size = getHandleSize(textLineHeight);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.translucent,
+      child: SizedBox(
+        width: size.width,
+        height: size.height,
+        child: CustomPaint(
+          painter: _ModernHandlePainter(
+            color: handleColor,
+            type: type,
+            dotRadius: _dotRadius,
+            stemWidth: _stemWidth,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ModernHandlePainter extends CustomPainter {
+  const _ModernHandlePainter({
+    required this.color,
+    required this.type,
+    required this.dotRadius,
+    required this.stemWidth,
+  });
+
+  final Color color;
+  final TextSelectionHandleType type;
+  final double dotRadius;
+  final double stemWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double centerX = size.width / 2;
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    final Paint borderPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..isAntiAlias = true;
+
+    if (type == TextSelectionHandleType.collapsed) {
+      final Offset center = Offset(centerX, dotRadius + 2);
+      canvas.drawCircle(center, dotRadius, paint);
+      canvas.drawCircle(center, dotRadius, borderPaint);
+      return;
+    }
+
+    final bool isLeft = type == TextSelectionHandleType.left;
+    final double circleY = isLeft ? dotRadius + 2 : size.height - dotRadius - 2;
+    final double stemTop = isLeft ? dotRadius * 2 : 2;
+    final double stemBottom = isLeft ? size.height - 2 : size.height - dotRadius * 2;
+
+    // Vertical stem
+    final RRect stemRect = RRect.fromRectAndRadius(
+      Rect.fromLTRB(
+        centerX - stemWidth / 2,
+        stemTop,
+        centerX + stemWidth / 2,
+        stemBottom,
+      ),
+      const Radius.circular(2),
+    );
+    canvas.drawRRect(stemRect, paint);
+
+    // Sleek circular knob
+    final Offset circleCenter = Offset(centerX, circleY);
+    canvas.drawCircle(circleCenter, dotRadius, paint);
+    canvas.drawCircle(circleCenter, dotRadius, borderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ModernHandlePainter oldDelegate) {
+    return oldDelegate.color != color || oldDelegate.type != type;
+  }
+}
+
 class ReaderPage extends ConsumerStatefulWidget {
   const ReaderPage({
     super.key,
@@ -50,13 +162,7 @@ class ReaderPage extends ConsumerStatefulWidget {
   });
 
   final String documentId;
-
-  /// Non-null for a Drive PDF opened directly from temporary app-private cache.
-  /// It is intentionally never inserted into the Library database.
   final LibraryDocument? temporaryDocument;
-
-  /// True when Android launched DarsNexa from another app's document picker.
-  /// Back must finish this task so Android returns to that caller directly.
   final bool externalLaunch;
 
   @override
@@ -65,6 +171,7 @@ class ReaderPage extends ConsumerStatefulWidget {
 
 class _ReaderPageState extends ConsumerState<ReaderPage> {
   static const double _maxDimmerOpacity = 0.65;
+  static const double _maxWarmthOpacity = 0.28;
 
   late final PdfReaderController _controller;
   final TextEditingController _searchField = TextEditingController();
@@ -76,13 +183,25 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   int _initialPage = 1;
   int _pageCount = 0;
   PdfTextSelectionData? _selection;
+
+  // Reading Comfort & View States
   bool _searching = false;
   bool _isImmersive = false;
   bool _keepScreenAwake = false;
   double _dimmerOpacity = 0.0;
+  double _warmthOpacity = 0.0;
+  int _quarterTurns = 0;
   ReaderScrollAxis _scrollAxis = ReaderScrollAxis.vertical;
   ReaderColorMode _colorMode = ReaderColorMode.day;
   List<int> _highlightColors = const <int>[0xFFFFF176];
+
+  // Raw pointer tracking so single-tap toggles fullscreen even when the
+  // underlying PDF engine absorbs GestureDetector taps.
+  Offset? _pointerDownPosition;
+  DateTime? _pointerDownTime;
+  DateTime? _lastTapTime;
+  Timer? _singleTapTimer;
+  int _activePointers = 0;
 
   String get _id => widget.documentId;
   bool get _isTemporary => widget.temporaryDocument != null;
@@ -111,9 +230,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   Future<void> _load() async {
     AppLogger.i('Reader._load documentId=$_id');
     try {
-      // Resolve the document path before loading settings or other reader
-      // metadata. This lets the actual PDF viewer shell appear immediately
-      // instead of showing a separate full-screen loading page.
       final LibraryDocument? doc = widget.temporaryDocument ??
           await ref.read(libraryRepositoryProvider).getById(_id);
       if (doc == null) {
@@ -129,8 +245,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
 
       final settings = await ref.read(settingsRepositoryProvider).getSettings();
 
-      // Validate the backing file BEFORE handing it to the PDF engine, so a
-      // missing/empty file shows a helpful error instead of a blank viewer.
       final File file = File(doc.filePath);
       final String sourcePath = doc.filePath;
       final bool exists = await file.exists();
@@ -148,9 +262,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         return;
       }
 
-      // Open the original PDF directly. The PDF reader is intentionally
-      // read-only here: no OCR/editing preprocessing or replacement copy is
-      // created.
       if (_isTemporary) _temporarySourcePath = sourcePath;
       final LibraryDocument openedDocument = doc;
       final progress = _isTemporary
@@ -196,6 +307,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
 
   @override
   void dispose() {
+    _singleTapTimer?.cancel();
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     unawaited(sl<ScreenWakeService>().setKeepScreenOn(false));
     if (_isTemporary) {
@@ -203,8 +315,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       final bool persistentDriveCache =
           temporaryPath?.replaceAll('\\', '/').contains('/drive_cache/') ??
               false;
-      // Drive PDFs may use a persistent downloaded source cache. Only delete
-      // truly transient files on reader exit.
       if (!persistentDriveCache && temporaryPath != null) {
         unawaited(
           File(temporaryPath)
@@ -218,9 +328,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     super.dispose();
   }
 
-  /// Sorts word-level bounding boxes top-to-bottom and left-to-right, then
-  /// merges horizontally adjacent boxes on the same text line into continuous
-  /// [NormalizedRect]s.
+  /// Merges word-level bounding boxes on the same line into smooth continuous
+  /// highlight bars.
   List<NormalizedRect> _mergeLineRects(List<NormalizedRect> rawRects) {
     if (rawRects.isEmpty) return const <NormalizedRect>[];
     if (rawRects.length == 1) return List<NormalizedRect>.unmodifiable(rawRects);
@@ -231,8 +340,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         return topCmp != 0 ? topCmp : a.left.compareTo(b.left);
       });
 
-    // Group boxes into visual lines using vertical overlap so slight ascender/
-    // descender differences on the same line stay together.
     final List<List<NormalizedRect>> lines = <List<NormalizedRect>>[];
     double currentLineTop = sorted.first.top;
     double currentLineBottom = sorted.first.bottom;
@@ -273,8 +380,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         final NormalizedRect next = line[i];
         final double avgHeight =
             ((current.bottom - current.top) + (next.bottom - next.top)) / 2;
-        // Bridge normal inter-word spaces (~0.2–0.6× line height) without
-        // merging across wide multi-column gutters.
         final double maxHorizontalGap = math.max(avgHeight * 1.8, 0.015);
 
         if (next.left <= current.right + maxHorizontalGap) {
@@ -332,6 +437,57 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     _setImmersive(!_isImmersive);
   }
 
+  void _handlePointerDown(PointerDownEvent event) {
+    _activePointers++;
+    if (_activePointers == 1) {
+      _pointerDownPosition = event.position;
+      _pointerDownTime = DateTime.now();
+    } else {
+      _pointerDownPosition = null;
+      _pointerDownTime = null;
+    }
+  }
+
+  void _handlePointerUp(PointerUpEvent event) {
+    _activePointers = math.max(0, _activePointers - 1);
+    if (_activePointers != 0 ||
+        _pointerDownPosition == null ||
+        _pointerDownTime == null) {
+      return;
+    }
+
+    final double distance = (event.position - _pointerDownPosition!).distance;
+    final int elapsedMs =
+        DateTime.now().difference(_pointerDownTime!).inMilliseconds;
+
+    _pointerDownPosition = null;
+    _pointerDownTime = null;
+
+    if (distance < 12.0 && elapsedMs < 260) {
+      final DateTime now = DateTime.now();
+      if (_lastTapTime != null &&
+          now.difference(_lastTapTime!).inMilliseconds < 280) {
+        _singleTapTimer?.cancel();
+        _lastTapTime = null;
+        return;
+      }
+
+      _lastTapTime = now;
+      _singleTapTimer?.cancel();
+      _singleTapTimer = Timer(const Duration(milliseconds: 260), () {
+        if (mounted && _selection == null) {
+          _toggleImmersive();
+        }
+      });
+    }
+  }
+
+  void _handlePointerCancel(PointerCancelEvent event) {
+    _activePointers = math.max(0, _activePointers - 1);
+    _pointerDownPosition = null;
+    _pointerDownTime = null;
+  }
+
   void _onPageChanged(int page) {
     if (_isTemporary) return;
     ref.read(saveReadingProgressProvider).call(
@@ -349,6 +505,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
 
   void _onSelectionChanged(PdfTextSelectionData sel) {
     if (!mounted) return;
+    _singleTapTimer?.cancel();
     final PdfTextSelectionData? nextSelection = sel.isEmpty ? null : sel;
     if (nextSelection != null && _isImmersive) {
       _setImmersive(false);
@@ -413,9 +570,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     if (mounted) setState(() => _selection = null);
   }
 
-  /// Trims a PDF selection and strips stray leading/trailing punctuation (PDF
-  /// selections frequently include ":", ",", ".", quotes) so single words are
-  /// recognized — and handed to word actions — as single words.
   String _cleanSelectedText(String raw) {
     String text = raw.trim();
     text = text.replaceFirst(RegExp(r'^[^A-Za-z0-9]+'), '');
@@ -423,10 +577,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     return text;
   }
 
-  /// The selected text when it is a single word (letters with optional internal
-  /// hyphen/apostrophe); otherwise null. Used to classify a selection as
-  /// single-word vs phrase — word actions that are not [WordAction.supportsPhrase]
-  /// (e.g. dictionary "Look up") only apply to single words.
   String? _selectionSingleWord() {
     final PdfTextSelectionData? sel = _selection;
     if (sel == null) return null;
@@ -436,13 +586,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     return text;
   }
 
-  /// The selected text eligible for *any* word action — a single word or a
-  /// multi-word phrase/sentence — or null when nothing usable is selected.
-  /// Callers combine this with [_selectionSingleWord] and
-  /// [WordAction.supportsPhrase] to decide which actions to offer: dictionary
-  /// lookups need a single word, while translation accepts a full phrase.
-  /// Single words are returned in their cleaned form so actions never see
-  /// stray punctuation (e.g. "execution," → "execution").
   String? _selectionActionText() {
     final PdfTextSelectionData? sel = _selection;
     if (sel == null) return null;
@@ -451,9 +594,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     return _selectionSingleWord() ?? raw;
   }
 
-  /// Invokes a registered [WordAction] for the selected word. The reader stays
-  /// decoupled from the dictionary/translation modules — it only knows the core
-  /// [WordActionRegistry] abstraction, and renders whatever it contains.
   Future<void> _invokeWordAction(WordAction action, String word) async {
     final PdfTextSelectionData? sel = _selection;
     final WordActionContext ctx = WordActionContext(
@@ -477,6 +617,12 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     setState(() {
       _colorMode = ReaderColorMode
           .values[(_colorMode.index + 1) % ReaderColorMode.values.length];
+    });
+  }
+
+  void _rotateView() {
+    setState(() {
+      _quarterTurns = (_quarterTurns + 1) % 4;
     });
   }
 
@@ -514,19 +660,34 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
             final ThemeData theme = Theme.of(context);
             final int dimPercent =
                 ((_dimmerOpacity / _maxDimmerOpacity) * 100).round();
+            final int warmthPercent =
+                ((_warmthOpacity / _maxWarmthOpacity) * 100).round();
 
             return SafeArea(
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Display & comfort',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Display & comfort',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        FilledButton.tonalIcon(
+                          onPressed: () {
+                            _rotateView();
+                            setSheetState(() {});
+                          },
+                          icon: const Icon(Icons.rotate_right, size: 18),
+                          label: Text('Rotate (${_quarterTurns * 90}°)'),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -535,7 +696,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Eye-comfort dimmer',
+                            'Screen dimmer',
                             style: theme.textTheme.bodyMedium,
                           ),
                         ),
@@ -555,6 +716,35 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                       label: '$dimPercent%',
                       onChanged: (double value) {
                         setState(() => _dimmerOpacity = value);
+                        setSheetState(() {});
+                      },
+                    ),
+                    Row(
+                      children: [
+                        const Icon(Icons.wb_sunny_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Warm eye-care tint',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        Text(
+                          '$warmthPercent%',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Slider(
+                      value: _warmthOpacity,
+                      min: 0.0,
+                      max: _maxWarmthOpacity,
+                      divisions: 14,
+                      label: '$warmthPercent%',
+                      onChanged: (double value) {
+                        setState(() => _warmthOpacity = value);
                         setSheetState(() {});
                       },
                     ),
@@ -653,12 +843,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   Widget build(BuildContext context) {
     if (_document == null && _error == null) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Opening PDF…'),
-        ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        appBar: AppBar(title: const Text('Opening PDF…')),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -693,6 +879,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       onSelectionChanged: _onSelectionChanged,
     );
 
+    final ThemeData theme = Theme.of(context);
     final double appBarHeight = _isImmersive
         ? 0
         : (_searching ? kToolbarHeight + 60 : kToolbarHeight);
@@ -763,15 +950,37 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: GestureDetector(
+            child: Listener(
               behavior: HitTestBehavior.translucent,
-              onTap: _toggleImmersive,
-              child: sl<PdfEngine>().buildViewer(
-                controller: _controller,
-                config: config,
+              onPointerDown: _handlePointerDown,
+              onPointerUp: _handlePointerUp,
+              onPointerCancel: _handlePointerCancel,
+              child: Theme(
+                data: theme.copyWith(
+                  textSelectionTheme: TextSelectionThemeData(
+                    selectionColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.25),
+                    selectionHandleColor: theme.colorScheme.primary,
+                  ),
+                ),
+                child: RotatedBox(
+                  quarterTurns: _quarterTurns,
+                  child: sl<PdfEngine>().buildViewer(
+                    controller: _controller,
+                    config: config,
+                  ),
+                ),
               ),
             ),
           ),
+          if (_warmthOpacity > 0)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: const Color(0xFFFFA726).withValues(alpha: _warmthOpacity),
+                ),
+              ),
+            ),
           if (_dimmerOpacity > 0)
             Positioned.fill(
               child: IgnorePointer(
@@ -791,24 +1000,23 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                   child: ValueListenableBuilder<int>(
                     valueListenable: _controller.currentPage,
                     builder: (BuildContext context, int page, _) {
-                      final String label = _pageCount > 0
-                          ? '$page / $_pageCount'
-                          : '$page';
+                      final String label =
+                          _pageCount > 0 ? '$page / $_pageCount' : '$page';
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.65),
+                          color: Colors.black.withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           label,
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w500,
-                              ),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       );
                     },
@@ -865,7 +1073,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   }
 }
 
-/// App-bar action that reflects and toggles the current page's bookmark state.
 class _BookmarkToggle extends StatelessWidget {
   const _BookmarkToggle({required this.documentId, required this.controller});
 
@@ -900,7 +1107,6 @@ class _BookmarkToggle extends StatelessWidget {
   }
 }
 
-/// Search field + match navigation, hosted in the app bar's bottom slot.
 class _SearchBar extends StatelessWidget implements PreferredSizeWidget {
   const _SearchBar({required this.field, required this.controller});
 
