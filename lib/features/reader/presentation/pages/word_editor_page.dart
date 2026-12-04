@@ -3320,7 +3320,6 @@ class _WordEditorState extends State<WordEditor> {
   int? _selectedTableRow;
   int? _selectedTableCol;
   bool _allBlocksSelected = false;
-      _selectedBlockIds.clear();
   final Set<String> _selectedBlockIds = <String>{};
 
   TextStyleAttributes _activeTypingStyle = const TextStyleAttributes();
