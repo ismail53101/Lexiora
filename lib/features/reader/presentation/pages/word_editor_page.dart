@@ -709,7 +709,7 @@ class TableBlock extends DocumentBlock {
     List<List<TableCellData>>? cells,
     this.alignment = ImageAlignment.center,
     this.borderStyle = TableBorderStyle.all,
-    this.borderColorValue = 0xFFB0BEC5,
+    this.borderColorValue = 0xFF000000,
   }) : cells = cells ??
             List.generate(
               rows,
@@ -868,7 +868,7 @@ class TableBlock extends DocumentBlock {
         (e) => e.name == json['borderStyle'],
         orElse: () => TableBorderStyle.all,
       ),
-      borderColorValue: json['borderColorValue'] as int? ?? 0xFFB0BEC5,
+      borderColorValue: json['borderColorValue'] as int? ?? 0xFF000000,
     );
   }
 }
@@ -2134,6 +2134,8 @@ class RichBlockEditingController extends TextEditingController {
   bool isDarkCanvas;
   List<FindMatch> matchesForBlock;
   FindMatch? activeMatch;
+  /// Physical size of one document point (set by the page every build).
+  double textScale = 1.0;
 
   String _lastSyncedText;
 
@@ -2190,6 +2192,16 @@ class RichBlockEditingController extends TextEditingController {
   }
 
   static TextStyle baseStyleForParagraph(
+    ParagraphAttributes attrs, {
+    required bool isDarkCanvas,
+    double scale = 1.0,
+  }) {
+    final s = _unscaledBaseStyle(attrs, isDarkCanvas: isDarkCanvas);
+    if (scale == 1.0) return s;
+    return s.copyWith(fontSize: (s.fontSize ?? 12.5) * scale);
+  }
+
+  static TextStyle _unscaledBaseStyle(
     ParagraphAttributes attrs, {
     required bool isDarkCanvas,
   }) {
@@ -2273,13 +2285,14 @@ class RichBlockEditingController extends TextEditingController {
       decorations.add(TextDecoration.lineThrough);
     }
 
-    double? effectiveSize = attrs.fontSize ?? base.fontSize;
+    double? effectiveSize =
+        attrs.fontSize != null ? attrs.fontSize! * textScale : base.fontSize;
     final fontFeatures = <ui.FontFeature>[];
     if (attrs.superscript) {
-      effectiveSize = (effectiveSize ?? 12.5) * 0.72;
+      effectiveSize = (effectiveSize ?? 12.5 * textScale) * 0.72;
       fontFeatures.add(const ui.FontFeature.superscripts());
     } else if (attrs.subscript) {
-      effectiveSize = (effectiveSize ?? 12.5) * 0.72;
+      effectiveSize = (effectiveSize ?? 12.5 * textScale) * 0.72;
       fontFeatures.add(const ui.FontFeature.subscripts());
     }
 
@@ -2322,6 +2335,7 @@ class RichBlockEditingController extends TextEditingController {
     final base = baseStyleForParagraph(
       block.attributes,
       isDarkCanvas: isDarkCanvas,
+      scale: textScale,
     );
     final currentText = text;
     if (currentText.isEmpty) {
@@ -3306,6 +3320,14 @@ class _WordEditorState extends State<WordEditor> {
   double _pageVirtualH = 842.0;
   // Width of the text area in layout units (page width minus side margins).
   double _pageContentW = 523.0;
+  // Physical pixels per document point. Everything (fonts, margins, images,
+  // tables) is laid out at its real on-screen size and multiplied by this, so
+  // there is NO scaling transform above the text fields. A transform made the
+  // text-field touch handling map taps to the wrong line (a long-press on the
+  // last line selected a word three lines higher).
+  double _layoutScale = 1.0;
+  double _s(double v) => v * _layoutScale;
+  final Map<String, FocusNode> _tableCellFocusNodes = <String, FocusNode>{};
   int _computedPageCount = 1;
 
   bool _showFindBar = false;
@@ -3476,6 +3498,9 @@ class _WordEditorState extends State<WordEditor> {
     for (final c in _tableCellControllers.values) {
       c.dispose();
     }
+    for (final f in _tableCellFocusNodes.values) {
+      f.dispose();
+    }
     _verticalScrollController.dispose();
     _horizontalScrollController.dispose();
     _titleController.dispose();
@@ -3628,6 +3653,22 @@ class _WordEditorState extends State<WordEditor> {
   void _handleParagraphChanged(ParagraphBlock block, String newValue) {
     final ctrl = _blockControllers[block.id];
     if (ctrl == null) return;
+
+    // Whole document is selected (Select All): typing or Delete replaces it all.
+    if (_allBlocksSelected) {
+      _recordUndoSnapshot();
+      _allBlocksSelected = false;
+      block.runs = [
+        TextRun(text: newValue.replaceAll('\n', ''), style: _activeTypingStyle),
+      ];
+      block.normalizeRuns();
+      _doc.blocks = [block];
+      _syncControllersWithDoc();
+      ctrl.selection = TextSelection.collapsed(offset: block.plainText.length);
+      _markDirty();
+      setState(() {});
+      return;
+    }
 
     if (newValue.contains('\n')) {
       final nlIndex = newValue.indexOf('\n');
@@ -3783,6 +3824,32 @@ class _WordEditorState extends State<WordEditor> {
     if (ctrl != null) {
       ctrl.selection = TextSelection(baseOffset: 0, extentOffset: ctrl.text.length);
     }
+  }
+
+  /// The native toolbar's "Select all" only selected the current paragraph.
+  /// It now selects the whole document, like Word.
+  Widget _paragraphContextMenu(
+    BuildContext context,
+    EditableTextState editableTextState,
+  ) {
+    final items = List<ContextMenuButtonItem>.of(
+      editableTextState.contextMenuButtonItems,
+    );
+    for (int i = 0; i < items.length; i++) {
+      if (items[i].type == ContextMenuButtonType.selectAll) {
+        items[i] = ContextMenuButtonItem(
+          type: ContextMenuButtonType.selectAll,
+          onPressed: () {
+            editableTextState.hideToolbar();
+            _selectAllDocument();
+          },
+        );
+      }
+    }
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: editableTextState.contextMenuAnchors,
+      buttonItems: items,
+    );
   }
 
   Future<void> _copySelection() async {
@@ -4660,19 +4727,10 @@ class _WordEditorState extends State<WordEditor> {
     if (hasScroll && prev > 0) {
       // Keep the reader at the same place in the document while zooming.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        // In the mobile continuous view, zoom below 100% widens the logical
-        // layout and scales it back to the same viewport size. Its rendered
-        // height/width therefore stays constant; using next/prev here would
-        // move the viewport by several lines and make long-press selection
-        // land above the word under the finger. Only zoom above 100% changes
-        // the displayed document extent.
-        final double ratio = math.max(next, 1.0) / math.max(prev, 1.0);
-        if (hasScroll && _verticalScrollController.hasClients) {
-          final double max = _verticalScrollController.position.maxScrollExtent;
-          _verticalScrollController
-              .jumpTo((offset * ratio).clamp(0.0, max).toDouble());
-        }
+        if (!mounted || !_verticalScrollController.hasClients) return;
+        final double max = _verticalScrollController.position.maxScrollExtent;
+        _verticalScrollController
+            .jumpTo((offset * (next / prev)).clamp(0.0, max).toDouble());
       });
     }
   }
@@ -5316,18 +5374,18 @@ class _WordEditorState extends State<WordEditor> {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width;
     final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
-    final virtualW = screenW / (_baseTextScale * zoom);
-    final virtualPageH = virtualW / ps.aspectRatio;
-    _pageScale = screenW / virtualW;
-    _pageVirtualW = virtualW;
-    _pageVirtualH = virtualPageH;
-    // Word-style mobile view: the margins stay a small, constant size ON THE
-    // SCREEN at every zoom level, so text always runs close to the left, right,
-    // top and bottom edges. (Fixed page margins in layout units grew into wide
-    // empty borders when zooming in and squeezed the text into a thin strip.)
-    final double sideMargin = 22.0 / _pageScale;
-    final double vertMargin = 14.0 / _pageScale;
-    _pageContentW = virtualW - 2 * sideMargin;
+    // Real on-screen scale of the text. No transform: the page is as wide as
+    // the screen and every size is multiplied by L.
+    final double L = _baseTextScale * zoom;
+    _layoutScale = L;
+    _pageScale = L;
+    _pageVirtualW = screenW / L;
+    _pageVirtualH = _pageVirtualW / ps.aspectRatio;
+    // Word-style mobile view: small margins that are the same on the screen at
+    // every zoom level, so text always runs close to all four edges.
+    const double sideMarginPx = 22.0;
+    const double vertMarginPx = 14.0;
+    _pageContentW = (screenW - 2 * sideMarginPx) / L;
     // Page count of the printed/saved document (A4 or Letter, real layout).
     _paginateBlocks(ps.logicalWidth);
 
@@ -5354,7 +5412,7 @@ class _WordEditorState extends State<WordEditor> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Text('Page break',
-                    style: TextStyle(fontSize: 9, color: breakColor)),
+                    style: TextStyle(fontSize: 10, color: breakColor)),
               ),
               Expanded(child: Divider(color: breakColor, height: 1)),
             ],
@@ -5369,14 +5427,14 @@ class _WordEditorState extends State<WordEditor> {
 
     final Widget page = Container(
       key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
-      width: virtualW,
-      constraints: BoxConstraints(minHeight: virtualPageH),
+      width: screenW,
+      constraints: BoxConstraints(minHeight: _pageVirtualH * L),
       color: pageBg,
-      padding: EdgeInsets.fromLTRB(
-        sideMargin,
-        vertMargin,
-        sideMargin,
-        vertMargin,
+      padding: const EdgeInsets.fromLTRB(
+        sideMarginPx,
+        vertMarginPx,
+        sideMarginPx,
+        vertMarginPx,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -5386,13 +5444,9 @@ class _WordEditorState extends State<WordEditor> {
 
     return SizedBox(
       width: screenW,
-      child: FittedBox(
-        fit: BoxFit.fitWidth,
-        alignment: Alignment.topCenter,
-        child: overlays.isEmpty
-            ? page
-            : Stack(clipBehavior: Clip.none, children: [page, ...overlays]),
-      ),
+      child: overlays.isEmpty
+          ? page
+          : Stack(clipBehavior: Clip.none, children: [page, ...overlays]),
     );
   }
 
@@ -5409,10 +5463,13 @@ class _WordEditorState extends State<WordEditor> {
     //                 does not reflow, so the page count never changes.
     //  * zoom < 1.0 : the page is laid out wider so it still fills the screen
     //                 (reflow), like the Word app's zoom-out.
-    final virtualW = ps.logicalWidth / math.min(zoom, 1.0);
-    final displayW = screenW * math.max(zoom, 1.0);
+    // Sizes are real pixels (document points x L): no scaling transform.
+    final double L = screenW * zoom / ps.logicalWidth;
+    _layoutScale = L;
+    _pageScale = L;
+    final virtualW = ps.logicalWidth / math.min(zoom, 1.0); // layout units
+    final displayW = virtualW * L; // == screenW * max(zoom, 1)
     final virtualPageH = virtualW / ps.aspectRatio;
-    _pageScale = displayW / virtualW;
     _pageVirtualW = virtualW;
     _pageVirtualH = virtualPageH;
     _pageContentW = virtualW - ps.marginLeft - ps.marginRight;
@@ -5426,17 +5483,16 @@ class _WordEditorState extends State<WordEditor> {
       final overlays = List<Widget>.of(_imageOverlays);
       final Widget pageWidget = Container(
         key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
-        width: virtualW,
-        constraints: BoxConstraints(minHeight: virtualPageH),
-        // Edge-to-edge page: no border, radius or shadow, so nothing shows on
-        // either side at any zoom level.
+        width: displayW,
+        constraints: BoxConstraints(minHeight: virtualPageH * L),
+        // Edge-to-edge page: no border, radius or shadow.
         color: pageBg,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            ps.marginLeft,
-            ps.marginTop,
-            ps.marginRight,
-            ps.marginBottom,
+            ps.marginLeft * L,
+            ps.marginTop * L,
+            ps.marginRight * L,
+            ps.marginBottom * L,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -5450,12 +5506,12 @@ class _WordEditorState extends State<WordEditor> {
                     pageNum: p + 1,
                     totalPages: pages.length,
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: _s(6)),
                   ...blockWidgets,
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 16),
+                padding: EdgeInsets.only(top: _s(16)),
                 child: _buildHeaderFooterArea(
                   isHeader: false,
                   pageNum: p + 1,
@@ -5470,22 +5526,13 @@ class _WordEditorState extends State<WordEditor> {
       return Stack(clipBehavior: Clip.none, children: [pageWidget, ...overlays]);
     }
 
-    // FittedBox scales layout too, so each page is displayW wide and as tall
-    // as its content (text can never run outside the page).
     final column = SizedBox(
       width: displayW,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (int p = 0; p < pages.length; p++) ...[
-            SizedBox(
-              width: displayW,
-              child: FittedBox(
-                fit: BoxFit.fitWidth,
-                alignment: Alignment.topCenter,
-                child: buildPage(p),
-              ),
-            ),
+            buildPage(p),
             if (p < pages.length - 1) const SizedBox(height: _pageGap),
           ],
         ],
@@ -5528,17 +5575,17 @@ class _WordEditorState extends State<WordEditor> {
     return GestureDetector(
       onTap: _isReadOnlyMode ? null : () => _openHeaderFooterDialog(isHeader: isHeader),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+        padding: EdgeInsets.symmetric(vertical: _s(2)),
         child: Row(
           children: [
             if (showNumHere && posName.endsWith('Left'))
-              Text(pageText, style: TextStyle(fontSize: 10, color: mutedColor)),
+              Text(pageText, style: TextStyle(fontSize: _s(10), color: mutedColor)),
             Expanded(
               child: Text(
                 config.text,
                 textAlign: textAlign,
                 style: TextStyle(
-                  fontSize: config.fontSize,
+                  fontSize: config.fontSize * _layoutScale,
                   fontWeight: config.bold ? FontWeight.bold : FontWeight.normal,
                   fontStyle: config.italic ? FontStyle.italic : FontStyle.normal,
                   color: config.colorValue != null
@@ -5548,9 +5595,9 @@ class _WordEditorState extends State<WordEditor> {
               ),
             ),
             if (showNumHere && posName.endsWith('Center'))
-              Text(pageText, style: TextStyle(fontSize: 10, color: mutedColor)),
+              Text(pageText, style: TextStyle(fontSize: _s(10), color: mutedColor)),
             if (showNumHere && posName.endsWith('Right'))
-              Text(pageText, style: TextStyle(fontSize: 10, color: mutedColor)),
+              Text(pageText, style: TextStyle(fontSize: _s(10), color: mutedColor)),
           ],
         ),
       ),
@@ -5577,8 +5624,8 @@ class _WordEditorState extends State<WordEditor> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: block.wrapMode == ImageWrapMode.squareLeft
-                ? [imgWidget, const SizedBox(width: 10), Expanded(child: paraWidget)]
-                : [Expanded(child: paraWidget), const SizedBox(width: 10), imgWidget],
+                ? [imgWidget, SizedBox(width: _s(10)), Expanded(child: paraWidget)]
+                : [Expanded(child: paraWidget), SizedBox(width: _s(10)), imgWidget],
           ),
         );
         i++;
@@ -5610,6 +5657,7 @@ class _WordEditorState extends State<WordEditor> {
     final ctrl = _blockControllers[block.id];
     final focus = _blockFocusNodes[block.id];
     if (ctrl == null || focus == null) return const SizedBox.shrink();
+    ctrl.textScale = _layoutScale;
 
     final attrs = block.attributes;
     final align = switch (attrs.alignment) {
@@ -5625,10 +5673,10 @@ class _WordEditorState extends State<WordEditor> {
     if (attrs.listType == ListType.bullet) {
       final bullets = ['•', '◦', '▪'];
       leadingPrefix = Padding(
-        padding: const EdgeInsets.only(right: 8, top: 2),
+        padding: EdgeInsets.only(right: _s(8), top: _s(2)),
         child: Text(
           bullets[attrs.listLevel % bullets.length],
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: paperTextColor),
+          style: TextStyle(fontSize: _s(14), fontWeight: FontWeight.bold, color: paperTextColor),
         ),
       );
     } else if (attrs.listType == ListType.numbered) {
@@ -5641,10 +5689,10 @@ class _WordEditorState extends State<WordEditor> {
               ? '${String.fromCharCode(96 + ((count - 1) % 26) + 1)}.'
               : '$count)';
       leadingPrefix = Padding(
-        padding: const EdgeInsets.only(right: 8, top: 2),
+        padding: EdgeInsets.only(right: _s(8), top: _s(2)),
         child: Text(
           label,
-          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: paperTextColor),
+          style: TextStyle(fontSize: _s(12.5), fontWeight: FontWeight.w500, color: paperTextColor),
         ),
       );
     } else if (attrs.listType == ListType.checklist) {
@@ -5659,10 +5707,10 @@ class _WordEditorState extends State<WordEditor> {
                 _markDirty();
               },
         child: Padding(
-          padding: const EdgeInsets.only(right: 8, top: 2),
+          padding: EdgeInsets.only(right: _s(8), top: _s(2)),
           child: Icon(
             attrs.isChecked ? Icons.check_box : Icons.check_box_outline_blank,
-            size: 18,
+            size: _s(18),
             color: attrs.isChecked ? Theme.of(context).colorScheme.primary : Colors.grey,
           ),
         ),
@@ -5678,18 +5726,18 @@ class _WordEditorState extends State<WordEditor> {
       child: Container(
         margin: EdgeInsets.only(
           // Like Word, space-before is dropped at the top of a page.
-          top: atPageTop ? 0.0 : attrs.spaceBefore,
-          bottom: attrs.spaceAfter,
-          left: totalLeftIndent,
+          top: atPageTop ? 0.0 : _s(attrs.spaceBefore),
+          bottom: _s(attrs.spaceAfter),
+          left: _s(totalLeftIndent),
         ),
         padding: isQuote
-            ? const EdgeInsets.only(left: 10, top: 3, bottom: 3)
+            ? EdgeInsets.only(left: _s(10), top: _s(3), bottom: _s(3))
             : isCode
-                ? const EdgeInsets.all(8)
+                ? EdgeInsets.all(_s(8))
                 : EdgeInsets.zero,
         decoration: BoxDecoration(
           color: _allBlocksSelected
-              ? Theme.of(context).colorScheme.primary.withOpacity(0.14)
+              ? Theme.of(context).colorScheme.primary.withOpacity(0.28)
               : isCode
                   ? (_darkPaper ? const Color(0xFF161920) : const Color(0xFFF6F8FA))
                   : null,
@@ -5697,7 +5745,7 @@ class _WordEditorState extends State<WordEditor> {
               ? Border(
                   left: BorderSide(
                     color: Theme.of(context).colorScheme.primary,
-                    width: 3,
+                    width: _s(3),
                   ),
                 )
               : null,
@@ -5736,11 +5784,13 @@ class _WordEditorState extends State<WordEditor> {
                   style: RichBlockEditingController.baseStyleForParagraph(
                     attrs,
                     isDarkCanvas: _darkPaper,
+                    scale: _layoutScale,
                   ),
+                  contextMenuBuilder: _paragraphContextMenu,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 1.5),
+                    contentPadding: EdgeInsets.symmetric(vertical: _s(1.5)),
                     hintText: _doc.blocks.length == 1 && block.isEmpty && !_isReadOnlyMode
                         ? 'Start typing your document...'
                         : null,
@@ -5756,6 +5806,7 @@ class _WordEditorState extends State<WordEditor> {
                       _selectedTableBlockId = null;
                       _allBlocksSelected = false;
                     });
+                    _maybeOpenLinkAtCaret(block, ctrl);
                   },
                 ),
               ),
@@ -5793,13 +5844,16 @@ class _WordEditorState extends State<WordEditor> {
       p = p.parent;
     }
     if (stack == null || !stack.hasSize) return null;
+    final double L = _layoutScale <= 0 ? 1.0 : _layoutScale;
     final Offset tl = ro.localToGlobal(Offset.zero, ancestor: stack);
-    final double side = math.max(0.0, (stack.size.width - _pageContentW) / 2);
+    final double sidePx =
+        math.max(0.0, (stack.size.width - _pageContentW * L) / 2);
+    // All results are in document units (pixels / _layoutScale).
     return _ImageBounds(
-      minX: side - tl.dx,
-      maxX: stack.size.width - side - shownW - tl.dx,
-      minY: -tl.dy,
-      maxY: stack.size.height - shownH - tl.dy,
+      minX: (sidePx - tl.dx) / L,
+      maxX: (stack.size.width - sidePx - shownW * L - tl.dx) / L,
+      minY: -tl.dy / L,
+      maxY: (stack.size.height - shownH * L - tl.dy) / L,
     );
   }
 
@@ -5844,13 +5898,13 @@ class _WordEditorState extends State<WordEditor> {
     return Align(
       alignment: align,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: EdgeInsets.symmetric(vertical: _s(8)),
         child: CompositedTransformTarget(
           link: link,
           child: SizedBox(
             key: _blockKeys[img.id],
-            width: displayW,
-            height: displayH,
+            width: displayW * _layoutScale,
+            height: displayH * _layoutScale,
           ),
         ),
       ),
@@ -5866,6 +5920,9 @@ class _WordEditorState extends State<WordEditor> {
   ) {
     final primary = Theme.of(context).colorScheme.primary;
     final double ratio = img.aspectRatio > 0 ? img.aspectRatio : 1.0;
+    final double L = _layoutScale <= 0 ? 1.0 : _layoutScale;
+    final double pw = displayW * L; // on-screen size in pixels
+    final double ph = displayH * L;
 
     void resizeTo(double w) {
       setState(() {
@@ -5911,8 +5968,8 @@ class _WordEditorState extends State<WordEditor> {
     }
 
     final Widget content = Container(
-      width: displayW,
-      height: displayH,
+      width: pw,
+      height: ph,
       // Painted on top, so the selection border never changes the layout.
       foregroundDecoration: isSelected
           ? BoxDecoration(border: Border.all(color: primary, width: 2))
@@ -5921,8 +5978,8 @@ class _WordEditorState extends State<WordEditor> {
         children: [
           Image.memory(
             img.bytes,
-            width: displayW,
-            height: displayH,
+            width: pw,
+            height: ph,
             fit: BoxFit.contain,
             gaplessPlayback: true,
             errorBuilder: (_, __, ___) => Container(
@@ -6021,7 +6078,7 @@ class _WordEditorState extends State<WordEditor> {
     return CompositedTransformFollower(
       link: link,
       showWhenUnlinked: false,
-      offset: Offset(img.offsetX, img.offsetY),
+      offset: Offset(img.offsetX * L, img.offsetY * L),
       child: tappable,
     );
   }
@@ -6148,7 +6205,11 @@ class _WordEditorState extends State<WordEditor> {
 
   Widget _buildTableWidget(TableBlock table) {
     final isTableSelected = !_isReadOnlyMode && _selectedTableBlockId == table.id;
-    final bColor = Color(table.borderColorValue);
+    // Black by default; lightened automatically on a dark canvas.
+    final Color bColor = _adaptTextColorForCanvas(
+      Color(table.borderColorValue),
+      darkCanvas: _darkPaper,
+    );
     final borderSide = BorderSide(color: bColor, width: 1);
 
     final tableBorder = switch (table.borderStyle) {
@@ -6167,8 +6228,38 @@ class _WordEditorState extends State<WordEditor> {
       TableBorderStyle.none => const TableBorder(),
     };
 
+    // Columns share the text width; with many columns each keeps a usable
+    // minimum width and the table scrolls sideways instead of squeezing.
+    final double contentPx = math.max(80.0, _pageContentW * _layoutScale);
+    final double minColPx = _s(72);
+    final double colPx = math.max(minColPx, contentPx / math.max(1, table.cols));
+    final double tablePx = colPx * table.cols;
+
+    Widget tableWidget = Table(
+      border: tableBorder,
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: <int, TableColumnWidth>{
+        for (int c = 0; c < table.cols; c++) c: FixedColumnWidth(colPx),
+      },
+      children: [
+        for (int r = 0; r < table.rows; r++)
+          TableRow(
+            children: [
+              for (int c = 0; c < table.cols; c++)
+                _buildTableCellWidget(table, r, c),
+            ],
+          ),
+      ],
+    );
+    if (tablePx > contentPx + 0.5) {
+      tableWidget = SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: tableWidget,
+      );
+    }
+
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      margin: EdgeInsets.symmetric(vertical: _s(8)),
       decoration: isTableSelected
           ? BoxDecoration(
               border: Border.all(
@@ -6177,19 +6268,7 @@ class _WordEditorState extends State<WordEditor> {
               ),
             )
           : null,
-      child: Table(
-        border: tableBorder,
-        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-        children: [
-          for (int r = 0; r < table.rows; r++)
-            TableRow(
-              children: [
-                for (int c = 0; c < table.cols; c++)
-                  _buildTableCellWidget(table, r, c),
-              ],
-            ),
-        ],
-      ),
+      child: tableWidget,
     );
   }
 
@@ -6203,6 +6282,7 @@ class _WordEditorState extends State<WordEditor> {
       () => TextEditingController(text: cell.plainText),
     );
     if (ctrl.text != cell.plainText) ctrl.text = cell.plainText;
+    final focus = _tableCellFocusNodes.putIfAbsent(key, () => FocusNode());
 
     final isActiveCell = !_isReadOnlyMode &&
         _selectedTableBlockId == table.id &&
@@ -6220,37 +6300,50 @@ class _WordEditorState extends State<WordEditor> {
         ? cell.runs.first.style
         : const TextStyleAttributes();
 
+    void selectThisCell() {
+      setState(() {
+        _selectedTableBlockId = table.id;
+        _selectedTableRow = r;
+        _selectedTableCol = c;
+        _selectedImageBlockId = null;
+        _activeBlockId = null;
+        _allBlocksSelected = false;
+      });
+    }
+
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (_isReadOnlyMode) return;
-        setState(() {
-          _selectedTableBlockId = table.id;
-          _selectedTableRow = r;
-          _selectedTableCol = c;
-          _selectedImageBlockId = null;
-          _activeBlockId = null;
-        });
+        selectThisCell();
+        // Tapping ANYWHERE in the cell (not only on the one text line) starts
+        // typing; before, only a long press reached the text field.
+        focus.requestFocus();
+        ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
       },
       child: Container(
+        constraints: BoxConstraints(minHeight: _s(36)),
+        alignment: Alignment.centerLeft,
         color: cell.backgroundColorValue != null
             ? Color(cell.backgroundColorValue!)
             : isActiveCell
                 ? Theme.of(context).colorScheme.primary.withOpacity(0.08)
                 : null,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: _s(6), vertical: _s(4)),
         child: TextField(
           controller: ctrl,
+          focusNode: focus,
           readOnly: _isReadOnlyMode,
           maxLines: null,
           textAlign: cellAlign,
           style: TextStyle(
-            fontSize: style.fontSize ?? 12,
+            fontSize: (style.fontSize ?? 12) * _layoutScale,
             fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
             fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
             color: style.colorValue != null
                 ? _adaptTextColorForCanvas(Color(style.colorValue!),
                     darkCanvas: _darkPaper)
-                : (_darkPaper ? Colors.white : Colors.black87),
+                : (_darkPaper ? Colors.white : Colors.black),
           ),
           decoration: const InputDecoration(
             border: InputBorder.none,
@@ -6259,13 +6352,7 @@ class _WordEditorState extends State<WordEditor> {
           ),
           onTap: () {
             if (_isReadOnlyMode) return;
-            setState(() {
-              _selectedTableBlockId = table.id;
-              _selectedTableRow = r;
-              _selectedTableCol = c;
-              _selectedImageBlockId = null;
-              _activeBlockId = null;
-            });
+            selectThisCell();
           },
           onChanged: (val) {
             _recordUndoSnapshot(coalesceTyping: true);
@@ -7259,70 +7346,110 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _openInsertTableDialog() {
+    const int maxRows = 200;
+    const int maxCols = 30;
     int rows = 3;
     int cols = 3;
+    final rowsCtrl = TextEditingController(text: '$rows');
+    final colsCtrl = TextEditingController(text: '$cols');
+
+    int readValue(TextEditingController c, int fallback, int max) {
+      final n = int.tryParse(c.text.trim());
+      return (n ?? fallback).clamp(1, max).toInt();
+    }
+
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Insert Table'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Rows:'),
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove),
-                        onPressed: rows > 1 ? () => setDlg(() => rows--) : null,
+        builder: (ctx, setDlg) {
+          Widget stepper(
+            String label,
+            TextEditingController c,
+            int value,
+            int max,
+            void Function(int) onChanged,
+          ) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(label),
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.remove),
+                      onPressed: value > 1
+                          ? () => setDlg(() {
+                                onChanged(value - 1);
+                                c.text = '${value - 1}';
+                              })
+                          : null,
+                    ),
+                    SizedBox(
+                      width: 62,
+                      child: TextField(
+                        controller: c,
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          border: OutlineInputBorder(),
+                        ),
+                        onChanged: (v) {
+                          final n = int.tryParse(v);
+                          if (n != null) {
+                            setDlg(() => onChanged(n.clamp(1, max).toInt()));
+                          }
+                        },
                       ),
-                      Text('$rows', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      IconButton(
-                        icon: const Icon(Icons.add),
-                        onPressed: rows < 12 ? () => setDlg(() => rows++) : null,
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.add),
+                      onPressed: value < max
+                          ? () => setDlg(() {
+                                onChanged(value + 1);
+                                c.text = '${value + 1}';
+                              })
+                          : null,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }
+
+          return AlertDialog(
+            title: const Text('Insert Table'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                stepper('Rows:', rowsCtrl, rows, maxRows, (v) => rows = v),
+                stepper('Columns:', colsCtrl, cols, maxCols, (v) => cols = v),
+                const SizedBox(height: 6),
+                Text(
+                  'Up to $maxRows rows x $maxCols columns',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Columns:'),
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove),
-                        onPressed: cols > 1 ? () => setDlg(() => cols--) : null,
-                      ),
-                      Text('$cols', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      IconButton(
-                        icon: const Icon(Icons.add),
-                        onPressed: cols < 8 ? () => setDlg(() => cols++) : null,
-                      ),
-                    ],
-                  ),
-                ],
+              FilledButton(
+                onPressed: () {
+                  final r = readValue(rowsCtrl, rows, maxRows);
+                  final c = readValue(colsCtrl, cols, maxCols);
+                  Navigator.pop(ctx);
+                  _insertTable(r, c);
+                },
+                child: const Text('Insert'),
               ),
             ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                _insertTable(rows, cols);
-              },
-              child: const Text('Insert'),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -7360,6 +7487,45 @@ class _WordEditorState extends State<WordEditor> {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: val == null ? const Icon(Icons.clear, size: 16) : null,
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 14),
+            const Text('Border Color', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              children: [
+                0xFF000000,
+                0xFF424242,
+                0xFF9E9E9E,
+                0xFF1B4F9C,
+                0xFFC62828,
+                0xFF2E7D32,
+                0xFFEF6C00,
+              ].map((val) {
+                final selected = (table.borderColorValue & 0xFFFFFF) == (val & 0xFFFFFF);
+                return GestureDetector(
+                  onTap: () {
+                    _recordUndoSnapshot();
+                    setState(() => table.borderColorValue = val);
+                    _markDirty(scheduleStats: false);
+                    Navigator.pop(ctx);
+                  },
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Color(val),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: selected
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey,
+                        width: selected ? 3 : 1,
+                      ),
+                    ),
                   ),
                 );
               }).toList(),
@@ -7461,8 +7627,30 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
+  /// Tapping on link text opens the link.
+  void _maybeOpenLinkAtCaret(ParagraphBlock block, TextEditingController ctrl) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final sel = ctrl.selection;
+      if (!sel.isValid || !sel.isCollapsed) return;
+      final int off = sel.baseOffset;
+      int pos = 0;
+      for (final run in block.runs) {
+        final int end = pos + run.text.length;
+        final url = run.style.linkUrl;
+        if (url != null && run.text.isNotEmpty && off > pos && off < end) {
+          _launchExternalUrl(url);
+          return;
+        }
+        pos = end;
+      }
+    });
+  }
+
   Future<void> _launchExternalUrl(String rawUrl) async {
-    final uri = Uri.tryParse(rawUrl);
+    var raw = rawUrl.trim();
+    if (!raw.contains(':')) raw = 'https://$raw';
+    final uri = Uri.tryParse(raw);
     if (uri == null) {
       _showError('Invalid URL: $rawUrl');
       return;
