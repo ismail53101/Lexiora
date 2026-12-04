@@ -227,6 +227,8 @@ class ParagraphAttributes {
   final double spaceBefore;
   final double spaceAfter;
   final double lineSpacing;
+  final String? bulletSymbol;
+  final String? numberingFormat;
 
   const ParagraphAttributes({
     this.styleType = ParagraphStyleType.normal,
@@ -239,7 +241,11 @@ class ParagraphAttributes {
     this.spaceBefore = 0.0,
     this.spaceAfter = 6.0,
     this.lineSpacing = 1.25,
+    this.bulletSymbol,
+    this.numberingFormat,
   });
+
+  static const Object _paSentinel = Object();
 
   ParagraphAttributes copyWith({
     ParagraphStyleType? styleType,
@@ -252,6 +258,8 @@ class ParagraphAttributes {
     double? spaceBefore,
     double? spaceAfter,
     double? lineSpacing,
+    Object? bulletSymbol = _paSentinel,
+    Object? numberingFormat = _paSentinel,
   }) {
     return ParagraphAttributes(
       styleType: styleType ?? this.styleType,
@@ -264,6 +272,12 @@ class ParagraphAttributes {
       spaceBefore: spaceBefore ?? this.spaceBefore,
       spaceAfter: spaceAfter ?? this.spaceAfter,
       lineSpacing: lineSpacing ?? this.lineSpacing,
+      bulletSymbol: bulletSymbol == _paSentinel
+          ? this.bulletSymbol
+          : bulletSymbol as String?,
+      numberingFormat: numberingFormat == _paSentinel
+          ? this.numberingFormat
+          : numberingFormat as String?,
     );
   }
 
@@ -278,6 +292,8 @@ class ParagraphAttributes {
         'spaceBefore': spaceBefore,
         'spaceAfter': spaceAfter,
         'lineSpacing': lineSpacing,
+        if (bulletSymbol != null) 'bulletSymbol': bulletSymbol,
+        if (numberingFormat != null) 'numberingFormat': numberingFormat,
       };
 
   factory ParagraphAttributes.fromJson(Map<String, dynamic> json) {
@@ -301,6 +317,8 @@ class ParagraphAttributes {
       spaceBefore: (json['spaceBefore'] as num?)?.toDouble() ?? 0.0,
       spaceAfter: (json['spaceAfter'] as num?)?.toDouble() ?? 6.0,
       lineSpacing: (json['lineSpacing'] as num?)?.toDouble() ?? 1.25,
+      bulletSymbol: json['bulletSymbol'] as String?,
+      numberingFormat: json['numberingFormat'] as String?,
     );
   }
 }
@@ -2300,8 +2318,11 @@ class RichBlockEditingController extends TextEditingController {
         ? _adaptTextColorForCanvas(Color(attrs.colorValue!),
             darkCanvas: isDarkCanvas)
         : base.color;
-    if (attrs.linkUrl != null && attrs.colorValue == null) {
-      textColor = isDarkCanvas ? const Color(0xFF58A6FF) : const Color(0xFF0969DA);
+    final bool isLink = attrs.linkUrl != null;
+    final Color linkColor =
+        isDarkCanvas ? const Color(0xFF58A6FF) : const Color(0xFF0969DA);
+    if (isLink && attrs.colorValue == null) {
+      textColor = linkColor;
     }
     if (block.attributes.listType == ListType.checklist &&
         block.attributes.isChecked &&
@@ -2310,18 +2331,21 @@ class RichBlockEditingController extends TextEditingController {
     }
 
     return base.copyWith(
-      fontWeight: attrs.bold ? FontWeight.w700 : base.fontWeight,
+      fontWeight: attrs.bold
+          ? FontWeight.w700
+          : (isLink ? FontWeight.w500 : base.fontWeight),
       fontStyle: attrs.italic ? FontStyle.italic : base.fontStyle,
       decoration: decorations.isEmpty
           ? TextDecoration.none
           : TextDecoration.combine(decorations),
-      decorationColor: textColor,
+      decorationColor: isLink ? linkColor : textColor,
+      decorationThickness: isLink ? 1.6 : null,
       fontFamily: attrs.fontFamily ?? base.fontFamily,
       fontSize: effectiveSize,
       color: textColor,
       backgroundColor: attrs.highlightColorValue != null
           ? Color(attrs.highlightColorValue!)
-          : null,
+          : (isLink ? linkColor.withOpacity(0.12) : null),
       fontFeatures: fontFeatures.isEmpty ? null : fontFeatures,
     );
   }
@@ -3310,6 +3334,9 @@ class _WordEditorState extends State<WordEditor> {
   final Map<String, double> _paraHeightCache = <String, double>{};
   int _pinchPointers = 0;
   double _pinchRefScale = 1.0;
+  final Map<int, Offset> _activePointers = <int, Offset>{};
+  double _pinchStartDistance = 0.0;
+  double _pinchStartZoom = 1.0;
   double _imageGestureStartWidth = 0;
   double _imageGestureStartOffsetX = 0;
   double _imageGestureStartOffsetY = 0;
@@ -4660,43 +4687,63 @@ class _WordEditorState extends State<WordEditor> {
                   Positioned.fill(
                     child: _isLoadingFile
                   ? const Center(child: CircularProgressIndicator())
-                  : GestureDetector(
-                      onScaleStart: (details) {
-                        _baseZoomScale = _zoomScale;
-                        _pinchPointers = details.pointerCount;
-                        _pinchRefScale = 1.0;
-                      },
-                      onScaleUpdate: (details) {
-                        if (details.pointerCount < 2) return;
-                        // When a finger is added/lifted Flutter restarts the
-                        // scale at 1.0; re-base so the page never jumps.
-                        if (details.pointerCount != _pinchPointers) {
-                          _pinchPointers = details.pointerCount;
-                          _baseZoomScale = _zoomScale;
-                          _pinchRefScale = details.scale;
-                        }
-                        final double rel = _pinchRefScale == 0
-                            ? 1.0
-                            : details.scale / _pinchRefScale;
-                        _setZoomScale(_baseZoomScale * rel);
-                      },
-                      onTap: () {
-                        if (_selectedImageBlockId != null ||
-                            _selectedTableBlockId != null) {
-                          setState(() {
-                            _selectedImageBlockId = null;
-                            _selectedTableBlockId = null;
-                          });
+                  : Listener(
+                      onPointerDown: (event) {
+                        _activePointers[event.pointer] = event.position;
+                        if (_activePointers.length == 2) {
+                          final pts = _activePointers.values.toList();
+                          _pinchStartDistance = (pts[0] - pts[1]).distance;
+                          _pinchStartZoom = _zoomScale;
+                          setState(() {});
                         }
                       },
-                      child: ColoredBox(
-                        // Dark band shown between pages, like the reference.
-                        color: _darkUi
-                            ? const Color(0xFF0E0F11)
-                            : const Color(0xFF3A3C40),
-                        child: SingleChildScrollView(
-                          controller: _verticalScrollController,
-                          child: _buildPagesColumn(),
+                      onPointerMove: (event) {
+                        if (!_activePointers.containsKey(event.pointer)) return;
+                        _activePointers[event.pointer] = event.position;
+                        if (_activePointers.length == 2 && _pinchStartDistance > 10) {
+                          final pts = _activePointers.values.toList();
+                          final dist = (pts[0] - pts[1]).distance;
+                          _setZoomScale(_pinchStartZoom * (dist / _pinchStartDistance));
+                        }
+                      },
+                      onPointerUp: (event) {
+                        final wasPinching = _activePointers.length >= 2;
+                        _activePointers.remove(event.pointer);
+                        if (wasPinching && _activePointers.length < 2) {
+                          _pinchStartDistance = 0.0;
+                          setState(() {});
+                        }
+                      },
+                      onPointerCancel: (event) {
+                        final wasPinching = _activePointers.length >= 2;
+                        _activePointers.remove(event.pointer);
+                        if (wasPinching && _activePointers.length < 2) {
+                          _pinchStartDistance = 0.0;
+                          setState(() {});
+                        }
+                      },
+                      child: GestureDetector(
+                        onTap: () {
+                          if (_selectedImageBlockId != null ||
+                              _selectedTableBlockId != null) {
+                            setState(() {
+                              _selectedImageBlockId = null;
+                              _selectedTableBlockId = null;
+                            });
+                          }
+                        },
+                        child: ColoredBox(
+                          // Dark band shown between pages, like the reference.
+                          color: _darkUi
+                              ? const Color(0xFF0E0F11)
+                              : const Color(0xFF3A3C40),
+                          child: SingleChildScrollView(
+                            controller: _verticalScrollController,
+                            physics: _activePointers.length >= 2
+                                ? const NeverScrollableScrollPhysics()
+                                : null,
+                            child: _buildPagesColumn(),
+                          ),
                         ),
                       ),
                     ),
@@ -5325,14 +5372,41 @@ class _WordEditorState extends State<WordEditor> {
           ],
           if (activeLink != null) ...[
             const VerticalDivider(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0969DA).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.link, size: 15, color: Color(0xFF0969DA)),
+                  const SizedBox(width: 4),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 110),
+                    child: Text(
+                      activeLink,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: Color(0xFF0969DA),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             TextButton.icon(
               icon: const Icon(Icons.open_in_new, size: 16),
-              label: const Text('Open Link', style: TextStyle(fontSize: 12)),
+              label: const Text('Open', style: TextStyle(fontSize: 12)),
               onPressed: () => _launchExternalUrl(activeLink),
             ),
             TextButton.icon(
               icon: const Icon(Icons.edit, size: 16),
-              label: const Text('Edit Link', style: TextStyle(fontSize: 12)),
+              label: const Text('Edit', style: TextStyle(fontSize: 12)),
               onPressed: _openHyperlinkDialog,
             ),
           ],
@@ -5672,10 +5746,12 @@ class _WordEditorState extends State<WordEditor> {
     Widget? leadingPrefix;
     if (attrs.listType == ListType.bullet) {
       final bullets = ['•', '◦', '▪'];
+      final symbol =
+          attrs.bulletSymbol ?? bullets[attrs.listLevel % bullets.length];
       leadingPrefix = Padding(
         padding: EdgeInsets.only(right: _s(8), top: _s(2)),
         child: Text(
-          bullets[attrs.listLevel % bullets.length],
+          symbol,
           style: TextStyle(fontSize: _s(14), fontWeight: FontWeight.bold, color: paperTextColor),
         ),
       );
@@ -5683,11 +5759,9 @@ class _WordEditorState extends State<WordEditor> {
       final lvl = attrs.listLevel;
       numberedCounters[lvl] = (numberedCounters[lvl] ?? 0) + 1;
       final count = numberedCounters[lvl]!;
-      final label = lvl == 0
-          ? '$count.'
-          : lvl == 1
-              ? '${String.fromCharCode(96 + ((count - 1) % 26) + 1)}.'
-              : '$count)';
+      final fmt = attrs.numberingFormat ??
+          (lvl == 0 ? '1.' : (lvl == 1 ? 'a.' : 'i.'));
+      final label = _formatNumberingLabel(count, fmt);
       leadingPrefix = Padding(
         padding: EdgeInsets.only(right: _s(8), top: _s(2)),
         child: Text(
@@ -6584,16 +6658,16 @@ class _WordEditorState extends State<WordEditor> {
             (a) => a.copyWith(alignment: TextAlignOption.justify)),
       ),
       IconButton(
-        tooltip: 'Bulleted List',
+        tooltip: 'Bullets',
         icon: Icon(Icons.format_list_bulleted,
             color: attrs.listType == ListType.bullet ? primary : null),
-        onPressed: () => _toggleList(ListType.bullet),
+        onPressed: () => _openBulletsStyleSheet(attrs),
       ),
       IconButton(
-        tooltip: 'Numbered List',
+        tooltip: 'Numbering',
         icon: Icon(Icons.format_list_numbered,
             color: attrs.listType == ListType.numbered ? primary : null),
-        onPressed: () => _toggleList(ListType.numbered),
+        onPressed: () => _openNumberingStyleSheet(attrs),
       ),
       IconButton(
         tooltip: 'Checklist',
@@ -7204,6 +7278,248 @@ class _WordEditorState extends State<WordEditor> {
                 );
               }).toList(),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _toRoman(int n) {
+    final map = <int, String>{
+      1000: 'M', 900: 'CM', 500: 'D', 400: 'CD',
+      100: 'C', 90: 'XC', 50: 'L', 40: 'XL',
+      10: 'X', 9: 'IX', 5: 'V', 4: 'IV', 1: 'I',
+    };
+    var rem = n.clamp(1, 3999);
+    final buf = StringBuffer();
+    for (final e in map.entries) {
+      while (rem >= e.key) {
+        buf.write(e.value);
+        rem -= e.key;
+      }
+    }
+    return buf.toString();
+  }
+
+  String _formatNumberingLabel(int count, String fmt) {
+    final alphaLower = String.fromCharCode(96 + ((count - 1) % 26) + 1);
+    final alphaUpper = String.fromCharCode(64 + ((count - 1) % 26) + 1);
+    return switch (fmt) {
+      '1)' => '$count)',
+      'I.' => '${_toRoman(count)}.',
+      'A.' => '$alphaUpper.',
+      'a)' => '$alphaLower)',
+      'a.' => '$alphaLower.',
+      'i.' => '${_toRoman(count).toLowerCase()}.',
+      _ => '$count.',
+    };
+  }
+
+  void _openBulletsStyleSheet(ParagraphAttributes attrs) {
+    final symbols = ['•', '◦', '▪', '❖', '➢', '✓'];
+    final currentSym = attrs.listType == ListType.bullet
+        ? (attrs.bulletSymbol ?? '•')
+        : null;
+
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Bullets',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    _applyParagraphTransform((a) => a.copyWith(
+                          listType: ListType.none,
+                          listLevel: 0,
+                          bulletSymbol: null,
+                        ));
+                    Navigator.pop(ctx);
+                  },
+                  child: Container(
+                    width: 62,
+                    height: 62,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: currentSym == null
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey.shade400,
+                        width: currentSym == null ? 2.5 : 1,
+                      ),
+                    ),
+                    child: const Text('None',
+                        style: TextStyle(
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13)),
+                  ),
+                ),
+                ...symbols.map((sym) {
+                  final selected = currentSym == sym;
+                  return GestureDetector(
+                    onTap: () {
+                      _applyParagraphTransform((a) => a.copyWith(
+                            listType: ListType.bullet,
+                            bulletSymbol: sym,
+                            isChecked: false,
+                          ));
+                      Navigator.pop(ctx);
+                    },
+                    child: Container(
+                      width: 62,
+                      height: 62,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: selected
+                              ? Theme.of(context).colorScheme.primary
+                              : Colors.grey.shade400,
+                          width: selected ? 2.5 : 1,
+                        ),
+                      ),
+                      child: Text(sym,
+                          style: const TextStyle(
+                              fontSize: 22, color: Colors.black87)),
+                    ),
+                  );
+                }),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openNumberingStyleSheet(ParagraphAttributes attrs) {
+    final formats = [
+      ('1.', ['1.', '2.', '3.']),
+      ('1)', ['1)', '2)', '3)']),
+      ('I.', ['I.', 'II.', 'III.']),
+      ('A.', ['A.', 'B.', 'C.']),
+      ('a)', ['a)', 'b)', 'c)']),
+      ('a.', ['a.', 'b.', 'c.']),
+      ('i.', ['i.', 'ii.', 'iii.']),
+    ];
+    final currentFmt = attrs.listType == ListType.numbered
+        ? (attrs.numberingFormat ?? '1.')
+        : null;
+
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Numbering',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    _applyParagraphTransform((a) => a.copyWith(
+                          listType: ListType.none,
+                          listLevel: 0,
+                          numberingFormat: null,
+                        ));
+                    Navigator.pop(ctx);
+                  },
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: currentFmt == null
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.grey.shade400,
+                        width: currentFmt == null ? 2.5 : 1,
+                      ),
+                    ),
+                    child: const Text('None',
+                        style: TextStyle(
+                            color: Colors.black87,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13)),
+                  ),
+                ),
+                ...formats.map((item) {
+                  final fmt = item.$1;
+                  final preview = item.$2;
+                  final selected = currentFmt == fmt;
+                  return GestureDetector(
+                    onTap: () {
+                      _applyParagraphTransform((a) => a.copyWith(
+                            listType: ListType.numbered,
+                            numberingFormat: fmt,
+                            isChecked: false,
+                          ));
+                      Navigator.pop(ctx);
+                    },
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: selected
+                              ? Theme.of(context).colorScheme.primary
+                              : Colors.grey.shade400,
+                          width: selected ? 2.5 : 1,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: preview
+                            .map((line) => Row(
+                                  children: [
+                                    Text(line,
+                                        style: const TextStyle(
+                                            fontSize: 9.5,
+                                            color: Colors.black87)),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Container(
+                                        height: 1,
+                                        color: Colors.grey.shade400,
+                                      ),
+                                    ),
+                                  ],
+                                ))
+                            .toList(),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+            const SizedBox(height: 8),
           ],
         ),
       ),
