@@ -4648,10 +4648,19 @@ class _WordEditorState extends State<WordEditor> {
     if (hasScroll && prev > 0) {
       // Keep the reader at the same place in the document while zooming.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_verticalScrollController.hasClients) return;
-        final double max = _verticalScrollController.position.maxScrollExtent;
-        _verticalScrollController
-            .jumpTo((offset * (next / prev)).clamp(0.0, max).toDouble());
+        if (!mounted) return;
+        // In the mobile continuous view, zoom below 100% widens the logical
+        // layout and scales it back to the same viewport size. Its rendered
+        // height/width therefore stays constant; using next/prev here would
+        // move the viewport by several lines and make long-press selection
+        // land above the word under the finger. Only zoom above 100% changes
+        // the displayed document extent.
+        final double ratio = math.max(next, 1.0) / math.max(prev, 1.0);
+        if (hasScroll && _verticalScrollController.hasClients) {
+          final double max = _verticalScrollController.position.maxScrollExtent;
+          _verticalScrollController
+              .jumpTo((offset * ratio).clamp(0.0, max).toDouble());
+        }
       });
     }
   }
