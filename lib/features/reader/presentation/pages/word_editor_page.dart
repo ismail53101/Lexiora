@@ -2152,6 +2152,7 @@ class RichBlockEditingController extends TextEditingController {
   bool isDarkCanvas;
   List<FindMatch> matchesForBlock;
   FindMatch? activeMatch;
+  TextRange? crossSelectionRange;
   /// Physical size of one document point (set by the page every build).
   double textScale = 1.0;
 
@@ -2165,6 +2166,7 @@ class RichBlockEditingController extends TextEditingController {
     this.isDarkCanvas = false,
     this.matchesForBlock = const [],
     this.activeMatch,
+    this.crossSelectionRange,
   })  : _lastSyncedText = (block.isEmpty &&
                 block.attributes.listType != ListType.none)
             ? listSentinel
@@ -2401,8 +2403,41 @@ class RichBlockEditingController extends TextEditingController {
           .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
 
+      void addWithCrossSelection(String segment, int segStart, TextStyle st) {
+        final csr = crossSelectionRange;
+        if (csr == null || !csr.isValid || csr.isCollapsed) {
+          children.add(TextSpan(text: segment, style: st));
+          return;
+        }
+        final segEnd = segStart + segment.length;
+        final s = math.max(segStart, csr.start);
+        final e = math.min(segEnd, csr.end);
+        if (s >= e) {
+          children.add(TextSpan(text: segment, style: st));
+          return;
+        }
+        if (s > segStart) {
+          children.add(TextSpan(
+            text: segment.substring(0, s - segStart),
+            style: st,
+          ));
+        }
+        children.add(TextSpan(
+          text: segment.substring(s - segStart, e - segStart),
+          style: st.copyWith(
+            backgroundColor: const Color(0xFF6750A4).withOpacity(0.28),
+          ),
+        ));
+        if (e < segEnd) {
+          children.add(TextSpan(
+            text: segment.substring(e - segStart),
+            style: st,
+          ));
+        }
+      }
+
       if (overlapping.isEmpty) {
-        children.add(TextSpan(text: run.text, style: runStyle));
+        addWithCrossSelection(run.text, rStart, runStyle);
       } else {
         int cursor = rStart;
         for (final m in overlapping) {
@@ -3299,6 +3334,12 @@ class WordEditor extends StatefulWidget {
   State<WordEditor> createState() => _WordEditorState();
 }
 
+class _DocPosition {
+  final String blockId;
+  final int offset;
+  const _DocPosition(this.blockId, this.offset);
+}
+
 class _WordEditorState extends State<WordEditor> {
   late WordDocument _doc;
   final _UndoRedoManager _undoRedo = _UndoRedoManager();
@@ -3321,6 +3362,15 @@ class _WordEditorState extends State<WordEditor> {
   int? _selectedTableCol;
   bool _allBlocksSelected = false;
   final Set<String> _selectedBlockIds = <String>{};
+  final GlobalKey _editorStackKey = GlobalKey();
+  _DocPosition? _docAnchor;
+  _DocPosition? _docExtent;
+  bool _isCrossDragActive = false;
+
+  bool get _isCrossParagraphSelection =>
+      _docAnchor != null &&
+      _docExtent != null &&
+      _docAnchor!.blockId != _docExtent!.blockId;
 
   TextStyleAttributes _activeTypingStyle = const TextStyleAttributes();
   ToolbarCategory _toolbarCategory = ToolbarCategory.text;
@@ -3401,6 +3451,11 @@ class _WordEditorState extends State<WordEditor> {
   void initState() {
     super.initState();
     _isReadOnlyMode = widget.startInReadMode;
+    _verticalScrollController.addListener(() {
+      if (_isCrossParagraphSelection && mounted) {
+        setState(() {});
+      }
+    });
     _doc = widget.initialDocument?.deepCopy() ?? WordDocument();
     _titleController.text = _doc.title;
     _stats = DocumentStats.compute(_doc);
@@ -3591,6 +3646,8 @@ class _WordEditorState extends State<WordEditor> {
             isDarkCanvas: _darkPaper,
             matchesForBlock: blockMatches,
             activeMatch: activeMatch,
+            crossSelectionRange:
+                _crossSelectionRangeForBlock(block.id, block.plainText.length),
           );
           final focus = FocusNode();
           focus.addListener(() {
@@ -3609,6 +3666,8 @@ class _WordEditorState extends State<WordEditor> {
           existing.isDarkCanvas = _darkPaper;
           existing.matchesForBlock = blockMatches;
           existing.activeMatch = activeMatch;
+          existing.crossSelectionRange =
+              _crossSelectionRangeForBlock(block.id, block.plainText.length);
           existing.syncFromBlock(block);
         }
       }
@@ -3625,6 +3684,7 @@ class _WordEditorState extends State<WordEditor> {
       _selectedTableCol = null;
       _allBlocksSelected = false;
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
     });
     final block = _findParagraph(blockId);
     final ctrl = _blockControllers[blockId];
@@ -3786,6 +3846,7 @@ class _WordEditorState extends State<WordEditor> {
       _recordUndoSnapshot();
       _allBlocksSelected = false;
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
       block.runs = [
         TextRun(text: newValue.replaceAll('\n', ''), style: _activeTypingStyle),
       ];
@@ -3983,8 +4044,143 @@ class _WordEditorState extends State<WordEditor> {
   // SELECTION, COPY, CUT, PASTE, SELECT ALL
   // ---------------------------------------------------------------------------
 
+  ({
+    String startId,
+    int startOffset,
+    String endId,
+    int endOffset,
+    int startIdx,
+    int endIdx,
+  })? _normalizedDocRange() {
+    if (_docAnchor == null || _docExtent == null) return null;
+    final aIdx = _indexOfBlock(_docAnchor!.blockId);
+    final eIdx = _indexOfBlock(_docExtent!.blockId);
+    if (aIdx < 0 || eIdx < 0) return null;
+    if (aIdx < eIdx ||
+        (aIdx == eIdx && _docAnchor!.offset <= _docExtent!.offset)) {
+      return (
+        startId: _docAnchor!.blockId,
+        startOffset: _docAnchor!.offset,
+        endId: _docExtent!.blockId,
+        endOffset: _docExtent!.offset,
+        startIdx: aIdx,
+        endIdx: eIdx,
+      );
+    }
+    return (
+      startId: _docExtent!.blockId,
+      startOffset: _docExtent!.offset,
+      endId: _docAnchor!.blockId,
+      endOffset: _docAnchor!.offset,
+      startIdx: eIdx,
+      endIdx: aIdx,
+    );
+  }
+
+  TextRange? _crossSelectionRangeForBlock(String blockId, int blockLen) {
+    final r = _normalizedDocRange();
+    if (r == null || r.startId == r.endId) return null;
+    final idx = _indexOfBlock(blockId);
+    if (idx < r.startIdx || idx > r.endIdx) return null;
+    if (idx == r.startIdx) {
+      return TextRange(
+        start: r.startOffset.clamp(0, blockLen),
+        end: blockLen,
+      );
+    }
+    if (idx == r.endIdx) {
+      return TextRange(
+        start: 0,
+        end: r.endOffset.clamp(0, blockLen),
+      );
+    }
+    return TextRange(start: 0, end: blockLen);
+  }
+
+  RenderEditable? _findRenderEditable(RenderObject? root) {
+    if (root == null) return null;
+    if (root is RenderEditable) return root;
+    RenderEditable? found;
+    root.visitChildren((child) {
+      found ??= _findRenderEditable(child);
+    });
+    return found;
+  }
+
+  _DocPosition? _hitTestDocPosition(Offset globalPos) {
+    ParagraphBlock? bestBlock;
+    double bestDist = double.infinity;
+    RenderEditable? bestEditable;
+
+    for (final b in _doc.blocks) {
+      if (b is! ParagraphBlock) continue;
+      final ro = _blockKeys[b.id]?.currentContext?.findRenderObject();
+      if (ro is! RenderBox || !ro.attached || !ro.hasSize) continue;
+      final topLeft = ro.localToGlobal(Offset.zero);
+      final top = topLeft.dy;
+      final bottom = top + ro.size.height;
+      final double dist;
+      if (globalPos.dy >= top && globalPos.dy <= bottom) {
+        dist = 0.0;
+      } else if (globalPos.dy < top) {
+        dist = top - globalPos.dy;
+      } else {
+        dist = globalPos.dy - bottom;
+      }
+      if (dist < bestDist) {
+        final ed = _findRenderEditable(ro);
+        if (ed != null && ed.attached) {
+          bestDist = dist;
+          bestBlock = b;
+          bestEditable = ed;
+          if (dist == 0.0) break;
+        }
+      }
+    }
+
+    if (bestBlock == null || bestEditable == null) return null;
+    final pos = bestEditable!.getPositionForPoint(globalPos);
+    return _DocPosition(
+      bestBlock!.id,
+      pos.offset.clamp(0, bestBlock!.plainText.length),
+    );
+  }
+
+  Offset? _caretPointInStack(String blockId, int offset) {
+    final stackRo = _editorStackKey.currentContext?.findRenderObject();
+    if (stackRo is! RenderBox || !stackRo.attached) return null;
+    final ro = _blockKeys[blockId]?.currentContext?.findRenderObject();
+    final ed = _findRenderEditable(ro);
+    if (ed == null || !ed.attached) return null;
+    final block = _findParagraph(blockId);
+    if (block == null) return null;
+    final safeOffset = offset.clamp(0, block.plainText.length);
+    final rect = ed.getLocalRectForCaret(TextPosition(offset: safeOffset));
+    final globalPt = ed.localToGlobal(rect.bottomCenter);
+    return stackRo.globalToLocal(globalPt);
+  }
+
+  void _autoScrollDuringSelectionDrag(Offset globalPos) {
+    if (!_verticalScrollController.hasClients) return;
+    final stackRo = _editorStackKey.currentContext?.findRenderObject();
+    if (stackRo is! RenderBox || !stackRo.attached) return;
+    final stackTop = stackRo.localToGlobal(Offset.zero).dy;
+    final stackBottom = stackTop + stackRo.size.height;
+    const edge = 56.0;
+    const step = 18.0;
+    final cur = _verticalScrollController.offset;
+    final max = _verticalScrollController.position.maxScrollExtent;
+    if (globalPos.dy > stackBottom - edge && cur < max) {
+      _verticalScrollController.jumpTo((cur + step).clamp(0.0, max));
+    } else if (globalPos.dy < stackTop + edge && cur > 0) {
+      _verticalScrollController.jumpTo((cur - step).clamp(0.0, max));
+    }
+  }
+
   bool get _hasTextSelection {
-    if (_allBlocksSelected || _selectedBlockIds.isNotEmpty) return true;
+    if (_allBlocksSelected ||
+        _selectedBlockIds.isNotEmpty ||
+        _isCrossParagraphSelection) return true;
     final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
     return ctrl != null && ctrl.selection.isValid && !ctrl.selection.isCollapsed;
   }
@@ -3998,6 +4194,7 @@ class _WordEditorState extends State<WordEditor> {
     if (idx < 0) return;
     setState(() {
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
       for (int i = idx; i < _doc.blocks.length; i++) {
         if (_doc.blocks[i] is ParagraphBlock) {
           _selectedBlockIds.add(_doc.blocks[i].id);
@@ -4073,6 +4270,38 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   Future<void> _copySelection() async {
+    final cross = _normalizedDocRange();
+    if (cross != null && cross.startId != cross.endId) {
+      final parts = <String>[];
+      for (int i = cross.startIdx; i <= cross.endIdx; i++) {
+        final b = _doc.blocks[i];
+        if (b is! ParagraphBlock) continue;
+        final txt = b.plainText;
+        final s = i == cross.startIdx ? cross.startOffset.clamp(0, txt.length) : 0;
+        final e = i == cross.endIdx ? cross.endOffset.clamp(0, txt.length) : txt.length;
+        parts.add(txt.substring(s, e));
+      }
+      await Clipboard.setData(ClipboardData(text: parts.join('\n')));
+      _showToast('Copied selection');
+      return;
+    }
+    final cross = _normalizedDocRange();
+    if (cross != null && cross.startId != cross.endId) {
+      for (int i = cross.startIdx; i <= cross.endIdx; i++) {
+        final b = _doc.blocks[i];
+        if (b is! ParagraphBlock) continue;
+        final len = b.plainText.length;
+        final s = i == cross.startIdx ? cross.startOffset.clamp(0, len) : 0;
+        final e = i == cross.endIdx ? cross.endOffset.clamp(0, len) : len;
+        if (s < e) b.formatRange(s, e, transform);
+      }
+      _activeTypingStyle = transform(_activeTypingStyle);
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {});
+      return;
+    }
+
     if (_selectedBlockIds.isNotEmpty) {
       final text = _doc.blocks
           .whereType<ParagraphBlock>()
@@ -4103,9 +4332,34 @@ class _WordEditorState extends State<WordEditor> {
   Future<void> _cutSelection() async {
     await _copySelection();
     _recordUndoSnapshot();
+    final cross = _normalizedDocRange();
+    if (cross != null && cross.startId != cross.endId) {
+      final first = _doc.blocks[cross.startIdx] as ParagraphBlock;
+      final last = _doc.blocks[cross.endIdx] as ParagraphBlock;
+      final keepStart = cross.startOffset.clamp(0, first.plainText.length);
+      final keepEnd = cross.endOffset.clamp(0, last.plainText.length);
+      first.replaceRange(keepStart, first.plainText.length, '');
+      final tailRuns = last.splitAt(keepEnd);
+      first.runs.addAll(tailRuns);
+      first.normalizeRuns();
+      _doc.blocks.removeRange(cross.startIdx + 1, cross.endIdx + 1);
+      _docAnchor = null;
+      _docExtent = null;
+      _syncControllersWithDoc();
+      _activeBlockId = first.id;
+      _markDirty();
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _blockFocusNodes[first.id]?.requestFocus();
+        _blockControllers[first.id]?.selection =
+            TextSelection.collapsed(offset: keepStart);
+      });
+      return;
+    }
     if (_selectedBlockIds.isNotEmpty) {
       _doc.blocks.removeWhere((b) => _selectedBlockIds.contains(b.id));
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
       if (_doc.blocks.isEmpty) {
         _doc.blocks.add(ParagraphBlock(id: _generateId()));
       }
@@ -4119,6 +4373,7 @@ class _WordEditorState extends State<WordEditor> {
       _doc.blocks = [ParagraphBlock(id: _generateId())];
       _allBlocksSelected = false;
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
       _syncControllersWithDoc();
       _activeBlockId = _doc.blocks.first.id;
       _markDirty();
@@ -4402,6 +4657,7 @@ class _WordEditorState extends State<WordEditor> {
     _selectedTableBlockId = null;
     _allBlocksSelected = false;
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
     _syncControllersWithDoc();
     _markDirty();
     setState(() {
@@ -4644,6 +4900,7 @@ class _WordEditorState extends State<WordEditor> {
     _selectedTableBlockId = null;
     _allBlocksSelected = false;
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
     _isDirty = false;
     _loadError = null;
     _syncControllersWithDoc();
@@ -4913,6 +5170,7 @@ class _WordEditorState extends State<WordEditor> {
             if (_showFindBar) _buildFindReplaceBar(chromeBg, textPrimary),
             Expanded(
               child: Stack(
+                key: _editorStackKey,
                 children: [
                   Positioned.fill(
                     child: _isLoadingFile
@@ -4934,11 +5192,62 @@ class _WordEditorState extends State<WordEditor> {
                           final pts = _activePointers.values.toList();
                           final dist = (pts[0] - pts[1]).distance;
                           _setZoomScale(_pinchStartZoom * (dist / _pinchStartDistance));
+                          return;
+                        }
+                        if (_activePointers.length == 1 &&
+                            !_isReadOnlyMode &&
+                            _activeBlockId != null &&
+                            !_isCrossParagraphSelection) {
+                          final activeCtrl = _blockControllers[_activeBlockId];
+                          final activeRo = _blockKeys[_activeBlockId!]
+                              ?.currentContext
+                              ?.findRenderObject();
+                          if (activeCtrl != null &&
+                              activeCtrl.selection.isValid &&
+                              !activeCtrl.selection.isCollapsed &&
+                              activeRo is RenderBox &&
+                              activeRo.attached) {
+                            final boxTop = activeRo.localToGlobal(Offset.zero).dy;
+                            final boxBottom = boxTop + activeRo.size.height;
+                            final draggingDown =
+                                event.position.dy > boxBottom + 6 &&
+                                    activeCtrl.selection.end >=
+                                        activeCtrl.text.length - 1;
+                            final draggingUp =
+                                event.position.dy < boxTop - 6 &&
+                                    activeCtrl.selection.start <= 1;
+                            if (draggingDown || draggingUp) {
+                              final hit = _hitTestDocPosition(event.position);
+                              if (hit != null && hit.blockId != _activeBlockId) {
+                                final anchorOffset = draggingDown
+                                    ? activeCtrl.selection.start
+                                    : activeCtrl.selection.end;
+                                _docAnchor =
+                                    _DocPosition(_activeBlockId!, anchorOffset);
+                                _docExtent = hit;
+                                _isCrossDragActive = true;
+                                activeCtrl.selection = TextSelection.collapsed(
+                                    offset: anchorOffset);
+                                _syncControllersWithDoc();
+                                setState(() {});
+                              }
+                            }
+                          }
+                        } else if (_isCrossDragActive &&
+                            _activePointers.length == 1) {
+                          final hit = _hitTestDocPosition(event.position);
+                          if (hit != null) {
+                            _docExtent = hit;
+                            _autoScrollDuringSelectionDrag(event.position);
+                            _syncControllersWithDoc();
+                            setState(() {});
+                          }
                         }
                       },
                       onPointerUp: (event) {
                         final wasPinching = _activePointers.length >= 2;
                         _activePointers.remove(event.pointer);
+                        _isCrossDragActive = false;
                         if (wasPinching && _activePointers.length < 2) {
                           _pinchStartDistance = 0.0;
                           setState(() {});
@@ -4947,6 +5256,7 @@ class _WordEditorState extends State<WordEditor> {
                       onPointerCancel: (event) {
                         final wasPinching = _activePointers.length >= 2;
                         _activePointers.remove(event.pointer);
+                        _isCrossDragActive = false;
                         if (wasPinching && _activePointers.length < 2) {
                           _pinchStartDistance = 0.0;
                           setState(() {});
@@ -4978,6 +5288,8 @@ class _WordEditorState extends State<WordEditor> {
                       ),
                     ),
                   ),
+                  if (!_isReadOnlyMode && _isCrossParagraphSelection)
+                    ..._buildCrossParagraphHandles(),
                   if (!_isReadOnlyMode)
                     Positioned(
                       bottom: 0,
@@ -5376,6 +5688,68 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
   // CONTEXTUAL TOOLBAR
   // ---------------------------------------------------------------------------
+
+  List<Widget> _buildCrossParagraphHandles() {
+    final r = _normalizedDocRange();
+    if (r == null || r.startId == r.endId) return const [];
+    final startPt = _caretPointInStack(r.startId, r.startOffset);
+    final endPt = _caretPointInStack(r.endId, r.endOffset);
+    final handleColor = Theme.of(context).colorScheme.primary;
+
+    Widget makeHandle({
+      required Offset? pt,
+      required bool isStart,
+    }) {
+      if (pt == null) return const SizedBox.shrink();
+      return Positioned(
+        left: pt.dx - 16,
+        top: pt.dy - 4,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onPanUpdate: (details) {
+            final hit = _hitTestDocPosition(details.globalPosition);
+            if (hit == null) return;
+            _autoScrollDuringSelectionDrag(details.globalPosition);
+            setState(() {
+              if (isStart) {
+                _docAnchor = _DocPosition(r.endId, r.endOffset);
+                _docExtent = hit;
+              } else {
+                _docAnchor = _DocPosition(r.startId, r.startOffset);
+                _docExtent = hit;
+              }
+              _syncControllersWithDoc();
+            });
+          },
+          child: SizedBox(
+            width: 32,
+            height: 36,
+            child: Column(
+              children: [
+                Container(width: 2.5, height: 8, color: handleColor),
+                Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: handleColor,
+                    shape: BoxShape.circle,
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 3),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return [
+      makeHandle(pt: startPt, isStart: true),
+      makeHandle(pt: endPt, isStart: false),
+    ];
+  }
 
   Widget _buildContextualBar(Color surfaceBg) {
     if (_selectedImageBlockId != null) {
@@ -6143,6 +6517,7 @@ class _WordEditorState extends State<WordEditor> {
                     _selectedTableBlockId = null;
                     _allBlocksSelected = false;
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
                   });
                   _maybeOpenLinkAtCaret(block, ctrl);
                 },
@@ -6686,6 +7061,7 @@ class _WordEditorState extends State<WordEditor> {
         _activeBlockId = null;
         _allBlocksSelected = false;
       _selectedBlockIds.clear();
+      if (!_isCrossDragActive) { _docAnchor = null; _docExtent = null; }
       });
     }
 
