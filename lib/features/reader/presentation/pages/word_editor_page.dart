@@ -4285,23 +4285,6 @@ class _WordEditorState extends State<WordEditor> {
       _showToast('Copied selection');
       return;
     }
-    final cross = _normalizedDocRange();
-    if (cross != null && cross.startId != cross.endId) {
-      for (int i = cross.startIdx; i <= cross.endIdx; i++) {
-        final b = _doc.blocks[i];
-        if (b is! ParagraphBlock) continue;
-        final len = b.plainText.length;
-        final s = i == cross.startIdx ? cross.startOffset.clamp(0, len) : 0;
-        final e = i == cross.endIdx ? cross.endOffset.clamp(0, len) : len;
-        if (s < e) b.formatRange(s, e, transform);
-      }
-      _activeTypingStyle = transform(_activeTypingStyle);
-      _syncControllersWithDoc();
-      _markDirty();
-      setState(() {});
-      return;
-    }
-
     if (_selectedBlockIds.isNotEmpty) {
       final text = _doc.blocks
           .whereType<ParagraphBlock>()
@@ -4460,6 +4443,23 @@ class _WordEditorState extends State<WordEditor> {
     TextStyleAttributes Function(TextStyleAttributes current) transform,
   ) {
     _recordUndoSnapshot();
+
+    final cross = _normalizedDocRange();
+    if (cross != null && cross.startId != cross.endId) {
+      for (int i = cross.startIdx; i <= cross.endIdx; i++) {
+        final b = _doc.blocks[i];
+        if (b is! ParagraphBlock) continue;
+        final len = b.plainText.length;
+        final start = i == cross.startIdx ? cross.startOffset.clamp(0, len) : 0;
+        final end = i == cross.endIdx ? cross.endOffset.clamp(0, len) : len;
+        if (start < end) b.formatRange(start, end, transform);
+      }
+      _activeTypingStyle = transform(_activeTypingStyle);
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {});
+      return;
+    }
 
     if (_selectedBlockIds.isNotEmpty) {
       for (final b in _doc.blocks) {
