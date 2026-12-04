@@ -6763,69 +6763,489 @@ class _WordEditorState extends State<WordEditor> {
           st == ParagraphStyleType.heading4;
     }).toList();
 
+    bool selectMode = false;
+    final selectedIds = <String>{};
+
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Document Headings (${headings.length})',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.78,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Document Headings (${headings.length})',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    if (headings.isNotEmpty)
+                      TextButton.icon(
+                        icon: Icon(
+                          selectMode
+                              ? Icons.close
+                              : Icons.checklist_rtl_rounded,
+                          size: 18,
+                        ),
+                        label: Text(selectMode ? 'Cancel' : 'Select Multiple'),
+                        onPressed: () {
+                          setSheet(() {
+                            selectMode = !selectMode;
+                            if (!selectMode) selectedIds.clear();
+                          });
+                        },
+                      ),
+                  ],
+                ),
+                if (selectMode && headings.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ActionChip(
+                          label: const Text('All'),
+                          onPressed: () => setSheet(() {
+                            selectedIds
+                              ..clear()
+                              ..addAll(headings.map((h) => h.id));
+                          }),
+                        ),
+                        const SizedBox(width: 6),
+                        ActionChip(
+                          label: const Text('None'),
+                          onPressed: () =>
+                              setSheet(() => selectedIds.clear()),
+                        ),
+                        const SizedBox(width: 6),
+                        ActionChip(
+                          label: const Text('H1 Only'),
+                          onPressed: () => setSheet(() {
+                            selectedIds
+                              ..clear()
+                              ..addAll(headings
+                                  .where((h) =>
+                                      h.attributes.styleType ==
+                                      ParagraphStyleType.heading1)
+                                  .map((h) => h.id));
+                          }),
+                        ),
+                        const SizedBox(width: 6),
+                        ActionChip(
+                          label: const Text('H2 Only'),
+                          onPressed: () => setSheet(() {
+                            selectedIds
+                              ..clear()
+                              ..addAll(headings
+                                  .where((h) =>
+                                      h.attributes.styleType ==
+                                      ParagraphStyleType.heading2)
+                                  .map((h) => h.id));
+                          }),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                if (headings.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text('No headings found in this document.'),
+                  )
+                else
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: headings.length,
+                      itemBuilder: (_, i) {
+                        final h = headings[i];
+                        final indent = switch (h.attributes.styleType) {
+                          ParagraphStyleType.heading2 => 16.0,
+                          ParagraphStyleType.heading3 => 28.0,
+                          ParagraphStyleType.heading4 => 40.0,
+                          _ => 0.0,
+                        };
+                        final isSelected = selectedIds.contains(h.id);
+                        return ListTile(
+                          dense: true,
+                          contentPadding:
+                              EdgeInsets.only(left: indent, right: 8),
+                          leading: selectMode
+                              ? Checkbox(
+                                  value: isSelected,
+                                  onChanged: (v) {
+                                    setSheet(() {
+                                      if (v == true) {
+                                        selectedIds.add(h.id);
+                                      } else {
+                                        selectedIds.remove(h.id);
+                                      }
+                                    });
+                                  },
+                                )
+                              : Text(
+                                  h.attributes.styleType.name.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
+                          title: Text(
+                            h.plainText.isEmpty
+                                ? '(Empty Heading)'
+                                : h.plainText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: selectMode
+                              ? Text(
+                                  h.attributes.styleType.name.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                )
+                              : null,
+                          onLongPress: () {
+                            setSheet(() {
+                              selectMode = true;
+                              selectedIds.add(h.id);
+                            });
+                          },
+                          onTap: () {
+                            if (selectMode) {
+                              setSheet(() {
+                                if (isSelected) {
+                                  selectedIds.remove(h.id);
+                                } else {
+                                  selectedIds.add(h.id);
+                                }
+                              });
+                              return;
+                            }
+                            Navigator.pop(ctx);
+                            if (_isReadOnlyMode) {
+                              setState(() => _isReadOnlyMode = false);
+                            }
+                            setState(() => _activeBlockId = h.id);
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              _ensureBlockVisible(h.id);
+                              _blockFocusNodes[h.id]?.requestFocus();
+                            });
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                if (selectMode) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.format_paint_rounded, size: 18),
+                      label: Text('Style Selected (${selectedIds.length})'),
+                      onPressed: selectedIds.isEmpty
+                          ? null
+                          : () {
+                              final picked = headings
+                                  .where((h) => selectedIds.contains(h.id))
+                                  .toList();
+                              Navigator.pop(ctx);
+                              _openBatchHeadingStyleSheet(picked);
+                            },
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 8),
-            if (headings.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('No headings found in this document.'),
-              )
-            else
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: headings.length,
-                  itemBuilder: (_, i) {
-                    final h = headings[i];
-                    final indent = switch (h.attributes.styleType) {
-                      ParagraphStyleType.heading2 => 16.0,
-                      ParagraphStyleType.heading3 => 28.0,
-                      ParagraphStyleType.heading4 => 40.0,
-                      _ => 0.0,
-                    };
-                    return ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.only(left: indent, right: 8),
-                      leading: Text(
-                        h.attributes.styleType.name.toUpperCase(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openBatchHeadingStyleSheet(List<ParagraphBlock> targets) {
+    double? newFontSize;
+    int? newColorValue;
+    bool clearColor = false;
+    int? newHighlightValue;
+    bool clearHighlight = false;
+    bool? newBold;
+    bool? newItalic;
+    bool? newUnderline;
+    TextAlignOption? newAlign;
+    ParagraphStyleType? newStyleType;
+
+    final palette = <Color>[
+      Colors.black,
+      const Color(0xFF1B4F9C),
+      const Color(0xFF0969DA),
+      const Color(0xFF2E7D32),
+      const Color(0xFFC62828),
+      const Color(0xFF6A1B9A),
+      const Color(0xFFEF6C00),
+      const Color(0xFF424242),
+    ];
+    final hlPalette = <Color>[
+      const Color(0xFFFFEB3B),
+      const Color(0xFFA5D6A7),
+      const Color(0xFF81D4FA),
+      const Color(0xFFF48FB1),
+      const Color(0xFFFFCC80),
+    ];
+    final sizes = [14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 28.0];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            16 + MediaQuery.of(ctx).viewInsets.bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Style ${targets.length} Selected Headings',
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                const Text('Font Size',
+                    style:
+                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Keep'),
+                      selected: newFontSize == null,
+                      onSelected: (_) => setSheet(() => newFontSize = null),
+                    ),
+                    ...sizes.map((sz) => ChoiceChip(
+                          label: Text('${sz.round()}'),
+                          selected: newFontSize == sz,
+                          onSelected: (_) => setSheet(() => newFontSize = sz),
+                        )),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Text('Text Color',
                         style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.primary,
+                            fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => setSheet(() {
+                        newColorValue = null;
+                        clearColor = true;
+                      }),
+                      child: const Text('Auto'),
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 10,
+                  children: palette.map((c) {
+                    final selected = !clearColor && newColorValue == c.value;
+                    return GestureDetector(
+                      onTap: () => setSheet(() {
+                        clearColor = false;
+                        newColorValue = c.value;
+                      }),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: c,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selected
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.grey,
+                            width: selected ? 3 : 1,
+                          ),
                         ),
                       ),
-                      title: Text(
-                        h.plainText.isEmpty ? '(Empty Heading)' : h.plainText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        if (_isReadOnlyMode) {
-                          setState(() => _isReadOnlyMode = false);
-                        }
-                        setState(() => _activeBlockId = h.id);
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _ensureBlockVisible(h.id);
-                          _blockFocusNodes[h.id]?.requestFocus();
-                        });
-                      },
                     );
-                  },
+                  }).toList(),
                 ),
-              ),
-          ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Text('Highlight',
+                        style: TextStyle(
+                            fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () => setSheet(() {
+                        newHighlightValue = null;
+                        clearHighlight = true;
+                      }),
+                      child: const Text('Remove'),
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 10,
+                  children: hlPalette.map((c) {
+                    final selected =
+                        !clearHighlight && newHighlightValue == c.value;
+                    return GestureDetector(
+                      onTap: () => setSheet(() {
+                        clearHighlight = false;
+                        newHighlightValue = c.value;
+                      }),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: c,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selected
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.grey,
+                            width: selected ? 3 : 1,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+                const Text('Style & Alignment',
+                    style:
+                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    FilterChip(
+                      label: const Text('Bold'),
+                      selected: newBold == true,
+                      onSelected: (v) =>
+                          setSheet(() => newBold = v ? true : null),
+                    ),
+                    FilterChip(
+                      label: const Text('Italic'),
+                      selected: newItalic == true,
+                      onSelected: (v) =>
+                          setSheet(() => newItalic = v ? true : null),
+                    ),
+                    FilterChip(
+                      label: const Text('Underline'),
+                      selected: newUnderline == true,
+                      onSelected: (v) =>
+                          setSheet(() => newUnderline = v ? true : null),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Left'),
+                      selected: newAlign == TextAlignOption.left,
+                      onSelected: (v) => setSheet(
+                          () => newAlign = v ? TextAlignOption.left : null),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Center'),
+                      selected: newAlign == TextAlignOption.center,
+                      onSelected: (v) => setSheet(
+                          () => newAlign = v ? TextAlignOption.center : null),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Right'),
+                      selected: newAlign == TextAlignOption.right,
+                      onSelected: (v) => setSheet(
+                          () => newAlign = v ? TextAlignOption.right : null),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Text('Heading Level',
+                    style:
+                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    ParagraphStyleType.title,
+                    ParagraphStyleType.subtitle,
+                    ParagraphStyleType.heading1,
+                    ParagraphStyleType.heading2,
+                    ParagraphStyleType.heading3,
+                    ParagraphStyleType.heading4,
+                  ].map((st) {
+                    return ChoiceChip(
+                      label: Text(st.name),
+                      selected: newStyleType == st,
+                      onSelected: (v) =>
+                          setSheet(() => newStyleType = v ? st : null),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () {
+                      _recordUndoSnapshot();
+                      for (final block in targets) {
+                        if (newAlign != null || newStyleType != null) {
+                          block.attributes = block.attributes.copyWith(
+                            alignment: newAlign ?? block.attributes.alignment,
+                            styleType:
+                                newStyleType ?? block.attributes.styleType,
+                          );
+                        }
+                        block.formatRange(0, block.plainText.length, (s) {
+                          return s.copyWith(
+                            fontSize: newFontSize ?? s.fontSize,
+                            colorValue: clearColor
+                                ? null
+                                : (newColorValue ?? s.colorValue),
+                            highlightColorValue: clearHighlight
+                                ? null
+                                : (newHighlightValue ?? s.highlightColorValue),
+                            bold: newBold ?? s.bold,
+                            italic: newItalic ?? s.italic,
+                            underline: newUnderline ?? s.underline,
+                          );
+                        });
+                      }
+                      _syncControllersWithDoc();
+                      _markDirty();
+                      setState(() {});
+                      Navigator.pop(ctx);
+                      _showToast(
+                          'Updated ${targets.length} headings');
+                    },
+                    child: Text('Apply to ${targets.length} Headings'),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
