@@ -3320,6 +3320,8 @@ class _WordEditorState extends State<WordEditor> {
   int? _selectedTableRow;
   int? _selectedTableCol;
   bool _allBlocksSelected = false;
+      _selectedBlockIds.clear();
+  final Set<String> _selectedBlockIds = <String>{};
 
   TextStyleAttributes _activeTypingStyle = const TextStyleAttributes();
   ToolbarCategory _toolbarCategory = ToolbarCategory.text;
@@ -3623,6 +3625,7 @@ class _WordEditorState extends State<WordEditor> {
       _selectedTableRow = null;
       _selectedTableCol = null;
       _allBlocksSelected = false;
+      _selectedBlockIds.clear();
     });
     final block = _findParagraph(blockId);
     final ctrl = _blockControllers[blockId];
@@ -3717,6 +3720,7 @@ class _WordEditorState extends State<WordEditor> {
     if (_allBlocksSelected) {
       _recordUndoSnapshot();
       _allBlocksSelected = false;
+      _selectedBlockIds.clear();
       block.runs = [
         TextRun(text: newValue.replaceAll('\n', ''), style: _activeTypingStyle),
       ];
@@ -3730,13 +3734,52 @@ class _WordEditorState extends State<WordEditor> {
     }
 
     if (newValue.contains('\n')) {
-      final nlIndex = newValue.indexOf('\n');
-      final beforeNl = newValue.substring(0, nlIndex);
-      final afterNl = newValue.substring(nlIndex + 1);
-
+      final normalized =
+          newValue.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+      final lines = normalized.split('\n');
+      if (lines.length == 2) {
+        final nlIndex = normalized.indexOf('\n');
+        final beforeNl = normalized.substring(0, nlIndex);
+        final afterNl = normalized.substring(nlIndex + 1);
+        _recordUndoSnapshot();
+        ctrl.commitTextChangeToBlock(beforeNl + afterNl);
+        _splitParagraphAt(block, beforeNl.length);
+        return;
+      }
+      // Multi-line paste (e.g. from Gboard clipboard): create a ParagraphBlock
+      // for every pasted line so nothing is ever truncated or stuck.
       _recordUndoSnapshot();
-      ctrl.commitTextChangeToBlock(beforeNl + afterNl);
-      _splitParagraphAt(block, beforeNl.length);
+      ctrl.commitTextChangeToBlock(lines.first);
+      final idx = _indexOfBlock(block.id);
+      ParagraphBlock? lastInserted;
+      if (idx >= 0) {
+        for (int i = 1; i < lines.length; i++) {
+          final nb = ParagraphBlock(
+            id: _generateId(),
+            runs: [TextRun(text: lines[i], style: _activeTypingStyle)],
+            attributes: block.attributes.copyWith(isChecked: false),
+          );
+          _doc.blocks.insert(idx + i, nb);
+          lastInserted = nb;
+        }
+      }
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {
+        if (lastInserted != null) _activeBlockId = lastInserted.id;
+        _stats = DocumentStats.compute(_doc, computedPages: _computedPageCount);
+      });
+      if (lastInserted != null) {
+        final targetId = lastInserted.id;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _blockFocusNodes[targetId]?.requestFocus();
+          final lc = _blockControllers[targetId];
+          if (lc != null) {
+            lc.selection = TextSelection.collapsed(offset: lc.text.length);
+          }
+          _ensureBlockVisible(targetId);
+        });
+      }
       return;
     }
 
@@ -3758,6 +3801,8 @@ class _WordEditorState extends State<WordEditor> {
         listType: ListType.none,
         listLevel: 0,
         isChecked: false,
+        bulletSymbol: null,
+        numberingFormat: null,
       );
       _syncControllersWithDoc();
       _markDirty();
@@ -3768,7 +3813,15 @@ class _WordEditorState extends State<WordEditor> {
     final rightRuns = block.splitAt(offset);
     final nextAttrs = switch (block.attributes.styleType) {
       ParagraphStyleType.title ||
-      ParagraphStyleType.subtitle ||
+      ParagraphStyleType.subtitle =>
+        block.attributes.copyWith(
+          styleType: ParagraphStyleType.normal,
+          listType: ListType.none,
+          listLevel: 0,
+          isChecked: false,
+          bulletSymbol: null,
+          numberingFormat: null,
+        ),
       ParagraphStyleType.heading1 ||
       ParagraphStyleType.heading2 ||
       ParagraphStyleType.heading3 ||
@@ -3870,9 +3923,29 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   bool get _hasTextSelection {
-    if (_allBlocksSelected) return true;
+    if (_allBlocksSelected || _selectedBlockIds.isNotEmpty) return true;
     final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
     return ctrl != null && ctrl.selection.isValid && !ctrl.selection.isCollapsed;
+  }
+
+  void _extendSelectionToNextParagraph() {
+    final baseId = _selectedBlockIds.isNotEmpty
+        ? _selectedBlockIds.last
+        : _activeBlockId;
+    if (baseId == null) return;
+    final idx = _indexOfBlock(baseId);
+    if (idx < 0) return;
+    setState(() {
+      if (_selectedBlockIds.isEmpty && _activeBlockId != null) {
+        _selectedBlockIds.add(_activeBlockId!);
+      }
+      for (int i = idx + 1; i < _doc.blocks.length; i++) {
+        if (_doc.blocks[i] is ParagraphBlock) {
+          _selectedBlockIds.add(_doc.blocks[i].id);
+          break;
+        }
+      }
+    });
   }
 
   void _selectAllDocument() {
@@ -3905,6 +3978,14 @@ class _WordEditorState extends State<WordEditor> {
             _selectAllDocument();
           },
         );
+      } else if (items[i].type == ContextMenuButtonType.paste) {
+        items[i] = ContextMenuButtonItem(
+          type: ContextMenuButtonType.paste,
+          onPressed: () {
+            editableTextState.hideToolbar();
+            _pasteAtCursor();
+          },
+        );
       }
     }
     return AdaptiveTextSelectionToolbar.buttonItems(
@@ -3914,6 +3995,16 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   Future<void> _copySelection() async {
+    if (_selectedBlockIds.isNotEmpty) {
+      final text = _doc.blocks
+          .whereType<ParagraphBlock>()
+          .where((b) => _selectedBlockIds.contains(b.id))
+          .map((b) => b.plainText)
+          .join('\n');
+      await Clipboard.setData(ClipboardData(text: text));
+      _showToast('Copied ${_selectedBlockIds.length} paragraphs');
+      return;
+    }
     if (_allBlocksSelected) {
       await Clipboard.setData(ClipboardData(text: _WordExportService.toPlainText(_doc)));
       _showToast('Copied document text');
@@ -3934,9 +4025,22 @@ class _WordEditorState extends State<WordEditor> {
   Future<void> _cutSelection() async {
     await _copySelection();
     _recordUndoSnapshot();
+    if (_selectedBlockIds.isNotEmpty) {
+      _doc.blocks.removeWhere((b) => _selectedBlockIds.contains(b.id));
+      _selectedBlockIds.clear();
+      if (_doc.blocks.isEmpty) {
+        _doc.blocks.add(ParagraphBlock(id: _generateId()));
+      }
+      _syncControllersWithDoc();
+      _activeBlockId = _doc.blocks.whereType<ParagraphBlock>().firstOrNull?.id;
+      _markDirty();
+      setState(() {});
+      return;
+    }
     if (_allBlocksSelected) {
       _doc.blocks = [ParagraphBlock(id: _generateId())];
       _allBlocksSelected = false;
+      _selectedBlockIds.clear();
       _syncControllersWithDoc();
       _activeBlockId = _doc.blocks.first.id;
       _markDirty();
@@ -4024,6 +4128,19 @@ class _WordEditorState extends State<WordEditor> {
     TextStyleAttributes Function(TextStyleAttributes current) transform,
   ) {
     _recordUndoSnapshot();
+
+    if (_selectedBlockIds.isNotEmpty) {
+      for (final b in _doc.blocks) {
+        if (b is ParagraphBlock && _selectedBlockIds.contains(b.id)) {
+          b.formatRange(0, b.plainText.length, transform);
+        }
+      }
+      _activeTypingStyle = transform(_activeTypingStyle);
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {});
+      return;
+    }
 
     if (_allBlocksSelected) {
       for (final b in _doc.blocks) {
@@ -4207,6 +4324,7 @@ class _WordEditorState extends State<WordEditor> {
     _selectedImageBlockId = null;
     _selectedTableBlockId = null;
     _allBlocksSelected = false;
+      _selectedBlockIds.clear();
     _syncControllersWithDoc();
     _markDirty();
     setState(() {
@@ -4448,6 +4566,7 @@ class _WordEditorState extends State<WordEditor> {
     _selectedImageBlockId = null;
     _selectedTableBlockId = null;
     _allBlocksSelected = false;
+      _selectedBlockIds.clear();
     _isDirty = false;
     _loadError = null;
     _syncControllersWithDoc();
@@ -4784,7 +4903,7 @@ class _WordEditorState extends State<WordEditor> {
                   ),
                   if (!_isReadOnlyMode)
                     Positioned(
-                      top: 0,
+                      bottom: 0,
                       left: 0,
                       right: 0,
                       child: _buildContextualBar(chromeBg),
@@ -5403,6 +5522,16 @@ class _WordEditorState extends State<WordEditor> {
               icon: const Icon(Icons.format_clear, size: 20),
               onPressed: () => _applyInlineFormat((s) => s.cleared()),
             ),
+            TextButton.icon(
+              icon: const Icon(Icons.playlist_add_check, size: 17),
+              label: Text(
+                _selectedBlockIds.isEmpty
+                    ? '+ ¶'
+                    : '+ ¶ (${_selectedBlockIds.length})',
+                style: const TextStyle(fontSize: 12),
+              ),
+              onPressed: _extendSelectionToNextParagraph,
+            ),
           ],
           if (activeLink != null) ...[
             const VerticalDivider(width: 12),
@@ -5866,8 +5995,8 @@ class _WordEditorState extends State<WordEditor> {
                 ? EdgeInsets.all(_s(8))
                 : EdgeInsets.zero,
         decoration: BoxDecoration(
-          color: _allBlocksSelected
-              ? Theme.of(context).colorScheme.primary.withOpacity(0.28)
+          color: (_allBlocksSelected || _selectedBlockIds.contains(block.id))
+              ? Theme.of(context).colorScheme.primary.withOpacity(0.24)
               : isCode
                   ? (_darkPaper ? const Color(0xFF161920) : const Color(0xFFF6F8FA))
                   : null,
@@ -5928,6 +6057,7 @@ class _WordEditorState extends State<WordEditor> {
                     _selectedImageBlockId = null;
                     _selectedTableBlockId = null;
                     _allBlocksSelected = false;
+      _selectedBlockIds.clear();
                   });
                   _maybeOpenLinkAtCaret(block, ctrl);
                 },
@@ -6470,6 +6600,7 @@ class _WordEditorState extends State<WordEditor> {
         _selectedImageBlockId = null;
         _activeBlockId = null;
         _allBlocksSelected = false;
+      _selectedBlockIds.clear();
       });
     }
 
