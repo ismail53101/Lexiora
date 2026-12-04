@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -2196,7 +2197,7 @@ class RichBlockEditingController extends TextEditingController {
     switch (attrs.styleType) {
       case ParagraphStyleType.title:
         return TextStyle(
-          fontSize: 22,
+          fontSize: 30,
           fontWeight: FontWeight.w700,
           color: defaultColor,
           height: attrs.lineSpacing,
@@ -2210,21 +2211,21 @@ class RichBlockEditingController extends TextEditingController {
         );
       case ParagraphStyleType.heading1:
         return TextStyle(
-          fontSize: 18,
+          fontSize: 20,
           fontWeight: FontWeight.w700,
           color: isDarkCanvas ? const Color(0xFF79B8FF) : const Color(0xFF1B4F9C),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.heading2:
         return TextStyle(
-          fontSize: 15.5,
+          fontSize: 16.5,
           fontWeight: FontWeight.w600,
           color: isDarkCanvas ? const Color(0xFF9ECBFF) : const Color(0xFF245FB3),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.heading3:
         return TextStyle(
-          fontSize: 14,
+          fontSize: 14.5,
           fontWeight: FontWeight.w600,
           color: defaultColor,
           height: attrs.lineSpacing,
@@ -3161,6 +3162,19 @@ int _crc32(List<int> data) {
 // SECTION 6: PRIMARY WIDGET - WordEditor (Darsnexa Modern UI/UX)
 // =============================================================================
 
+class _ImageBounds {
+  const _ImageBounds({
+    required this.minX,
+    required this.maxX,
+    required this.minY,
+    required this.maxY,
+  });
+  final double minX;
+  final double maxX;
+  final double minY;
+  final double maxY;
+}
+
 /// Drag callbacks for [ImmediateMultiDragGestureRecognizer].
 class _ImmediateDrag extends Drag {
   _ImmediateDrag(this._onUpdate, this._onDone);
@@ -3274,6 +3288,11 @@ class _WordEditorState extends State<WordEditor> {
   // (matches the Word app on a phone: about 65-70 characters per line).
   static const double _baseTextScale = 0.84;
   bool _imageDragActive = false;
+  // Images are painted on a layer ABOVE the page text and follow a placeholder
+  // that reserves their space in the text flow. That way an image can be
+  // dragged anywhere and is still hit-testable (and selectable) where it is.
+  final Map<String, LayerLink> _imageLinks = <String, LayerLink>{};
+  final List<Widget> _imageOverlays = <Widget>[];
   final Map<String, double> _paraHeightCache = <String, double>{};
   int _pinchPointers = 0;
   double _pinchRefScale = 1.0;
@@ -3978,6 +3997,36 @@ class _WordEditorState extends State<WordEditor> {
         spaceAfter: defaultSpacingAfter,
       ),
     );
+
+    // Text coming from a .docx carries an explicit font size on every run
+    // (e.g. 12pt). That size beats the heading style, which is why a new
+    // "Heading 1" looked smaller than the headings already in the document.
+    // Applying a heading therefore clears the explicit size and colour, so the
+    // style (Word-proportioned: Title 30, H1 20, H2 16.5, H3 14.5, H4 13)
+    // decides how it looks.
+    if (styleType != ParagraphStyleType.normal) {
+      final targets = _allBlocksSelected
+          ? _doc.blocks.whereType<ParagraphBlock>().toList()
+          : <ParagraphBlock>[
+              if (_findParagraph(_activeBlockId) != null)
+                _findParagraph(_activeBlockId)!,
+            ];
+      for (final b in targets) {
+        b.formatRange(
+          0,
+          b.plainText.length,
+          (st) => st.copyWith(fontSize: null, colorValue: null),
+        );
+      }
+      _activeTypingStyle =
+          _activeTypingStyle.copyWith(fontSize: null, colorValue: null);
+      final ctrl =
+          _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
+      ctrl?.activeTypingStyle = _activeTypingStyle;
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {});
+    }
   }
 
   void _toggleList(ListType targetType) {
@@ -5264,6 +5313,7 @@ class _WordEditorState extends State<WordEditor> {
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
     final breakColor = _darkPaper ? Colors.white24 : Colors.black26;
 
+    _imageOverlays.clear();
     final children = <Widget>[];
     var chunk = <DocumentBlock>[];
     void flush() {
@@ -5294,28 +5344,33 @@ class _WordEditorState extends State<WordEditor> {
       }
     }
     flush();
+    final overlays = List<Widget>.of(_imageOverlays);
+
+    final Widget page = Container(
+      key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
+      width: virtualW,
+      constraints: BoxConstraints(minHeight: virtualPageH),
+      color: pageBg,
+      padding: EdgeInsets.fromLTRB(
+        sideMargin,
+        vertMargin,
+        sideMargin,
+        vertMargin,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
 
     return SizedBox(
       width: screenW,
       child: FittedBox(
         fit: BoxFit.fitWidth,
         alignment: Alignment.topCenter,
-        child: Container(
-          key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
-          width: virtualW,
-          constraints: BoxConstraints(minHeight: virtualPageH),
-          color: pageBg,
-          padding: EdgeInsets.fromLTRB(
-            sideMargin,
-            vertMargin,
-            sideMargin,
-            vertMargin,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ),
+        child: overlays.isEmpty
+            ? page
+            : Stack(clipBehavior: Clip.none, children: [page, ...overlays]),
       ),
     );
   }
@@ -5345,7 +5400,10 @@ class _WordEditorState extends State<WordEditor> {
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
 
     Widget buildPage(int p) {
-      return Container(
+      _imageOverlays.clear();
+      final blockWidgets = _buildBlocksForPage(pages[p], atPageTop: p > 0);
+      final overlays = List<Widget>.of(_imageOverlays);
+      final Widget pageWidget = Container(
         key: _pageKeys.putIfAbsent(p, () => GlobalKey()),
         width: virtualW,
         constraints: BoxConstraints(minHeight: virtualPageH),
@@ -5372,7 +5430,7 @@ class _WordEditorState extends State<WordEditor> {
                     totalPages: pages.length,
                   ),
                   const SizedBox(height: 6),
-                  ..._buildBlocksForPage(pages[p], atPageTop: p > 0),
+                  ...blockWidgets,
                 ],
               ),
               Padding(
@@ -5387,6 +5445,8 @@ class _WordEditorState extends State<WordEditor> {
           ),
         ),
       );
+      if (overlays.isEmpty) return pageWidget;
+      return Stack(clipBehavior: Clip.none, children: [pageWidget, ...overlays]);
     }
 
     // FittedBox scales layout too, so each page is displayW wide and as tall
@@ -5694,19 +5754,54 @@ class _WordEditorState extends State<WordEditor> {
     return math.max(60.0, _pageContentW);
   }
 
-  /// Keeps a dragged image inside the page's text area.
-  double _clampImageOffsetX(ImageBlock img, double x, double shownW) {
-    final free = math.max(0.0, _imageMaxWidth() - shownW);
-    switch (img.alignment) {
-      case ImageAlignment.left:
-        return x.clamp(0.0, free).toDouble();
-      case ImageAlignment.right:
-        return x.clamp(-free, 0.0).toDouble();
-      case ImageAlignment.center:
-        return x.clamp(-free / 2, free / 2).toDouble();
+  double _clampRange(double v, double lo, double hi) =>
+      lo > hi ? 0.0 : v.clamp(lo, hi).toDouble();
+
+  /// How far (in layout units) the image's offset may go while it stays
+  /// inside the page: measured from the placeholder that holds its place.
+  _ImageBounds? _imageBounds(ImageBlock img, double shownW, double shownH) {
+    final RenderObject? ro = _blockKeys[img.id]?.currentContext?.findRenderObject();
+    if (ro is! RenderBox || !ro.attached) return null;
+    RenderStack? stack;
+    RenderObject? p = ro.parent;
+    while (p != null) {
+      if (p is RenderStack) {
+        stack = p;
+        break;
+      }
+      p = p.parent;
+    }
+    if (stack == null || !stack.hasSize) return null;
+    final Offset tl = ro.localToGlobal(Offset.zero, ancestor: stack);
+    final double side = math.max(0.0, (stack.size.width - _pageContentW) / 2);
+    return _ImageBounds(
+      minX: side - tl.dx,
+      maxX: stack.size.width - side - shownW - tl.dx,
+      minY: -tl.dy,
+      maxY: stack.size.height - shownH - tl.dy,
+    );
+  }
+
+  /// Pulls an image back inside the page (after resize / zoom changes).
+  void _reclampImage(ImageBlock img) {
+    if (!mounted) return;
+    final double ratio = img.aspectRatio > 0 ? img.aspectRatio : 1.0;
+    final double shownW = math.min(img.width, _imageMaxWidth());
+    final b = _imageBounds(img, shownW, shownW / ratio);
+    if (b == null) return;
+    final nx = _clampRange(img.offsetX, b.minX, b.maxX);
+    final ny = _clampRange(img.offsetY, b.minY, b.maxY);
+    if (nx != img.offsetX || ny != img.offsetY) {
+      setState(() {
+        img.offsetX = nx;
+        img.offsetY = ny;
+      });
     }
   }
 
+  /// In the text flow an image is only a placeholder that reserves its space;
+  /// the picture itself is added to [_imageOverlays] and painted above the
+  /// text, following the placeholder. This lets it be dragged freely.
   Widget _buildImageWidget(ImageBlock img, {double? maxWidthOverride}) {
     final isSelected = !_isReadOnlyMode && _selectedImageBlockId == img.id;
     final align = switch (img.alignment) {
@@ -5714,18 +5809,64 @@ class _WordEditorState extends State<WordEditor> {
       ImageAlignment.right => Alignment.centerRight,
       ImageAlignment.center => Alignment.center,
     };
-    final primary = Theme.of(context).colorScheme.primary;
     final double ratio = img.aspectRatio > 0 ? img.aspectRatio : 1.0;
     final double maxW = maxWidthOverride ?? _imageMaxWidth();
     final double displayW = math.min(img.width, maxW);
     final double displayH = displayW / ratio;
+    final link = _imageLinks.putIfAbsent(img.id, () => LayerLink());
+
+    _imageOverlays.add(KeyedSubtree(
+      key: ValueKey('img_overlay_${img.id}'),
+      child: _buildFloatingImage(img, link, displayW, displayH, isSelected),
+    ));
+
+    return Align(
+      alignment: align,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: CompositedTransformTarget(
+          link: link,
+          child: SizedBox(
+            key: _blockKeys[img.id],
+            width: displayW,
+            height: displayH,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFloatingImage(
+    ImageBlock img,
+    LayerLink link,
+    double displayW,
+    double displayH,
+    bool isSelected,
+  ) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final double ratio = img.aspectRatio > 0 ? img.aspectRatio : 1.0;
 
     void resizeTo(double w) {
       setState(() {
         final nw = w.clamp(60.0, _imageMaxWidth()).toDouble();
         img.width = nw;
         img.height = nw / ratio;
-        img.offsetX = _clampImageOffsetX(img, img.offsetX, nw);
+      });
+      _markDirty(scheduleStats: false);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reclampImage(img));
+    }
+
+    void moveBy(Offset d) {
+      setState(() {
+        double nx = img.offsetX + d.dx;
+        double ny = img.offsetY + d.dy;
+        final b = _imageBounds(img, displayW, displayH);
+        if (b != null) {
+          nx = _clampRange(nx, b.minX, b.maxX);
+          ny = _clampRange(ny, b.minY, b.maxY);
+        }
+        img.offsetX = nx;
+        img.offsetY = ny;
       });
       _markDirty(scheduleStats: false);
     }
@@ -5748,11 +5889,10 @@ class _WordEditorState extends State<WordEditor> {
       );
     }
 
-    Widget imageContent = Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      // foregroundDecoration paints the selection border WITHOUT changing the
-      // layout. A normal border added 2px on every side when selected, which
-      // made the image (and the text below it) jump on every tap.
+    final Widget content = Container(
+      width: displayW,
+      height: displayH,
+      // Painted on top, so the selection border never changes the layout.
       foregroundDecoration: isSelected
           ? BoxDecoration(border: Border.all(color: primary, width: 2))
           : null,
@@ -5772,8 +5912,6 @@ class _WordEditorState extends State<WordEditor> {
             ),
           ),
           if (isSelected)
-            // Smaller / bigger / delete, right on the image (all inside its
-            // bounds so they can always be tapped).
             Positioned(
               top: 6,
               left: 4,
@@ -5823,18 +5961,6 @@ class _WordEditorState extends State<WordEditor> {
       ),
     );
 
-    imageContent = Transform.translate(
-      offset: Offset(
-        _clampImageOffsetX(img, img.offsetX, displayW),
-        img.offsetY,
-      ),
-      child: imageContent,
-    );
-
-    // Tap selects the image. Once it is selected, dragging it moves it.
-    // The drag uses an "immediate" recognizer: a normal pan/scale recognizer
-    // needs twice the movement of the page scroll view before it wins, so the
-    // page scrolled instead of the image moving.
     Widget tappable = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -5849,33 +5975,74 @@ class _WordEditorState extends State<WordEditor> {
           _activeBlockId = null;
         });
       },
-      child: imageContent,
+      child: content,
     );
 
-    if (isSelected) {
-      tappable = _immediateDrag(
+    if (!_isReadOnlyMode) {
+      // Press and hold the image, then drag it anywhere. A quick swipe still
+      // scrolls the page, so reading is never disturbed.
+      tappable = _holdAndDrag(
         onBegin: () {
+          HapticFeedback.selectionClick();
           FocusScope.of(context).unfocus();
           _recordUndoSnapshot();
-        },
-        onMove: (d) {
           setState(() {
-            img.offsetX = _clampImageOffsetX(
-              img,
-              img.offsetX + d.dx,
-              math.min(img.width, _imageMaxWidth()),
-            );
-            final maxVertical = math.max(0.0, _pageVirtualH - img.height) / 2;
-            img.offsetY =
-                (img.offsetY + d.dy).clamp(-maxVertical, maxVertical).toDouble();
+            _selectedImageBlockId = img.id;
+            _selectedTableBlockId = null;
+            _activeBlockId = null;
           });
-          _markDirty(scheduleStats: false);
         },
+        onMove: moveBy,
         child: tappable,
       );
     }
 
-    return Align(alignment: align, child: tappable);
+    return CompositedTransformFollower(
+      link: link,
+      showWhenUnlinked: false,
+      offset: Offset(img.offsetX, img.offsetY),
+      child: tappable,
+    );
+  }
+
+  /// Long-press-then-drag (see [_immediateDrag] for the plain variant).
+  Widget _holdAndDrag({
+    required Widget child,
+    required void Function(Offset deltaInPageUnits) onMove,
+    VoidCallback? onBegin,
+    VoidCallback? onFinish,
+  }) {
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: <Type, GestureRecognizerFactory>{
+        DelayedMultiDragGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<
+                DelayedMultiDragGestureRecognizer>(
+          () => DelayedMultiDragGestureRecognizer(
+            delay: const Duration(milliseconds: 280),
+          ),
+          (DelayedMultiDragGestureRecognizer recognizer) {
+            recognizer.onStart = (Offset position) {
+              if (_imageDragActive) return null;
+              _imageDragActive = true;
+              onBegin?.call();
+              return _ImmediateDrag(
+                (DragUpdateDetails d) {
+                  final scale = _pageScale <= 0 ? 1.0 : _pageScale;
+                  onMove(d.delta / scale);
+                },
+                () {
+                  _imageDragActive = false;
+                  _markDirty(scheduleStats: false);
+                  onFinish?.call();
+                },
+              );
+            };
+          },
+        ),
+      },
+      child: child,
+    );
   }
 
   /// A drag that starts winning as soon as the finger moves, ahead of the
@@ -5924,9 +6091,9 @@ class _WordEditorState extends State<WordEditor> {
     setState(() {
       img.width = (img.width * factor).clamp(60.0, _imageMaxWidth()).toDouble();
       img.height = img.width / (img.aspectRatio > 0 ? img.aspectRatio : 1.0);
-      img.offsetX = _clampImageOffsetX(img, img.offsetX, img.width);
     });
     _markDirty(scheduleStats: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reclampImage(img));
   }
 
   void _moveBlock(String blockId, int delta) {
@@ -6537,127 +6704,344 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
+  Color _mixColors(Color a, Color b, double t) => Color.fromARGB(
+        255,
+        (a.red + (b.red - a.red) * t).round(),
+        (a.green + (b.green - a.green) * t).round(),
+        (a.blue + (b.blue - a.blue) * t).round(),
+      );
+
+  /// Word-style colour picker: Theme Colors (with shades), Standard Colors,
+  /// Automatic and More Colors (full palette + hex + RGB). For highlighting it
+  /// shows Word's highlight palette and "No Color".
   void _openColorPickerSheet({required bool isHighlight}) {
-    final colors = <Color>[
-      Colors.black,
-      const Color(0xFF424242),
-      const Color(0xFF1B4F9C),
-      const Color(0xFF0969DA),
-      const Color(0xFF2E7D32),
-      const Color(0xFFC62828),
-      const Color(0xFFAD1457),
-      const Color(0xFF6A1B9A),
-      const Color(0xFFEF6C00),
-      const Color(0xFFFFEB3B),
-      const Color(0xFFA5D6A7),
-      const Color(0xFF81D4FA),
-      const Color(0xFFF48FB1),
-      const Color(0xFFFFCC80),
-      const Color(0xFFE0E0E0),
-      Colors.white,
+    // --- Word "Office" theme: 10 base colours, 5 shades each -----------------
+    const themeBase = <int>[
+      0xFFFFFFFF, // white
+      0xFF000000, // black
+      0xFFE7E6E6, // light gray
+      0xFF44546A, // dark blue-gray
+      0xFF4472C4, // blue
+      0xFFED7D31, // orange
+      0xFFA5A5A5, // gray
+      0xFFFFC000, // gold
+      0xFF5B9BD5, // light blue
+      0xFF70AD47, // green
     ];
+    List<Color> shadesOf(int index) {
+      final base = Color(themeBase[index]);
+      if (index == 0) {
+        return const [
+          Color(0xFFF2F2F2),
+          Color(0xFFD9D9D9),
+          Color(0xFFBFBFBF),
+          Color(0xFFA6A6A6),
+          Color(0xFF808080),
+        ];
+      }
+      if (index == 1) {
+        return const [
+          Color(0xFF7F7F7F),
+          Color(0xFF595959),
+          Color(0xFF404040),
+          Color(0xFF262626),
+          Color(0xFF0D0D0D),
+        ];
+      }
+      return [
+        _mixColors(base, Colors.white, 0.80),
+        _mixColors(base, Colors.white, 0.60),
+        _mixColors(base, Colors.white, 0.40),
+        _mixColors(base, Colors.black, 0.25),
+        _mixColors(base, Colors.black, 0.50),
+      ];
+    }
+
+    const standard = <int>[
+      0xFFC00000, 0xFFFF0000, 0xFFFFC000, 0xFFFFFF00, 0xFF92D050,
+      0xFF00B050, 0xFF00B0F0, 0xFF0070C0, 0xFF002060, 0xFF7030A0,
+    ];
+    // Word's text-highlight colours.
+    const highlights = <int>[
+      0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFFFF00FF, 0xFF0000FF,
+      0xFFFF0000, 0xFF000080, 0xFF008080, 0xFF008000, 0xFF800080,
+      0xFF800000, 0xFF808000, 0xFF808080, 0xFFC0C0C0, 0xFF000000,
+    ];
+
+    final int? current =
+        isHighlight ? _activeTypingStyle.highlightColorValue : _activeTypingStyle.colorValue;
+    bool showMore = false;
     int r = 25, g = 118, b = 210;
+    final hexCtrl = TextEditingController(text: '1976D2');
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.86,
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
-          final customColor = Color.fromARGB(255, r, g, b);
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      isHighlight ? 'Text Highlight Color' : 'Text Color',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () {
-                        _applyInlineFormat((s) => isHighlight
-                            ? s.copyWith(highlightColorValue: null)
-                            : s.copyWith(colorValue: null));
-                        Navigator.pop(ctx);
-                      },
-                      child: Text(isHighlight ? 'Remove Highlight' : 'Automatic'),
-                    ),
-                  ],
+          void apply(Color? c) {
+            _applyInlineFormat((st) => isHighlight
+                ? st.copyWith(highlightColorValue: c?.value)
+                : st.copyWith(colorValue: c?.value));
+            Navigator.pop(ctx);
+          }
+
+          // One round colour swatch.
+          Widget swatch(Color c, {double size = 28}) {
+            final bool selected = current != null && (current & 0xFFFFFF) == (c.value & 0xFFFFFF);
+            final bool light = c.computeLuminance() > 0.6;
+            return GestureDetector(
+              onTap: () => apply(c),
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: c,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected
+                        ? Theme.of(ctx).colorScheme.primary
+                        : Colors.grey.withOpacity(0.55),
+                    width: selected ? 2.5 : 1,
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: colors.map((c) {
-                    return GestureDetector(
-                      onTap: () {
-                        _applyInlineFormat((s) => isHighlight
-                            ? s.copyWith(highlightColorValue: c.value)
-                            : s.copyWith(colorValue: c.value));
-                        Navigator.pop(ctx);
-                      },
-                      child: Container(
-                        width: 34,
-                        height: 34,
+                child: selected
+                    ? Icon(Icons.check,
+                        size: size * 0.6,
+                        color: light ? Colors.black87 : Colors.white)
+                    : null,
+              ),
+            );
+          }
+
+          // A row of equally spaced swatches that always fills the width.
+          Widget swatchRow(List<Color> colors, {int columns = 10}) {
+            return Row(
+              children: [
+                for (int i = 0; i < columns; i++)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 3),
+                      child: i < colors.length
+                          ? LayoutBuilder(
+                              builder: (_, c) => Center(
+                                child: swatch(colors[i],
+                                    size: math.min(30.0, c.maxWidth)),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+              ],
+            );
+          }
+
+          Widget sectionTitle(String t) => Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(top: 10, bottom: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: Colors.grey.withOpacity(0.16),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(t,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 13.5)),
+              );
+
+          Widget optionRow({
+            required Widget leading,
+            required String label,
+            required VoidCallback onTap,
+            Widget? trailing,
+          }) =>
+              InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                  child: Row(
+                    children: [
+                      leading,
+                      const SizedBox(width: 14),
+                      Expanded(child: Text(label, style: const TextStyle(fontSize: 15))),
+                      if (trailing != null) trailing,
+                    ],
+                  ),
+                ),
+              );
+
+          // ----------------------------------------------------- More Colors
+          if (showMore) {
+            final custom = Color.fromARGB(255, r, g, b);
+            // Full palette: 12 hues x 7 lightness levels + a gray strip.
+            final hueColors = <List<Color>>[
+              for (final l in [0.93, 0.82, 0.70, 0.58, 0.46, 0.34, 0.22])
+                [
+                  for (int h = 0; h < 360; h += 30)
+                    HSLColor.fromAHSL(1, h.toDouble(), 0.85, l).toColor(),
+                ],
+            ];
+            final grays = <Color>[
+              for (int i = 0; i < 12; i++)
+                Color.fromARGB(255, (255 * (1 - i / 11)).round(),
+                    (255 * (1 - i / 11)).round(), (255 * (1 - i / 11)).round()),
+            ];
+            void setFromRgb() {
+              hexCtrl.text = custom.value
+                  .toRadixString(16)
+                  .padLeft(8, '0')
+                  .substring(2)
+                  .toUpperCase();
+            }
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                  16, 0, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () => setSheetState(() => showMore = false),
+                      ),
+                      const Text('More Colors',
+                          style: TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  for (final row in hueColors) swatchRow(row, columns: 12),
+                  const SizedBox(height: 4),
+                  swatchRow(grays, columns: 12),
+                  sectionTitle('Custom'),
+                  Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          color: c,
+                          color: custom,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.grey),
                         ),
                       ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 14),
-                const Text('Custom Color', style: TextStyle(fontWeight: FontWeight.w600)),
-                Row(
-                  children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: customColor,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.grey),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: TextField(
+                          controller: hexCtrl,
+                          textCapitalization: TextCapitalization.characters,
+                          maxLength: 6,
+                          decoration: const InputDecoration(
+                            prefixText: '#',
+                            labelText: 'Hex',
+                            counterText: '',
+                            isDense: true,
+                          ),
+                          onChanged: (v) {
+                            if (RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(v)) {
+                              final val = int.parse(v, radix: 16);
+                              setSheetState(() {
+                                r = (val >> 16) & 0xFF;
+                                g = (val >> 8) & 0xFF;
+                                b = val & 0xFF;
+                              });
+                            }
+                          },
+                        ),
                       ),
+                    ],
+                  ),
+                  for (final ch in [
+                    ('R', Colors.red, () => r, (int v) => r = v),
+                    ('G', Colors.green, () => g, (int v) => g = v),
+                    ('B', Colors.blue, () => b, (int v) => b = v),
+                  ])
+                    Row(
+                      children: [
+                        SizedBox(width: 18, child: Text(ch.$1)),
+                        Expanded(
+                          child: Slider(
+                            value: ch.$3().toDouble(),
+                            max: 255,
+                            activeColor: ch.$2,
+                            onChanged: (v) {
+                              setSheetState(() {
+                                ch.$4(v.round());
+                                setFromRgb();
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(
+                          width: 34,
+                          child: Text('${ch.$3()}', textAlign: TextAlign.end),
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: Slider(
-                        value: r.toDouble(),
-                        max: 255,
-                        activeColor: Colors.red,
-                        onChanged: (v) => setSheetState(() => r = v.round()),
-                      ),
-                    ),
-                    Expanded(
-                      child: Slider(
-                        value: g.toDouble(),
-                        max: 255,
-                        activeColor: Colors.green,
-                        onChanged: (v) => setSheetState(() => g = v.round()),
-                      ),
-                    ),
-                    Expanded(
-                      child: Slider(
-                        value: b.toDouble(),
-                        max: 255,
-                        activeColor: Colors.blue,
-                        onChanged: (v) => setSheetState(() => b = v.round()),
-                      ),
-                    ),
-                    FilledButton(
-                      onPressed: () {
-                        _applyInlineFormat((s) => isHighlight
-                            ? s.copyWith(highlightColorValue: customColor.value)
-                            : s.copyWith(colorValue: customColor.value));
-                        Navigator.pop(ctx);
-                      },
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => apply(custom),
                       child: const Text('Apply'),
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            );
+          }
+
+          // ------------------------------------------------------ main sheet
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isHighlight ? 'Text Highlight Color' : 'Font Color',
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+                ),
+                if (isHighlight) ...[
+                  sectionTitle('Highlight Colors'),
+                  swatchRow([for (final h in highlights.take(5)) Color(h)], columns: 5),
+                  swatchRow([for (final h in highlights.skip(5).take(5)) Color(h)], columns: 5),
+                  swatchRow([for (final h in highlights.skip(10)) Color(h)], columns: 5),
+                ] else ...[
+                  sectionTitle('Theme Colors'),
+                  swatchRow([for (final c in themeBase) Color(c)]),
+                  const SizedBox(height: 2),
+                  for (int row = 0; row < 5; row++)
+                    swatchRow([for (int col = 0; col < 10; col++) shadesOf(col)[row]]),
+                  sectionTitle('Standard Colors'),
+                  swatchRow([for (final c in standard) Color(c)]),
+                ],
+                const SizedBox(height: 8),
+                const Divider(height: 1),
+                optionRow(
+                  leading: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: isHighlight ? Colors.transparent : Colors.black,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.grey),
+                    ),
+                    child: isHighlight ? const Icon(Icons.block, size: 18) : null,
+                  ),
+                  label: isHighlight ? 'No Color' : 'Automatic',
+                  onTap: () => apply(null),
+                ),
+                const Divider(height: 1),
+                optionRow(
+                  leading: const Icon(Icons.palette_outlined, size: 30),
+                  label: 'More Colors',
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => setSheetState(() => showMore = true),
                 ),
               ],
             ),
@@ -6721,11 +7105,11 @@ class _WordEditorState extends State<WordEditor> {
   void _openHeadingsSheet() {
     final styles = [
       (ParagraphStyleType.normal, 'Normal', 13.0, FontWeight.normal),
-      (ParagraphStyleType.title, 'Title', 22.0, FontWeight.bold),
+      (ParagraphStyleType.title, 'Title', 28.0, FontWeight.bold),
       (ParagraphStyleType.subtitle, 'Subtitle', 15.0, FontWeight.w400),
-      (ParagraphStyleType.heading1, 'Heading 1', 18.0, FontWeight.bold),
-      (ParagraphStyleType.heading2, 'Heading 2', 15.5, FontWeight.w600),
-      (ParagraphStyleType.heading3, 'Heading 3', 14.0, FontWeight.w600),
+      (ParagraphStyleType.heading1, 'Heading 1', 20.0, FontWeight.bold),
+      (ParagraphStyleType.heading2, 'Heading 2', 16.5, FontWeight.w600),
+      (ParagraphStyleType.heading3, 'Heading 3', 14.5, FontWeight.w600),
       (ParagraphStyleType.heading4, 'Heading 4', 13.0, FontWeight.w600),
       (ParagraphStyleType.quote, 'Quote', 13.0, FontWeight.normal),
       (ParagraphStyleType.code, 'Code / Preformatted', 12.0, FontWeight.normal),
