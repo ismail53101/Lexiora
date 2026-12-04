@@ -196,14 +196,18 @@ final freeDictionaryEnrichmentProvider =
 final wordAiEnrichmentProvider =
     FutureProvider.family<AiWordProfile?, String>(
   (Ref ref, String wordLower) async {
-    final WordProfile profile =
-        await ref.watch(wordProfileProvider(wordLower).future);
     final String query = wordLower.trim().toLowerCase();
     if (query.isEmpty) return null;
 
+    // Register both dependencies before awaiting either future.
+    final Future<WordProfile> profileFuture =
+        ref.watch(wordProfileProvider(wordLower).future);
+    final Future<FreeDictionaryProfile?> freeProfileFuture =
+        ref.watch(freeDictionaryEnrichmentProvider(query).future);
+    final WordProfile profile = await profileFuture;
+
     final AiDictionaryCache cache = sl<AiDictionaryCache>();
-    final FreeDictionaryProfile? freeProfile =
-        await ref.watch(freeDictionaryEnrichmentProvider(query).future);
+    final FreeDictionaryProfile? freeProfile = await freeProfileFuture;
     AiWordProfile? merged;
 
     // First reuse any previously generated profile, but only as an enrichment
