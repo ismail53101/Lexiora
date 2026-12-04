@@ -2116,6 +2116,17 @@ class _UndoRedoManager {
 // SECTION 4: RICH TEXT EDITING CONTROLLER
 // =============================================================================
 
+/// Imported documents usually carry an explicit black text colour. On a dark
+/// canvas that text would be invisible, so dark colours are lightened (hue is
+/// kept, so a dark blue becomes a light blue and black becomes light grey).
+Color _adaptTextColorForCanvas(Color c, {required bool darkCanvas}) {
+  if (!darkCanvas || c.alpha == 0) return c;
+  if (c.computeLuminance() >= 0.35) return c;
+  final hsl = HSLColor.fromColor(c);
+  final double lightness = hsl.saturation < 0.12 ? 0.90 : 0.72;
+  return hsl.withLightness(math.max(hsl.lightness, lightness)).toColor();
+}
+
 class RichBlockEditingController extends TextEditingController {
   ParagraphBlock block;
   TextStyleAttributes activeTypingStyle;
@@ -2271,7 +2282,10 @@ class RichBlockEditingController extends TextEditingController {
       fontFeatures.add(const ui.FontFeature.subscripts());
     }
 
-    Color? textColor = attrs.colorValue != null ? Color(attrs.colorValue!) : base.color;
+    Color? textColor = attrs.colorValue != null
+        ? _adaptTextColorForCanvas(Color(attrs.colorValue!),
+            darkCanvas: isDarkCanvas)
+        : base.color;
     if (attrs.linkUrl != null && attrs.colorValue == null) {
       textColor = isDarkCanvas ? const Color(0xFF58A6FF) : const Color(0xFF0969DA);
     }
@@ -3253,7 +3267,7 @@ class _WordEditorState extends State<WordEditor> {
   static const double _pageGap = 8.0;
   final ScrollController _horizontalScrollController = ScrollController();
   // Reading/editing view. false = Word-style "mobile view": one continuous
-  // page fitted to the screen and visually scaled for zoom. true = "Print
+  // page reflowed to the screen (pinch zoom reflows the text). true = "Print
   // Layout": real A4/Letter pages. Save / Print / PDF are always A4 either way.
   bool _printLayout = false;
   // On-screen size of document text at zoom 1.0 relative to its real size
@@ -3271,6 +3285,8 @@ class _WordEditorState extends State<WordEditor> {
   double _pageScale = 1.0; // on-screen px per layout unit
   double _pageVirtualW = 595.0;
   double _pageVirtualH = 842.0;
+  // Width of the text area in layout units (page width minus side margins).
+  double _pageContentW = 523.0;
   int _computedPageCount = 1;
 
   bool _showFindBar = false;
@@ -4527,7 +4543,6 @@ class _WordEditorState extends State<WordEditor> {
               child: _isLoadingFile
                   ? const Center(child: CircularProgressIndicator())
                   : GestureDetector(
-                      behavior: HitTestBehavior.translucent,
                       onScaleStart: (details) {
                         _baseZoomScale = _zoomScale;
                         _pinchPointers = details.pointerCount;
@@ -4542,15 +4557,10 @@ class _WordEditorState extends State<WordEditor> {
                           _baseZoomScale = _zoomScale;
                           _pinchRefScale = details.scale;
                         }
-                        final double ref = _pinchRefScale.abs() < 0.0001
+                        final double rel = _pinchRefScale == 0
                             ? 1.0
-                            : _pinchRefScale;
-                        final double rel = details.scale / ref;
+                            : details.scale / _pinchRefScale;
                         _setZoomScale(_baseZoomScale * rel);
-                      },
-                      onScaleEnd: (_) {
-                        _pinchPointers = 0;
-                        _pinchRefScale = 1.0;
                       },
                       onTap: () {
                         if (_selectedImageBlockId != null ||
@@ -4562,10 +4572,10 @@ class _WordEditorState extends State<WordEditor> {
                         }
                       },
                       child: ColoredBox(
-                        // The continuous mobile view is an edge-to-edge Word
-                        // surface. Do not expose a gray/desktop page frame
-                        // while the page is being zoomed.
-                        color: _darkPaper ? const Color(0xFF1F232A) : Colors.white,
+                        // Dark band shown between pages, like the reference.
+                        color: _darkUi
+                            ? const Color(0xFF0E0F11)
+                            : const Color(0xFF3A3C40),
                         child: SingleChildScrollView(
                           controller: _verticalScrollController,
                           child: _buildPagesColumn(),
@@ -4585,26 +4595,14 @@ class _WordEditorState extends State<WordEditor> {
     if ((next - prev).abs() < 0.001) return;
     final bool hasScroll = _verticalScrollController.hasClients;
     final double offset = hasScroll ? _verticalScrollController.offset : 0.0;
-    final bool hasHorizontalScroll = _horizontalScrollController.hasClients;
-    final double horizontalOffset = hasHorizontalScroll
-        ? _horizontalScrollController.offset
-        : 0.0;
     setState(() => _zoomScale = next);
-    if ((hasScroll || hasHorizontalScroll) && prev > 0) {
+    if (hasScroll && prev > 0) {
       // Keep the reader at the same place in the document while zooming.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final double ratio = next / prev;
-        if (hasScroll && _verticalScrollController.hasClients) {
-          final double max = _verticalScrollController.position.maxScrollExtent;
-          _verticalScrollController
-              .jumpTo((offset * ratio).clamp(0.0, max).toDouble());
-        }
-        if (hasHorizontalScroll && _horizontalScrollController.hasClients) {
-          final double max = _horizontalScrollController.position.maxScrollExtent;
-          _horizontalScrollController.jumpTo(
-              (horizontalOffset * ratio).clamp(0.0, max).toDouble());
-        }
+        if (!mounted || !_verticalScrollController.hasClients) return;
+        final double max = _verticalScrollController.position.maxScrollExtent;
+        _verticalScrollController
+            .jumpTo((offset * (next / prev)).clamp(0.0, max).toDouble());
       });
     }
   }
@@ -5241,28 +5239,27 @@ class _WordEditorState extends State<WordEditor> {
       _printLayout ? _buildPrintLayoutColumn() : _buildContinuousColumn();
 
   /// Word-style mobile view: the whole document is one continuous page that
-  /// is laid out to the viewport and then visually transformed for zoom. The
-  /// layout width is not narrowed while zooming in, which prevents words from
-  /// being split into narrow columns and keeps text selection coordinates in
-  /// the same document space as the rendered paragraph.
+  /// is reflowed to the screen width. Pinch zoom changes the text size and
+  /// reflows (no sideways scrolling). The real A4 page count is still
+  /// computed so the page indicator / stats match what gets saved or printed.
   Widget _buildContinuousColumn() {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width;
     final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
-    final visualScale = _baseTextScale * zoom;
-    // Below 100%, widen the logical page before scaling it back to the
-    // viewport so text gets smaller without creating side borders. At or
-    // above 100%, keep the logical width stable and allow horizontal panning;
-    // this preserves line wrapping and avoids "Se / me / ster"-style splits.
-    final layoutW = screenW / (_baseTextScale * math.min(zoom, 1.0));
-    final pageH = layoutW / ps.aspectRatio;
-    final displayW = layoutW * visualScale;
-    final displayH = pageH * visualScale;
-
-    _pageScale = visualScale;
-    _pageVirtualW = layoutW;
-    _pageVirtualH = pageH;
-    _paginateBlocks(layoutW);
+    final virtualW = screenW / (_baseTextScale * zoom);
+    final virtualPageH = virtualW / ps.aspectRatio;
+    _pageScale = screenW / virtualW;
+    _pageVirtualW = virtualW;
+    _pageVirtualH = virtualPageH;
+    // Word-style mobile view: the margins stay a small, constant size ON THE
+    // SCREEN at every zoom level, so text always runs close to the left, right,
+    // top and bottom edges. (Fixed page margins in layout units grew into wide
+    // empty borders when zooming in and squeezed the text into a thin strip.)
+    final double sideMargin = 22.0 / _pageScale;
+    final double vertMargin = 14.0 / _pageScale;
+    _pageContentW = virtualW - 2 * sideMargin;
+    // Page count of the printed/saved document (A4 or Letter, real layout).
+    _paginateBlocks(ps.logicalWidth);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
     final breakColor = _darkPaper ? Colors.white24 : Colors.black26;
@@ -5298,43 +5295,25 @@ class _WordEditorState extends State<WordEditor> {
     }
     flush();
 
-    final page = Container(
-      key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
-      width: layoutW,
-      constraints: BoxConstraints(minHeight: pageH),
-      color: pageBg,
-      padding: EdgeInsets.fromLTRB(
-        screenW < 600 ? 20.0 : ps.marginLeft,
-        ps.marginTop * 0.6,
-        screenW < 600 ? 20.0 : ps.marginRight,
-        ps.marginBottom * 0.6,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    );
-
     return SizedBox(
       width: screenW,
-      height: displayH,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        controller: _horizontalScrollController,
-        physics: zoom > 1.0
-            ? const ClampingScrollPhysics()
-            : const NeverScrollableScrollPhysics(),
-        child: SizedBox(
-          width: math.max(screenW, displayW),
-          height: displayH,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Transform.scale(
-              scale: visualScale,
-              alignment: Alignment.topCenter,
-              transformHitTests: true,
-              child: page,
-            ),
+      child: FittedBox(
+        fit: BoxFit.fitWidth,
+        alignment: Alignment.topCenter,
+        child: Container(
+          key: _pageKeys.putIfAbsent(0, () => GlobalKey()),
+          width: virtualW,
+          constraints: BoxConstraints(minHeight: virtualPageH),
+          color: pageBg,
+          padding: EdgeInsets.fromLTRB(
+            sideMargin,
+            vertMargin,
+            sideMargin,
+            vertMargin,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
       ),
@@ -5360,6 +5339,7 @@ class _WordEditorState extends State<WordEditor> {
     _pageScale = displayW / virtualW;
     _pageVirtualW = virtualW;
     _pageVirtualH = virtualPageH;
+    _pageContentW = virtualW - ps.marginLeft - ps.marginRight;
     final pages = _paginateBlocks(virtualW);
 
     final pageBg = _darkPaper ? const Color(0xFF1F232A) : Colors.white;
@@ -5711,8 +5691,7 @@ class _WordEditorState extends State<WordEditor> {
 
   /// Widest an image may be: the text area of the page at the current zoom.
   double _imageMaxWidth() {
-    final ps = _doc.pageSettings;
-    return math.max(60.0, _pageVirtualW - ps.marginLeft - ps.marginRight);
+    return math.max(60.0, _pageContentW);
   }
 
   /// Keeps a dragged image inside the page's text area.
@@ -6081,7 +6060,8 @@ class _WordEditorState extends State<WordEditor> {
             fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
             fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
             color: style.colorValue != null
-                ? Color(style.colorValue!)
+                ? _adaptTextColorForCanvas(Color(style.colorValue!),
+                    darkCanvas: _darkPaper)
                 : (_darkPaper ? Colors.white : Colors.black87),
           ),
           decoration: const InputDecoration(
