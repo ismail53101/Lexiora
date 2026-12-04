@@ -32,11 +32,11 @@ class AiDictionaryService {
           'provider': _config.provider.wireValue,
           'stream': false,
           'temperature': 0.1,
-          'max_tokens': 900,
+          'max_tokens': 1100,
           'messages': <Map<String, String>>[
             <String, String>{
               'role': 'system',
-              'content': '''You are DarsNexa's exam English dictionary. Return ONLY one valid JSON object, with no markdown, commentary, or extra text. The response MUST contain every key: word, englishDefinition, urduMeanings, partOfSpeech, synonyms, antonyms, exampleSentence, exampleSentenceUrdu, collocations, wordForms, examNote. Only generate fields explicitly requested by the user message. For every unrequested field, return null or an empty array. For a full profile, give a simple accurate English meaning, natural Urdu meaning, 3 useful synonyms, 2-3 accurate antonyms when they genuinely exist, and one natural usage sentence with Urdu translation. Never invent an antonym.''',
+              'content': '''You are DarsNexa's exam English dictionary. Return ONLY one valid JSON object, with no markdown, commentary, or extra text. The response MUST contain every key: word, englishDefinition, urduMeanings, partOfSpeech, synonyms, antonyms, exampleSentence, exampleSentenceUrdu, collocations, wordForms, examNote. Generate ONLY the fields listed as missing in the user message; for every other field return null or an empty array so existing dictionary data is never overwritten. When englishDefinition is requested, give a short, accurate, learner-friendly English meaning. When urduMeanings is requested, give 1-3 natural Urdu meanings. When synonyms is requested, return exactly 3 common, context-appropriate synonyms when possible; do not repeat the headword. When antonyms is requested, return up to 3 genuine opposites; if fewer exist, return fewer, and return an empty array if no reliable antonym exists. Never invent an antonym. When wordForms is requested, return useful word-family forms (for example noun, verb, adjective, adverb) only when they genuinely exist; otherwise return an empty array. When exampleSentence is requested, give exactly one short, natural sentence that demonstrates the word correctly. If exampleSentenceUrdu is also requested, translate that same sentence naturally into Urdu. Do not fabricate rare or questionable forms. Keep the requested word exactly as supplied.''',
             },
             <String, String>{
               'role': 'user',
