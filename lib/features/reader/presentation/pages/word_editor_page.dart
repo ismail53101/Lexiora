@@ -2157,25 +2157,37 @@ class RichBlockEditingController extends TextEditingController {
 
   String _lastSyncedText;
 
+  static const String listSentinel = '\u200B';
+
   RichBlockEditingController({
     required this.block,
     this.activeTypingStyle = const TextStyleAttributes(),
     this.isDarkCanvas = false,
     this.matchesForBlock = const [],
     this.activeMatch,
-  })  : _lastSyncedText = block.plainText,
-        super(text: block.plainText);
+  })  : _lastSyncedText = (block.isEmpty &&
+                block.attributes.listType != ListType.none)
+            ? listSentinel
+            : block.plainText,
+        super(
+          text: (block.isEmpty &&
+                  block.attributes.listType != ListType.none)
+              ? listSentinel
+              : block.plainText,
+        );
 
   void syncFromBlock(ParagraphBlock updatedBlock) {
     block = updatedBlock;
-    final nextText = updatedBlock.plainText;
+    final bool needSentinel =
+        updatedBlock.isEmpty && updatedBlock.attributes.listType != ListType.none;
+    final nextText = needSentinel ? listSentinel : updatedBlock.plainText;
     if (text != nextText) {
       final sel = selection;
       _lastSyncedText = nextText;
       value = value.copyWith(
         text: nextText,
         selection: TextSelection.collapsed(
-          offset: sel.baseOffset.clamp(0, nextText.length),
+          offset: needSentinel ? 1 : sel.baseOffset.clamp(0, nextText.length),
         ),
         composing: TextRange.empty,
       );
@@ -2185,8 +2197,13 @@ class RichBlockEditingController extends TextEditingController {
   }
 
   void commitTextChangeToBlock(String newText) {
-    if (newText == _lastSyncedText) return;
-    final oldText = _lastSyncedText;
+    final cleanNew = newText.replaceAll(listSentinel, '');
+    final oldText = _lastSyncedText.replaceAll(listSentinel, '');
+    if (cleanNew == oldText) {
+      _lastSyncedText = newText;
+      return;
+    }
+    newText = cleanNew;
 
     int prefix = 0;
     final minLen = math.min(oldText.length, newText.length);
@@ -2364,6 +2381,9 @@ class RichBlockEditingController extends TextEditingController {
     final currentText = text;
     if (currentText.isEmpty) {
       return TextSpan(style: base, text: '');
+    }
+    if (currentText == listSentinel && block.isEmpty) {
+      return TextSpan(style: base, text: listSentinel);
     }
 
     final children = <InlineSpan>[];
@@ -3681,6 +3701,18 @@ class _WordEditorState extends State<WordEditor> {
     final ctrl = _blockControllers[block.id];
     if (ctrl == null) return;
 
+    // Android soft-keyboard Backspace on an empty list item deletes the
+    // zero-width sentinel, giving newValue == ''.
+    if (!_allBlocksSelected &&
+        block.isEmpty &&
+        block.attributes.listType != ListType.none &&
+        newValue.isEmpty) {
+      _handleBackspaceAtStart(block);
+      return;
+    }
+
+    newValue = newValue.replaceAll(RichBlockEditingController.listSentinel, '');
+
     // Whole document is selected (Select All): typing or Delete replaces it all.
     if (_allBlocksSelected) {
       _recordUndoSnapshot();
@@ -3783,6 +3815,8 @@ class _WordEditorState extends State<WordEditor> {
         listType: ListType.none,
         listLevel: 0,
         isChecked: false,
+        bulletSymbol: null,
+        numberingFormat: null,
       );
       _syncControllersWithDoc();
       _markDirty();
@@ -5742,6 +5776,15 @@ class _WordEditorState extends State<WordEditor> {
     };
 
     final paperTextColor = _darkPaper ? Colors.white : Colors.black87;
+    final baseParaStyle = RichBlockEditingController.baseStyleForParagraph(
+      attrs,
+      isDarkCanvas: _darkPaper,
+      scale: _layoutScale,
+    );
+    final double prefixFontSize =
+        (block.runs.isNotEmpty && block.runs.first.style.fontSize != null)
+            ? _s(block.runs.first.style.fontSize!)
+            : (baseParaStyle.fontSize ?? _s(12.5));
 
     Widget? leadingPrefix;
     if (attrs.listType == ListType.bullet) {
@@ -5749,10 +5792,15 @@ class _WordEditorState extends State<WordEditor> {
       final symbol =
           attrs.bulletSymbol ?? bullets[attrs.listLevel % bullets.length];
       leadingPrefix = Padding(
-        padding: EdgeInsets.only(right: _s(8), top: _s(2)),
+        padding: EdgeInsets.only(right: _s(8), top: _s(1.5)),
         child: Text(
           symbol,
-          style: TextStyle(fontSize: _s(14), fontWeight: FontWeight.bold, color: paperTextColor),
+          style: TextStyle(
+            fontSize: prefixFontSize,
+            height: attrs.lineSpacing,
+            fontWeight: FontWeight.bold,
+            color: paperTextColor,
+          ),
         ),
       );
     } else if (attrs.listType == ListType.numbered) {
@@ -5763,10 +5811,15 @@ class _WordEditorState extends State<WordEditor> {
           (lvl == 0 ? '1.' : (lvl == 1 ? 'a.' : 'i.'));
       final label = _formatNumberingLabel(count, fmt);
       leadingPrefix = Padding(
-        padding: EdgeInsets.only(right: _s(8), top: _s(2)),
+        padding: EdgeInsets.only(right: _s(8), top: _s(1.5)),
         child: Text(
           label,
-          style: TextStyle(fontSize: _s(12.5), fontWeight: FontWeight.w500, color: paperTextColor),
+          style: TextStyle(
+            fontSize: prefixFontSize,
+            height: attrs.lineSpacing,
+            fontWeight: FontWeight.w500,
+            color: paperTextColor,
+          ),
         ),
       );
     } else if (attrs.listType == ListType.checklist) {
@@ -5781,10 +5834,13 @@ class _WordEditorState extends State<WordEditor> {
                 _markDirty();
               },
         child: Padding(
-          padding: EdgeInsets.only(right: _s(8), top: _s(2)),
+          padding: EdgeInsets.only(
+            right: _s(8),
+            top: _s(1.5) + math.max(0.0, (prefixFontSize - _s(16)) * 0.25),
+          ),
           child: Icon(
             attrs.isChecked ? Icons.check_box : Icons.check_box_outline_blank,
-            size: _s(18),
+            size: _s(17),
             color: attrs.isChecked ? Theme.of(context).colorScheme.primary : Colors.grey,
           ),
         ),
@@ -5825,67 +5881,91 @@ class _WordEditorState extends State<WordEditor> {
               : null,
           borderRadius: isCode ? BorderRadius.circular(6) : null,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (leadingPrefix != null) leadingPrefix,
-            Expanded(
-              child: Focus(
-                onKeyEvent: (_, event) {
-                  if (!_isReadOnlyMode &&
-                      event is KeyDownEvent &&
-                      event.logicalKey == LogicalKeyboardKey.backspace &&
-                      ctrl.selection.isCollapsed &&
-                      ctrl.selection.baseOffset == 0) {
-                    _handleBackspaceAtStart(block);
-                    return KeyEventResult.handled;
-                  }
-                  return KeyEventResult.ignored;
-                },
-                child: TextField(
-                  controller: ctrl,
-                  focusNode: focus,
-                  readOnly: _isReadOnlyMode,
-                  maxLines: null,
-                  keyboardType: TextInputType.multiline,
-                  textInputAction: TextInputAction.newline,
-                  textAlign: align,
-                  scrollPadding: const EdgeInsets.only(bottom: 120, top: 40),
-                  enableInteractiveSelection: true,
-                  // Use Flutter's platform-adaptive selection controls.
-                  // Keep handle movement responsive on Android.
-                  dragStartBehavior: DragStartBehavior.down,
-                  style: RichBlockEditingController.baseStyleForParagraph(
-                    attrs,
-                    isDarkCanvas: _darkPaper,
-                    scale: _layoutScale,
+        child: Builder(
+          builder: (context) {
+            final fieldWidget = Focus(
+              onKeyEvent: (_, event) {
+                if (!_isReadOnlyMode &&
+                    event is KeyDownEvent &&
+                    event.logicalKey == LogicalKeyboardKey.backspace &&
+                    ctrl.selection.isCollapsed &&
+                    ctrl.selection.baseOffset == 0) {
+                  _handleBackspaceAtStart(block);
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: TextField(
+                controller: ctrl,
+                focusNode: focus,
+                readOnly: _isReadOnlyMode,
+                maxLines: null,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                textAlign: align,
+                scrollPadding: const EdgeInsets.only(bottom: 120, top: 40),
+                enableInteractiveSelection: true,
+                // Use Flutter's platform-adaptive selection controls.
+                // Keep handle movement responsive on Android.
+                dragStartBehavior: DragStartBehavior.down,
+                style: baseParaStyle,
+                contextMenuBuilder: _paragraphContextMenu,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(vertical: _s(1.5)),
+                  hintText: _doc.blocks.length == 1 && block.isEmpty && !_isReadOnlyMode
+                      ? 'Start typing your document...'
+                      : null,
+                  hintStyle: TextStyle(
+                    color: _darkPaper ? Colors.white30 : Colors.black26,
                   ),
-                  contextMenuBuilder: _paragraphContextMenu,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: _s(1.5)),
-                    hintText: _doc.blocks.length == 1 && block.isEmpty && !_isReadOnlyMode
-                        ? 'Start typing your document...'
-                        : null,
-                    hintStyle: TextStyle(
-                      color: _darkPaper ? Colors.white30 : Colors.black26,
-                    ),
-                  ),
-                  onChanged: (val) => _handleParagraphChanged(block, val),
-                  onTap: () {
-                    setState(() {
-                      _activeBlockId = block.id;
-                      _selectedImageBlockId = null;
-                      _selectedTableBlockId = null;
-                      _allBlocksSelected = false;
-                    });
-                    _maybeOpenLinkAtCaret(block, ctrl);
-                  },
                 ),
+                onChanged: (val) => _handleParagraphChanged(block, val),
+                onTap: () {
+                  setState(() {
+                    _activeBlockId = block.id;
+                    _selectedImageBlockId = null;
+                    _selectedTableBlockId = null;
+                    _allBlocksSelected = false;
+                  });
+                  _maybeOpenLinkAtCaret(block, ctrl);
+                },
               ),
-            ),
-          ],
+            );
+
+            final bool attachPrefixInline = leadingPrefix != null &&
+                (attrs.alignment == TextAlignOption.center ||
+                    attrs.alignment == TextAlignOption.right);
+            if (attachPrefixInline) {
+              return Align(
+                alignment: attrs.alignment == TextAlignOption.center
+                    ? Alignment.center
+                    : Alignment.centerRight,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    leadingPrefix!,
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minWidth: _s(24)),
+                        child: IntrinsicWidth(child: fieldWidget),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (leadingPrefix != null) leadingPrefix!,
+                Expanded(child: fieldWidget),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -6375,6 +6455,14 @@ class _WordEditorState extends State<WordEditor> {
         : const TextStyleAttributes();
 
     void selectThisCell() {
+      if (_selectedTableBlockId == table.id &&
+          _selectedTableRow == r &&
+          _selectedTableCol == c &&
+          _selectedImageBlockId == null &&
+          _activeBlockId == null &&
+          !_allBlocksSelected) {
+        return;
+      }
       setState(() {
         _selectedTableBlockId = table.id;
         _selectedTableRow = r;
@@ -6385,15 +6473,23 @@ class _WordEditorState extends State<WordEditor> {
       });
     }
 
+    void focusCellAndShowKeyboard({bool moveCursorToEnd = false}) {
+      selectThisCell();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        focus.requestFocus();
+        if (moveCursorToEnd) {
+          ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
+        }
+        SystemChannels.textInput.invokeMethod('TextInput.show');
+      });
+    }
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (_isReadOnlyMode) return;
-        selectThisCell();
-        // Tapping ANYWHERE in the cell (not only on the one text line) starts
-        // typing; before, only a long press reached the text field.
-        focus.requestFocus();
-        ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
+        focusCellAndShowKeyboard(moveCursorToEnd: true);
       },
       child: Container(
         constraints: BoxConstraints(minHeight: _s(36)),
@@ -6405,6 +6501,7 @@ class _WordEditorState extends State<WordEditor> {
                 : null,
         padding: EdgeInsets.symmetric(horizontal: _s(6), vertical: _s(4)),
         child: TextField(
+          key: ValueKey('tbl_cell_${table.id}_${r}_$c'),
           controller: ctrl,
           focusNode: focus,
           readOnly: _isReadOnlyMode,
@@ -6426,7 +6523,7 @@ class _WordEditorState extends State<WordEditor> {
           ),
           onTap: () {
             if (_isReadOnlyMode) return;
-            selectThisCell();
+            focusCellAndShowKeyboard();
           },
           onChanged: (val) {
             _recordUndoSnapshot(coalesceTyping: true);
