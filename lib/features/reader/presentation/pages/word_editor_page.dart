@@ -3320,6 +3320,7 @@ class _WordEditorState extends State<WordEditor> {
   int? _selectedTableRow;
   int? _selectedTableCol;
   bool _allBlocksSelected = false;
+      _selectedBlockIds.clear();
   final Set<String> _selectedBlockIds = <String>{};
 
   TextStyleAttributes _activeTypingStyle = const TextStyleAttributes();
@@ -3699,6 +3700,72 @@ class _WordEditorState extends State<WordEditor> {
   // TEXT EDITING, ENTER, BACKSPACE, CLIPBOARD
   // ---------------------------------------------------------------------------
 
+  /// Converts a pasted plain-text line into a properly styled ParagraphBlock
+  /// (detecting `- ` / `• ` bullets and numbered/short section headings).
+  ParagraphBlock _buildSmartPastedBlock(
+    String rawLine,
+    ParagraphAttributes fallbackAttrs,
+  ) {
+    final trimmed = rawLine.trim();
+    // Bullet line: "- item", "* item", "• item"
+    final bulletMatch = RegExp(r'^[-*•]\s+(.+)$').firstMatch(trimmed);
+    if (bulletMatch != null) {
+      return ParagraphBlock(
+        id: _generateId(),
+        runs: [TextRun(text: bulletMatch.group(1)!, style: _activeTypingStyle)],
+        attributes: fallbackAttrs.copyWith(
+          styleType: ParagraphStyleType.normal,
+          listType: ListType.bullet,
+          isChecked: false,
+        ),
+      );
+    }
+
+    // Numbered section heading like "1. Introduction", "13. Conclusion"
+    // or standalone short heading like "Introduction", "Conclusion", "References"
+    final isNumberedHeading = RegExp(r'^\d+\.\s+[A-Z].{2,75}$').hasMatch(trimmed) &&
+        !trimmed.endsWith('.') &&
+        !trimmed.endsWith(',');
+    final isShortTitleLine = trimmed.length >= 3 &&
+        trimmed.length <= 55 &&
+        !trimmed.endsWith('.') &&
+        !trimmed.endsWith(',') &&
+        !trimmed.endsWith(';') &&
+        !trimmed.endsWith(':') &&
+        !trimmed.endsWith('?') &&
+        RegExp(r'^[A-Z]').hasMatch(trimmed) &&
+        trimmed.split(RegExp(r'\s+')).length <= 8;
+
+    if (isNumberedHeading || isShortTitleLine) {
+      return ParagraphBlock(
+        id: _generateId(),
+        runs: [
+          TextRun(
+            text: trimmed,
+            style: _activeTypingStyle.copyWith(bold: true),
+          ),
+        ],
+        attributes: fallbackAttrs.copyWith(
+          styleType: ParagraphStyleType.heading1,
+          listType: ListType.none,
+          spaceBefore: 12.0,
+          spaceAfter: 6.0,
+          isChecked: false,
+        ),
+      );
+    }
+
+    return ParagraphBlock(
+      id: _generateId(),
+      runs: [TextRun(text: rawLine, style: _activeTypingStyle)],
+      attributes: fallbackAttrs.copyWith(
+        styleType: ParagraphStyleType.normal,
+        listType: ListType.none,
+        isChecked: false,
+      ),
+    );
+  }
+
   void _handleParagraphChanged(ParagraphBlock block, String newValue) {
     final ctrl = _blockControllers[block.id];
     if (ctrl == null) return;
@@ -3746,18 +3813,14 @@ class _WordEditorState extends State<WordEditor> {
         return;
       }
       // Multi-line paste (e.g. from Gboard clipboard): create a ParagraphBlock
-      // for every pasted line so nothing is ever truncated or stuck.
+      // for every pasted line and auto-detect headings/bullets.
       _recordUndoSnapshot();
       ctrl.commitTextChangeToBlock(lines.first);
       final idx = _indexOfBlock(block.id);
       ParagraphBlock? lastInserted;
       if (idx >= 0) {
         for (int i = 1; i < lines.length; i++) {
-          final nb = ParagraphBlock(
-            id: _generateId(),
-            runs: [TextRun(text: lines[i], style: _activeTypingStyle)],
-            attributes: block.attributes.copyWith(isChecked: false),
-          );
+          final nb = _buildSmartPastedBlock(lines[i], block.attributes);
           _doc.blocks.insert(idx + i, nb);
           lastInserted = nb;
         }
@@ -3927,6 +3990,23 @@ class _WordEditorState extends State<WordEditor> {
     return ctrl != null && ctrl.selection.isValid && !ctrl.selection.isCollapsed;
   }
 
+  void _selectAllBelow() {
+    final startId = _selectedBlockIds.isNotEmpty
+        ? _selectedBlockIds.first
+        : _activeBlockId;
+    if (startId == null) return;
+    final idx = _indexOfBlock(startId);
+    if (idx < 0) return;
+    setState(() {
+      _selectedBlockIds.clear();
+      for (int i = idx; i < _doc.blocks.length; i++) {
+        if (_doc.blocks[i] is ParagraphBlock) {
+          _selectedBlockIds.add(_doc.blocks[i].id);
+        }
+      }
+    });
+  }
+
   void _extendSelectionToNextParagraph() {
     final baseId = _selectedBlockIds.isNotEmpty
         ? _selectedBlockIds.last
@@ -4082,17 +4162,16 @@ class _WordEditorState extends State<WordEditor> {
       _syncControllersWithDoc();
       ctrl.selection = TextSelection.collapsed(offset: insertAt);
     } else {
-      final lines = clipText.split('\n');
+      final lines = clipText
+          .replaceAll('\r\n', '\n')
+          .replaceAll('\r', '\n')
+          .split('\n');
       block.replaceRange(start, end, lines.first, style: _activeTypingStyle);
       int idx = _indexOfBlock(block.id);
       for (int i = 1; i < lines.length; i++) {
         _doc.blocks.insert(
           idx + i,
-          ParagraphBlock(
-            id: _generateId(),
-            runs: [TextRun(text: lines[i], style: _activeTypingStyle)],
-            attributes: block.attributes,
-          ),
+          _buildSmartPastedBlock(lines[i], block.attributes),
         );
       }
       _syncControllersWithDoc();
@@ -5530,6 +5609,14 @@ class _WordEditorState extends State<WordEditor> {
                 style: const TextStyle(fontSize: 12),
               ),
               onPressed: _extendSelectionToNextParagraph,
+            ),
+            TextButton(
+              onPressed: _selectAllBelow,
+              child: const Text('All Below', style: TextStyle(fontSize: 12)),
+            ),
+            TextButton(
+              onPressed: _selectAllDocument,
+              child: const Text('All', style: TextStyle(fontSize: 12)),
             ),
           ],
           if (activeLink != null) ...[
@@ -6980,7 +7067,11 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   void _openHeadingsOutlineSheet() {
-    final headings = _doc.blocks.whereType<ParagraphBlock>().where((b) {
+    final allParas = _doc.blocks
+        .whereType<ParagraphBlock>()
+        .where((b) => b.plainText.trim().isNotEmpty)
+        .toList();
+    final headingsOnly = allParas.where((b) {
       final st = b.attributes.styleType;
       return st == ParagraphStyleType.title ||
           st == ParagraphStyleType.subtitle ||
@@ -6990,7 +7081,8 @@ class _WordEditorState extends State<WordEditor> {
           st == ParagraphStyleType.heading4;
     }).toList();
 
-    bool selectMode = false;
+    bool showAllLines = headingsOnly.isEmpty;
+    bool selectMode = headingsOnly.isEmpty;
     final selectedIds = <String>{};
 
     showModalBottomSheet(
@@ -7011,30 +7103,36 @@ class _WordEditorState extends State<WordEditor> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Document Headings (${headings.length})',
+                        showAllLines
+                            ? 'All Lines (${allParas.length})'
+                            : 'Headings (${headingsOnly.length})',
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
-                    if (headings.isNotEmpty)
-                      TextButton.icon(
-                        icon: Icon(
-                          selectMode
-                              ? Icons.close
-                              : Icons.checklist_rtl_rounded,
-                          size: 18,
-                        ),
-                        label: Text(selectMode ? 'Cancel' : 'Select Multiple'),
-                        onPressed: () {
-                          setSheet(() {
-                            selectMode = !selectMode;
-                            if (!selectMode) selectedIds.clear();
-                          });
-                        },
+                    TextButton(
+                      onPressed: () => setSheet(() {
+                        showAllLines = !showAllLines;
+                        if (showAllLines) selectMode = true;
+                      }),
+                      child: Text(showAllLines ? 'Headings Only' : 'All Lines'),
+                    ),
+                    TextButton.icon(
+                      icon: Icon(
+                        selectMode ? Icons.close : Icons.checklist_rtl_rounded,
+                        size: 18,
                       ),
+                      label: Text(selectMode ? 'Done' : 'Select'),
+                      onPressed: () {
+                        setSheet(() {
+                          selectMode = !selectMode;
+                          if (!selectMode) selectedIds.clear();
+                        });
+                      },
+                    ),
                   ],
                 ),
-                if (selectMode && headings.isNotEmpty) ...[
+                if (selectMode) ...[
                   const SizedBox(height: 6),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -7043,9 +7141,11 @@ class _WordEditorState extends State<WordEditor> {
                         ActionChip(
                           label: const Text('All'),
                           onPressed: () => setSheet(() {
+                            final items =
+                                showAllLines ? allParas : headingsOnly;
                             selectedIds
                               ..clear()
-                              ..addAll(headings.map((h) => h.id));
+                              ..addAll(items.map((h) => h.id));
                           }),
                         ),
                         const SizedBox(width: 6),
@@ -7056,28 +7156,20 @@ class _WordEditorState extends State<WordEditor> {
                         ),
                         const SizedBox(width: 6),
                         ActionChip(
-                          label: const Text('H1 Only'),
+                          label: const Text('Select Short Headings'),
                           onPressed: () => setSheet(() {
+                            showAllLines = true;
                             selectedIds
                               ..clear()
-                              ..addAll(headings
-                                  .where((h) =>
-                                      h.attributes.styleType ==
-                                      ParagraphStyleType.heading1)
-                                  .map((h) => h.id));
-                          }),
-                        ),
-                        const SizedBox(width: 6),
-                        ActionChip(
-                          label: const Text('H2 Only'),
-                          onPressed: () => setSheet(() {
-                            selectedIds
-                              ..clear()
-                              ..addAll(headings
-                                  .where((h) =>
-                                      h.attributes.styleType ==
-                                      ParagraphStyleType.heading2)
-                                  .map((h) => h.id));
+                              ..addAll(allParas
+                                  .where((p) {
+                                    final t = p.plainText.trim();
+                                    return t.length <= 75 &&
+                                        !t.endsWith('.') &&
+                                        !t.endsWith(',') &&
+                                        !t.startsWith('- ');
+                                  })
+                                  .map((p) => p.id));
                           }),
                         ),
                       ],
@@ -7085,18 +7177,19 @@ class _WordEditorState extends State<WordEditor> {
                   ),
                 ],
                 const SizedBox(height: 8),
-                if (headings.isEmpty)
+                if ((showAllLines ? allParas : headingsOnly).isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('No headings found in this document.'),
+                    child: Text('No headings found. Tap "All Lines" to select & style any lines.'),
                   )
                 else
                   Flexible(
                     child: ListView.builder(
                       shrinkWrap: true,
-                      itemCount: headings.length,
+                      itemCount: (showAllLines ? allParas : headingsOnly).length,
                       itemBuilder: (_, i) {
-                        final h = headings[i];
+                        final items = showAllLines ? allParas : headingsOnly;
+                        final h = items[i];
                         final indent = switch (h.attributes.styleType) {
                           ParagraphStyleType.heading2 => 16.0,
                           ParagraphStyleType.heading3 => 28.0,
@@ -7188,7 +7281,7 @@ class _WordEditorState extends State<WordEditor> {
                       onPressed: selectedIds.isEmpty
                           ? null
                           : () {
-                              final picked = headings
+                              final picked = allParas
                                   .where((h) => selectedIds.contains(h.id))
                                   .toList();
                               Navigator.pop(ctx);
@@ -7216,6 +7309,8 @@ class _WordEditorState extends State<WordEditor> {
     bool? newUnderline;
     TextAlignOption? newAlign;
     ParagraphStyleType? newStyleType;
+    String? newBulletSymbol;
+    bool clearList = false;
 
     final palette = <Color>[
       Colors.black,
@@ -7431,6 +7526,32 @@ class _WordEditorState extends State<WordEditor> {
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 12),
+                const Text('Bullet Sign',
+                    style:
+                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('None'),
+                      selected: clearList,
+                      onSelected: (v) => setSheet(() {
+                        clearList = v;
+                        if (v) newBulletSymbol = null;
+                      }),
+                    ),
+                    ...['•', '◦', '▪', '❖', '➢', '✓'].map((sym) => ChoiceChip(
+                          label: Text(sym),
+                          selected: !clearList && newBulletSymbol == sym,
+                          onSelected: (v) => setSheet(() {
+                            clearList = false;
+                            newBulletSymbol = v ? sym : null;
+                          }),
+                        )),
+                  ],
+                ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -7438,11 +7559,23 @@ class _WordEditorState extends State<WordEditor> {
                     onPressed: () {
                       _recordUndoSnapshot();
                       for (final block in targets) {
-                        if (newAlign != null || newStyleType != null) {
+                        if (newAlign != null ||
+                            newStyleType != null ||
+                            newBulletSymbol != null ||
+                            clearList) {
                           block.attributes = block.attributes.copyWith(
                             alignment: newAlign ?? block.attributes.alignment,
                             styleType:
                                 newStyleType ?? block.attributes.styleType,
+                            listType: clearList
+                                ? ListType.none
+                                : (newBulletSymbol != null
+                                    ? ListType.bullet
+                                    : block.attributes.listType),
+                            bulletSymbol: clearList
+                                ? null
+                                : (newBulletSymbol ??
+                                    block.attributes.bulletSymbol),
                           );
                         }
                         block.formatRange(0, block.plainText.length, (s) {
