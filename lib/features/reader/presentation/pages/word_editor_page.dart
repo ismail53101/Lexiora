@@ -4587,9 +4587,11 @@ class _WordEditorState extends State<WordEditor> {
         body: Column(
           children: [
             if (_showFindBar) _buildFindReplaceBar(chromeBg, textPrimary),
-            if (!_isReadOnlyMode) _buildContextualBar(chromeBg),
             Expanded(
-              child: _isLoadingFile
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: _isLoadingFile
                   ? const Center(child: CircularProgressIndicator())
                   : GestureDetector(
                       onScaleStart: (details) {
@@ -4631,6 +4633,16 @@ class _WordEditorState extends State<WordEditor> {
                         ),
                       ),
                     ),
+                  ),
+                  if (!_isReadOnlyMode)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: _buildContextualBar(chromeBg),
+                    ),
+                ],
+              ),
             ),
             if (!_isReadOnlyMode) _buildModernBottomToolbar(chromeBg),
           ],
