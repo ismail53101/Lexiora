@@ -103,8 +103,10 @@ class DictionaryModule extends FeatureModule {
           name: AppRoutes.dictionaryWordName,
           path: AppRoutes.dictionaryWordPattern,
           builder: (BuildContext context, GoRouterState state) => WordDetailsPage(
-            wordLower:
-                Uri.decodeComponent(state.pathParameters['word'] ?? ''),
+            // GoRouter already percent-decodes path parameters.
+            // Decoding again can throw FormatException for literal '%' in a
+            // valid dictionary headword (for example, a word containing 50%).
+            wordLower: state.pathParameters['word'] ?? '',
           ),
         ),
       ];
