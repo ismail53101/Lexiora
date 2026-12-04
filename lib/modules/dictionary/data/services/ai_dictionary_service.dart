@@ -24,14 +24,6 @@ class AiDictionaryService {
           ? const <String>[
               'englishDefinition',
               'urduMeanings',
-              'partOfSpeech',
-              'synonyms',
-              'antonyms',
-              'exampleSentence',
-              'exampleSentenceUrdu',
-              'collocations',
-              'wordForms',
-              'examNote',
             ]
           : missingFields;
       final Map<String, dynamic> response = await _client.postJson(

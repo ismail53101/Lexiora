@@ -472,17 +472,38 @@ async function stands4DictionaryResponse(url, env) {
   if (!word || word.length > 80) {
     return jsonError(400, "invalid_word", "Provide one dictionary word.");
   }
-  if (!env.STANDS4_UID || !env.STANDS4_TOKEN) {
-    return jsonError(503, "stands4_not_configured", "STANDS4 is not configured.");
+  const requestedFields = (url.searchParams.get("fields") ||
+    "englishDefinition,partOfSpeech,exampleSentence,synonyms,antonyms")
+    .split(",").map((field) => field.trim()).filter(Boolean);
+  let fieldsToFetch = new Set(requestedFields);
+  if (!fieldsToFetch.size) {
+    return jsonResponse({ word, source: "stands4", synonyms: [], antonyms: [] });
   }
 
   const cacheKey = new Request(`${STANDS4_CACHE_PREFIX}${encodeURIComponent(word)}`);
+  let cachedPayload = null;
   const cached = await caches.default.match(cacheKey);
   if (cached) {
-    const cachedPayload = await cached.clone().json().catch(() => null);
-    if (cachedPayload && Date.now() - cachedPayload.fetchedAt < STANDS4_CACHE_TTL_MS) {
-      return withCors(cached);
+    const candidate = await cached.clone().json().catch(() => null);
+    if (candidate && Date.now() - candidate.fetchedAt < STANDS4_CACHE_TTL_MS) {
+      cachedPayload = candidate;
+      const fetched = new Set(candidate.fieldsFetched || []);
+      fieldsToFetch = new Set(requestedFields.filter((field) => !fetched.has(field)));
+      if (!fieldsToFetch.size) {
+        const selected = { word, source: "stands4" };
+        for (const field of requestedFields) {
+          if (candidate[field] != null) selected[field] = candidate[field];
+        }
+        return jsonResponse(selected);
+      }
     }
+  }
+
+  const needsDefinitions = ["englishDefinition", "partOfSpeech", "exampleSentence"]
+    .some((field) => fieldsToFetch.has(field));
+  const needsThesaurus = ["synonyms", "antonyms"].some((field) => fieldsToFetch.has(field));
+  if (!env.STANDS4_UID || !env.STANDS4_TOKEN) {
+    return jsonError(503, "stands4_not_configured", "STANDS4 is not configured.");
   }
 
   const params = new URLSearchParams({
@@ -493,32 +514,59 @@ async function stands4DictionaryResponse(url, env) {
   });
   const headers = { "User-Agent": "Lexiora-Dictionary/1.0" };
   const [definitionsResponse, synonymsResponse] = await Promise.all([
-    fetch(`https://www.stands4.com/services/v2/defs.php?${params}`, { headers }),
-    fetch(`https://www.stands4.com/services/v2/syno.php?${params}`, { headers }),
+    needsDefinitions
+      ? fetch(`https://www.stands4.com/services/v2/defs.php?${params}`, { headers })
+      : Promise.resolve(null),
+    needsThesaurus
+      ? fetch(`https://www.stands4.com/services/v2/syno.php?${params}`, { headers })
+      : Promise.resolve(null),
   ]);
-  if (!definitionsResponse.ok && !synonymsResponse.ok) {
+  const definitions = definitionsResponse && definitionsResponse.ok
+    ? await definitionsResponse.json().catch(() => null) : null;
+  const synonyms = synonymsResponse && synonymsResponse.ok
+    ? await synonymsResponse.json().catch(() => null) : null;
+  if (needsDefinitions && needsThesaurus &&
+      (!definitionsResponse?.ok && !synonymsResponse?.ok)) {
     return jsonError(502, "stands4_unavailable", "STANDS4 lookup failed.");
   }
+  if (needsDefinitions && !needsThesaurus && !definitionsResponse?.ok) {
+    return jsonError(502, "stands4_unavailable", "STANDS4 definitions lookup failed.");
+  }
+  if (needsThesaurus && !needsDefinitions && !synonymsResponse?.ok) {
+    return jsonError(502, "stands4_unavailable", "STANDS4 thesaurus lookup failed.");
+  }
 
-  const definitions = await definitionsResponse.json().catch(() => null);
-  const synonyms = await synonymsResponse.json().catch(() => null);
   const definition = firstStands4Result(definitions);
   const thesaurus = firstStands4Result(synonyms);
   const payload = {
+    ...(cachedPayload || {}),
     fetchedAt: Date.now(),
     word,
-    englishDefinition: cleanText(definition?.definition || thesaurus?.definition || ""),
-    partOfSpeech: cleanText(definition?.partofspeech || thesaurus?.partofspeech || ""),
-    exampleSentence: cleanText(definition?.example || ""),
-    synonyms: splitStands4List(thesaurus?.synonyms),
-    antonyms: splitStands4List(thesaurus?.antonyms),
     source: "stands4",
   };
-  const response = jsonResponse(payload);
-  await caches.default.put(cacheKey, response.clone());
-  return response;
+  const newlyFetched = [];
+  if (needsDefinitions && definitionsResponse?.ok) {
+    payload.englishDefinition = cleanText(definition?.definition || "");
+    payload.partOfSpeech = cleanText(definition?.partofspeech || "");
+    payload.exampleSentence = cleanText(definition?.example || "");
+    newlyFetched.push("englishDefinition", "partOfSpeech", "exampleSentence");
+  }
+  if (needsThesaurus && synonymsResponse?.ok) {
+    payload.synonyms = splitStands4List(thesaurus?.synonyms);
+    payload.antonyms = splitStands4List(thesaurus?.antonyms);
+    newlyFetched.push("synonyms", "antonyms");
+  }
+  payload.fieldsFetched = [...new Set([
+    ...(cachedPayload?.fieldsFetched || []),
+    ...newlyFetched,
+  ])];
+  await caches.default.put(cacheKey, jsonResponse(payload));
+  const selected = { word, source: "stands4" };
+  for (const field of requestedFields) {
+    if (payload[field] != null) selected[field] = payload[field];
+  }
+  return jsonResponse(selected);
 }
-
 function firstStands4Result(payload) {
   const result = payload?.results?.result;
   if (Array.isArray(result)) return result[0] || null;

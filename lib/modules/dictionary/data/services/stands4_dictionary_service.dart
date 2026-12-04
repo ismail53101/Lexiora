@@ -14,7 +14,16 @@ class Stands4DictionaryService {
 
   final AiConfig _config;
 
-  Future<AiWordProfile?> define(String word) async {
+  Future<AiWordProfile?> define(
+    String word, {
+    List<String> fields = const <String>[
+      'englishDefinition',
+      'partOfSpeech',
+      'exampleSentence',
+      'synonyms',
+      'antonyms',
+    ],
+  }) async {
     final String query = word.trim();
     if (query.isEmpty || !_config.isConfigured) return null;
 
@@ -22,7 +31,10 @@ class Stands4DictionaryService {
         ? _config.baseUrl.substring(0, _config.baseUrl.length - 1)
         : _config.baseUrl;
     final Uri uri = Uri.parse('$base/api/dictionary/lookup').replace(
-      queryParameters: <String, String>{'word': query},
+      queryParameters: <String, String>{
+        'word': query,
+        if (fields.isNotEmpty) 'fields': fields.join(','),
+      },
     );
     final HttpClient client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 8);
