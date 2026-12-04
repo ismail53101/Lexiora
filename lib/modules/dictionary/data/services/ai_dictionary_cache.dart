@@ -14,7 +14,7 @@ class AiDictionaryCache {
 
   final AppDatabase _db;
 
-  static const String _prefix = 'ai_dictionary_cache_v1:';
+  static const String _prefix = 'ai_dictionary_cache_v2:';
 
   String _key(String wordLower) => '$_prefix$wordLower';
 

@@ -214,14 +214,10 @@ final wordAiEnrichmentProvider =
     // source. Existing offline/curated fields always remain authoritative.
     final AiWordProfile? cached = await cache.get(query);
     if (cached != null) {
-      // Older cache versions may contain AI-invented synonyms, antonyms and
-      // other metadata. Reuse only the two fields for which AI is permitted.
-      merged = AiWordProfile(
-        word: cached.word,
-        source: cached.source,
-        englishDefinition: cached.englishDefinition,
-        urduMeanings: cached.urduMeanings,
-      );
+      // Reuse the complete previously enriched profile. Cache v2 contains
+      // only fields that were missing and successfully supplied by online
+      // dictionary providers or AI; local curated data still wins on merge.
+      merged = cached;
     }
 
     // Build the exact gaps that still exist after local data + cache.
@@ -319,6 +315,7 @@ final wordAiEnrichmentProvider =
     // genuinely absent, so it does not overwrite or duplicate good data.
     missing = await missingFields(merged);
     if (missing.isEmpty) {
+      if (merged != null) await cache.put(merged);
       return merged;
     }
 
@@ -348,11 +345,10 @@ final wordAiEnrichmentProvider =
 
     if (generated != null && generated.hasContent) {
       merged = merged == null ? generated : merged.mergeMissing(generated);
-      // Keep the existing cache behavior for AI-generated data. STANDS4 data
-      // is not persisted here because it is an external API result.
-      if (generated.source == 'ai') {
-        await cache.put(generated);
-      }
+      // Persist the complete merged online enrichment, not just the last AI
+      // response. On the next lookup this prevents repeated AI/API calls for
+      // fields already obtained for this headword.
+      await cache.put(merged);
     }
 
     return merged;
