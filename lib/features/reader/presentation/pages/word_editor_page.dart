@@ -10065,84 +10065,154 @@ class _WordEditorState extends State<WordEditor> {
     required int initialColor,
     required ValueChanged<int> onColor,
   }) {
-    HSVColor hsv = HSVColor.fromColor(Color(initialColor));
-    showDialog(
+    Color selected = Color(initialColor);
+    const grayscale = <Color>[
+      Color(0xFFFFFFFF), Color(0xFFF2F2F2), Color(0xFFE0E0E0),
+      Color(0xFFD0D0D0), Color(0xFFBFBFBF), Color(0xFFA6A6A6),
+      Color(0xFF999999), Color(0xFF808080), Color(0xFF737373),
+      Color(0xFF666666), Color(0xFF595959), Color(0xFF404040),
+      Color(0xFF333333), Color(0xFF262626), Color(0xFF1A1A1A),
+      Color(0xFF0D0D0D), Color(0xFF000000),
+    ];
+    const hues = <Color>[
+      Color(0xFFC00000), Color(0xFFFF0000), Color(0xFFFF6600),
+      Color(0xFFFF9900), Color(0xFFFFCC00), Color(0xFFFFFF00),
+      Color(0xFF92D050), Color(0xFF00B050), Color(0xFF00B0F0),
+      Color(0xFF00B0F0), Color(0xFF0070C0), Color(0xFF002060),
+      Color(0xFF7030A0), Color(0xFFCC00CC), Color(0xFFFF3399),
+      Color(0xFFFF0066),
+    ];
+    const accents = <Color>[
+      Color(0xFF4472C4), Color(0xFFED7D31), Color(0xFFA5A5A5),
+      Color(0xFFFFC000), Color(0xFF5B9BD5), Color(0xFF70AD47),
+      Color(0xFF264478), Color(0xFF9E480E), Color(0xFF636363),
+      Color(0xFF997300), Color(0xFF255E91), Color(0xFF43682B),
+    ];
+
+    showModalBottomSheet<void>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setPickerState) {
-          final selected = hsv.toColor();
-          return AlertDialog(
-            title: Text(title),
-            content: SizedBox(
-              width: 340,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setPickerState) {
+          Widget swatch(Color color, {double width = 42, double height = 42}) {
+            final isSelected = selected.value == color.value;
+            return InkWell(
+              onTap: () => setPickerState(() => selected = color),
+              borderRadius: BorderRadius.circular(5),
+              child: Container(
+                width: width,
+                height: height,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(
+                    color: isSelected
+                        ? Theme.of(sheetContext).colorScheme.primary
+                        : Theme.of(sheetContext).colorScheme.outlineVariant,
+                    width: isSelected ? 2.5 : 1,
+                  ),
+                ),
+              ),
+            );
+          }
+
+          Widget paletteGrid(List<Color> colors, {int columns = 6}) {
+            return GridView.count(
+              crossAxisCount: columns,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 3,
+              crossAxisSpacing: 3,
+              childAspectRatio: 1.12,
+              children: colors.map((color) => Center(child: swatch(color,
+                width: double.infinity, height: 42))).toList(),
+            );
+          }
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20, 14, 20, 18 + MediaQuery.of(sheetContext).viewInsets.bottom,
+            ),
+            child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    height: 76,
-                    decoration: BoxDecoration(
-                      color: selected,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.grey.shade400),
+                  Center(
+                    child: Container(
+                      width: 38, height: 4,
+                      decoration: BoxDecoration(
+                        color: Theme.of(sheetContext).colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Align(alignment: Alignment.centerLeft, child: Text('Hue')),
-                  Slider(
-                    value: hsv.hue,
-                    min: 0,
-                    max: 360,
-                    onChanged: (v) => setPickerState(() => hsv = hsv.withHue(v)),
-                  ),
-                  const Align(alignment: Alignment.centerLeft, child: Text('Saturation')),
-                  Slider(
-                    value: hsv.saturation,
-                    onChanged: (v) => setPickerState(() => hsv = hsv.withSaturation(v)),
-                  ),
-                  const Align(alignment: Alignment.centerLeft, child: Text('Brightness')),
-                  Slider(
-                    value: hsv.value,
-                    onChanged: (v) => setPickerState(() => hsv = hsv.withValue(v)),
-                  ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 16),
+                  Text(title, style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  )),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
-                      Container(
-                        width: 34, height: 34,
+                      Expanded(child: Container(
+                        height: 42,
                         decoration: BoxDecoration(
                           color: selected,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(color: Theme.of(sheetContext).colorScheme.outlineVariant),
                         ),
+                      )),
+                      const SizedBox(width: 12),
+                      Text('#${selected.value.toRadixString(16).substring(2).toUpperCase()}',
+                        style: Theme.of(sheetContext).textTheme.titleSmall),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Theme and grayscale colors',
+                    style: Theme.of(sheetContext).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  paletteGrid(grayscale),
+                  const SizedBox(height: 12),
+                  Text('Standard colors',
+                    style: Theme.of(sheetContext).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  paletteGrid(hues, columns: 8),
+                  const SizedBox(height: 12),
+                  Text('Accent colors',
+                    style: Theme.of(sheetContext).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  paletteGrid(accents, columns: 6),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        child: const Text('Cancel'),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text('#${selected.value.toRadixString(16).substring(2).toUpperCase()}'),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        onPressed: () {
+                          onColor(selected.value);
+                          Navigator.pop(sheetContext);
+                        },
+                        child: const Text('Apply'),
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  onColor(selected.value);
-                  Navigator.pop(dialogContext);
-                },
-                child: const Text('Apply'),
-              ),
-            ],
           );
         },
       ),
     );
   }
-
 
   void _openHyperlinkDialog() {
     final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
