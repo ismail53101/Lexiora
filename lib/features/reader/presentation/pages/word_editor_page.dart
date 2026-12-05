@@ -3480,6 +3480,12 @@ class _WordEditorState extends State<WordEditor> {
   Offset _xGrab = Offset.zero;
   Offset _xFinger = Offset.zero;
   Timer? _xAutoScroll;
+  // Pointers currently touching the screen (used to detect a handle drag that
+  // never reported its end, and to tell a real tap from a scroll).
+  final Set<int> _xPointersDown = <int>{};
+  Offset? _selTapDownPos;
+  DateTime? _selTapDownTime;
+  bool _selTapMoved = false;
   bool _xSettingNative = false;
   TextSelection? _xNativeSel;
   Set<String> _xHighlightIds = <String>{};
@@ -3495,6 +3501,7 @@ class _WordEditorState extends State<WordEditor> {
   @override
   void initState() {
     super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onXGlobalPointer);
     _verticalScrollController.addListener(_queueOverlayRefresh);
     _horizontalScrollController.addListener(_queueOverlayRefresh);
     _isReadOnlyMode = widget.startInReadMode;
@@ -3646,6 +3653,7 @@ class _WordEditorState extends State<WordEditor> {
     for (final f in _tableCellFocusNodes.values) {
       f.dispose();
     }
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onXGlobalPointer);
     _xAutoScroll?.cancel();
     _overlayTick.dispose();
     _verticalScrollController.dispose();
@@ -4159,30 +4167,70 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _selectAllDocument() {
-    _clearCrossSelection(collapseNative: false);
-    final activeId = _activeBlockId;
-    final ctrl = activeId != null ? _blockControllers[activeId] : null;
-
-    // Keep "select all" as an editor-level selection. Leaving a native
-    // TextField range active makes Android's selection handles win the
-    // gesture arena, which prevents the document ScrollView from scrolling.
-    // The document-level highlight below remains selected while scrolling.
-    if (ctrl != null && ctrl.selection.isValid) {
-      ctrl.selection = TextSelection.collapsed(
-        offset: ctrl.selection.extentOffset.clamp(0, ctrl.text.length),
-      );
-      _editableStateOf(activeId!)?.hideToolbar();
+    final paras = _doc.blocks.whereType<ParagraphBlock>().toList();
+    if (paras.isEmpty) return;
+    _xDragging = false;
+    _xAutoScroll?.cancel();
+    _xAutoScroll = null;
+    _xFixed = null;
+    _allBlocksSelected = false;
+    _selectedBlockIds.clear();
+    _selectedImageBlockId = null;
+    _selectedTableBlockId = null;
+    if (_findParagraph(_activeBlockId) == null) {
+      _activeBlockId = paras.first.id;
     }
+    final act = _activeBlockId;
+    if (act != null) _editableStateOf(act)?.hideToolbar();
 
+    // Whole document (first paragraph start -> last paragraph end) as ONE
+    // document-level selection, so Copy / Cut / formatting / typing all act on
+    // everything, and it stays until the user taps the screen.
+    final first = paras.first;
+    final last = paras.last;
+    _setSelection(
+      _DocPos(first.id, 0),
+      _DocPos(last.id, last.plainText.length),
+    );
     setState(() {
-      _allBlocksSelected = true;
-      _selectedBlockIds.clear();
-      _selectedImageBlockId = null;
-      _selectedTableBlockId = null;
-      _selToolbarVisible = false;
-      _lastNativeRange = false;
+      _selToolbarVisible = true;
+      _lastNativeRange = true;
     });
     _queueOverlayRefresh();
+  }
+
+  /// A tap (not a scroll) anywhere on the page releases the selection.
+  void _clearSelectionOnTap() {
+    if (_xDragging) return;
+    final had = _xActive || _allBlocksSelected || _selectedBlockIds.isNotEmpty;
+    if (!had) return;
+    _clearCrossSelection(collapseNative: true);
+    _xAnchor = null;
+    _xExtent = null;
+    _allBlocksSelected = false;
+    _selectedBlockIds.clear();
+    _selToolbarVisible = false;
+    _lastNativeRange = false;
+    if (mounted) setState(() {});
+    _queueOverlayRefresh();
+  }
+
+  void _onXGlobalPointer(PointerEvent e) {
+    if (e is PointerDownEvent) {
+      _xPointersDown.add(e.pointer);
+    } else if (e is PointerUpEvent || e is PointerCancelEvent) {
+      _xPointersDown.remove(e.pointer);
+      if (_xPointersDown.isEmpty && _xDragging) {
+        // Safety net: a handle drag whose end callback never arrived (for
+        // example the handle widget was rebuilt mid-gesture). Without this
+        // the auto-scroll timer kept running and re-selected the text.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _xDragging && _xPointersDown.isEmpty) {
+            _xHandleDragEnd();
+          }
+        });
+      }
+    }
   }
 
   /// Clears visual/native selection after a normal Copy action.
@@ -4904,7 +4952,13 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _xAutoScrollTick() {
-    if (!_xDragging || !_verticalScrollController.hasClients) return;
+    if (!_xDragging) return;
+    if (_xPointersDown.isEmpty) {
+      // Finger already lifted but the drag never ended: stop it now.
+      _xHandleDragEnd();
+      return;
+    }
+    if (!_verticalScrollController.hasClients) return;
     final box = _viewportKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
     final top = box.localToGlobal(Offset.zero).dy;
@@ -5735,6 +5789,13 @@ class _WordEditorState extends State<WordEditor> {
                   ? const Center(child: CircularProgressIndicator())
                   : Listener(
                       onPointerDown: (event) {
+                        if (_activePointers.isEmpty) {
+                          _selTapDownPos = event.position;
+                          _selTapDownTime = DateTime.now();
+                          _selTapMoved = false;
+                        } else {
+                          _selTapMoved = true;
+                        }
                         _activePointers[event.pointer] = event.position;
                         if (_activePointers.length == 2) {
                           final pts = _activePointers.values.toList();
@@ -5745,6 +5806,11 @@ class _WordEditorState extends State<WordEditor> {
                       },
                       onPointerMove: (event) {
                         if (!_activePointers.containsKey(event.pointer)) return;
+                        final tapStart = _selTapDownPos;
+                        if (tapStart != null &&
+                            (event.position - tapStart).distance > 14) {
+                          _selTapMoved = true;
+                        }
                         _activePointers[event.pointer] = event.position;
                         if (_activePointers.length == 2 && _pinchStartDistance > 10) {
                           final pts = _activePointers.values.toList();
@@ -5753,6 +5819,13 @@ class _WordEditorState extends State<WordEditor> {
                         }
                       },
                       onPointerUp: (event) {
+                        final tapMs = _selTapDownTime == null
+                            ? 9999
+                            : DateTime.now().difference(_selTapDownTime!).inMilliseconds;
+                        final wasTap = !_selTapMoved &&
+                            _activePointers.length == 1 &&
+                            tapMs < 350;
+                        if (wasTap) _clearSelectionOnTap();
                         final wasPinching = _activePointers.length >= 2;
                         _activePointers.remove(event.pointer);
                         if (wasPinching && _activePointers.length < 2) {
