@@ -9906,7 +9906,9 @@ class _WordEditorState extends State<WordEditor> {
                       title: 'Border Color',
                       colors: borderPalette.take(6).toList(),
                       selectedColor: table.borderColorValue,
-                      onColor: applyBorder,
+                      onColor: (color) {
+                        if (color != null) applyBorder(color);
+                      },
                       onMore: () => _showTableMoreColors(
                         title: 'Border Color',
                         initialColor: table.borderColorValue,
@@ -10064,11 +10066,6 @@ class _WordEditorState extends State<WordEditor> {
     required ValueChanged<int> onColor,
   }) {
     HSVColor hsv = HSVColor.fromColor(Color(initialColor));
-    const hueColors = <Color>[
-      Color(0xFFFF0000), Color(0xFFFFFF00), Color(0xFF00FF00),
-      Color(0xFF00FFFF), Color(0xFF0000FF), Color(0xFFFF00FF),
-      Color(0xFFFF0000),
-    ];
     showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
