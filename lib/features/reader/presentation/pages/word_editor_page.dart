@@ -4160,16 +4160,53 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _selectAllDocument() {
-    _clearCrossSelection();
+    _clearCrossSelection(collapseNative: false);
+    final activeId = _activeBlockId;
+    final ctrl = activeId != null ? _blockControllers[activeId] : null;
+
+    // Keep "select all" as an editor-level selection. Leaving a native
+    // TextField range active makes Android's selection handles win the
+    // gesture arena, which prevents the document ScrollView from scrolling.
+    // The document-level highlight below remains selected while scrolling.
+    if (ctrl != null && ctrl.selection.isValid) {
+      ctrl.selection = TextSelection.collapsed(
+        offset: ctrl.selection.extentOffset.clamp(0, ctrl.text.length),
+      );
+      _editableStateOf(activeId!)?.hideToolbar();
+    }
+
     setState(() {
       _allBlocksSelected = true;
+      _selectedBlockIds.clear();
       _selectedImageBlockId = null;
       _selectedTableBlockId = null;
+      _selToolbarVisible = false;
+      _lastNativeRange = false;
     });
-    final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
-    if (ctrl != null) {
-      ctrl.selection = TextSelection(baseOffset: 0, extentOffset: ctrl.text.length);
+    _queueOverlayRefresh();
+  }
+
+  /// Clears visual/native selection after a normal Copy action.
+  /// Cut opts out because it still needs the original range to delete.
+  void _clearSelectionAfterCopy() {
+    final activeId = _activeBlockId;
+    final ctrl = activeId != null ? _blockControllers[activeId] : null;
+
+    _clearCrossSelection(collapseNative: false);
+    if (ctrl != null && ctrl.selection.isValid && !ctrl.selection.isCollapsed) {
+      ctrl.selection = TextSelection.collapsed(
+        offset: ctrl.selection.extentOffset.clamp(0, ctrl.text.length),
+      );
     }
+    if (activeId != null) _editableStateOf(activeId)?.hideToolbar();
+
+    setState(() {
+      _allBlocksSelected = false;
+      _selectedBlockIds.clear();
+      _selToolbarVisible = false;
+      _lastNativeRange = false;
+    });
+    _queueOverlayRefresh();
   }
 
   /// The native toolbar's "Select all" only selected the current paragraph.
@@ -4206,7 +4243,7 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
-  Future<void> _copySelection() async {
+  Future<void> _copySelection({bool clearSelection = true}) async {
     if (_xActive) {
       final text = _crossSlices()
           .map((x) => x.block.plainText.substring(x.start, x.end))
@@ -4214,21 +4251,27 @@ class _WordEditorState extends State<WordEditor> {
       if (text.isEmpty) return;
       _internalCopiedRuns = null;
       await Clipboard.setData(ClipboardData(text: text));
+      if (clearSelection && mounted) _clearSelectionAfterCopy();
       _showToast('Copied');
       return;
     }
     if (_selectedBlockIds.isNotEmpty) {
+      final count = _selectedBlockIds.length;
       final text = _doc.blocks
           .whereType<ParagraphBlock>()
           .where((b) => _selectedBlockIds.contains(b.id))
           .map((b) => b.plainText)
           .join('\n');
       await Clipboard.setData(ClipboardData(text: text));
-      _showToast('Copied ${_selectedBlockIds.length} paragraphs');
+      if (clearSelection && mounted) _clearSelectionAfterCopy();
+      _showToast('Copied $count paragraphs');
       return;
     }
     if (_allBlocksSelected) {
-      await Clipboard.setData(ClipboardData(text: _WordExportService.toPlainText(_doc)));
+      await Clipboard.setData(
+        ClipboardData(text: _WordExportService.toPlainText(_doc)),
+      );
+      if (clearSelection && mounted) _clearSelectionAfterCopy();
       _showToast('Copied document text');
       return;
     }
@@ -4241,19 +4284,20 @@ class _WordEditorState extends State<WordEditor> {
     final selectedText = ctrl.text.substring(start, end);
     _internalCopiedRuns = _extractRuns(block, start, end);
     await Clipboard.setData(ClipboardData(text: selectedText));
+    if (clearSelection && mounted) _clearSelectionAfterCopy();
     _showToast('Copied');
   }
 
   Future<void> _cutSelection() async {
     if (_xActive) {
-      await _copySelection();
+      await _copySelection(clearSelection: false);
       _recordUndoSnapshot();
       _deleteCrossRangeCore();
       _markDirty();
       if (mounted) setState(() {});
       return;
     }
-    await _copySelection();
+    await _copySelection(clearSelection: false);
     _recordUndoSnapshot();
     if (_selectedBlockIds.isNotEmpty) {
       _doc.blocks.removeWhere((b) => _selectedBlockIds.contains(b.id));
