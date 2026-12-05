@@ -9994,7 +9994,7 @@ class _WordEditorState extends State<WordEditor> {
     required String title,
     required List<int> colors,
     required int? selectedColor,
-    required ValueChanged<int> onColor,
+    required ValueChanged<int?> onColor,
     required VoidCallback onMore,
     bool allowClear = false,
   }) {
@@ -10010,7 +10010,7 @@ class _WordEditorState extends State<WordEditor> {
           children: [
             if (allowClear)
               InkWell(
-                onTap: () => onColor(0),
+                onTap: () => onColor(null),
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
                   width: 30, height: 30,
@@ -10082,48 +10082,30 @@ class _WordEditorState extends State<WordEditor> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    height: 112,
+                    height: 76,
                     decoration: BoxDecoration(
+                      color: selected,
                       borderRadius: BorderRadius.circular(10),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomLeft,
-                        colors: [
-                          Colors.white,
-                          HSVColor.fromAHSV(1, hsv.hue, 1, 1).toColor(),
-                          Colors.black,
-                        ],
-                      ),
-                    ),
-                    child: GestureDetector(
-                      onPanDown: (d) => updateSV(d.localPosition, setPickerState),
-                      onPanUpdate: (d) => updateSV(d.localPosition, setPickerState),
-                      child: CustomPaint(
-                        painter: _TableColorSelectionPainter(hsv),
-                        child: const SizedBox.expand(),
-                      ),
+                      border: Border.all(color: Colors.grey.shade400),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Container(
-                    height: 18,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(9),
-                      gradient: LinearGradient(colors: hueColors),
-                    ),
-                    child: SliderTheme(
-                      data: SliderTheme.of(dialogContext).copyWith(
-                        trackHeight: 18,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
-                        overlayShape: SliderComponentShape.noOverlay,
-                      ),
-                      child: Slider(
-                        value: hsv.hue,
-                        min: 0,
-                        max: 360,
-                        onChanged: (v) => setPickerState(() => hsv = hsv.withHue(v)),
-                      ),
-                    ),
+                  const Align(alignment: Alignment.centerLeft, child: Text('Hue')),
+                  Slider(
+                    value: hsv.hue,
+                    min: 0,
+                    max: 360,
+                    onChanged: (v) => setPickerState(() => hsv = hsv.withHue(v)),
+                  ),
+                  const Align(alignment: Alignment.centerLeft, child: Text('Saturation')),
+                  Slider(
+                    value: hsv.saturation,
+                    onChanged: (v) => setPickerState(() => hsv = hsv.withSaturation(v)),
+                  ),
+                  const Align(alignment: Alignment.centerLeft, child: Text('Brightness')),
+                  Slider(
+                    value: hsv.value,
+                    onChanged: (v) => setPickerState(() => hsv = hsv.withValue(v)),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -10164,14 +10146,6 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
-  void updateSV(Offset position, StateSetter setPickerState) {
-    final renderBox = context.findRenderObject();
-    final width = renderBox is RenderBox ? renderBox.size.width : 1.0;
-    setPickerState(() {
-      hsv = hsv.withSaturation((position.dx / width).clamp(0.0, 1.0))
-          .withValue(1 - (position.dy / 112).clamp(0.0, 1.0));
-    });
-  }
 
   void _openHyperlinkDialog() {
     final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
