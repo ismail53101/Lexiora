@@ -83,42 +83,42 @@ flutter:
 
     - family: Tinos
       fonts:
-        - asset: assets/fonts/Tinos-Regular.ttf
-        - asset: assets/fonts/Tinos-Bold.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Tinos-Regular.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Tinos-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Tinos-Italic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Tinos-Italic.ttf
           style: italic
-        - asset: assets/fonts/Tinos-BoldItalic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Tinos-BoldItalic.ttf
           weight: 700
           style: italic
     - family: Carlito
       fonts:
-        - asset: assets/fonts/Carlito-Regular.ttf
-        - asset: assets/fonts/Carlito-Bold.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Carlito-Regular.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Carlito-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Carlito-Italic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Carlito-Italic.ttf
           style: italic
-        - asset: assets/fonts/Carlito-BoldItalic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Carlito-BoldItalic.ttf
           weight: 700
           style: italic
     - family: Caladea
       fonts:
-        - asset: assets/fonts/Caladea-Regular.ttf
-        - asset: assets/fonts/Caladea-Bold.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Caladea-Regular.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Caladea-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Caladea-Italic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Caladea-Italic.ttf
           style: italic
-        - asset: assets/fonts/Caladea-BoldItalic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Caladea-BoldItalic.ttf
           weight: 700
           style: italic
     - family: Cousine
       fonts:
-        - asset: assets/fonts/Cousine-Regular.ttf
-        - asset: assets/fonts/Cousine-Bold.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Cousine-Regular.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Cousine-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Cousine-Italic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Cousine-Italic.ttf
           style: italic
-        - asset: assets/fonts/Cousine-BoldItalic.ttf
+        - asset: assets/fonts/all_fonts_assets_fonts/assets/fonts/Cousine-BoldItalic.ttf
           weight: 700
           style: italic
 
@@ -131,6 +131,7 @@ flutter:
     - assets/grammar/images/
     - assets/vocabulary/
     - assets/fonts/
+    - assets/fonts/all_fonts_assets_fonts/assets/fonts/
     # NOTE: Flutter's asset bundler only includes files directly inside a
     # declared directory (it does NOT recurse into subdirectories), so each
     # quiz subdirectory must be listed explicitly.
