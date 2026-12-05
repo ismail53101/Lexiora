@@ -7622,89 +7622,64 @@ class _WordEditorState extends State<WordEditor> {
       });
     }
 
-    void ensureCellVisibleAboveKeyboard() {
-      Future.delayed(const Duration(milliseconds: 280), () {
-        if (!mounted) return;
-        final ctx = focus.context;
-        if (ctx != null && ctx.mounted) {
-          Scrollable.ensureVisible(
-            ctx,
-            alignment: 0.45,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-          );
-        }
-      });
-    }
-
     void focusCellAndShowKeyboard({bool moveCursorToEnd = false}) {
-      // Request focus synchronously BEFORE setState so Android transfers the
-      // TextInputConnection in the same frame without hiding the keyboard.
-      if (!focus.hasFocus) {
-        focus.requestFocus();
-      }
+      if (_isReadOnlyMode) return;
+
+      // Let the TextField own the tap gesture and its TextInputConnection.
+      // A parent GestureDetector competing with TextField.onTap caused the
+      // first tap to select the cell without reliably placing the caret.
       if (moveCursorToEnd) {
         ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
       }
       selectThisCell();
-      // Re-assert the keyboard AFTER focus has settled on this cell. Doing it
-      // earlier raced with the previous field releasing the input connection,
-      // which made the keyboard open and immediately close.
-      Future.delayed(const Duration(milliseconds: 90), () {
-        if (mounted && focus.hasFocus) {
-          SystemChannels.textInput.invokeMethod('TextInput.show');
-        }
-      });
-      ensureCellVisibleAboveKeyboard();
+      if (!focus.hasFocus) {
+        focus.requestFocus();
+      }
+      // TextField's focus handling opens the keyboard. Do not manually show
+      // it or run a second delayed ensureVisible scroll, both of which can
+      // race the focus change and move the table after a tap.
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (_isReadOnlyMode) return;
-        focusCellAndShowKeyboard(moveCursorToEnd: true);
-      },
-      child: Container(
-        constraints: BoxConstraints(minHeight: _s(36)),
-        alignment: Alignment.centerLeft,
-        color: cell.backgroundColorValue != null
-            ? Color(cell.backgroundColorValue!)
-            : isActiveCell
-                ? Theme.of(context).colorScheme.primary.withOpacity(0.08)
-                : null,
-        padding: EdgeInsets.symmetric(horizontal: _s(6), vertical: _s(4)),
-        child: TextField(
-          key: ValueKey('tbl_cell_${table.id}_${r}_$c'),
-          controller: ctrl,
-          focusNode: focus,
-          readOnly: _isReadOnlyMode,
-          maxLines: null,
-          textAlign: cellAlign,
-          scrollPadding: const EdgeInsets.only(bottom: 160, top: 48),
-          style: TextStyle(
-            fontSize: (style.fontSize ?? 12) * _layoutScale,
-            fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
-            fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
-            color: style.colorValue != null
-                ? _adaptTextColorForCanvas(Color(style.colorValue!),
-                    darkCanvas: _darkPaper)
-                : (_darkPaper ? Colors.white : Colors.black),
-          ),
-          decoration: const InputDecoration(
-            border: InputBorder.none,
-            isDense: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          onTap: () {
-            if (_isReadOnlyMode) return;
-            focusCellAndShowKeyboard();
-          },
-          onChanged: (val) {
-            _recordUndoSnapshot(coalesceTyping: true);
-            cell.runs = [TextRun(text: val, style: style)];
-            _markDirty();
-          },
+    return Container(
+      constraints: BoxConstraints(minHeight: _s(36)),
+      color: cell.backgroundColorValue != null
+          ? Color(cell.backgroundColorValue!)
+          : isActiveCell
+              ? Theme.of(context).colorScheme.primary.withOpacity(0.08)
+              : null,
+      padding: EdgeInsets.symmetric(horizontal: _s(6), vertical: _s(4)),
+      child: TextField(
+        key: ValueKey('tbl_cell_${table.id}_${r}_$c'),
+        controller: ctrl,
+        focusNode: focus,
+        readOnly: _isReadOnlyMode,
+        maxLines: null,
+        textAlign: cellAlign,
+        textAlignVertical: TextAlignVertical.center,
+        scrollPadding: const EdgeInsets.only(bottom: 160, top: 48),
+        style: TextStyle(
+          fontSize: (style.fontSize ?? 12) * _layoutScale,
+          fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
+          fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
+          color: style.colorValue != null
+              ? _adaptTextColorForCanvas(Color(style.colorValue!),
+                  darkCanvas: _darkPaper)
+              : (_darkPaper ? Colors.white : Colors.black),
         ),
+        decoration: const InputDecoration(
+          border: InputBorder.none,
+          isDense: true,
+          contentPadding: EdgeInsets.zero,
+        ),
+        onTap: () {
+          if (_isReadOnlyMode) return;
+          focusCellAndShowKeyboard(moveCursorToEnd: true);
+        },
+        onChanged: (val) {
+          _recordUndoSnapshot(coalesceTyping: true);
+          cell.runs = [TextRun(text: val, style: style)];
+          _markDirty();
+        },
       ),
     );
   }
