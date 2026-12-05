@@ -42,6 +42,8 @@ enum ImageWrapMode { inlineBlock, squareLeft, squareRight, topAndBottom }
 
 enum TableBorderStyle { all, outer, horizontal, none }
 
+enum TableCheckboxStyle { standard, miniTask, circular, filled, taskList }
+
 enum PageSizeOption { a4, letter }
 
 enum PageOrientation { portrait, landscape }
@@ -767,6 +769,7 @@ class TableCellData {
   bool checkboxEnabled;
   bool checkboxChecked;
   bool checkboxAfterText;
+  TableCheckboxStyle checkboxStyle;
 
   TableCellData({
     List<TextRun>? runs,
@@ -778,6 +781,7 @@ class TableCellData {
     this.checkboxEnabled = false,
     this.checkboxChecked = false,
     this.checkboxAfterText = false,
+    this.checkboxStyle = TableCheckboxStyle.standard,
   }) : runs = runs ?? [TextRun(text: '')];
 
   String get plainText => runs.map((r) => r.text).join();
@@ -792,6 +796,7 @@ class TableCellData {
         checkboxEnabled: checkboxEnabled,
         checkboxChecked: checkboxChecked,
         checkboxAfterText: checkboxAfterText,
+        checkboxStyle: checkboxStyle,
       );
 
   Map<String, dynamic> toJson() => {
@@ -805,6 +810,8 @@ class TableCellData {
         if (checkboxEnabled) 'checkboxEnabled': true,
         if (checkboxChecked) 'checkboxChecked': true,
         if (checkboxAfterText) 'checkboxAfterText': true,
+        if (checkboxStyle != TableCheckboxStyle.standard)
+          'checkboxStyle': checkboxStyle.name,
       };
 
   factory TableCellData.fromJson(Map<String, dynamic> json) {
@@ -826,6 +833,10 @@ class TableCellData {
       checkboxEnabled: json['checkboxEnabled'] as bool? ?? false,
       checkboxChecked: json['checkboxChecked'] as bool? ?? false,
       checkboxAfterText: json['checkboxAfterText'] as bool? ?? false,
+      checkboxStyle: TableCheckboxStyle.values.firstWhere(
+        (e) => e.name == json['checkboxStyle'],
+        orElse: () => TableCheckboxStyle.standard,
+      ),
     );
   }
 }
@@ -6622,36 +6633,9 @@ class _WordEditorState extends State<WordEditor> {
               },
             ),
             IconButton(
-              tooltip: !table.cells[r][c].checkboxEnabled
-                  ? 'Insert Checkbox (Left)'
-                  : table.cells[r][c].checkboxAfterText
-                      ? 'Remove Checkbox'
-                      : 'Move Checkbox Right',
-              icon: Icon(
-                !table.cells[r][c].checkboxEnabled
-                    ? Icons.check_box_outline_blank
-                    : table.cells[r][c].checkboxAfterText
-                        ? Icons.check_box
-                        : Icons.indeterminate_check_box,
-                size: 20,
-              ),
-              onPressed: () {
-                _recordUndoSnapshot();
-                setState(() {
-                  final target = table.cells[r][c];
-                  if (!target.checkboxEnabled) {
-                    target.checkboxEnabled = true;
-                    target.checkboxAfterText = false;
-                  } else if (!target.checkboxAfterText) {
-                    target.checkboxAfterText = true;
-                  } else {
-                    target.checkboxEnabled = false;
-                    target.checkboxChecked = false;
-                    target.checkboxAfterText = false;
-                  }
-                });
-                _markDirty();
-              },
+              tooltip: 'Checkbox Options',
+              icon: const Icon(Icons.check_box_outline_blank, size: 20),
+              onPressed: () => _openTableCheckboxDialog(table, r, c),
             ),
             IconButton(
               tooltip: 'Merge Cell',
@@ -7924,14 +7908,29 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   Widget _buildTableCellCheckbox(TableCellData cell) {
+    final style = cell.checkboxStyle;
+    final isMini = style == TableCheckboxStyle.miniTask ||
+        style == TableCheckboxStyle.taskList;
+    final isCircular = style == TableCheckboxStyle.circular;
+    final isFilled = style == TableCheckboxStyle.filled;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: _s(3)),
       child: Transform.scale(
-        scale: 0.85,
+        scale: isMini ? 0.65 : 0.85,
         child: Checkbox(
           value: cell.checkboxChecked,
+          shape: isCircular ? const CircleBorder() : RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(isFilled ? 3 : 2),
+          ),
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          fillColor: isFilled
+              ? WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.selected)
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                )
+              : null,
           onChanged: _isReadOnlyMode
               ? null
               : (checked) {
@@ -7939,6 +7938,114 @@ class _WordEditorState extends State<WordEditor> {
                   setState(() => cell.checkboxChecked = checked ?? false);
                   _markDirty();
                 },
+        ),
+      ),
+    );
+  }
+
+  void _openTableCheckboxDialog(TableBlock table, int row, int col) {
+    final target = table.cells[row][col];
+    var selectedStyle = target.checkboxStyle;
+    var placeAfterText = target.checkboxAfterText;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Checkbox Options'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Choose checkbox style',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                ...[
+                  (TableCheckboxStyle.standard, 'Standard', Icons.check_box_outlined),
+                  (TableCheckboxStyle.miniTask, 'Mini Task', Icons.task_alt_outlined),
+                  (TableCheckboxStyle.circular, 'Circular', Icons.radio_button_unchecked),
+                  (TableCheckboxStyle.filled, 'Filled', Icons.check_box),
+                  (TableCheckboxStyle.taskList, 'Task List', Icons.playlist_add_check),
+                ].map((option) => RadioListTile<TableCheckboxStyle>(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      value: option.$1,
+                      groupValue: selectedStyle,
+                      title: Text(option.$2),
+                      secondary: Icon(option.$3, size: 21),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setDialogState(() => selectedStyle = value);
+                        }
+                      },
+                    )),
+                const Divider(),
+                const Text('Position',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+                RadioListTile<bool>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: false,
+                  groupValue: placeAfterText,
+                  title: const Text('Left side'),
+                  secondary: const Icon(Icons.align_horizontal_left),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => placeAfterText = value);
+                    }
+                  },
+                ),
+                RadioListTile<bool>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: true,
+                  groupValue: placeAfterText,
+                  title: const Text('Right side'),
+                  secondary: const Icon(Icons.align_horizontal_right),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => placeAfterText = value);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            if (target.checkboxEnabled)
+              TextButton(
+                onPressed: () {
+                  _recordUndoSnapshot();
+                  setState(() {
+                    target.checkboxEnabled = false;
+                    target.checkboxChecked = false;
+                    target.checkboxAfterText = false;
+                    target.checkboxStyle = TableCheckboxStyle.standard;
+                  });
+                  _markDirty();
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Remove'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                _recordUndoSnapshot();
+                setState(() {
+                  target.checkboxEnabled = true;
+                  target.checkboxStyle = selectedStyle;
+                  target.checkboxAfterText = placeAfterText;
+                });
+                _markDirty();
+                Navigator.pop(dialogContext);
+              },
+              child: Text(target.checkboxEnabled ? 'Apply' : 'Insert'),
+            ),
+          ],
         ),
       ),
     );
