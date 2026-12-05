@@ -275,6 +275,23 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
 
   List<WmlParagraph> get _paras => _controller.document.paragraphs.toList();
 
+  /// Selects the complete document story, not just the paragraph containing
+  /// the current caret. Quds' controller selectAll action is paragraph-scoped,
+  /// so set the cross-paragraph selection endpoints explicitly.
+  void _selectAllDocument() {
+    final List<WmlParagraph> paragraphs = _paras;
+    if (paragraphs.isEmpty) return;
+
+    _beginSelect();
+    final CaretEngine caret = _controller.caret;
+    caret.selectionAnchorParagraph = 0;
+    caret.selectionAnchor = 0;
+    caret.paragraphIndex = paragraphs.length - 1;
+    caret.logicalIndex = paragraphs.last.text.length;
+    _controller.refresh();
+    if (mounted) setState(() {});
+  }
+
   void _snapshotTyping() {
     final List<WmlParagraph> paras = _paras;
     if (paras.isEmpty) return;
@@ -2040,7 +2057,7 @@ class _WordEditorPageState extends State<WordEditorPage> with WidgetsBindingObse
             _icon(Icons.undo, _controller.undo, tooltip: 'Undo', active: _controller.canUndo),
             _icon(Icons.redo, _controller.redo, tooltip: 'Redo', active: _controller.canRedo),
             _icon(Icons.text_fields, _controller.selectWordAtCaret, tooltip: 'Select word'),
-            _icon(Icons.select_all, _controller.selectAll, tooltip: 'Select all'),
+            _icon(Icons.select_all, _selectAllDocument, tooltip: 'Select all'),
             _icon(Icons.format_bold, _toggleBold, tooltip: 'Bold', active: _boldNow),
             _icon(Icons.format_italic, _toggleItalic, tooltip: 'Italic', active: _italicNow),
             _icon(Icons.format_underlined, _toggleUnderline, tooltip: 'Underline', active: _underNow),
