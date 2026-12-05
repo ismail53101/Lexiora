@@ -764,6 +764,8 @@ class TableCellData {
   int colSpan;
   int rowSpan;
   bool isMergedPlaceholder;
+  bool checkboxEnabled;
+  bool checkboxChecked;
 
   TableCellData({
     List<TextRun>? runs,
@@ -772,6 +774,8 @@ class TableCellData {
     this.colSpan = 1,
     this.rowSpan = 1,
     this.isMergedPlaceholder = false,
+    this.checkboxEnabled = false,
+    this.checkboxChecked = false,
   }) : runs = runs ?? [TextRun(text: '')];
 
   String get plainText => runs.map((r) => r.text).join();
@@ -783,6 +787,8 @@ class TableCellData {
         colSpan: colSpan,
         rowSpan: rowSpan,
         isMergedPlaceholder: isMergedPlaceholder,
+        checkboxEnabled: checkboxEnabled,
+        checkboxChecked: checkboxChecked,
       );
 
   Map<String, dynamic> toJson() => {
@@ -793,6 +799,8 @@ class TableCellData {
         'colSpan': colSpan,
         'rowSpan': rowSpan,
         if (isMergedPlaceholder) 'isMergedPlaceholder': true,
+        if (checkboxEnabled) 'checkboxEnabled': true,
+        if (checkboxChecked) 'checkboxChecked': true,
       };
 
   factory TableCellData.fromJson(Map<String, dynamic> json) {
@@ -811,6 +819,8 @@ class TableCellData {
       colSpan: (json['colSpan'] as num?)?.toInt() ?? 1,
       rowSpan: (json['rowSpan'] as num?)?.toInt() ?? 1,
       isMergedPlaceholder: json['isMergedPlaceholder'] as bool? ?? false,
+      checkboxEnabled: json['checkboxEnabled'] as bool? ?? false,
+      checkboxChecked: json['checkboxChecked'] as bool? ?? false,
     );
   }
 }
@@ -3046,8 +3056,11 @@ class _WordExportService {
           rowsXml.write('<w:shd w:val="clear" w:color="auto" w:fill="$fillHex"/>');
         }
         rowsXml.write('</w:tcPr>');
+        final checkboxGlyph = cell.checkboxEnabled
+            ? (cell.checkboxChecked ? '\u2612 ' : '\u2610 ')
+            : '';
         rowsXml.write(
-          '<w:p><w:r><w:t xml:space="preserve">${_xmlEscape(cell.plainText)}</w:t></w:r></w:p></w:tc>',
+          '<w:p><w:r><w:t xml:space="preserve">${checkboxGlyph}${_xmlEscape(cell.plainText)}</w:t></w:r></w:p></w:tc>',
         );
       }
       rowsXml.write('</w:tr>');
@@ -6615,6 +6628,26 @@ class _WordEditorState extends State<WordEditor> {
               },
             ),
             IconButton(
+              tooltip: table.cells[r][c].checkboxEnabled
+                  ? 'Remove Checkbox'
+                  : 'Insert Checkbox',
+              icon: Icon(
+                table.cells[r][c].checkboxEnabled
+                    ? Icons.check_box
+                    : Icons.check_box_outline_blank,
+                size: 20,
+              ),
+              onPressed: () {
+                _recordUndoSnapshot();
+                setState(() {
+                  final target = table.cells[r][c];
+                  target.checkboxEnabled = !target.checkboxEnabled;
+                  if (!target.checkboxEnabled) target.checkboxChecked = false;
+                });
+                _markDirty();
+              },
+            ),
+            IconButton(
               tooltip: 'Merge Cell',
               icon: const Icon(Icons.call_merge, size: 20),
               onPressed: () {
@@ -7829,7 +7862,30 @@ class _WordEditorState extends State<WordEditor> {
       color: cell.backgroundColorValue != null
           ? Color(cell.backgroundColorValue!)
           : null,
-      child: TextField(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (cell.checkboxEnabled)
+            Padding(
+              padding: EdgeInsets.only(left: _s(3)),
+              child: Transform.scale(
+                scale: 0.85,
+                child: Checkbox(
+                  value: cell.checkboxChecked,
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onChanged: _isReadOnlyMode
+                      ? null
+                      : (checked) {
+                          _recordUndoSnapshot();
+                          setState(() => cell.checkboxChecked = checked ?? false);
+                          _markDirty();
+                        },
+                ),
+              ),
+            ),
+          Expanded(
+            child: TextField(
         key: ValueKey('tbl_cell_${table.id}_${r}_$c'),
         controller: ctrl,
         focusNode: focus,
@@ -7866,6 +7922,9 @@ class _WordEditorState extends State<WordEditor> {
           cell.runs = [TextRun(text: val, style: style)];
           _markDirty();
         },
+            ),
+          ),
+        ],
       ),
     );
   }
