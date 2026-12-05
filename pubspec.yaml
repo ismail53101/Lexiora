@@ -81,6 +81,47 @@ flutter:
           weight: 700
           style: italic
 
+    - family: Tinos
+      fonts:
+        - asset: assets/fonts/Tinos-Regular.ttf
+        - asset: assets/fonts/Tinos-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Tinos-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Tinos-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: Carlito
+      fonts:
+        - asset: assets/fonts/Carlito-Regular.ttf
+        - asset: assets/fonts/Carlito-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Carlito-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Carlito-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: Caladea
+      fonts:
+        - asset: assets/fonts/Caladea-Regular.ttf
+        - asset: assets/fonts/Caladea-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Caladea-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Caladea-BoldItalic.ttf
+          weight: 700
+          style: italic
+    - family: Cousine
+      fonts:
+        - asset: assets/fonts/Cousine-Regular.ttf
+        - asset: assets/fonts/Cousine-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Cousine-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Cousine-BoldItalic.ttf
+          weight: 700
+          style: italic
+
   assets:
     - assets/branding/
     - assets/dictionary/
