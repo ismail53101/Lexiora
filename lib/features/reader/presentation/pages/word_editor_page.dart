@@ -9921,48 +9921,205 @@ class _WordEditorState extends State<WordEditor> {
               const SizedBox(height: 14),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Apply multi-colour pattern',
+                child: Text('Custom cell colouring',
                     style: Theme.of(ctx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               ),
               const SizedBox(height: 7),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        _recordUndoSnapshot();
-                        setState(() {
-                          for (int col = 0; col < table.cols; col++) {
-                            table.cells[r][col].backgroundColorValue =
-                                fillPalette[col % fillPalette.length];
-                          }
-                        });
-                        _markDirty(scheduleStats: false);
-                        Navigator.pop(ctx);
-                      },
-                      icon: const Icon(Icons.view_week, size: 17),
-                      label: const Text('This row'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        _recordUndoSnapshot();
-                        setState(() {
-                          for (int row = 0; row < table.rows; row++) {
-                            table.cells[row][c].backgroundColorValue =
-                                fillPalette[row % fillPalette.length];
-                          }
-                        });
-                        _markDirty(scheduleStats: false);
-                        Navigator.pop(ctx);
-                      },
-                      icon: const Icon(Icons.view_column, size: 17),
-                      label: const Text('This column'),
-                    ),
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    var direction = 'Horizontal';
+                    var mode = 'Range';
+                    var count = 4;
+                    var startRow = r + 1;
+                    var startCol = c + 1;
+                    var chosenColor = cell.backgroundColorValue ?? fillPalette.first;
+                    final rowController = TextEditingController(text: '$startRow');
+                    final colController = TextEditingController(text: '$startCol');
+                    final countController = TextEditingController(text: '$count');
+                    final coordinatesController = TextEditingController();
+                    showDialog<void>(
+                      context: ctx,
+                      builder: (dialogContext) => StatefulBuilder(
+                        builder: (dialogContext, setDialogState) => AlertDialog(
+                          title: const Text('Custom cell colouring'),
+                          content: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                DropdownButtonFormField<String>(
+                                  value: mode,
+                                  decoration: const InputDecoration(labelText: 'Selection mode'),
+                                  items: const [
+                                    DropdownMenuItem(value: 'Range', child: Text('Consecutive range')),
+                                    DropdownMenuItem(value: 'Manual', child: Text('Manual cell positions')),
+                                  ],
+                                  onChanged: (value) {
+                                    if (value != null) setDialogState(() => mode = value);
+                                  },
+                                ),
+                                if (mode == 'Range') ...[
+                                  const SizedBox(height: 10),
+                                  DropdownButtonFormField<String>(
+                                    value: direction,
+                                    decoration: const InputDecoration(labelText: 'Direction'),
+                                    items: const [
+                                      DropdownMenuItem(value: 'Horizontal', child: Text('Horizontal (row)')),
+                                      DropdownMenuItem(value: 'Vertical', child: Text('Vertical (column)')),
+                                    ],
+                                    onChanged: (value) {
+                                      if (value != null) setDialogState(() => direction = value);
+                                    },
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextField(
+                                          controller: rowController,
+                                          keyboardType: TextInputType.number,
+                                          decoration: const InputDecoration(labelText: 'Start row'),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: TextField(
+                                          controller: colController,
+                                          keyboardType: TextInputType.number,
+                                          decoration: const InputDecoration(labelText: 'Start column'),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  TextField(
+                                    controller: countController,
+                                    keyboardType: TextInputType.number,
+                                    decoration: const InputDecoration(labelText: 'Number of cells'),
+                                  ),
+                                ] else ...[
+                                  const SizedBox(height: 8),
+                                  const Text('Enter cell positions as row,column separated by semicolons. Example: 1,1; 1,3; 2,4'),
+                                  TextField(
+                                    controller: coordinatesController,
+                                    maxLines: 2,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Cell positions (1-based)',
+                                      hintText: '1,1; 1,3; 2,4',
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 14),
+                                const Text('Apply the same colour'),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: fillPalette.take(12).map((value) {
+                                    final selected = chosenColor == value;
+                                    return InkWell(
+                                      onTap: () => setDialogState(() => chosenColor = value),
+                                      child: Container(
+                                        width: 32,
+                                        height: 32,
+                                        decoration: BoxDecoration(
+                                          color: Color(value),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: selected ? Theme.of(dialogContext).colorScheme.primary : Theme.of(dialogContext).colorScheme.outlineVariant,
+                                            width: selected ? 3 : 1,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton.icon(
+                                    onPressed: () => _showTableMoreColors(
+                                      title: 'Choose range colour',
+                                      initialColor: chosenColor,
+                                      onColor: (value) => setDialogState(() => chosenColor = value),
+                                    ),
+                                    icon: const Icon(Icons.palette_outlined),
+                                    label: const Text('More Colors'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialogContext),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () {
+                                final targets = <List<int>>[];
+                                if (mode == 'Range') {
+                                  final sr = int.tryParse(rowController.text) ?? 0;
+                                  final sc = int.tryParse(colController.text) ?? 0;
+                                  final n = int.tryParse(countController.text) ?? 0;
+                                  if (sr < 1 || sr > table.rows || sc < 1 || sc > table.cols || n < 1 || n > 100) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Enter a valid starting cell and count (table: ${table.rows} × ${table.cols}).')),
+                                    );
+                                    return;
+                                  }
+                                  for (var offset = 0; offset < n; offset++) {
+                                    final rr = direction == 'Horizontal' ? sr - 1 : sr - 1 + offset;
+                                    final cc = direction == 'Horizontal' ? sc - 1 + offset : sc - 1;
+                                    if (rr >= table.rows || cc >= table.cols) break;
+                                    targets.add([rr, cc]);
+                                  }
+                                } else {
+                                  for (final part in coordinatesController.text.split(';')) {
+                                    final pieces = part.trim().split(',');
+                                    if (pieces.length != 2) continue;
+                                    final rr = int.tryParse(pieces[0].trim());
+                                    final cc = int.tryParse(pieces[1].trim());
+                                    if (rr != null && cc != null && rr >= 1 && rr <= table.rows && cc >= 1 && cc <= table.cols) {
+                                      targets.add([rr - 1, cc - 1]);
+                                    }
+                                  }
+                                  if (targets.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Enter at least one valid cell position.')),
+                                    );
+                                    return;
+                                  }
+                                }
+                                if (targets.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('No cells fit in that direction from the starting position.')),
+                                  );
+                                  return;
+                                }
+                                _recordUndoSnapshot();
+                                setState(() {
+                                  for (final position in targets) {
+                                    final target = table.cells[position[0]][position[1]];
+                                    if (!target.isMergedPlaceholder) {
+                                      target.backgroundColorValue = chosenColor;
+                                    }
+                                  }
+                                });
+                                _markDirty(scheduleStats: false);
+                                Navigator.pop(dialogContext);
+                                Navigator.pop(ctx);
+                              },
+                              child: const Text('Apply'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.grid_on),
+                  label: const Text('Choose cells and apply same colour'),
+                ),
               ),
               const SizedBox(height: 10),
               Align(
