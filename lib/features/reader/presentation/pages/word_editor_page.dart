@@ -3318,14 +3318,12 @@ class _OwnHandleSelectionControls extends MaterialTextSelectionControls {
     double textLineHeight, [
     VoidCallback? onTap,
   ]) {
-    // A collapsed insertion caret is not a text range: never render the
-    // Android drop/lollipop handle for it. Range selections still use the
-    // platform handles; document-wide ranges use the custom overlay.
-    if (type == TextSelectionHandleType.collapsed) {
-      return const SizedBox.shrink();
-    }
-    if (hideAll()) return const SizedBox.shrink();
-    return super.buildHandle(context, type, textLineHeight, onTap);
+    // This editor owns selection handles for both single- and
+    // cross-paragraph ranges in _buildSelectionOverlay. Native handles must
+    // never compete with that layer: dragging a native endpoint can only
+    // select inside its individual TextField paragraph.
+    // Hiding the collapsed handle also leaves a clean insertion caret.
+    return const SizedBox.shrink();
   }
 }
 
