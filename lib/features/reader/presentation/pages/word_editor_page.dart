@@ -3305,8 +3305,8 @@ class _XSlice {
 }
 
 /// The platform handles of a single TextField cannot leave their paragraph,
-/// so the editor draws its own handles (see _buildSelectionOverlay). Native
-/// collapsed-caret handles are hidden; range handles remain platform-native.
+/// so the editor draws its own handles (see _buildSelectionOverlay). This
+/// hides the native range handles but keeps the native caret handle.
 class _OwnHandleSelectionControls extends MaterialTextSelectionControls {
   _OwnHandleSelectionControls(this.hideAll);
   final bool Function() hideAll;
@@ -3318,11 +3318,8 @@ class _OwnHandleSelectionControls extends MaterialTextSelectionControls {
     double textLineHeight, [
     VoidCallback? onTap,
   ]) {
-    // This editor owns selection handles for both single- and
-    // cross-paragraph ranges in _buildSelectionOverlay. Native handles must
-    // never compete with that layer: dragging a native endpoint can only
-    // select inside its individual TextField paragraph.
-    // Hiding the collapsed handle also leaves a clean insertion caret.
+    // Plain caret: show only the blinking line, never the teardrop handle.
+    // Range handles are drawn by the editor itself (_buildSelectionOverlay).
     return const SizedBox.shrink();
   }
 }
@@ -4438,6 +4435,7 @@ class _WordEditorState extends State<WordEditor> {
       _activeTypingStyle = transform(_activeTypingStyle);
       _syncControllersWithDoc();
       _markDirty();
+      setState(() {});
       _clearSelectionAfterCopy();
       return;
     }
@@ -4451,6 +4449,7 @@ class _WordEditorState extends State<WordEditor> {
       _activeTypingStyle = transform(_activeTypingStyle);
       _syncControllersWithDoc();
       _markDirty();
+      setState(() {});
       _clearSelectionAfterCopy();
       return;
     }
@@ -4464,6 +4463,7 @@ class _WordEditorState extends State<WordEditor> {
       _activeTypingStyle = transform(_activeTypingStyle);
       _syncControllersWithDoc();
       _markDirty();
+      setState(() {});
       _clearSelectionAfterCopy();
       return;
     }
@@ -4498,8 +4498,13 @@ class _WordEditorState extends State<WordEditor> {
       _activeTypingStyle = block.styleAt(e);
       ctrl.activeTypingStyle = _activeTypingStyle;
       _syncControllersWithDoc();
-      ctrl.selection = TextSelection(baseOffset: s, extentOffset: e);
+      // Selection is released after formatting (same as after Copy); the
+      // caret stays at the end of the formatted text.
+      _xSettingNative = true;
+      ctrl.selection = TextSelection.collapsed(offset: e);
+      _xSettingNative = false;
       _markDirty();
+      setState(() {});
       _clearSelectionAfterCopy();
     } else {
       _activeTypingStyle = transform(_activeTypingStyle);
@@ -4521,6 +4526,7 @@ class _WordEditorState extends State<WordEditor> {
       }
       _syncControllersWithDoc();
       _markDirty();
+      setState(() {});
       return;
     }
     if (_allBlocksSelected) {
@@ -4531,6 +4537,7 @@ class _WordEditorState extends State<WordEditor> {
       }
       _syncControllersWithDoc();
       _markDirty();
+      setState(() {});
       return;
     }
     final block = _findParagraph(_activeBlockId);
@@ -4538,6 +4545,7 @@ class _WordEditorState extends State<WordEditor> {
     block.attributes = transform(block.attributes);
     _syncControllersWithDoc();
     _markDirty();
+    setState(() {});
   }
 
   void _applyHeadingStyle(ParagraphStyleType styleType) {
@@ -4591,8 +4599,8 @@ class _WordEditorState extends State<WordEditor> {
       ctrl?.activeTypingStyle = _activeTypingStyle;
       _syncControllersWithDoc();
       _markDirty();
+      setState(() {});
     }
-    _clearSelectionAfterCopy();
   }
 
   void _toggleList(ListType targetType) {
@@ -4602,7 +4610,6 @@ class _WordEditorState extends State<WordEditor> {
       }
       return a.copyWith(listType: targetType, isChecked: false);
     });
-    _clearSelectionAfterCopy();
   }
 
   void _changeIndentation(bool increase) {
@@ -4614,7 +4621,6 @@ class _WordEditorState extends State<WordEditor> {
       final nextIndent = (a.indentLeft + (increase ? 24.0 : -24.0)).clamp(0.0, 144.0);
       return a.copyWith(indentLeft: nextIndent);
     });
-    _clearSelectionAfterCopy();
   }
 
   // ---------------------------------------------------------------------------
