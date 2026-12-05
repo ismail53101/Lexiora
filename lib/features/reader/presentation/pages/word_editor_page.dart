@@ -5843,6 +5843,7 @@ class _WordEditorState extends State<WordEditor> {
                       },
                       child: GestureDetector(
                         onTap: () {
+                          FocusScope.of(context).unfocus();
                           if (_selectedImageBlockId != null ||
                               _selectedTableBlockId != null) {
                             setState(() {
@@ -5868,7 +5869,9 @@ class _WordEditorState extends State<WordEditor> {
                     ),
                   ),
                   Positioned.fill(child: _buildSelectionOverlay()),
-                  if (!_isReadOnlyMode)
+                  if (!_isReadOnlyMode &&
+                      _selectedTableBlockId == null &&
+                      _selectedImageBlockId == null)
                     Positioned(
                       bottom: 0,
                       left: 0,
@@ -5878,6 +5881,10 @@ class _WordEditorState extends State<WordEditor> {
                 ],
               ),
             ),
+            if (!_isReadOnlyMode &&
+                (_selectedTableBlockId != null ||
+                    _selectedImageBlockId != null))
+              _buildContextualBar(chromeBg),
             if (!_isReadOnlyMode) _buildModernBottomToolbar(chromeBg),
           ],
         ),
@@ -7594,20 +7601,37 @@ class _WordEditorState extends State<WordEditor> {
         _selectedImageBlockId = null;
         _activeBlockId = null;
         _allBlocksSelected = false;
-      _selectedBlockIds.clear();
+        _selectedBlockIds.clear();
+      });
+    }
+
+    void ensureCellVisibleAboveKeyboard() {
+      Future.delayed(const Duration(milliseconds: 280), () {
+        if (!mounted) return;
+        final ctx = focus.context;
+        if (ctx != null && ctx.mounted) {
+          Scrollable.ensureVisible(
+            ctx,
+            alignment: 0.45,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+          );
+        }
       });
     }
 
     void focusCellAndShowKeyboard({bool moveCursorToEnd = false}) {
-      selectThisCell();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+      // Request focus synchronously BEFORE setState so Android transfers the
+      // TextInputConnection in the same frame without hiding the keyboard.
+      if (!focus.hasFocus) {
         focus.requestFocus();
-        if (moveCursorToEnd) {
-          ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
-        }
-        SystemChannels.textInput.invokeMethod('TextInput.show');
-      });
+      }
+      if (moveCursorToEnd) {
+        ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
+      }
+      SystemChannels.textInput.invokeMethod('TextInput.show');
+      selectThisCell();
+      ensureCellVisibleAboveKeyboard();
     }
 
     return GestureDetector(
@@ -7632,6 +7656,7 @@ class _WordEditorState extends State<WordEditor> {
           readOnly: _isReadOnlyMode,
           maxLines: null,
           textAlign: cellAlign,
+          scrollPadding: const EdgeInsets.only(bottom: 160, top: 48),
           style: TextStyle(
             fontSize: (style.fontSize ?? 12) * _layoutScale,
             fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
