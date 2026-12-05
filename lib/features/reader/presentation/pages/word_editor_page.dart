@@ -9847,118 +9847,86 @@ class _WordEditorState extends State<WordEditor> {
       0xFFD84315, 0xFFEF6C00, 0xFFF9A825, 0xFF827717,
       0xFF795548, 0xFF607D8B, 0xFF00ACC1, 0xFF5E35B1,
     ];
-    final customFillController = TextEditingController(
-      text: cell.backgroundColorValue == null
-          ? ''
-          : (cell.backgroundColorValue! & 0xFFFFFF)
-              .toRadixString(16).padLeft(6, '0').toUpperCase(),
-    );
-    final customBorderController = TextEditingController(
-      text: (table.borderColorValue & 0xFFFFFF)
-          .toRadixString(16).padLeft(6, '0').toUpperCase(),
-    );
+
+    void applyFill(int? color) {
+      _recordUndoSnapshot();
+      setState(() => cell.backgroundColorValue = color);
+      _markDirty(scheduleStats: false);
+    }
+
+    void applyBorder(int color) {
+      _recordUndoSnapshot();
+      setState(() => table.borderColorValue = color);
+      _markDirty(scheduleStats: false);
+    }
 
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            16, 16, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Cell Background', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 9,
-                  runSpacing: 9,
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        _recordUndoSnapshot();
-                        setState(() => cell.backgroundColorValue = null);
-                        _markDirty(scheduleStats: false);
-                        setSheetState(() {});
-                      },
-                      child: Container(
-                        width: 34, height: 34,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: const Icon(Icons.clear, size: 17),
-                      ),
-                    ),
-                    for (final color in fillPalette)
-                      GestureDetector(
-                        onTap: () {
-                          _recordUndoSnapshot();
-                          setState(() => cell.backgroundColorValue = color);
-                          _markDirty(scheduleStats: false);
-                          setSheetState(() {});
-                        },
-                        child: Container(
-                          width: 34, height: 34,
-                          decoration: BoxDecoration(
-                            color: Color(color),
-                            borderRadius: BorderRadius.circular(7),
-                            border: Border.all(
-                              color: cell.backgroundColorValue == color
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Colors.grey.shade400,
-                              width: cell.backgroundColorValue == color ? 3 : 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+      isScrollControlled: false,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36, height: 4,
+                decoration: BoxDecoration(
+                  color: Theme.of(ctx).colorScheme.onSurface.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(4),
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: customFillController,
-                        textCapitalization: TextCapitalization.characters,
-                        maxLength: 6,
-                        decoration: const InputDecoration(
-                          labelText: 'Custom fill HEX',
-                          prefixText: '#',
-                          counterText: '',
-                          isDense: true,
-                        ),
-                        onChanged: (_) => setSheetState(() {}),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _buildTableColorSection(
+                      context: ctx,
+                      title: 'Cell Background',
+                      colors: fillPalette.take(6).toList(),
+                      selectedColor: cell.backgroundColorValue,
+                      allowClear: true,
+                      onColor: (color) => applyFill(color),
+                      onMore: () => _showTableMoreColors(
+                        title: 'Cell Background',
+                        initialColor: cell.backgroundColorValue ?? fillPalette.first,
+                        onColor: (color) => applyFill(color),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(customFillController.text)
-                          ? () {
-                              _recordUndoSnapshot();
-                              final color = 0xFF000000 | int.parse(customFillController.text, radix: 16);
-                              setState(() => cell.backgroundColorValue = color);
-                              _markDirty(scheduleStats: false);
-                              setSheetState(() {});
-                            }
-                          : null,
-                      child: const Text('Apply'),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _buildTableColorSection(
+                      context: ctx,
+                      title: 'Border Color',
+                      colors: borderPalette.take(6).toList(),
+                      selectedColor: table.borderColorValue,
+                      onColor: applyBorder,
+                      onMore: () => _showTableMoreColors(
+                        title: 'Border Color',
+                        initialColor: table.borderColorValue,
+                        onColor: applyBorder,
+                      ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                const Text('Apply multi-colour pattern', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                const Text('One tap colours each cell in the selected row or column with a different palette colour.'),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ActionChip(
-                      avatar: const Icon(Icons.view_week, size: 17),
-                      label: const Text('Colour this row'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Apply multi-colour pattern',
+                    style: Theme.of(ctx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: 7),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
                       onPressed: () {
                         _recordUndoSnapshot();
                         setState(() {
@@ -9970,10 +9938,13 @@ class _WordEditorState extends State<WordEditor> {
                         _markDirty(scheduleStats: false);
                         Navigator.pop(ctx);
                       },
+                      icon: const Icon(Icons.view_week, size: 17),
+                      label: const Text('This row'),
                     ),
-                    ActionChip(
-                      avatar: const Icon(Icons.view_column, size: 17),
-                      label: const Text('Colour this column'),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
                       onPressed: () {
                         _recordUndoSnapshot();
                         setState(() {
@@ -9985,95 +9956,220 @@ class _WordEditorState extends State<WordEditor> {
                         _markDirty(scheduleStats: false);
                         Navigator.pop(ctx);
                       },
+                      icon: const Icon(Icons.view_column, size: 17),
+                      label: const Text('This column'),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text('Border Color', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 9,
-                  runSpacing: 9,
-                  children: [
-                    for (final color in borderPalette)
-                      GestureDetector(
-                        onTap: () {
-                          _recordUndoSnapshot();
-                          setState(() => table.borderColorValue = color);
-                          _markDirty(scheduleStats: false);
-                          setSheetState(() {});
-                        },
-                        child: Container(
-                          width: 34, height: 34,
-                          decoration: BoxDecoration(
-                            color: Color(color),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: (table.borderColorValue & 0xFFFFFF) == (color & 0xFFFFFF)
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Colors.grey,
-                              width: (table.borderColorValue & 0xFFFFFF) == (color & 0xFFFFFF) ? 3 : 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: customBorderController,
-                        textCapitalization: TextCapitalization.characters,
-                        maxLength: 6,
-                        decoration: const InputDecoration(
-                          labelText: 'Custom border HEX',
-                          prefixText: '#',
-                          counterText: '',
-                          isDense: true,
-                        ),
-                        onChanged: (_) => setSheetState(() {}),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(customBorderController.text)
-                          ? () {
-                              _recordUndoSnapshot();
-                              final color = 0xFF000000 | int.parse(customBorderController.text, radix: 16);
-                              setState(() => table.borderColorValue = color);
-                              _markDirty(scheduleStats: false);
-                              setSheetState(() {});
-                            }
-                          : null,
-                      child: const Text('Apply'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text('Table Borders', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: TableBorderStyle.values.map((bs) => ChoiceChip(
-                    label: Text(bs.name),
-                    selected: table.borderStyle == bs,
-                    onSelected: (_) {
-                      _recordUndoSnapshot();
-                      setState(() => table.borderStyle = bs);
-                      _markDirty(scheduleStats: false);
-                      Navigator.pop(ctx);
-                    },
-                  )).toList(),
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Table Borders',
+                    style: Theme.of(ctx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 7,
+                children: TableBorderStyle.values.map((bs) => ChoiceChip(
+                  label: Text(bs.name),
+                  selected: table.borderStyle == bs,
+                  onSelected: (_) {
+                    _recordUndoSnapshot();
+                    setState(() => table.borderStyle = bs);
+                    _markDirty(scheduleStats: false);
+                    Navigator.pop(ctx);
+                  },
+                )).toList(),
+              ),
+            ],
           ),
         ),
       ),
-    ).whenComplete(() {
-      customFillController.dispose();
-      customBorderController.dispose();
+    );
+  }
+
+  Widget _buildTableColorSection({
+    required BuildContext context,
+    required String title,
+    required List<int> colors,
+    required int? selectedColor,
+    required ValueChanged<int> onColor,
+    required VoidCallback onMore,
+    bool allowClear = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 7,
+          runSpacing: 8,
+          children: [
+            if (allowClear)
+              InkWell(
+                onTap: () => onColor(0),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: 30, height: 30,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.clear, size: 16),
+                ),
+              ),
+            for (final color in colors)
+              InkWell(
+                onTap: () => onColor(color),
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  width: 30, height: 30,
+                  decoration: BoxDecoration(
+                    color: Color(color),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selectedColor == color
+                          ? Theme.of(context).colorScheme.primary
+                          : Colors.grey.shade400,
+                      width: selectedColor == color ? 2.5 : 1,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: TextButton.icon(
+            onPressed: onMore,
+            icon: const Icon(Icons.palette_outlined, size: 17),
+            label: const Text('More Colors'),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              alignment: Alignment.centerLeft,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showTableMoreColors({
+    required String title,
+    required int initialColor,
+    required ValueChanged<int> onColor,
+  }) {
+    HSVColor hsv = HSVColor.fromColor(Color(initialColor));
+    const hueColors = <Color>[
+      Color(0xFFFF0000), Color(0xFFFFFF00), Color(0xFF00FF00),
+      Color(0xFF00FFFF), Color(0xFF0000FF), Color(0xFFFF00FF),
+      Color(0xFFFF0000),
+    ];
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setPickerState) {
+          final selected = hsv.toColor();
+          return AlertDialog(
+            title: Text(title),
+            content: SizedBox(
+              width: 340,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    height: 112,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomLeft,
+                        colors: [
+                          Colors.white,
+                          HSVColor.fromAHSV(1, hsv.hue, 1, 1).toColor(),
+                          Colors.black,
+                        ],
+                      ),
+                    ),
+                    child: GestureDetector(
+                      onPanDown: (d) => updateSV(d.localPosition, setPickerState),
+                      onPanUpdate: (d) => updateSV(d.localPosition, setPickerState),
+                      child: CustomPaint(
+                        painter: _TableColorSelectionPainter(hsv),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 18,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(9),
+                      gradient: LinearGradient(colors: hueColors),
+                    ),
+                    child: SliderTheme(
+                      data: SliderTheme.of(dialogContext).copyWith(
+                        trackHeight: 18,
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+                        overlayShape: SliderComponentShape.noOverlay,
+                      ),
+                      child: Slider(
+                        value: hsv.hue,
+                        min: 0,
+                        max: 360,
+                        onChanged: (v) => setPickerState(() => hsv = hsv.withHue(v)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Container(
+                        width: 34, height: 34,
+                        decoration: BoxDecoration(
+                          color: selected,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.grey),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text('#${selected.value.toRadixString(16).substring(2).toUpperCase()}'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  onColor(selected.value);
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Apply'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void updateSV(Offset position, StateSetter setPickerState) {
+    final renderBox = context.findRenderObject();
+    final width = renderBox is RenderBox ? renderBox.size.width : 1.0;
+    setPickerState(() {
+      hsv = hsv.withSaturation((position.dx / width).clamp(0.0, 1.0))
+          .withValue(1 - (position.dy / 112).clamp(0.0, 1.0));
     });
   }
 
