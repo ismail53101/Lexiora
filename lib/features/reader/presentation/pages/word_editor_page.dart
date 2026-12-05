@@ -216,6 +216,25 @@ class TextRun {
   }
 }
 
+/// True when the first strong letter of [text] is Arabic-script (Urdu, Arabic,
+/// Persian...). Used to switch a paragraph / table cell to right-to-left,
+/// the same way Word picks the direction of a paragraph.
+bool _textIsRtl(String text) {
+  for (final r in text.runes) {
+    if ((r >= 0x0590 && r <= 0x08FF) ||
+        (r >= 0xFB1D && r <= 0xFDFF) ||
+        (r >= 0xFE70 && r <= 0xFEFF)) {
+      return true;
+    }
+    if ((r >= 0x41 && r <= 0x5A) ||
+        (r >= 0x61 && r <= 0x7A) ||
+        (r >= 0xC0 && r <= 0x24F)) {
+      return false;
+    }
+  }
+  return false;
+}
+
 class ParagraphAttributes {
   final ParagraphStyleType styleType;
   final TextAlignOption alignment;
@@ -3442,6 +3461,7 @@ class _WordEditorState extends State<WordEditor> {
   double _pageVirtualH = 842.0;
   // Width of the text area in layout units (page width minus side margins).
   double _pageContentW = 523.0;
+  double _tableRowMinH = 36.0;
   // Physical pixels per document point. Everything (fonts, margins, images,
   // tables) is laid out at its real on-screen size and multiplied by this, so
   // there is NO scaling transform above the text fields. A transform made the
@@ -6896,11 +6916,14 @@ class _WordEditorState extends State<WordEditor> {
     ctrl.textScale = _layoutScale;
 
     final attrs = block.attributes;
+    final bool isRtl = _textIsRtl(block.plainText);
     final align = switch (attrs.alignment) {
       TextAlignOption.center => TextAlign.center,
       TextAlignOption.right => TextAlign.right,
       TextAlignOption.justify => TextAlign.justify,
-      TextAlignOption.left => TextAlign.left,
+      // Default (left) alignment follows the paragraph direction, so Urdu
+      // starts at the right edge like in Word.
+      TextAlignOption.left => isRtl ? TextAlign.right : TextAlign.left,
     };
 
     final paperTextColor = _darkPaper ? Colors.white : Colors.black87;
@@ -7048,6 +7071,7 @@ class _WordEditorState extends State<WordEditor> {
                 keyboardType: TextInputType.multiline,
                 textInputAction: TextInputAction.newline,
                 textAlign: align,
+                textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
                 scrollPadding: const EdgeInsets.only(bottom: 120, top: 40),
                 enableInteractiveSelection: true,
                 // Use Flutter's platform-adaptive selection controls.
@@ -7506,7 +7530,6 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   Widget _buildTableWidget(TableBlock table) {
-    final isTableSelected = !_isReadOnlyMode && _selectedTableBlockId == table.id;
     // Black by default; lightened automatically on a dark canvas.
     final Color bColor = _adaptTextColorForCanvas(
       Color(table.borderColorValue),
@@ -7533,9 +7556,15 @@ class _WordEditorState extends State<WordEditor> {
     // Columns share the text width; with many columns each keeps a usable
     // minimum width and the table scrolls sideways instead of squeezing.
     final double contentPx = math.max(80.0, _pageContentW * _layoutScale);
-    final double minColPx = _s(72);
-    final double colPx = math.max(minColPx, contentPx / math.max(1, table.cols));
-    final double tablePx = colPx * table.cols;
+    // Word-style: every column shares the page width, so any number of
+    // columns always stays inside the screen (text simply wraps).
+    final double colPx = contentPx / math.max(1, table.cols);
+    final double tablePx = contentPx;
+    // Rows get more compact as the table grows so it keeps fitting on screen.
+    final double availH = MediaQuery.of(context).size.height * 0.5;
+    _tableRowMinH = (availH / math.max(1, table.rows))
+        .clamp(_s(20), _s(36))
+        .toDouble();
 
     Widget tableWidget = Table(
       border: tableBorder,
@@ -7562,14 +7591,6 @@ class _WordEditorState extends State<WordEditor> {
 
     return Container(
       margin: EdgeInsets.symmetric(vertical: _s(8)),
-      decoration: isTableSelected
-          ? BoxDecoration(
-              border: Border.all(
-                color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
-                width: 1.5,
-              ),
-            )
-          : null,
       child: tableWidget,
     );
   }
@@ -7586,16 +7607,12 @@ class _WordEditorState extends State<WordEditor> {
     if (ctrl.text != cell.plainText) ctrl.text = cell.plainText;
     final focus = _tableCellFocusNodes.putIfAbsent(key, () => FocusNode());
 
-    final isActiveCell = !_isReadOnlyMode &&
-        _selectedTableBlockId == table.id &&
-        _selectedTableRow == r &&
-        _selectedTableCol == c;
-
+    final bool cellRtl = _textIsRtl(cell.plainText);
     final cellAlign = switch (cell.alignment) {
       TextAlignOption.center => TextAlign.center,
       TextAlignOption.right => TextAlign.right,
       TextAlignOption.justify => TextAlign.justify,
-      TextAlignOption.left => TextAlign.left,
+      TextAlignOption.left => cellRtl ? TextAlign.right : TextAlign.left,
     };
 
     final style = cell.runs.isNotEmpty
@@ -7622,28 +7639,48 @@ class _WordEditorState extends State<WordEditor> {
       });
     }
 
-    // Keep the native TextField tap/caret behaviour, like Microsoft Word.
-    // The field itself positions the insertion point exactly where the user
-    // tapped; do not force the caret to the end or compete with its gestures.
+    // After the keyboard has opened, scroll so the tapped cell sits in the
+    // upper part of the visible area (clear of keyboard + bottom panels).
+    void ensureCellVisibleAboveKeyboard() {
+      for (final ms in const [140, 380, 720]) {
+        Future.delayed(Duration(milliseconds: ms), () {
+          if (!mounted || !focus.hasFocus) return;
+          final ctx = focus.context;
+          if (ctx != null && ctx.mounted) {
+            Scrollable.ensureVisible(
+              ctx,
+              alignment: 0.3,
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+            );
+          }
+        });
+      }
+    }
+
+    final double fs = (style.fontSize ?? 12) * _layoutScale;
+    final double vPad = math.max(_s(2), (_tableRowMinH - fs * 1.25) / 2);
+
+    // The TextField fills the whole cell, so every tap goes through Flutter's
+    // normal text-field path (caret at the tap, keyboard opens once and stays
+    // open when moving to the next cell). No extra gesture layer, no manual
+    // keyboard commands, no highlight on the tapped cell.
     return Container(
-      constraints: BoxConstraints(minHeight: _s(36)),
       color: cell.backgroundColorValue != null
           ? Color(cell.backgroundColorValue!)
-          : isActiveCell
-              ? Theme.of(context).colorScheme.primary.withOpacity(0.08)
-              : null,
-      padding: EdgeInsets.symmetric(horizontal: _s(6), vertical: _s(4)),
+          : null,
       child: TextField(
         key: ValueKey('tbl_cell_${table.id}_${r}_$c'),
         controller: ctrl,
         focusNode: focus,
         readOnly: _isReadOnlyMode,
         maxLines: null,
+        minLines: 1,
         textAlign: cellAlign,
-        textAlignVertical: TextAlignVertical.center,
-        scrollPadding: const EdgeInsets.only(bottom: 160, top: 48),
+        textDirection: cellRtl ? TextDirection.rtl : TextDirection.ltr,
+        scrollPadding: const EdgeInsets.only(bottom: 220, top: 60),
         style: TextStyle(
-          fontSize: (style.fontSize ?? 12) * _layoutScale,
+          fontSize: fs,
           fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
           fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
           color: style.colorValue != null
@@ -7651,16 +7688,18 @@ class _WordEditorState extends State<WordEditor> {
                   darkCanvas: _darkPaper)
               : (_darkPaper ? Colors.white : Colors.black),
         ),
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           border: InputBorder.none,
           isDense: true,
-          contentPadding: EdgeInsets.zero,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: _s(6),
+            vertical: vPad,
+          ),
         ),
         onTap: () {
           if (_isReadOnlyMode) return;
-          // TextField has already handled hit-testing, caret placement and
-          // focus for this tap. Only update the editor's active-cell state.
           selectThisCell();
+          ensureCellVisibleAboveKeyboard();
         },
         onChanged: (val) {
           _recordUndoSnapshot(coalesceTyping: true);
@@ -8933,7 +8972,22 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _openFontSheet() {
-    final families = ['Default', 'serif', 'sans-serif', 'monospace', 'cursive'];
+    final families = [
+      'Default',
+      'serif',
+      'sans-serif',
+      'monospace',
+      'cursive',
+      // Urdu / Arabic-script fonts (bundled, see pubspec.yaml).
+      'NotoNastaliqUrdu',
+      'Amiri',
+      'NotoNaskhArabic',
+    ];
+    const familyLabels = <String, String>{
+      'NotoNastaliqUrdu': 'نستعلیق  Nastaliq',
+      'Amiri': 'امیری  Amiri',
+      'NotoNaskhArabic': 'نسخ  Naskh',
+    };
     final sizes = [10.0, 11.0, 12.0, 12.5, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0];
 
     showModalBottomSheet(
@@ -8950,7 +9004,8 @@ class _WordEditorState extends State<WordEditor> {
               spacing: 8,
               children: families.map((f) {
                 return ChoiceChip(
-                  label: Text(f, style: TextStyle(fontFamily: f == 'Default' ? null : f)),
+                  label: Text(familyLabels[f] ?? f,
+                      style: TextStyle(fontFamily: f == 'Default' ? null : f)),
                   selected: (_activeTypingStyle.fontFamily ?? 'Default') == f,
                   onSelected: (_) {
                     _applyInlineFormat((s) => s.copyWith(
