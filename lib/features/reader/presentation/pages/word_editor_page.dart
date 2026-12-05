@@ -911,26 +911,8 @@ class TableBlock extends DocumentBlock {
       return true;
     }
 
-    final targetRow = r + cell.rowSpan;
-    if (targetRow < rows && !cells[targetRow][c].isMergedPlaceholder) {
-      final neighbor = cells[targetRow][c];
-      final combinedText = [
-        cell.plainText,
-        neighbor.plainText,
-      ].where((t) => t.isNotEmpty).join(' ');
-      cell.runs = [
-        TextRun(
-          text: combinedText,
-          style: cell.runs.isNotEmpty
-              ? cell.runs.first.style
-              : const TextStyleAttributes(),
-        ),
-      ];
-      cell.rowSpan += neighbor.rowSpan;
-      neighbor.isMergedPlaceholder = true;
-      neighbor.runs = [TextRun(text: '')];
-      return true;
-    }
+    // The current editor grid supports visible horizontal spans. Do not
+    // create a vertical span that the row-based renderer cannot display.
     return false;
   }
 
@@ -3062,7 +3044,9 @@ class _WordExportService {
         }
         rowsXml.write('</w:tcPr>');
         final checkboxGlyph = cell.checkboxEnabled
-            ? (cell.checkboxChecked ? '\u2612 ' : '\u2610 ')
+            ? (cell.checkboxAfterText
+                ? ' ${cell.checkboxChecked ? '\u2612' : '\u2610'}'
+                : '${cell.checkboxChecked ? '\u2612' : '\u2610'} ')
             : '';
         rowsXml.write(
           '<w:p><w:r><w:t xml:space="preserve">${checkboxGlyph}${_xmlEscape(cell.plainText)}</w:t></w:r></w:p></w:tc>',
