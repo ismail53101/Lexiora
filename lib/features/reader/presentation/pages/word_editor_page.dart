@@ -675,6 +675,8 @@ class ImageBlock extends DocumentBlock {
   double width;
   double height;
   double aspectRatio;
+  /// Image opacity from 0.0 (transparent) to 1.0 (fully visible).
+  double opacity;
   /// Paint-time position offset inside the page.
   double offsetX;
   double offsetY;
@@ -688,6 +690,7 @@ class ImageBlock extends DocumentBlock {
     this.width = 240,
     this.height = 180,
     this.aspectRatio = 4 / 3,
+    this.opacity = 1.0,
     this.offsetX = 0,
     this.offsetY = 0,
     this.alignment = ImageAlignment.center,
@@ -707,6 +710,7 @@ class ImageBlock extends DocumentBlock {
         width: width,
         height: height,
         aspectRatio: aspectRatio,
+        opacity: opacity,
         offsetX: offsetX,
         offsetY: offsetY,
         alignment: alignment,
@@ -722,6 +726,7 @@ class ImageBlock extends DocumentBlock {
         'width': width,
         'height': height,
         'aspectRatio': aspectRatio,
+        'opacity': opacity,
         'offsetX': offsetX,
         'offsetY': offsetY,
         'alignment': alignment.name,
@@ -736,6 +741,7 @@ class ImageBlock extends DocumentBlock {
       width: (json['width'] as num?)?.toDouble() ?? 240,
       height: (json['height'] as num?)?.toDouble() ?? 180,
       aspectRatio: (json['aspectRatio'] as num?)?.toDouble() ?? (4 / 3),
+      opacity: ((json['opacity'] as num?)?.toDouble() ?? 1.0).clamp(0.0, 1.0),
       offsetX: (json['offsetX'] as num?)?.toDouble() ?? 0,
       offsetY: (json['offsetY'] as num?)?.toDouble() ?? 0,
       alignment: ImageAlignment.values.firstWhere(
@@ -3080,7 +3086,7 @@ class _WordExportService {
           <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
             <pic:pic>
               <pic:nvPicPr><pic:cNvPr id="0" name="Image"/><pic:cNvPicPr/></pic:nvPicPr>
-              <pic:blipFill><a:blip r:embed="$rId"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+              <pic:blipFill><a:blip r:embed="$rId"><a:alphaModFix amt="${(img.opacity * 100000).round()}"/></a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
               <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="$cx" cy="$cy"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
             </pic:pic>
           </a:graphicData>
@@ -6452,6 +6458,27 @@ class _WordEditorState extends State<WordEditor> {
           surfaceBg,
           children: [
             const Text('Image:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+            const Icon(Icons.opacity, size: 19),
+            SizedBox(
+              width: 132,
+              child: Slider(
+                min: 0,
+                max: 1,
+                divisions: 20,
+                value: img.opacity.clamp(0.0, 1.0),
+                onChangeStart: (_) => _recordUndoSnapshot(),
+                onChanged: (value) {
+                  setState(() => img.opacity = value);
+                  _markDirty(scheduleStats: false);
+                },
+              ),
+            ),
+            SizedBox(
+              width: 38,
+              child: Text('${(img.opacity * 100).round()}%',
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+            ),
             IconButton(
               tooltip: 'Delete Image',
               icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
@@ -7432,7 +7459,9 @@ class _WordEditorState extends State<WordEditor> {
           : null,
       child: Stack(
         children: [
-          Image.memory(
+          Opacity(
+            opacity: img.opacity.clamp(0.0, 1.0),
+            child: Image.memory(
             img.bytes,
             width: pw,
             height: ph,
@@ -7443,6 +7472,7 @@ class _WordEditorState extends State<WordEditor> {
               height: 90,
               color: Colors.grey.shade300,
               child: const Center(child: Icon(Icons.broken_image)),
+            ),
             ),
           ),
           if (isSelected)
