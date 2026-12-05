@@ -766,6 +766,7 @@ class TableCellData {
   bool isMergedPlaceholder;
   bool checkboxEnabled;
   bool checkboxChecked;
+  bool checkboxAfterText;
 
   TableCellData({
     List<TextRun>? runs,
@@ -776,6 +777,7 @@ class TableCellData {
     this.isMergedPlaceholder = false,
     this.checkboxEnabled = false,
     this.checkboxChecked = false,
+    this.checkboxAfterText = false,
   }) : runs = runs ?? [TextRun(text: '')];
 
   String get plainText => runs.map((r) => r.text).join();
@@ -789,6 +791,7 @@ class TableCellData {
         isMergedPlaceholder: isMergedPlaceholder,
         checkboxEnabled: checkboxEnabled,
         checkboxChecked: checkboxChecked,
+        checkboxAfterText: checkboxAfterText,
       );
 
   Map<String, dynamic> toJson() => {
@@ -801,6 +804,7 @@ class TableCellData {
         if (isMergedPlaceholder) 'isMergedPlaceholder': true,
         if (checkboxEnabled) 'checkboxEnabled': true,
         if (checkboxChecked) 'checkboxChecked': true,
+        if (checkboxAfterText) 'checkboxAfterText': true,
       };
 
   factory TableCellData.fromJson(Map<String, dynamic> json) {
@@ -821,6 +825,7 @@ class TableCellData {
       isMergedPlaceholder: json['isMergedPlaceholder'] as bool? ?? false,
       checkboxEnabled: json['checkboxEnabled'] as bool? ?? false,
       checkboxChecked: json['checkboxChecked'] as bool? ?? false,
+      checkboxAfterText: json['checkboxAfterText'] as bool? ?? false,
     );
   }
 }
@@ -6628,21 +6633,33 @@ class _WordEditorState extends State<WordEditor> {
               },
             ),
             IconButton(
-              tooltip: table.cells[r][c].checkboxEnabled
-                  ? 'Remove Checkbox'
-                  : 'Insert Checkbox',
+              tooltip: !table.cells[r][c].checkboxEnabled
+                  ? 'Insert Checkbox (Left)'
+                  : table.cells[r][c].checkboxAfterText
+                      ? 'Remove Checkbox'
+                      : 'Move Checkbox Right',
               icon: Icon(
-                table.cells[r][c].checkboxEnabled
-                    ? Icons.check_box
-                    : Icons.check_box_outline_blank,
+                !table.cells[r][c].checkboxEnabled
+                    ? Icons.check_box_outline_blank
+                    : table.cells[r][c].checkboxAfterText
+                        ? Icons.check_box
+                        : Icons.indeterminate_check_box,
                 size: 20,
               ),
               onPressed: () {
                 _recordUndoSnapshot();
                 setState(() {
                   final target = table.cells[r][c];
-                  target.checkboxEnabled = !target.checkboxEnabled;
-                  if (!target.checkboxEnabled) target.checkboxChecked = false;
+                  if (!target.checkboxEnabled) {
+                    target.checkboxEnabled = true;
+                    target.checkboxAfterText = false;
+                  } else if (!target.checkboxAfterText) {
+                    target.checkboxAfterText = true;
+                  } else {
+                    target.checkboxEnabled = false;
+                    target.checkboxChecked = false;
+                    target.checkboxAfterText = false;
+                  }
                 });
                 _markDirty();
               },
@@ -7723,68 +7740,55 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   Widget _buildTableWidget(TableBlock table) {
-    // Black by default; lightened automatically on a dark canvas.
     final Color bColor = _adaptTextColorForCanvas(
       Color(table.borderColorValue),
       darkCanvas: _darkPaper,
     );
-    final borderSide = BorderSide(color: bColor, width: 1);
-
-    final tableBorder = switch (table.borderStyle) {
-      TableBorderStyle.all => TableBorder.all(color: bColor, width: 1),
-      TableBorderStyle.outer => TableBorder(
-          top: borderSide,
-          bottom: borderSide,
-          left: borderSide,
-          right: borderSide,
-        ),
-      TableBorderStyle.horizontal => TableBorder(
-          top: borderSide,
-          bottom: borderSide,
-          horizontalInside: borderSide,
-        ),
-      TableBorderStyle.none => const TableBorder(),
-    };
-
-    // Columns share the text width; with many columns each keeps a usable
-    // minimum width and the table scrolls sideways instead of squeezing.
-    final double contentPx = math.max(80.0, _pageContentW * _layoutScale);
-    // Word-style: every column shares the page width, so any number of
-    // columns always stays inside the screen (text simply wraps).
-    final double colPx = contentPx / math.max(1, table.cols);
-    final double tablePx = contentPx;
-    // Rows get more compact as the table grows so it keeps fitting on screen.
-    final double availH = MediaQuery.of(context).size.height * 0.5;
+    final side = BorderSide(color: bColor, width: 1);
+    final contentPx = math.max(80.0, _pageContentW * _layoutScale);
+    final availH = MediaQuery.of(context).size.height * 0.5;
     _tableRowMinH = (availH / math.max(1, table.rows))
         .clamp(_s(20), _s(36))
         .toDouble();
 
-    Widget tableWidget = Table(
-      border: tableBorder,
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: <int, TableColumnWidth>{
-        for (int c = 0; c < table.cols; c++) c: FixedColumnWidth(colPx),
-      },
-      children: [
-        for (int r = 0; r < table.rows; r++)
-          TableRow(
-            children: [
-              for (int c = 0; c < table.cols; c++)
-                _buildTableCellWidget(table, r, c),
-            ],
-          ),
-      ],
-    );
-    if (tablePx > contentPx + 0.5) {
-      tableWidget = SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: tableWidget,
-      );
-    }
-
     return Container(
+      width: contentPx,
       margin: EdgeInsets.symmetric(vertical: _s(8)),
-      child: tableWidget,
+      decoration: table.borderStyle == TableBorderStyle.outer
+          ? BoxDecoration(border: Border.fromBorderSide(side))
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (int r = 0; r < table.rows; r++)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int c = 0; c < table.cols; c++)
+                    if (!table.cells[r][c].isMergedPlaceholder)
+                      Expanded(
+                        flex: math.max(1, table.cells[r][c].colSpan),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: table.borderStyle == TableBorderStyle.none
+                                ? null
+                                : Border(
+                                    left: side,
+                                    right: side,
+                                    top: side,
+                                    bottom: side,
+                                  ),
+                          ),
+                          constraints: BoxConstraints(minHeight: _tableRowMinH),
+                          child: _buildTableCellWidget(table, r, c),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -7865,25 +7869,8 @@ class _WordEditorState extends State<WordEditor> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (cell.checkboxEnabled)
-            Padding(
-              padding: EdgeInsets.only(left: _s(3)),
-              child: Transform.scale(
-                scale: 0.85,
-                child: Checkbox(
-                  value: cell.checkboxChecked,
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  onChanged: _isReadOnlyMode
-                      ? null
-                      : (checked) {
-                          _recordUndoSnapshot();
-                          setState(() => cell.checkboxChecked = checked ?? false);
-                          _markDirty();
-                        },
-                ),
-              ),
-            ),
+          if (cell.checkboxEnabled && !cell.checkboxAfterText)
+            _buildTableCellCheckbox(cell),
           Expanded(
             child: TextField(
         key: ValueKey('tbl_cell_${table.id}_${r}_$c'),
@@ -7924,7 +7911,30 @@ class _WordEditorState extends State<WordEditor> {
         },
             ),
           ),
+          if (cell.checkboxEnabled && cell.checkboxAfterText)
+            _buildTableCellCheckbox(cell),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTableCellCheckbox(TableCellData cell) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: _s(3)),
+      child: Transform.scale(
+        scale: 0.85,
+        child: Checkbox(
+          value: cell.checkboxChecked,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onChanged: _isReadOnlyMode
+              ? null
+              : (checked) {
+                  _recordUndoSnapshot();
+                  setState(() => cell.checkboxChecked = checked ?? false);
+                  _markDirty();
+                },
+        ),
       ),
     );
   }
