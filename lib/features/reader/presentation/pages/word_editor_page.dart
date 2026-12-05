@@ -4695,9 +4695,14 @@ class _WordEditorState extends State<WordEditor> {
           .whereType<TableBlock>()
           .firstWhere((t) => t.id == _selectedTableBlockId);
       final cell = table.cells[_selectedTableRow!][_selectedTableCol!];
-      for (final run in cell.runs) {
-        run.style = transform(run.style);
+      if (cell.runs.isEmpty) {
+        cell.runs = [TextRun(text: '', style: transform(_activeTypingStyle))];
+      } else {
+        for (final run in cell.runs) {
+          run.style = transform(run.style);
+        }
       }
+      _activeTypingStyle = transform(_activeTypingStyle);
       _markDirty();
       setState(() {});
       return;
@@ -7885,6 +7890,7 @@ class _WordEditorState extends State<WordEditor> {
           fontSize: fs,
           fontWeight: style.bold ? FontWeight.bold : FontWeight.normal,
           fontStyle: style.italic ? FontStyle.italic : FontStyle.normal,
+          fontFamily: style.fontFamily,
           color: style.colorValue != null
               ? _adaptTextColorForCanvas(Color(style.colorValue!),
                   darkCanvas: _darkPaper)
@@ -9825,102 +9831,250 @@ class _WordEditorState extends State<WordEditor> {
 
   void _openTableFormattingSheet(TableBlock table, int r, int c) {
     final cell = table.cells[r][c];
-    final fills = [null, 0xFFE3F2FD, 0xFFE8F5E9, 0xFFFFF9C4, 0xFFFCE4EC, 0xFFEDE7F6];
+    const fillPalette = <int>[
+      0xFFFFF2CC, 0xFFFFE0B2, 0xFFFFCDD2, 0xFFF8BBD0,
+      0xFFE1BEE7, 0xFFD1C4E9, 0xFFC5CAE9, 0xFFBBDEFB,
+      0xFFB3E5FC, 0xFFB2EBF2, 0xFFB2DFDB, 0xFFC8E6C9,
+      0xFFDCEDC8, 0xFFF0F4C3, 0xFFFFF9C4, 0xFFFFECB3,
+      0xFFEFEBE9, 0xFFCFD8DC, 0xFFECEFF1, 0xFFF5F5F5,
+      0xFF90CAF9, 0xFFA5D6A7, 0xFFFFAB91, 0xFFCE93D8,
+    ];
+    const borderPalette = <int>[
+      0xFF000000, 0xFF424242, 0xFF757575, 0xFFBDBDBD,
+      0xFF1B5E20, 0xFF2E7D32, 0xFF66BB6A, 0xFF00695C,
+      0xFF00838F, 0xFF0277BD, 0xFF1565C0, 0xFF283593,
+      0xFF4527A0, 0xFF6A1B9A, 0xFFAD1457, 0xFFC62828,
+      0xFFD84315, 0xFFEF6C00, 0xFFF9A825, 0xFF827717,
+      0xFF795548, 0xFF607D8B, 0xFF00ACC1, 0xFF5E35B1,
+    ];
+    final customFillController = TextEditingController(
+      text: cell.backgroundColorValue == null
+          ? ''
+          : (cell.backgroundColorValue! & 0xFFFFFF)
+              .toRadixString(16).padLeft(6, '0').toUpperCase(),
+    );
+    final customBorderController = TextEditingController(
+      text: (table.borderColorValue & 0xFFFFFF)
+          .toRadixString(16).padLeft(6, '0').toUpperCase(),
+    );
 
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Cell Background', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
-              children: fills.map((val) {
-                return GestureDetector(
-                  onTap: () {
-                    _recordUndoSnapshot();
-                    setState(() => cell.backgroundColorValue = val);
-                    _markDirty(scheduleStats: false);
-                    Navigator.pop(ctx);
-                  },
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: val != null ? Color(val) : Colors.transparent,
-                      border: Border.all(color: Colors.grey),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: val == null ? const Icon(Icons.clear, size: 16) : null,
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-            const Text('Border Color', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                0xFF000000,
-                0xFF424242,
-                0xFF9E9E9E,
-                0xFF1B4F9C,
-                0xFFC62828,
-                0xFF2E7D32,
-                0xFFEF6C00,
-              ].map((val) {
-                final selected = (table.borderColorValue & 0xFFFFFF) == (val & 0xFFFFFF);
-                return GestureDetector(
-                  onTap: () {
-                    _recordUndoSnapshot();
-                    setState(() => table.borderColorValue = val);
-                    _markDirty(scheduleStats: false);
-                    Navigator.pop(ctx);
-                  },
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Color(val),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: selected
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.grey,
-                        width: selected ? 3 : 1,
+                const Text('Cell Background', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 9,
+                  runSpacing: 9,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        _recordUndoSnapshot();
+                        setState(() => cell.backgroundColorValue = null);
+                        _markDirty(scheduleStats: false);
+                        setSheetState(() {});
+                      },
+                      child: Container(
+                        width: 34, height: 34,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: const Icon(Icons.clear, size: 17),
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
+                    for (final color in fillPalette)
+                      GestureDetector(
+                        onTap: () {
+                          _recordUndoSnapshot();
+                          setState(() => cell.backgroundColorValue = color);
+                          _markDirty(scheduleStats: false);
+                          setSheetState(() {});
+                        },
+                        child: Container(
+                          width: 34, height: 34,
+                          decoration: BoxDecoration(
+                            color: Color(color),
+                            borderRadius: BorderRadius.circular(7),
+                            border: Border.all(
+                              color: cell.backgroundColorValue == color
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Colors.grey.shade400,
+                              width: cell.backgroundColorValue == color ? 3 : 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: customFillController,
+                        textCapitalization: TextCapitalization.characters,
+                        maxLength: 6,
+                        decoration: const InputDecoration(
+                          labelText: 'Custom fill HEX',
+                          prefixText: '#',
+                          counterText: '',
+                          isDense: true,
+                        ),
+                        onChanged: (_) => setSheetState(() {}),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(customFillController.text)
+                          ? () {
+                              _recordUndoSnapshot();
+                              final color = 0xFF000000 | int.parse(customFillController.text, radix: 16);
+                              setState(() => cell.backgroundColorValue = color);
+                              _markDirty(scheduleStats: false);
+                              setSheetState(() {});
+                            }
+                          : null,
+                      child: const Text('Apply'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                const Text('Apply multi-colour pattern', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                const Text('One tap colours each cell in the selected row or column with a different palette colour.'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ActionChip(
+                      avatar: const Icon(Icons.view_week, size: 17),
+                      label: const Text('Colour this row'),
+                      onPressed: () {
+                        _recordUndoSnapshot();
+                        setState(() {
+                          for (int col = 0; col < table.cols; col++) {
+                            table.cells[r][col].backgroundColorValue =
+                                fillPalette[col % fillPalette.length];
+                          }
+                        });
+                        _markDirty(scheduleStats: false);
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.view_column, size: 17),
+                      label: const Text('Colour this column'),
+                      onPressed: () {
+                        _recordUndoSnapshot();
+                        setState(() {
+                          for (int row = 0; row < table.rows; row++) {
+                            table.cells[row][c].backgroundColorValue =
+                                fillPalette[row % fillPalette.length];
+                          }
+                        });
+                        _markDirty(scheduleStats: false);
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text('Border Color', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 9,
+                  runSpacing: 9,
+                  children: [
+                    for (final color in borderPalette)
+                      GestureDetector(
+                        onTap: () {
+                          _recordUndoSnapshot();
+                          setState(() => table.borderColorValue = color);
+                          _markDirty(scheduleStats: false);
+                          setSheetState(() {});
+                        },
+                        child: Container(
+                          width: 34, height: 34,
+                          decoration: BoxDecoration(
+                            color: Color(color),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: (table.borderColorValue & 0xFFFFFF) == (color & 0xFFFFFF)
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Colors.grey,
+                              width: (table.borderColorValue & 0xFFFFFF) == (color & 0xFFFFFF) ? 3 : 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: customBorderController,
+                        textCapitalization: TextCapitalization.characters,
+                        maxLength: 6,
+                        decoration: const InputDecoration(
+                          labelText: 'Custom border HEX',
+                          prefixText: '#',
+                          counterText: '',
+                          isDense: true,
+                        ),
+                        onChanged: (_) => setSheetState(() {}),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(customBorderController.text)
+                          ? () {
+                              _recordUndoSnapshot();
+                              final color = 0xFF000000 | int.parse(customBorderController.text, radix: 16);
+                              setState(() => table.borderColorValue = color);
+                              _markDirty(scheduleStats: false);
+                              setSheetState(() {});
+                            }
+                          : null,
+                      child: const Text('Apply'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text('Table Borders', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: TableBorderStyle.values.map((bs) => ChoiceChip(
+                    label: Text(bs.name),
+                    selected: table.borderStyle == bs,
+                    onSelected: (_) {
+                      _recordUndoSnapshot();
+                      setState(() => table.borderStyle = bs);
+                      _markDirty(scheduleStats: false);
+                      Navigator.pop(ctx);
+                    },
+                  )).toList(),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
-            const Text('Table Borders', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: TableBorderStyle.values.map((bs) {
-                return ChoiceChip(
-                  label: Text(bs.name),
-                  selected: table.borderStyle == bs,
-                  onSelected: (_) {
-                    _recordUndoSnapshot();
-                    setState(() => table.borderStyle = bs);
-                    _markDirty(scheduleStats: false);
-                    Navigator.pop(ctx);
-                  },
-                );
-              }).toList(),
-            ),
-          ],
+          ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      customFillController.dispose();
+      customBorderController.dispose();
+    });
   }
 
   void _openHyperlinkDialog() {
