@@ -7622,24 +7622,9 @@ class _WordEditorState extends State<WordEditor> {
       });
     }
 
-    void focusCellAndShowKeyboard({bool moveCursorToEnd = false}) {
-      if (_isReadOnlyMode) return;
-
-      // Let the TextField own the tap gesture and its TextInputConnection.
-      // A parent GestureDetector competing with TextField.onTap caused the
-      // first tap to select the cell without reliably placing the caret.
-      if (moveCursorToEnd) {
-        ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
-      }
-      selectThisCell();
-      if (!focus.hasFocus) {
-        focus.requestFocus();
-      }
-      // TextField's focus handling opens the keyboard. Do not manually show
-      // it or run a second delayed ensureVisible scroll, both of which can
-      // race the focus change and move the table after a tap.
-    }
-
+    // Keep the native TextField tap/caret behaviour, like Microsoft Word.
+    // The field itself positions the insertion point exactly where the user
+    // tapped; do not force the caret to the end or compete with its gestures.
     return Container(
       constraints: BoxConstraints(minHeight: _s(36)),
       color: cell.backgroundColorValue != null
@@ -7673,7 +7658,9 @@ class _WordEditorState extends State<WordEditor> {
         ),
         onTap: () {
           if (_isReadOnlyMode) return;
-          focusCellAndShowKeyboard(moveCursorToEnd: true);
+          // TextField has already handled hit-testing, caret placement and
+          // focus for this tap. Only update the editor's active-cell state.
+          selectThisCell();
         },
         onChanged: (val) {
           _recordUndoSnapshot(coalesceTyping: true);
