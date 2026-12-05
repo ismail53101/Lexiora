@@ -3305,8 +3305,8 @@ class _XSlice {
 }
 
 /// The platform handles of a single TextField cannot leave their paragraph,
-/// so the editor draws its own handles (see _buildSelectionOverlay). This
-/// hides the native range handles but keeps the native caret handle.
+/// so the editor draws its own handles (see _buildSelectionOverlay). Native
+/// collapsed-caret handles are hidden; range handles remain platform-native.
 class _OwnHandleSelectionControls extends MaterialTextSelectionControls {
   _OwnHandleSelectionControls(this.hideAll);
   final bool Function() hideAll;
@@ -4523,7 +4523,6 @@ class _WordEditorState extends State<WordEditor> {
       }
       _syncControllersWithDoc();
       _markDirty();
-      _clearSelectionAfterCopy();
       return;
     }
     if (_allBlocksSelected) {
@@ -4534,7 +4533,6 @@ class _WordEditorState extends State<WordEditor> {
       }
       _syncControllersWithDoc();
       _markDirty();
-      _clearSelectionAfterCopy();
       return;
     }
     final block = _findParagraph(_activeBlockId);
@@ -4542,7 +4540,6 @@ class _WordEditorState extends State<WordEditor> {
     block.attributes = transform(block.attributes);
     _syncControllersWithDoc();
     _markDirty();
-    _clearSelectionAfterCopy();
   }
 
   void _applyHeadingStyle(ParagraphStyleType styleType) {
@@ -4596,8 +4593,8 @@ class _WordEditorState extends State<WordEditor> {
       ctrl?.activeTypingStyle = _activeTypingStyle;
       _syncControllersWithDoc();
       _markDirty();
-      _clearSelectionAfterCopy();
     }
+    _clearSelectionAfterCopy();
   }
 
   void _toggleList(ListType targetType) {
@@ -4607,6 +4604,7 @@ class _WordEditorState extends State<WordEditor> {
       }
       return a.copyWith(listType: targetType, isChecked: false);
     });
+    _clearSelectionAfterCopy();
   }
 
   void _changeIndentation(bool increase) {
@@ -4618,6 +4616,7 @@ class _WordEditorState extends State<WordEditor> {
       final nextIndent = (a.indentLeft + (increase ? 24.0 : -24.0)).clamp(0.0, 144.0);
       return a.copyWith(indentLeft: nextIndent);
     });
+    _clearSelectionAfterCopy();
   }
 
   // ---------------------------------------------------------------------------
