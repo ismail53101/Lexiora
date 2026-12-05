@@ -65,6 +65,13 @@ class TextStyleAttributes {
   final bool strikethrough;
   final bool superscript;
   final bool subscript;
+  final bool allCaps;
+  final bool smallCaps;
+  final bool shadow;
+  /// 0 = single, 1 = double, 2 = wavy (only used when [underline] is true).
+  final int underlineStyle;
+  /// Extra space between letters, in points (null = normal).
+  final double? letterSpacing;
   final String? fontFamily;
   final double? fontSize;
   final int? colorValue;
@@ -78,6 +85,11 @@ class TextStyleAttributes {
     this.strikethrough = false,
     this.superscript = false,
     this.subscript = false,
+    this.allCaps = false,
+    this.smallCaps = false,
+    this.shadow = false,
+    this.underlineStyle = 0,
+    this.letterSpacing,
     this.fontFamily,
     this.fontSize,
     this.colorValue,
@@ -94,6 +106,11 @@ class TextStyleAttributes {
     bool? strikethrough,
     bool? superscript,
     bool? subscript,
+    bool? allCaps,
+    bool? smallCaps,
+    bool? shadow,
+    int? underlineStyle,
+    Object? letterSpacing = _sentinel,
     Object? fontFamily = _sentinel,
     Object? fontSize = _sentinel,
     Object? colorValue = _sentinel,
@@ -107,6 +124,13 @@ class TextStyleAttributes {
       strikethrough: strikethrough ?? this.strikethrough,
       superscript: superscript ?? this.superscript,
       subscript: subscript ?? this.subscript,
+      allCaps: allCaps ?? this.allCaps,
+      smallCaps: smallCaps ?? this.smallCaps,
+      shadow: shadow ?? this.shadow,
+      underlineStyle: underlineStyle ?? this.underlineStyle,
+      letterSpacing: letterSpacing == _sentinel
+          ? this.letterSpacing
+          : letterSpacing as double?,
       fontFamily:
           fontFamily == _sentinel ? this.fontFamily : fontFamily as String?,
       fontSize: fontSize == _sentinel ? this.fontSize : fontSize as double?,
@@ -128,6 +152,11 @@ class TextStyleAttributes {
         if (strikethrough) 'strikethrough': true,
         if (superscript) 'superscript': true,
         if (subscript) 'subscript': true,
+        if (allCaps) 'allCaps': true,
+        if (smallCaps) 'smallCaps': true,
+        if (shadow) 'shadow': true,
+        if (underlineStyle != 0) 'underlineStyle': underlineStyle,
+        if (letterSpacing != null) 'letterSpacing': letterSpacing,
         if (fontFamily != null) 'fontFamily': fontFamily,
         if (fontSize != null) 'fontSize': fontSize,
         if (colorValue != null) 'colorValue': colorValue,
@@ -144,6 +173,11 @@ class TextStyleAttributes {
       strikethrough: json['strikethrough'] as bool? ?? false,
       superscript: json['superscript'] as bool? ?? false,
       subscript: json['subscript'] as bool? ?? false,
+      allCaps: json['allCaps'] as bool? ?? false,
+      smallCaps: json['smallCaps'] as bool? ?? false,
+      shadow: json['shadow'] as bool? ?? false,
+      underlineStyle: (json['underlineStyle'] as num?)?.toInt() ?? 0,
+      letterSpacing: (json['letterSpacing'] as num?)?.toDouble(),
       fontFamily: json['fontFamily'] as String?,
       fontSize: (json['fontSize'] as num?)?.toDouble(),
       colorValue: json['colorValue'] as int?,
@@ -162,6 +196,11 @@ class TextStyleAttributes {
         other.strikethrough == strikethrough &&
         other.superscript == superscript &&
         other.subscript == subscript &&
+        other.allCaps == allCaps &&
+        other.smallCaps == smallCaps &&
+        other.shadow == shadow &&
+        other.underlineStyle == underlineStyle &&
+        other.letterSpacing == letterSpacing &&
         other.fontFamily == fontFamily &&
         other.fontSize == fontSize &&
         other.colorValue == colorValue &&
@@ -177,6 +216,11 @@ class TextStyleAttributes {
         strikethrough,
         superscript,
         subscript,
+        allCaps,
+        smallCaps,
+        shadow,
+        underlineStyle,
+        letterSpacing,
         fontFamily,
         fontSize,
         colorValue,
@@ -215,6 +259,40 @@ class TextRun {
     );
   }
 }
+
+/// Upper-cases [s] without ever changing its length (the text field's
+/// offsets must stay identical to the stored text).
+String _upperKeepLen(String s) {
+  final b = StringBuffer();
+  for (final r in s.runes) {
+    final ch = String.fromCharCode(r);
+    final u = ch.toUpperCase();
+    b.write(u.length == ch.length ? u : ch);
+  }
+  return b.toString();
+}
+
+/// Font families bundled with the app -> name shown in the font picker.
+const Map<String, String> _kFontLabels = <String, String>{
+  'NotoNastaliqUrdu': 'نستعلیق  Nastaliq',
+  'Amiri': 'امیری  Amiri',
+  'NotoNaskhArabic': 'نسخ  Naskh',
+  'Tinos': 'Times New Roman',
+  'Carlito': 'Calibri',
+  'Caladea': 'Cambria',
+  'Cousine': 'Courier New',
+};
+
+/// Name written to a Word (.docx) file so Word uses its own matching font.
+const Map<String, String> _kDocxFontNames = <String, String>{
+  'Tinos': 'Times New Roman',
+  'Carlito': 'Calibri',
+  'Caladea': 'Cambria',
+  'Cousine': 'Courier New',
+  'Amiri': 'Amiri',
+  'NotoNastaliqUrdu': 'Noto Nastaliq Urdu',
+  'NotoNaskhArabic': 'Noto Naskh Arabic',
+};
 
 /// True when the first strong letter of [text] is Arabic-script (Urdu, Arabic,
 /// Persian...). Used to switch a paragraph / table cell to right-to-left,
@@ -2413,6 +2491,24 @@ class RichBlockEditingController extends TextEditingController {
           : TextDecoration.combine(decorations),
       decorationColor: isLink ? linkColor : textColor,
       decorationThickness: isLink ? 1.6 : null,
+      decorationStyle: attrs.underlineStyle == 1
+          ? TextDecorationStyle.double
+          : attrs.underlineStyle == 2
+              ? TextDecorationStyle.wavy
+              : TextDecorationStyle.solid,
+      letterSpacing: attrs.letterSpacing != null
+          ? attrs.letterSpacing! * textScale
+          : null,
+      shadows: attrs.shadow
+          ? [
+              Shadow(
+                color: (isDarkCanvas ? Colors.black : Colors.black45)
+                    .withOpacity(isDarkCanvas ? 0.8 : 0.45),
+                offset: Offset(1.2 * textScale, 1.2 * textScale),
+                blurRadius: 1.6 * textScale,
+              ),
+            ]
+          : null,
       fontFamily: attrs.fontFamily ?? base.fontFamily,
       fontSize: effectiveSize,
       color: textColor,
@@ -2454,20 +2550,39 @@ class RichBlockEditingController extends TextEditingController {
       pos = rEnd;
 
       final runStyle = _resolveRunStyle(base, run.style);
+      final bool capsOn = run.style.allCaps || run.style.smallCaps;
+      final String rt = capsOn ? _upperKeepLen(run.text) : run.text;
       final overlapping = matchesForBlock
           .where((m) => m.end > rStart && m.start < rEnd)
           .toList()
         ..sort((a, b) => a.start.compareTo(b.start));
 
-      if (overlapping.isEmpty) {
-        _emit(children, run.text, rStart, runStyle, selColor);
+      if (overlapping.isEmpty && run.style.smallCaps && !run.style.allCaps) {
+        // Small caps: lower-case letters become smaller capitals.
+        final small = runStyle.copyWith(
+          fontSize: (runStyle.fontSize ?? 12.5 * textScale) * 0.8,
+        );
+        int i = 0;
+        while (i < run.text.length) {
+          final bool lower = run.text[i] != run.text[i].toUpperCase();
+          int j = i + 1;
+          while (j < run.text.length &&
+              (run.text[j] != run.text[j].toUpperCase()) == lower) {
+            j++;
+          }
+          _emit(children, rt.substring(i, j), rStart + i,
+              lower ? small : runStyle, selColor);
+          i = j;
+        }
+      } else if (overlapping.isEmpty) {
+        _emit(children, rt, rStart, runStyle, selColor);
       } else {
         int cursor = rStart;
         for (final m in overlapping) {
           final mStart = math.max(rStart, m.start);
           final mEnd = math.min(rEnd, m.end);
           if (mStart > cursor) {
-            _emit(children, run.text.substring(cursor - rStart, mStart - rStart),
+            _emit(children, rt.substring(cursor - rStart, mStart - rStart),
                 cursor, runStyle, selColor);
           }
           final isCurrent = activeMatch != null &&
@@ -2475,7 +2590,7 @@ class RichBlockEditingController extends TextEditingController {
               activeMatch!.start == m.start &&
               activeMatch!.end == m.end;
           children.add(TextSpan(
-            text: run.text.substring(mStart - rStart, mEnd - rStart),
+            text: rt.substring(mStart - rStart, mEnd - rStart),
             style: runStyle.copyWith(
               backgroundColor: isCurrent
                   ? const Color(0xFFFF9800)
@@ -2486,7 +2601,7 @@ class RichBlockEditingController extends TextEditingController {
           cursor = mEnd;
         }
         if (cursor < rEnd) {
-          _emit(children, run.text.substring(cursor - rStart), cursor,
+          _emit(children, rt.substring(cursor - rStart), cursor,
               runStyle, selColor);
         }
       }
@@ -2849,7 +2964,20 @@ class _WordExportService {
         rPr.write('<w:i/>');
       }
       if (run.style.underline || run.style.linkUrl != null) {
-        rPr.write('<w:u w:val="single"/>');
+        final uv = run.style.underline
+            ? (run.style.underlineStyle == 1
+                ? 'double'
+                : run.style.underlineStyle == 2
+                    ? 'wave'
+                    : 'single')
+            : 'single';
+        rPr.write('<w:u w:val="$uv"/>');
+      }
+      if (run.style.allCaps) rPr.write('<w:caps/>');
+      if (run.style.smallCaps) rPr.write('<w:smallCaps/>');
+      if (run.style.shadow) rPr.write('<w:shadow/>');
+      if (run.style.letterSpacing != null) {
+        rPr.write('<w:spacing w:val="${(run.style.letterSpacing! * 20).round()}"/>');
       }
       if (run.style.strikethrough) rPr.write('<w:strike/>');
       if (run.style.superscript) {
@@ -2867,7 +2995,9 @@ class _WordExportService {
         rPr.write('<w:color w:val="$hex"/>');
       }
       if (run.style.fontFamily != null) {
-        rPr.write('<w:rFonts w:ascii="${_xmlEscape(run.style.fontFamily!)}"/>');
+        final fn = _xmlEscape(
+            _kDocxFontNames[run.style.fontFamily!] ?? run.style.fontFamily!);
+        rPr.write('<w:rFonts w:ascii="$fn" w:hAnsi="$fn" w:cs="$fn"/>');
       }
       rPr.write('</w:rPr>');
 
@@ -7809,7 +7939,7 @@ class _WordEditorState extends State<WordEditor> {
       TextButton(
         onPressed: _openFontSheet,
         child: Text(
-          '${s.fontFamily ?? 'Default'} • ${(s.fontSize ?? 12.5).round()}',
+          '${_kFontLabels[s.fontFamily] ?? s.fontFamily ?? 'Default'} • ${(s.fontSize ?? 12.5).round()}',
           style: const TextStyle(fontSize: 12.5),
         ),
       ),
@@ -7845,6 +7975,26 @@ class _WordEditorState extends State<WordEditor> {
             _applyInlineFormat((st) => st.copyWith(underline: !st.underline)),
       ),
       IconButton(
+        tooltip: 'Double underline',
+        icon: Icon(Icons.drag_handle,
+            color: (s.underline && s.underlineStyle == 1) ? primary : null),
+        onPressed: () => _applyInlineFormat((st) {
+          final on = st.underline && st.underlineStyle == 1;
+          return st.copyWith(
+              underline: !on, underlineStyle: on ? 0 : 1);
+        }),
+      ),
+      IconButton(
+        tooltip: 'Wavy underline',
+        icon: Icon(Icons.waves,
+            color: (s.underline && s.underlineStyle == 2) ? primary : null),
+        onPressed: () => _applyInlineFormat((st) {
+          final on = st.underline && st.underlineStyle == 2;
+          return st.copyWith(
+              underline: !on, underlineStyle: on ? 0 : 2);
+        }),
+      ),
+      IconButton(
         tooltip: 'Strikethrough',
         icon: Icon(Icons.strikethrough_s,
             color: s.strikethrough ? primary : null),
@@ -7866,6 +8016,44 @@ class _WordEditorState extends State<WordEditor> {
               subscript: !st.subscript,
               superscript: false,
             )),
+      ),
+      IconButton(
+        tooltip: 'ALL CAPS',
+        icon: Text('AA',
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: s.allCaps ? primary : null)),
+        onPressed: () => _applyInlineFormat(
+            (st) => st.copyWith(allCaps: !st.allCaps, smallCaps: false)),
+      ),
+      IconButton(
+        tooltip: 'Small Caps',
+        icon: Text('Aa',
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: s.smallCaps ? primary : null)),
+        onPressed: () => _applyInlineFormat(
+            (st) => st.copyWith(smallCaps: !st.smallCaps, allCaps: false)),
+      ),
+      IconButton(
+        tooltip: 'Letter spacing (tap to change)',
+        icon: Icon(Icons.space_bar,
+            color: (s.letterSpacing ?? 0) != 0 ? primary : null),
+        onPressed: () => _applyInlineFormat((st) {
+          const steps = [0.0, 0.5, 1.0, 2.0, 3.0];
+          final cur = st.letterSpacing ?? 0.0;
+          final idx = steps.indexWhere((v) => (v - cur).abs() < 0.01);
+          final next = steps[(idx + 1) % steps.length];
+          return st.copyWith(letterSpacing: next == 0.0 ? null : next);
+        }),
+      ),
+      IconButton(
+        tooltip: 'Text shadow',
+        icon: Icon(Icons.blur_on, color: s.shadow ? primary : null),
+        onPressed: () =>
+            _applyInlineFormat((st) => st.copyWith(shadow: !st.shadow)),
       ),
       IconButton(
         tooltip: 'Text Color',
@@ -8982,12 +9170,13 @@ class _WordEditorState extends State<WordEditor> {
       'NotoNastaliqUrdu',
       'Amiri',
       'NotoNaskhArabic',
+      // Word-style English fonts (bundled, metric-compatible).
+      'Tinos',
+      'Carlito',
+      'Caladea',
+      'Cousine',
     ];
-    const familyLabels = <String, String>{
-      'NotoNastaliqUrdu': 'نستعلیق  Nastaliq',
-      'Amiri': 'امیری  Amiri',
-      'NotoNaskhArabic': 'نسخ  Naskh',
-    };
+    const familyLabels = _kFontLabels;
     final sizes = [10.0, 11.0, 12.0, 12.5, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0];
 
     showModalBottomSheet(
