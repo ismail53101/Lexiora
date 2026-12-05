@@ -4192,20 +4192,42 @@ class _WordEditorState extends State<WordEditor> {
     final activeId = _activeBlockId;
     final ctrl = activeId != null ? _blockControllers[activeId] : null;
 
+    // A completed Copy must terminate the entire document-handle gesture.
+    // In particular, _clearCrossSelection intentionally preserves anchors
+    // during a live drag, so stop the drag before clearing its endpoints.
+    _xDragging = false;
+    _xAutoScroll?.cancel();
+    _xAutoScroll = null;
+    _xFixed = null;
+    _xDragMovesAnchor = false;
+    _xGrab = Offset.zero;
+    _xFinger = Offset.zero;
+
     _clearCrossSelection(collapseNative: false);
+    _xAnchor = null;
+    _xExtent = null;
+    _xNativeSel = null;
+
+    // Clear any custom cross-paragraph paint and collapse the native range so
+    // Android cannot leave either endpoint lollipop attached to the old range.
+    for (final id in _blockControllers.keys) {
+      _blockControllers[id]?.setCrossRange(null);
+    }
+    _xHighlightIds.clear();
     if (ctrl != null && ctrl.selection.isValid && !ctrl.selection.isCollapsed) {
-      ctrl.selection = TextSelection.collapsed(
-        offset: ctrl.selection.extentOffset.clamp(0, ctrl.text.length),
-      );
+      final offset = ctrl.selection.extentOffset.clamp(0, ctrl.text.length);
+      _xSettingNative = true;
+      ctrl.selection = TextSelection.collapsed(offset: offset);
+      _xSettingNative = false;
     }
     if (activeId != null) _editableStateOf(activeId)?.hideToolbar();
 
-    setState(() {
-      _allBlocksSelected = false;
-      _selectedBlockIds.clear();
-      _selToolbarVisible = false;
-      _lastNativeRange = false;
-    });
+    _allBlocksSelected = false;
+    _selectedBlockIds.clear();
+    _selToolbarVisible = false;
+    _lastNativeRange = false;
+
+    if (mounted) setState(() {});
     _queueOverlayRefresh();
   }
 
