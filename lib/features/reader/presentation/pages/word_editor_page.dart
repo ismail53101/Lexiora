@@ -2155,6 +2155,43 @@ class RichBlockEditingController extends TextEditingController {
   /// Physical size of one document point (set by the page every build).
   double textScale = 1.0;
 
+  /// Part of this paragraph covered by a document-level (cross-paragraph)
+  /// selection. Painted as a background in [buildTextSpan]; it never changes
+  /// the text, so it cannot disturb editing.
+  TextRange? crossRange;
+
+  void setCrossRange(TextRange? r) {
+    if (r == crossRange) return;
+    crossRange = r;
+    notifyListeners();
+  }
+
+  void _emit(List<InlineSpan> out, String t, int absStart, TextStyle st,
+      Color selColor) {
+    final r = crossRange;
+    if (r == null || r.isCollapsed) {
+      out.add(TextSpan(text: t, style: st));
+      return;
+    }
+    final absEnd = absStart + t.length;
+    final a = math.max(absStart, r.start);
+    final b = math.min(absEnd, r.end);
+    if (a >= b) {
+      out.add(TextSpan(text: t, style: st));
+      return;
+    }
+    if (a > absStart) {
+      out.add(TextSpan(text: t.substring(0, a - absStart), style: st));
+    }
+    out.add(TextSpan(
+      text: t.substring(a - absStart, b - absStart),
+      style: st.copyWith(backgroundColor: selColor),
+    ));
+    if (b < absEnd) {
+      out.add(TextSpan(text: t.substring(b - absStart), style: st));
+    }
+  }
+
   String _lastSyncedText;
 
   static const String listSentinel = '\u200B';
@@ -2379,6 +2416,8 @@ class RichBlockEditingController extends TextEditingController {
       scale: textScale,
     );
     final currentText = text;
+    final Color selColor =
+        Theme.of(context).colorScheme.primary.withOpacity(0.32);
     if (currentText.isEmpty) {
       return TextSpan(style: base, text: '');
     }
@@ -2402,17 +2441,15 @@ class RichBlockEditingController extends TextEditingController {
         ..sort((a, b) => a.start.compareTo(b.start));
 
       if (overlapping.isEmpty) {
-        children.add(TextSpan(text: run.text, style: runStyle));
+        _emit(children, run.text, rStart, runStyle, selColor);
       } else {
         int cursor = rStart;
         for (final m in overlapping) {
           final mStart = math.max(rStart, m.start);
           final mEnd = math.min(rEnd, m.end);
           if (mStart > cursor) {
-            children.add(TextSpan(
-              text: run.text.substring(cursor - rStart, mStart - rStart),
-              style: runStyle,
-            ));
+            _emit(children, run.text.substring(cursor - rStart, mStart - rStart),
+                cursor, runStyle, selColor);
           }
           final isCurrent = activeMatch != null &&
               activeMatch!.blockId == m.blockId &&
@@ -2430,10 +2467,8 @@ class RichBlockEditingController extends TextEditingController {
           cursor = mEnd;
         }
         if (cursor < rEnd) {
-          children.add(TextSpan(
-            text: run.text.substring(cursor - rStart),
-            style: runStyle,
-          ));
+          _emit(children, run.text.substring(cursor - rStart), cursor,
+              runStyle, selColor);
         }
       }
     }
@@ -3250,6 +3285,46 @@ class _ImmediateDrag extends Drag {
   void cancel() => _onDone();
 }
 
+/// A position in the document: paragraph id + character offset.
+class _DocPos {
+  final String blockId;
+  final int offset;
+  const _DocPos(this.blockId, this.offset);
+  @override
+  bool operator ==(Object other) =>
+      other is _DocPos && other.blockId == blockId && other.offset == offset;
+  @override
+  int get hashCode => Object.hash(blockId, offset);
+}
+
+class _XSlice {
+  final ParagraphBlock block;
+  final int start;
+  final int end;
+  const _XSlice(this.block, this.start, this.end);
+}
+
+/// The platform handles of a single TextField cannot leave their paragraph,
+/// so the editor draws its own handles (see _buildSelectionOverlay). This
+/// hides the native range handles but keeps the native caret handle.
+class _OwnHandleSelectionControls extends MaterialTextSelectionControls {
+  _OwnHandleSelectionControls(this.hideAll);
+  final bool Function() hideAll;
+
+  @override
+  Widget buildHandle(
+    BuildContext context,
+    TextSelectionHandleType type,
+    double textLineHeight, [
+    VoidCallback? onTap,
+  ]) {
+    if (type == TextSelectionHandleType.collapsed && !hideAll()) {
+      return super.buildHandle(context, type, textLineHeight, onTap);
+    }
+    return const SizedBox.shrink();
+  }
+}
+
 class WordEditor extends StatefulWidget {
   /// Optional pre-loaded WordDocument model.
   final WordDocument? initialDocument;
@@ -3395,30 +3470,39 @@ class _WordEditorState extends State<WordEditor> {
   );
 
   List<TextRun>? _internalCopiedRuns;
-  // Whole paragraphs (with heading/list formatting) copied via cross-paragraph selection.
-  List<ParagraphBlock>? _internalCopiedBlocks;
-  String? _internalCopiedBlocksText;
 
-  // ---- Cross-paragraph selection handle drag state ----
-  int? _handlePointer;
-  Offset? _handlePointerPos;
-  bool _crossSelecting = false;
-  Timer? _crossAutoScrollTimer;
-  // Finger sits roughly this far below the text line the handle points at.
-  static const double _handleFingerOffset = 22.0;
-  // Height of the bottom toolbar/ribbon overlay (auto-scroll edge). Tune if needed.
-  static const double _bottomOverlayHeight = 170.0;
+  // ---- document-level (cross-paragraph) selection ----
+  bool _xActive = false; // selection spans / is held by the document model
+  bool _xDragging = false;
+  _DocPos? _xAnchor;
+  _DocPos? _xExtent;
+  _DocPos? _xFixed;
+  bool _xDragMovesAnchor = false;
+  Offset _xGrab = Offset.zero;
+  Offset _xFinger = Offset.zero;
+  Timer? _xAutoScroll;
+  bool _xSettingNative = false;
+  TextSelection? _xNativeSel;
+  Set<String> _xHighlightIds = <String>{};
+  bool _selToolbarVisible = false;
+  bool _lastNativeRange = false;
+  bool _overlayRefreshQueued = false;
+  final GlobalKey _viewportKey = GlobalKey();
+  final ValueNotifier<int> _overlayTick = ValueNotifier<int>(0);
+  late final TextSelectionControls _selControls =
+      _OwnHandleSelectionControls(() => _xActive);
   final ImagePicker _imagePicker = ImagePicker();
 
   @override
   void initState() {
     super.initState();
+    _verticalScrollController.addListener(_queueOverlayRefresh);
+    _horizontalScrollController.addListener(_queueOverlayRefresh);
     _isReadOnlyMode = widget.startInReadMode;
     _doc = widget.initialDocument?.deepCopy() ?? WordDocument();
     _titleController.text = _doc.title;
     _stats = DocumentStats.compute(_doc);
     _syncControllersWithDoc();
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_onGlobalPointer);
     if (_doc.blocks.isNotEmpty && _doc.blocks.first is ParagraphBlock) {
       _activeBlockId = _doc.blocks.first.id;
     }
@@ -3546,8 +3630,6 @@ class _WordEditorState extends State<WordEditor> {
 
   @override
   void dispose() {
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onGlobalPointer);
-    _crossAutoScrollTimer?.cancel();
     _autosaveTimer?.cancel();
     _statsTimer?.cancel();
     if (_isDirty) {
@@ -3565,6 +3647,8 @@ class _WordEditorState extends State<WordEditor> {
     for (final f in _tableCellFocusNodes.values) {
       f.dispose();
     }
+    _xAutoScroll?.cancel();
+    _overlayTick.dispose();
     _verticalScrollController.dispose();
     _horizontalScrollController.dispose();
     _titleController.dispose();
@@ -3629,10 +3713,18 @@ class _WordEditorState extends State<WordEditor> {
         }
       }
     }
+    if (_xActive &&
+        (_xAnchor == null ||
+            _xExtent == null ||
+            !validBlockIds.contains(_xAnchor!.blockId) ||
+            !validBlockIds.contains(_xExtent!.blockId))) {
+      _clearCrossSelection(collapseNative: false);
+    }
   }
 
   void _onParagraphFocused(String blockId) {
     if (!mounted) return;
+    if (_xActive && !_xDragging) _clearCrossSelection(collapseNative: false);
     setState(() {
       _activeBlockId = blockId;
       _selectedImageBlockId = null;
@@ -3656,6 +3748,23 @@ class _WordEditorState extends State<WordEditor> {
     RichBlockEditingController ctrl,
   ) {
     if (!ctrl.selection.isValid) return;
+    if (_xSettingNative) return;
+    if (_xActive) {
+      // The paragraph's native selection is only a placeholder while the
+      // document selection is active; a different one means the user acted.
+      if (!_xDragging && ctrl.selection != _xNativeSel) {
+        _clearCrossSelection(collapseNative: false);
+      } else {
+        return;
+      }
+    }
+    final bool isRange = !ctrl.selection.isCollapsed;
+    if (isRange != _lastNativeRange) {
+      _lastNativeRange = isRange;
+      if (!isRange) _selToolbarVisible = false;
+      if (mounted) setState(() {});
+      return;
+    }
     if (ctrl.selection.isCollapsed) {
       final offset = ctrl.selection.baseOffset.clamp(0, block.plainText.length);
       final style = block.styleAt(offset);
@@ -3784,6 +3893,11 @@ class _WordEditorState extends State<WordEditor> {
   void _handleParagraphChanged(ParagraphBlock block, String newValue) {
     final ctrl = _blockControllers[block.id];
     if (ctrl == null) return;
+
+    if (_xActive) {
+      _handleTypingOverCross(block, ctrl, newValue);
+      return;
+    }
 
     // Android soft-keyboard Backspace on an empty list item deletes the
     // zero-width sentinel, giving newValue == ''.
@@ -4000,12 +4114,14 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   bool get _hasTextSelection {
+    if (_xActive) return true;
     if (_allBlocksSelected || _selectedBlockIds.isNotEmpty) return true;
     final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
     return ctrl != null && ctrl.selection.isValid && !ctrl.selection.isCollapsed;
   }
 
   void _selectAllBelow() {
+    _clearCrossSelection();
     final startId = _selectedBlockIds.isNotEmpty
         ? _selectedBlockIds.first
         : _activeBlockId;
@@ -4023,6 +4139,7 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _extendSelectionToNextParagraph() {
+    _clearCrossSelection();
     final baseId = _selectedBlockIds.isNotEmpty
         ? _selectedBlockIds.last
         : _activeBlockId;
@@ -4042,171 +4159,8 @@ class _WordEditorState extends State<WordEditor> {
     });
   }
 
-
-  // ---------------------------------------------------------------------------
-  // CROSS-PARAGRAPH SELECTION (drag a selection handle past the paragraph)
-  // ---------------------------------------------------------------------------
-  // Every paragraph is its own TextField, so Flutter's native handles stop at
-  // the paragraph edge. We watch the pointer: when a selection handle is
-  // dragged outside the active paragraph, we extend the selection over whole
-  // paragraphs (headings included) in either direction, with auto-scroll.
-
-  RenderEditable? _findRenderEditable(RenderObject? root) {
-    RenderEditable? found;
-    void visit(RenderObject o) {
-      if (found != null) return;
-      if (o is RenderEditable) {
-        found = o;
-        return;
-      }
-      o.visitChildren(visit);
-    }
-
-    if (root != null) visit(root);
-    return found;
-  }
-
-  Rect? _blockGlobalRect(String id) {
-    final ro = _blockKeys[id]?.currentContext?.findRenderObject();
-    if (ro is! RenderBox || !ro.attached || !ro.hasSize) return null;
-    return MatrixUtils.transformRect(
-      ro.getTransformTo(null),
-      Offset.zero & ro.size,
-    );
-  }
-
-  void _onGlobalPointer(PointerEvent e) {
-    if (!mounted) return;
-    if (e is PointerDownEvent) {
-      _handlePointer = null;
-      if (_activePointers.isNotEmpty) return; // pinch zoom in progress
-      final id = _activeBlockId;
-      final ctrl = id != null ? _blockControllers[id] : null;
-      if (id == null || ctrl == null) return;
-      if (_selectedBlockIds.isNotEmpty) {
-        // Selection already spans paragraphs: native handles are gone, so a
-        // new touch near the selection edge is handled by tapping elsewhere.
-        return;
-      }
-      if (!ctrl.selection.isValid || ctrl.selection.isCollapsed) return;
-      final re = _findRenderEditable(_blockKeys[id]?.currentContext?.findRenderObject());
-      if (re == null || !re.attached) return;
-      final pts = re.getEndpointsForSelection(ctrl.selection);
-      if (pts.isEmpty) return;
-      double best = double.infinity;
-      for (final pt in [pts.first, pts.last]) {
-        final g = re.localToGlobal(pt.point) + const Offset(0, _handleFingerOffset);
-        best = math.min(best, (g - e.position).distance);
-      }
-      if (best <= 48) {
-        _handlePointer = e.pointer;
-        _handlePointerPos = e.position;
-      }
-      return;
-    }
-    if (e.pointer != _handlePointer) return;
-    if (e is PointerMoveEvent) {
-      _handlePointerPos = e.position;
-      _updateCrossSelection();
-    } else if (e is PointerUpEvent || e is PointerCancelEvent) {
-      _handlePointer = null;
-      _handlePointerPos = null;
-      _crossAutoScrollTimer?.cancel();
-      _crossAutoScrollTimer = null;
-      if (_crossSelecting) {
-        _crossSelecting = false;
-        if (mounted) setState(() {});
-      }
-    }
-  }
-
-  void _updateCrossSelection() {
-    final pos = _handlePointerPos;
-    final anchorId = _activeBlockId;
-    if (pos == null || anchorId == null) return;
-    final anchorRect = _blockGlobalRect(anchorId);
-    if (anchorRect == null) return;
-    final effY = pos.dy - _handleFingerOffset;
-    final outside = effY > anchorRect.bottom + 6 || effY < anchorRect.top - 6;
-    if (!_crossSelecting && !outside) return;
-
-    // Find the paragraph under the handle.
-    final paragraphs = <ParagraphBlock>[];
-    for (final b in _doc.blocks) {
-      if (b is ParagraphBlock) paragraphs.add(b);
-    }
-    if (paragraphs.isEmpty) return;
-    ParagraphBlock focus = paragraphs.first;
-    for (final b in paragraphs) {
-      final r = _blockGlobalRect(b.id);
-      if (r == null) continue;
-      if (r.top <= effY) focus = b;
-    }
-
-    final aIdx = _indexOfBlock(anchorId);
-    final fIdx = _indexOfBlock(focus.id);
-    if (aIdx < 0 || fIdx < 0) return;
-    final lo = math.min(aIdx, fIdx);
-    final hi = math.max(aIdx, fIdx);
-
-    final newSel = <String>{};
-    if (lo != hi) {
-      for (int i = lo; i <= hi; i++) {
-        if (_doc.blocks[i] is ParagraphBlock) newSel.add(_doc.blocks[i].id);
-      }
-    }
-    final changed = newSel.length != _selectedBlockIds.length ||
-        !newSel.every(_selectedBlockIds.contains);
-    if (changed || _crossSelecting != newSel.isNotEmpty) {
-      setState(() {
-        _selectedBlockIds
-          ..clear()
-          ..addAll(newSel);
-        _crossSelecting = newSel.isNotEmpty;
-      });
-    }
-    if (_crossSelecting) {
-      _crossAutoScrollTimer ??= Timer.periodic(
-        const Duration(milliseconds: 16),
-        (_) => _crossAutoScrollTick(),
-      );
-    }
-  }
-
-  void _crossAutoScrollTick() {
-    if (!mounted ||
-        _handlePointer == null ||
-        _handlePointerPos == null ||
-        !_verticalScrollController.hasClients) {
-      _crossAutoScrollTimer?.cancel();
-      _crossAutoScrollTimer = null;
-      return;
-    }
-    final ro = _verticalScrollController.position.context.storageContext
-        .findRenderObject();
-    if (ro is! RenderBox || !ro.attached) return;
-    final viewport = MatrixUtils.transformRect(
-      ro.getTransformTo(null),
-      Offset.zero & ro.size,
-    );
-    final topEdge = viewport.top + 90;
-    final bottomEdge = viewport.bottom - _bottomOverlayHeight;
-    final y = _handlePointerPos!.dy;
-    double delta = 0;
-    if (y < topEdge) {
-      delta = -math.min(24.0, (topEdge - y) / 4 + 3);
-    } else if (y > bottomEdge) {
-      delta = math.min(24.0, (y - bottomEdge) / 4 + 3);
-    }
-    if (delta == 0) return;
-    final pos = _verticalScrollController.position;
-    final target = (pos.pixels + delta).clamp(0.0, pos.maxScrollExtent);
-    if (target == pos.pixels) return;
-    _verticalScrollController.jumpTo(target);
-    _updateCrossSelection();
-  }
-
   void _selectAllDocument() {
+    _clearCrossSelection();
     setState(() {
       _allBlocksSelected = true;
       _selectedImageBlockId = null;
@@ -4236,24 +4190,6 @@ class _WordEditorState extends State<WordEditor> {
             _selectAllDocument();
           },
         );
-      } else if (items[i].type == ContextMenuButtonType.copy &&
-          (_selectedBlockIds.isNotEmpty || _allBlocksSelected)) {
-        items[i] = ContextMenuButtonItem(
-          type: ContextMenuButtonType.copy,
-          onPressed: () {
-            editableTextState.hideToolbar();
-            _copySelection();
-          },
-        );
-      } else if (items[i].type == ContextMenuButtonType.cut &&
-          (_selectedBlockIds.isNotEmpty || _allBlocksSelected)) {
-        items[i] = ContextMenuButtonItem(
-          type: ContextMenuButtonType.cut,
-          onPressed: () {
-            editableTextState.hideToolbar();
-            _cutSelection();
-          },
-        );
       } else if (items[i].type == ContextMenuButtonType.paste) {
         items[i] = ContextMenuButtonItem(
           type: ContextMenuButtonType.paste,
@@ -4271,6 +4207,16 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   Future<void> _copySelection() async {
+    if (_xActive) {
+      final text = _crossSlices()
+          .map((x) => x.block.plainText.substring(x.start, x.end))
+          .join('\n');
+      if (text.isEmpty) return;
+      _internalCopiedRuns = null;
+      await Clipboard.setData(ClipboardData(text: text));
+      _showToast('Copied');
+      return;
+    }
     if (_selectedBlockIds.isNotEmpty) {
       final text = _doc.blocks
           .whereType<ParagraphBlock>()
@@ -4278,17 +4224,6 @@ class _WordEditorState extends State<WordEditor> {
           .map((b) => b.plainText)
           .join('\n');
       await Clipboard.setData(ClipboardData(text: text));
-      _internalCopiedRuns = null;
-      _internalCopiedBlocksText = text;
-      _internalCopiedBlocks = _doc.blocks
-          .whereType<ParagraphBlock>()
-          .where((b) => _selectedBlockIds.contains(b.id))
-          .map((b) => ParagraphBlock(
-                id: _generateId(),
-                runs: b.runs.map((r) => r.copyWith()).toList(),
-                attributes: b.attributes,
-              ))
-          .toList();
       _showToast('Copied ${_selectedBlockIds.length} paragraphs');
       return;
     }
@@ -4305,12 +4240,19 @@ class _WordEditorState extends State<WordEditor> {
     final end = ctrl.selection.end;
     final selectedText = ctrl.text.substring(start, end);
     _internalCopiedRuns = _extractRuns(block, start, end);
-    _internalCopiedBlocks = null;
     await Clipboard.setData(ClipboardData(text: selectedText));
     _showToast('Copied');
   }
 
   Future<void> _cutSelection() async {
+    if (_xActive) {
+      await _copySelection();
+      _recordUndoSnapshot();
+      _deleteCrossRangeCore();
+      _markDirty();
+      if (mounted) setState(() {});
+      return;
+    }
     await _copySelection();
     _recordUndoSnapshot();
     if (_selectedBlockIds.isNotEmpty) {
@@ -4352,37 +4294,20 @@ class _WordEditorState extends State<WordEditor> {
     final clipText = data?.text ?? '';
     if (clipText.isEmpty) return;
 
+    final bool hadCross = _xActive;
+    if (hadCross) {
+      _recordUndoSnapshot();
+      _deleteCrossRangeCore();
+    }
     final block = _findParagraph(_activeBlockId);
     final ctrl = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
     if (block == null || ctrl == null) return;
 
-    _recordUndoSnapshot();
+    if (!hadCross) _recordUndoSnapshot();
     final start = ctrl.selection.isValid ? ctrl.selection.start : block.plainText.length;
     final end = ctrl.selection.isValid ? ctrl.selection.end : start;
 
-    if (_internalCopiedBlocks != null &&
-        _internalCopiedBlocksText == clipText) {
-      // Paste whole paragraphs with their heading/list formatting.
-      int idx = _indexOfBlock(block.id);
-      final wasEmpty = block.isEmpty;
-      if (ctrl.selection.isValid && !ctrl.selection.isCollapsed) {
-        block.replaceRange(start, end, '');
-      }
-      final copies = _internalCopiedBlocks!
-          .map((b) => ParagraphBlock(
-                id: _generateId(),
-                runs: b.runs.map((r) => r.copyWith()).toList(),
-                attributes: b.attributes,
-              ))
-          .toList();
-      if (wasEmpty) {
-        _doc.blocks.removeAt(idx);
-        _doc.blocks.insertAll(idx, copies);
-      } else {
-        _doc.blocks.insertAll(idx + 1, copies);
-      }
-      _syncControllersWithDoc();
-    } else if (_internalCopiedRuns != null &&
+    if (_internalCopiedRuns != null &&
         _internalCopiedRuns!.map((r) => r.text).join() == clipText) {
       int insertAt = start;
       block.replaceRange(start, end, '');
@@ -4437,6 +4362,17 @@ class _WordEditorState extends State<WordEditor> {
     TextStyleAttributes Function(TextStyleAttributes current) transform,
   ) {
     _recordUndoSnapshot();
+
+    if (_xActive) {
+      for (final sl in _crossSlices()) {
+        sl.block.formatRange(sl.start, sl.end, transform);
+      }
+      _activeTypingStyle = transform(_activeTypingStyle);
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {});
+      return;
+    }
 
     if (_selectedBlockIds.isNotEmpty) {
       for (final b in _doc.blocks) {
@@ -4511,6 +4447,15 @@ class _WordEditorState extends State<WordEditor> {
     ParagraphAttributes Function(ParagraphAttributes current) transform,
   ) {
     _recordUndoSnapshot();
+    if (_xActive) {
+      for (final sl in _crossSlices()) {
+        sl.block.attributes = transform(sl.block.attributes);
+      }
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {});
+      return;
+    }
     if (_allBlocksSelected) {
       for (final b in _doc.blocks) {
         if (b is ParagraphBlock) {
@@ -4559,7 +4504,9 @@ class _WordEditorState extends State<WordEditor> {
     // style (Word-proportioned: Title 30, H1 20, H2 16.5, H3 14.5, H4 13)
     // decides how it looks.
     if (styleType != ParagraphStyleType.normal) {
-      final targets = _allBlocksSelected
+      final targets = _xActive
+          ? _crossSlices().map((x) => x.block).toList()
+          : _allBlocksSelected
           ? _doc.blocks.whereType<ParagraphBlock>().toList()
           : <ParagraphBlock>[
               if (_findParagraph(_activeBlockId) != null)
@@ -4604,6 +4551,567 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   // ---------------------------------------------------------------------------
+  // DOCUMENT-LEVEL (CROSS-PARAGRAPH) TEXT SELECTION
+  //
+  // Every paragraph is its own TextField, so the platform selection handles
+  // can never leave their paragraph. This layer keeps ONE selection for the
+  // whole document (anchor + extent = paragraph id + character offset),
+  // draws its own handles above the pages, maps the finger position to a
+  // paragraph and character through the paragraphs' RenderEditable, and
+  // paints the selected characters via RichBlockEditingController.crossRange.
+  // While the selection spans paragraphs the focused paragraph only holds a
+  // placeholder native selection so keyboard typing / Backspace still arrive.
+  // ---------------------------------------------------------------------------
+
+  void _queueOverlayRefresh() {
+    if (_overlayRefreshQueued) return;
+    _overlayRefreshQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _overlayRefreshQueued = false;
+      if (mounted) _overlayTick.value++;
+    });
+  }
+
+  EditableTextState? _editableStateOf(String id) {
+    final ctx = _blockKeys[id]?.currentContext;
+    if (ctx == null) return null;
+    EditableTextState? found;
+    void visit(Element e) {
+      if (found != null) return;
+      if (e is StatefulElement && e.state is EditableTextState) {
+        found = e.state as EditableTextState;
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    (ctx as Element).visitChildren(visit);
+    return found;
+  }
+
+  Rect? _caretGlobalRect(_DocPos p) {
+    final st = _editableStateOf(p.blockId);
+    if (st == null) return null;
+    final re = st.renderEditable;
+    if (!re.attached || !re.hasSize) return null;
+    final ctrl = _blockControllers[p.blockId];
+    final off = p.offset.clamp(0, ctrl?.text.length ?? 0);
+    final r = re.getLocalRectForCaret(TextPosition(offset: off));
+    return MatrixUtils.transformRect(re.getTransformTo(null), r);
+  }
+
+  /// Paragraph + character under a global screen point.
+  _DocPos? _posAtGlobal(Offset g) {
+    String? bestId;
+    double bestDist = double.infinity;
+    String? firstId;
+    String? lastId;
+    double lastBottom = 0;
+    double firstTop = 0;
+    for (final b in _doc.blocks) {
+      if (b is! ParagraphBlock) continue;
+      final ro = _blockKeys[b.id]?.currentContext?.findRenderObject();
+      if (ro is! RenderBox || !ro.attached || !ro.hasSize) continue;
+      final top = ro.localToGlobal(Offset.zero).dy;
+      final bottom = top + ro.size.height;
+      if (firstId == null) {
+        firstId = b.id;
+        firstTop = top;
+      }
+      lastId = b.id;
+      lastBottom = bottom;
+      final d = g.dy < top ? top - g.dy : (g.dy > bottom ? g.dy - bottom : 0.0);
+      if (d < bestDist) {
+        bestDist = d;
+        bestId = b.id;
+      }
+      if (top > g.dy) break; // later paragraphs are only further away
+    }
+    if (bestId == null) return null;
+    final block = _findParagraph(bestId);
+    if (block == null) return null;
+    final len = block.plainText.length;
+    if (bestId == firstId && g.dy < firstTop) return _DocPos(bestId, 0);
+    if (bestId == lastId && g.dy > lastBottom) return _DocPos(bestId, len);
+    final st = _editableStateOf(bestId);
+    if (st == null) return null;
+    final re = st.renderEditable;
+    if (!re.attached || !re.hasSize) return null;
+    final reTop = re.localToGlobal(Offset.zero).dy;
+    final y = g.dy.clamp(reTop + 1, reTop + re.size.height - 1).toDouble();
+    final tp = re.getPositionForPoint(Offset(g.dx, y));
+    return _DocPos(bestId, tp.offset.clamp(0, len));
+  }
+
+  (_DocPos, _DocPos)? _xRangeNormalized() {
+    final a = _xAnchor;
+    final b = _xExtent;
+    if (a == null || b == null) return null;
+    final ia = _indexOfBlock(a.blockId);
+    final ib = _indexOfBlock(b.blockId);
+    if (ia < 0 || ib < 0) return null;
+    final c = ia != ib ? ia.compareTo(ib) : a.offset.compareTo(b.offset);
+    return c <= 0 ? (a, b) : (b, a);
+  }
+
+  /// Paragraphs (with character ranges) covered by the document selection.
+  List<_XSlice> _crossSlices() {
+    final r = _xRangeNormalized();
+    if (r == null) return const <_XSlice>[];
+    final si = _indexOfBlock(r.$1.blockId);
+    final ei = _indexOfBlock(r.$2.blockId);
+    final out = <_XSlice>[];
+    for (int i = si; i <= ei; i++) {
+      final b = _doc.blocks[i];
+      if (b is! ParagraphBlock) continue;
+      final len = b.plainText.length;
+      final s = i == si ? r.$1.offset.clamp(0, len) : 0;
+      final e = i == ei ? r.$2.offset.clamp(0, len) : len;
+      out.add(_XSlice(b, s, e < s ? s : e));
+    }
+    return out;
+  }
+
+  /// What the handles show: the document model while dragging / spanning
+  /// paragraphs, otherwise the focused paragraph's own range selection.
+  (_DocPos, _DocPos)? _overlaySelection() {
+    if (_allBlocksSelected || _selectedBlockIds.isNotEmpty) return null;
+    if ((_xDragging || _xActive) && _xAnchor != null && _xExtent != null) {
+      return (_xAnchor!, _xExtent!);
+    }
+    final id = _activeBlockId;
+    if (id == null) return null;
+    final ctrl = _blockControllers[id];
+    final focus = _blockFocusNodes[id];
+    final block = _findParagraph(id);
+    if (ctrl == null || focus == null || block == null) return null;
+    if (!focus.hasFocus) return null;
+    final sel = ctrl.selection;
+    if (!sel.isValid || sel.isCollapsed) return null;
+    final n = block.plainText.length;
+    return (
+      _DocPos(id, sel.baseOffset.clamp(0, n)),
+      _DocPos(id, sel.extentOffset.clamp(0, n)),
+    );
+  }
+
+  void _refreshHighlights() {
+    final r = _xRangeNormalized();
+    final now = <String>{};
+    if (r != null) {
+      final si = _indexOfBlock(r.$1.blockId);
+      final ei = _indexOfBlock(r.$2.blockId);
+      for (int i = si; i <= ei; i++) {
+        final b = _doc.blocks[i];
+        if (b is! ParagraphBlock) continue;
+        final c = _blockControllers[b.id];
+        if (c == null) continue;
+        final len = c.text.length;
+        final s = i == si ? r.$1.offset.clamp(0, len) : 0;
+        final e = i == ei ? r.$2.offset.clamp(0, len) : len;
+        c.setCrossRange(e > s ? TextRange(start: s, end: e) : null);
+        now.add(b.id);
+      }
+    }
+    for (final id in _xHighlightIds) {
+      if (!now.contains(id)) _blockControllers[id]?.setCrossRange(null);
+    }
+    _xHighlightIds = now;
+  }
+
+  void _clearCrossSelection({bool collapseNative = true}) {
+    final had = _xActive;
+    final id = _activeBlockId;
+    _xActive = false;
+    if (!_xDragging) {
+      _xAnchor = null;
+      _xExtent = null;
+    }
+    _xNativeSel = null;
+    for (final hid in _xHighlightIds) {
+      _blockControllers[hid]?.setCrossRange(null);
+    }
+    _xHighlightIds = <String>{};
+    if (had) {
+      _selToolbarVisible = false;
+      final c = id != null ? _blockControllers[id] : null;
+      if (collapseNative && c != null && c.selection.isValid) {
+        _xSettingNative = true;
+        c.selection = TextSelection.collapsed(offset: c.selection.extentOffset);
+        _xSettingNative = false;
+      }
+    }
+  }
+
+  void _nativePlaceholderSelection() {
+    final id = _activeBlockId;
+    final c = id != null ? _blockControllers[id] : null;
+    if (c == null) return;
+    final want = TextSelection(baseOffset: 0, extentOffset: c.text.length);
+    _xNativeSel = want;
+    if (c.selection != want) {
+      _xSettingNative = true;
+      c.selection = want;
+      _xSettingNative = false;
+    }
+  }
+
+  void _setSelection(_DocPos a, _DocPos b) {
+    final act = _activeBlockId;
+    final ctrl = act != null ? _blockControllers[act] : null;
+    _xAnchor = a;
+    _xExtent = b;
+    if (ctrl != null && a.blockId == act && b.blockId == act) {
+      // Still inside the focused paragraph: use the native selection.
+      final wasActive = _xActive;
+      if (wasActive) {
+        _xActive = false;
+        _xNativeSel = null;
+        for (final hid in _xHighlightIds) {
+          _blockControllers[hid]?.setCrossRange(null);
+        }
+        _xHighlightIds = <String>{};
+      }
+      ctrl.selection = TextSelection(
+        baseOffset: a.offset.clamp(0, ctrl.text.length),
+        extentOffset: b.offset.clamp(0, ctrl.text.length),
+      );
+      if (wasActive && mounted) setState(() {});
+    } else {
+      final wasActive = _xActive;
+      _xActive = true;
+      _nativePlaceholderSelection();
+      _refreshHighlights();
+      if (!wasActive && mounted) setState(() {});
+    }
+    _queueOverlayRefresh();
+  }
+
+  void _xHandleDragStart(bool isAnchor, Offset finger) {
+    final sel = _overlaySelection();
+    if (sel == null) return;
+    final moving = isAnchor ? sel.$1 : sel.$2;
+    final fixed = isAnchor ? sel.$2 : sel.$1;
+    final rect = _caretGlobalRect(moving);
+    _xDragMovesAnchor = isAnchor;
+    _xFixed = fixed;
+    _xAnchor = sel.$1;
+    _xExtent = sel.$2;
+    _xGrab = rect == null
+        ? Offset.zero
+        : finger - Offset(rect.left, rect.center.dy);
+    _xFinger = finger;
+    _xDragging = true;
+    _selToolbarVisible = false;
+    final act = _activeBlockId;
+    if (act != null) _editableStateOf(act)?.hideToolbar();
+    _xAutoScroll?.cancel();
+    _xAutoScroll = Timer.periodic(
+      const Duration(milliseconds: 16),
+      (_) => _xAutoScrollTick(),
+    );
+    setState(() {});
+  }
+
+  void _xHandleDragUpdate(Offset finger) {
+    if (!_xDragging) return;
+    _xFinger = finger;
+    _xApplyFinger();
+  }
+
+  void _xApplyFinger() {
+    final fixed = _xFixed;
+    if (fixed == null) return;
+    final pos = _posAtGlobal(_xFinger - _xGrab);
+    if (pos == null) return;
+    final a = _xDragMovesAnchor ? pos : fixed;
+    final b = _xDragMovesAnchor ? fixed : pos;
+    if (_xAnchor == a && _xExtent == b) return;
+    _setSelection(a, b);
+  }
+
+  void _xAutoScrollTick() {
+    if (!_xDragging || !_verticalScrollController.hasClients) return;
+    final box = _viewportKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = top + box.size.height;
+    const zone = 72.0;
+    const maxStep = 18.0;
+    final y = _xFinger.dy;
+    double delta = 0;
+    if (y < top + zone) {
+      delta = -((top + zone - y) / zone).clamp(0.0, 1.0).toDouble() * maxStep;
+    } else if (y > bottom - zone) {
+      delta = ((y - (bottom - zone)) / zone).clamp(0.0, 1.0).toDouble() * maxStep;
+    }
+    if (delta == 0) return;
+    final pos = _verticalScrollController.position;
+    final next =
+        (pos.pixels + delta).clamp(pos.minScrollExtent, pos.maxScrollExtent).toDouble();
+    if (next == pos.pixels) return;
+    _verticalScrollController.jumpTo(next);
+    _xApplyFinger();
+  }
+
+  void _xHandleDragEnd() {
+    if (!_xDragging) return;
+    _xDragging = false;
+    _xAutoScroll?.cancel();
+    _xAutoScroll = null;
+    _xFixed = null;
+    final a = _xAnchor;
+    final b = _xExtent;
+    if (_xActive && a != null && b != null && a == b) {
+      // Collapsed in another paragraph: turn into a normal caret.
+      _clearCrossSelection(collapseNative: false);
+      final c = _blockControllers[a.blockId];
+      _blockFocusNodes[a.blockId]?.requestFocus();
+      if (c != null) {
+        c.selection = TextSelection.collapsed(
+          offset: a.offset.clamp(0, c.text.length),
+        );
+      }
+      _activeBlockId = a.blockId;
+    }
+    if (!_xActive) {
+      _xAnchor = null;
+      _xExtent = null;
+    }
+    _selToolbarVisible = _overlaySelection() != null;
+    if (mounted) setState(() {});
+    _queueOverlayRefresh();
+  }
+
+  /// Deletes the document selection (any number of paragraphs). The caller
+  /// records the undo snapshot and marks the document dirty.
+  void _deleteCrossRangeCore() {
+    final r = _xRangeNormalized();
+    if (r == null) {
+      _clearCrossSelection(collapseNative: false);
+      return;
+    }
+    final s = r.$1;
+    final e = r.$2;
+    final si = _indexOfBlock(s.blockId);
+    final ei = _indexOfBlock(e.blockId);
+    final sb = _doc.blocks[si];
+    final eb = _doc.blocks[ei];
+    if (sb is! ParagraphBlock || eb is! ParagraphBlock) {
+      _clearCrossSelection(collapseNative: false);
+      return;
+    }
+    if (si == ei) {
+      sb.replaceRange(s.offset, e.offset, '');
+    } else {
+      final remove = <String>{};
+      bool nonParagraphBetween = false;
+      for (int i = si + 1; i < ei; i++) {
+        final b = _doc.blocks[i];
+        if (b is ParagraphBlock) {
+          remove.add(b.id);
+        } else {
+          nonParagraphBetween = true; // images / tables are kept
+        }
+      }
+      sb.replaceRange(s.offset, sb.plainText.length, '');
+      eb.replaceRange(0, e.offset, '');
+      if (!nonParagraphBetween) {
+        sb.runs = [...sb.runs, ...eb.runs.map((x) => x.copyWith())];
+        sb.normalizeRuns();
+        remove.add(eb.id);
+      }
+      _doc.blocks.removeWhere((b) => remove.contains(b.id));
+    }
+    _clearCrossSelection(collapseNative: false);
+    _syncControllersWithDoc();
+    _activeBlockId = sb.id;
+    final c = _blockControllers[sb.id];
+    if (c != null) {
+      c.selection = TextSelection.collapsed(
+        offset: s.offset.clamp(0, c.text.length),
+      );
+    }
+    _blockFocusNodes[sb.id]?.requestFocus();
+  }
+
+  /// Keyboard input while a document selection exists replaces the whole
+  /// selection (like Word). The focused paragraph's placeholder selection
+  /// covers its full text, so the new text arrives as the full value.
+  void _handleTypingOverCross(
+    ParagraphBlock block,
+    RichBlockEditingController ctrl,
+    String newValue,
+  ) {
+    final inserted = newValue
+        .replaceAll(RichBlockEditingController.listSentinel, '')
+        .replaceAll('\r', '');
+    final r = _xRangeNormalized();
+    if (r == null) {
+      _clearCrossSelection(collapseNative: false);
+      ctrl.syncFromBlock(block);
+      return;
+    }
+    final start = r.$1;
+    ctrl.syncFromBlock(block); // undo the placeholder replacement
+    _recordUndoSnapshot();
+    _deleteCrossRangeCore();
+    final sb = _findParagraph(start.blockId);
+    if (sb == null) {
+      setState(() {});
+      return;
+    }
+    final isNewline = inserted == '\n';
+    final text = inserted.replaceAll('\n', '');
+    int caret = start.offset.clamp(0, sb.plainText.length);
+    if (text.isNotEmpty) {
+      sb.replaceRange(caret, caret, text, style: _activeTypingStyle);
+      caret += text.length;
+    }
+    _syncControllersWithDoc();
+    final c = _blockControllers[sb.id];
+    if (c != null) c.selection = TextSelection.collapsed(offset: caret);
+    _markDirty();
+    if (isNewline) {
+      _splitParagraphAt(sb, caret);
+      return;
+    }
+    setState(() {});
+  }
+
+  Widget _buildSelectionOverlay() {
+    return ValueListenableBuilder<int>(
+      valueListenable: _overlayTick,
+      builder: (context, _, __) {
+        final sel = _overlaySelection();
+        if (sel == null) return const SizedBox.shrink();
+        final box = _viewportKey.currentContext?.findRenderObject();
+        if (box is! RenderBox || !box.attached || !box.hasSize) {
+          return const SizedBox.shrink();
+        }
+        final ca = _caretGlobalRect(sel.$1);
+        final cb = _caretGlobalRect(sel.$2);
+        if (ca == null || cb == null) return const SizedBox.shrink();
+        final H = box.size.height;
+        final W = box.size.width;
+        final la = box.globalToLocal(Offset(ca.left, ca.bottom));
+        final lb = box.globalToLocal(Offset(cb.left, cb.bottom));
+        final ta = box.globalToLocal(Offset(ca.left, ca.top));
+        final tb = box.globalToLocal(Offset(cb.left, cb.top));
+        bool visible(Offset p) => p.dy >= -2 && p.dy <= H + 2;
+        final primary = Theme.of(context).colorScheme.primary;
+        final bool aIsStart = _xRangeOrder(sel.$1, sel.$2) <= 0;
+
+        Widget handle(String key, bool isAnchor, Offset at, bool isStart) {
+          const d = 22.0;
+          const r = Radius.circular(d / 2);
+          return Positioned(
+            key: ValueKey(key),
+            left: at.dx - 28,
+            top: at.dy - 2,
+            width: 56,
+            height: 52,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              dragStartBehavior: DragStartBehavior.down,
+              onPanStart: (d) => _xHandleDragStart(isAnchor, d.globalPosition),
+              onPanUpdate: (d) => _xHandleDragUpdate(d.globalPosition),
+              onPanEnd: (_) => _xHandleDragEnd(),
+              onPanCancel: _xHandleDragEnd,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Transform.translate(
+                  offset: Offset(isStart ? -d / 2 : d / 2, 2),
+                  child: Container(
+                    width: d,
+                    height: d,
+                    decoration: BoxDecoration(
+                      color: primary,
+                      borderRadius: BorderRadius.only(
+                        topLeft: isStart ? r : Radius.zero,
+                        topRight: isStart ? Radius.zero : r,
+                        bottomLeft: r,
+                        bottomRight: r,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        final children = <Widget>[
+          if (visible(la)) handle('xh_anchor', true, la, aIsStart),
+          if (visible(lb)) handle('xh_extent', false, lb, !aIsStart),
+        ];
+
+        if (_selToolbarVisible && !_xDragging) {
+          final start = aIsStart ? ta : tb;
+          final end = aIsStart ? lb : la;
+          double? ty;
+          if (start.dy >= 56 && start.dy <= H) {
+            ty = start.dy - 52;
+          } else if (end.dy >= 0 && end.dy + 34 <= H) {
+            ty = end.dy + 30;
+          } else {
+            ty = H / 2 - 20;
+          }
+          final tx = (start.dx - 110).clamp(8.0, math.max(8.0, W - 268)).toDouble();
+          children.add(Positioned(
+            key: const ValueKey('xh_toolbar'),
+            left: tx,
+            top: ty,
+            child: _buildSelectionToolbar(),
+          ));
+        }
+        return Stack(clipBehavior: Clip.hardEdge, children: children);
+      },
+    );
+  }
+
+  int _xRangeOrder(_DocPos a, _DocPos b) {
+    final ia = _indexOfBlock(a.blockId);
+    final ib = _indexOfBlock(b.blockId);
+    return ia != ib ? ia.compareTo(ib) : a.offset.compareTo(b.offset);
+  }
+
+  Widget _buildSelectionToolbar() {
+    Widget btn(String label, VoidCallback onTap) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Text(label, style: const TextStyle(fontSize: 14)),
+          ),
+        );
+    return Material(
+      elevation: 6,
+      borderRadius: BorderRadius.circular(8),
+      color: _darkUi ? const Color(0xFF2B2E36) : Colors.white,
+      child: DefaultTextStyle(
+        style: TextStyle(
+          color: _darkUi ? Colors.white : Colors.black87,
+          fontSize: 14,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            btn('Copy', () => _copySelection()),
+            if (!_isReadOnlyMode) btn('Cut', () => _cutSelection()),
+            if (!_isReadOnlyMode) btn('Paste', () => _pasteAtCursor()),
+            btn('Select all', () {
+              setState(() => _selToolbarVisible = false);
+              _selectAllDocument();
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  // ---------------------------------------------------------------------------
   // UNDO & REDO
   // ---------------------------------------------------------------------------
 
@@ -4628,6 +5136,7 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _restoreSnapshot(_EditorSnapshot snap) {
+    _clearCrossSelection(collapseNative: false);
     _doc = snap.document.deepCopy();
     _titleController.text = _doc.title;
     _selectedImageBlockId = null;
@@ -5121,6 +5630,7 @@ class _WordEditorState extends State<WordEditor> {
 
   @override
   Widget build(BuildContext context) {
+    if (_overlaySelection() != null) _queueOverlayRefresh();
     final uiBg = _darkUi ? const Color(0xFF14161A) : const Color(0xFFF0F2F5);
     final chromeBg = _darkUi ? const Color(0xFF1E2026) : Colors.white;
     final textPrimary = _darkUi ? const Color(0xFFF3F4F6) : const Color(0xFF1F2328);
@@ -5145,6 +5655,7 @@ class _WordEditorState extends State<WordEditor> {
             if (_showFindBar) _buildFindReplaceBar(chromeBg, textPrimary),
             Expanded(
               child: Stack(
+                key: _viewportKey,
                 children: [
                   Positioned.fill(
                     child: _isLoadingFile
@@ -5210,6 +5721,7 @@ class _WordEditorState extends State<WordEditor> {
                       ),
                     ),
                   ),
+                  Positioned.fill(child: _buildSelectionOverlay()),
                   if (!_isReadOnlyMode)
                     Positioned(
                       bottom: 0,
@@ -6332,6 +6844,17 @@ class _WordEditorState extends State<WordEditor> {
             final fieldWidget = Focus(
               onKeyEvent: (_, event) {
                 if (!_isReadOnlyMode &&
+                    _xActive &&
+                    event is KeyDownEvent &&
+                    (event.logicalKey == LogicalKeyboardKey.backspace ||
+                        event.logicalKey == LogicalKeyboardKey.delete)) {
+                  _recordUndoSnapshot();
+                  _deleteCrossRangeCore();
+                  _markDirty();
+                  setState(() {});
+                  return KeyEventResult.handled;
+                }
+                if (!_isReadOnlyMode &&
                     event is KeyDownEvent &&
                     event.logicalKey == LogicalKeyboardKey.backspace &&
                     ctrl.selection.isCollapsed &&
@@ -6341,10 +6864,16 @@ class _WordEditorState extends State<WordEditor> {
                 }
                 return KeyEventResult.ignored;
               },
-              child: TextField(
+              child: TextSelectionTheme(
+                data: Theme.of(context).textSelectionTheme.copyWith(
+                      selectionColor: _xActive ? Colors.transparent : null,
+                    ),
+                child: TextField(
                 controller: ctrl,
                 focusNode: focus,
                 readOnly: _isReadOnlyMode,
+                selectionControls: _selControls,
+                showCursor: _xActive ? false : null,
                 maxLines: null,
                 keyboardType: TextInputType.multiline,
                 textInputAction: TextInputAction.newline,
@@ -6369,6 +6898,7 @@ class _WordEditorState extends State<WordEditor> {
                 ),
                 onChanged: (val) => _handleParagraphChanged(block, val),
                 onTap: () {
+                  _clearCrossSelection(collapseNative: false);
                   setState(() {
                     _activeBlockId = block.id;
                     _selectedImageBlockId = null;
@@ -6378,6 +6908,7 @@ class _WordEditorState extends State<WordEditor> {
                   });
                   _maybeOpenLinkAtCaret(block, ctrl);
                 },
+              ),
               ),
             );
 
