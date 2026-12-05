@@ -9160,22 +9160,10 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   void _openFontSheet() {
-    final families = [
-      'Default',
-      'serif',
-      'sans-serif',
-      'monospace',
-      'cursive',
-      // Urdu / Arabic-script fonts (bundled, see pubspec.yaml).
-      'NotoNastaliqUrdu',
-      'Amiri',
-      'NotoNaskhArabic',
-      // Word-style English fonts (bundled, metric-compatible).
-      'Tinos',
-      'Carlito',
-      'Caladea',
-      'Cousine',
-    ];
+    // Keep generic families separate from the bundled Urdu and English fonts.
+    const basicFamilies = ['Default', 'serif', 'sans-serif', 'monospace', 'cursive'];
+    const urduFamilies = ['NotoNastaliqUrdu', 'Amiri', 'NotoNaskhArabic'];
+    const englishFamilies = ['Tinos', 'Carlito', 'Caladea', 'Cousine'];
     const familyLabels = _kFontLabels;
     final sizes = [10.0, 11.0, 12.0, 12.5, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0];
 
@@ -9189,22 +9177,40 @@ class _WordEditorState extends State<WordEditor> {
           children: [
             const Text('Font Family', style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: families.map((f) {
-                return ChoiceChip(
-                  label: Text(familyLabels[f] ?? f,
-                      style: TextStyle(fontFamily: f == 'Default' ? null : f)),
-                  selected: (_activeTypingStyle.fontFamily ?? 'Default') == f,
-                  onSelected: (_) {
-                    _applyInlineFormat((s) => s.copyWith(
-                          fontFamily: f == 'Default' ? null : f,
-                        ));
-                    Navigator.pop(ctx);
-                  },
-                );
-              }).toList(),
-            ),
+            // A single horizontally scrollable row prevents font chips from
+            // wrapping into multiple lines on narrow mobile screens.
+            Widget fontRow(List<String> items) => SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: items.map((f) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(
+                          familyLabels[f] ?? f,
+                          style: TextStyle(fontFamily: f == 'Default' ? null : f),
+                        ),
+                        selected: (_activeTypingStyle.fontFamily ?? 'Default') == f,
+                        onSelected: (_) {
+                          _applyInlineFormat((s) => s.copyWith(
+                                fontFamily: f == 'Default' ? null : f,
+                              ));
+                          Navigator.pop(ctx);
+                        },
+                      ),
+                    )).toList(),
+                  ),
+                ),
+            const Text('Basic Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            fontRow(basicFamilies),
+            const SizedBox(height: 10),
+            const Text('Urdu Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            fontRow(urduFamilies),
+            const SizedBox(height: 10),
+            const Text('English Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            fontRow(englishFamilies),
             const SizedBox(height: 14),
             const Text('Font Size', style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
