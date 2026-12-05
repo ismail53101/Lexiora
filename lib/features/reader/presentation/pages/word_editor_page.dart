@@ -3318,10 +3318,14 @@ class _OwnHandleSelectionControls extends MaterialTextSelectionControls {
     double textLineHeight, [
     VoidCallback? onTap,
   ]) {
-    if (type == TextSelectionHandleType.collapsed && !hideAll()) {
-      return super.buildHandle(context, type, textLineHeight, onTap);
+    // A collapsed insertion caret is not a text range: never render the
+    // Android drop/lollipop handle for it. Range selections still use the
+    // platform handles; document-wide ranges use the custom overlay.
+    if (type == TextSelectionHandleType.collapsed) {
+      return const SizedBox.shrink();
     }
-    return const SizedBox.shrink();
+    if (hideAll()) return const SizedBox.shrink();
+    return super.buildHandle(context, type, textLineHeight, onTap);
   }
 }
 
@@ -4436,7 +4440,7 @@ class _WordEditorState extends State<WordEditor> {
       _activeTypingStyle = transform(_activeTypingStyle);
       _syncControllersWithDoc();
       _markDirty();
-      setState(() {});
+      _clearSelectionAfterCopy();
       return;
     }
 
@@ -4449,7 +4453,7 @@ class _WordEditorState extends State<WordEditor> {
       _activeTypingStyle = transform(_activeTypingStyle);
       _syncControllersWithDoc();
       _markDirty();
-      setState(() {});
+      _clearSelectionAfterCopy();
       return;
     }
 
@@ -4462,7 +4466,7 @@ class _WordEditorState extends State<WordEditor> {
       _activeTypingStyle = transform(_activeTypingStyle);
       _syncControllersWithDoc();
       _markDirty();
-      setState(() {});
+      _clearSelectionAfterCopy();
       return;
     }
 
@@ -4498,7 +4502,7 @@ class _WordEditorState extends State<WordEditor> {
       _syncControllersWithDoc();
       ctrl.selection = TextSelection(baseOffset: s, extentOffset: e);
       _markDirty();
-      setState(() {});
+      _clearSelectionAfterCopy();
     } else {
       _activeTypingStyle = transform(_activeTypingStyle);
       ctrl.activeTypingStyle = _activeTypingStyle;
@@ -4519,7 +4523,7 @@ class _WordEditorState extends State<WordEditor> {
       }
       _syncControllersWithDoc();
       _markDirty();
-      setState(() {});
+      _clearSelectionAfterCopy();
       return;
     }
     if (_allBlocksSelected) {
@@ -4530,7 +4534,7 @@ class _WordEditorState extends State<WordEditor> {
       }
       _syncControllersWithDoc();
       _markDirty();
-      setState(() {});
+      _clearSelectionAfterCopy();
       return;
     }
     final block = _findParagraph(_activeBlockId);
@@ -4538,7 +4542,7 @@ class _WordEditorState extends State<WordEditor> {
     block.attributes = transform(block.attributes);
     _syncControllersWithDoc();
     _markDirty();
-    setState(() {});
+    _clearSelectionAfterCopy();
   }
 
   void _applyHeadingStyle(ParagraphStyleType styleType) {
@@ -4592,7 +4596,7 @@ class _WordEditorState extends State<WordEditor> {
       ctrl?.activeTypingStyle = _activeTypingStyle;
       _syncControllersWithDoc();
       _markDirty();
-      setState(() {});
+      _clearSelectionAfterCopy();
     }
   }
 
