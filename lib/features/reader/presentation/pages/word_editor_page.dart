@@ -3483,6 +3483,9 @@ class _WordEditorState extends State<WordEditor> {
   // Pointers currently touching the screen (used to detect a handle drag that
   // never reported its end, and to tell a real tap from a scroll).
   final Set<int> _xPointersDown = <int>{};
+  // Height reserved for the floating contextual bar at the bottom of the page.
+  static const double _kBottomBarClearance = 56.0;
+  DateTime? _xGraceUntil;
   Offset? _selTapDownPos;
   DateTime? _selTapDownTime;
   bool _selTapMoved = false;
@@ -3731,6 +3734,9 @@ class _WordEditorState extends State<WordEditor> {
 
   void _onParagraphFocused(String blockId) {
     if (!mounted) return;
+    // Focus returning to the same paragraph (e.g. after a menu or the
+    // keyboard closes) must not wipe a document-wide selection.
+    if (_xActive && blockId == _activeBlockId) return;
     if (_xActive && !_xDragging) _clearCrossSelection(collapseNative: false);
     setState(() {
       _activeBlockId = blockId;
@@ -3760,6 +3766,13 @@ class _WordEditorState extends State<WordEditor> {
       // The paragraph's native selection is only a placeholder while the
       // document selection is active; a different one means the user acted.
       if (!_xDragging && ctrl.selection != _xNativeSel) {
+        final grace = _xGraceUntil;
+        if (grace != null && DateTime.now().isBefore(grace)) {
+          // Keyboard/IME echoed a different selection right after Select All:
+          // put the placeholder back instead of dropping the selection.
+          _nativePlaceholderSelection();
+          return;
+        }
         _clearCrossSelection(collapseNative: false);
       } else {
         return;
@@ -4188,6 +4201,7 @@ class _WordEditorState extends State<WordEditor> {
     // everything, and it stays until the user taps the screen.
     final first = paras.first;
     final last = paras.last;
+    _xGraceUntil = DateTime.now().add(const Duration(milliseconds: 900));
     _setSelection(
       _DocPos(first.id, 0),
       _DocPos(last.id, last.plainText.length),
@@ -5125,7 +5139,8 @@ class _WordEditorState extends State<WordEditor> {
         final lb = box.globalToLocal(Offset(cb.left, cb.bottom));
         final ta = box.globalToLocal(Offset(ca.left, ca.top));
         final tb = box.globalToLocal(Offset(cb.left, cb.top));
-        bool visible(Offset p) => p.dy >= -2 && p.dy <= H + 2;
+        final double limitH = H - (_isReadOnlyMode ? 0.0 : _kBottomBarClearance - 8);
+        bool visible(Offset p) => p.dy >= -2 && p.dy <= limitH - 40;
         final primary = Theme.of(context).colorScheme.primary;
         final bool aIsStart = _xRangeOrder(sel.$1, sel.$2) <= 0;
 
@@ -5177,13 +5192,14 @@ class _WordEditorState extends State<WordEditor> {
           final start = aIsStart ? ta : tb;
           final end = aIsStart ? lb : la;
           double? ty;
-          if (start.dy >= 56 && start.dy <= H) {
+          if (start.dy >= 56 && start.dy <= limitH - 60) {
             ty = start.dy - 52;
-          } else if (end.dy >= 0 && end.dy + 34 <= H) {
+          } else if (end.dy >= 0 && end.dy + 34 + 40 <= limitH) {
             ty = end.dy + 30;
           } else {
-            ty = H / 2 - 20;
+            ty = limitH / 2 - 20;
           }
+          ty = ty.clamp(4.0, math.max(4.0, limitH - 48)).toDouble();
           final tx = (start.dx - 110).clamp(8.0, math.max(8.0, W - 268)).toDouble();
           children.add(Positioned(
             key: const ValueKey('xh_toolbar'),
@@ -5862,29 +5878,30 @@ class _WordEditorState extends State<WordEditor> {
                             physics: _activePointers.length >= 2
                                 ? const NeverScrollableScrollPhysics()
                                 : null,
-                            child: _buildPagesColumn(),
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: _isReadOnlyMode ? 0.0 : _kBottomBarClearance,
+                              ),
+                              child: _buildPagesColumn(),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  Positioned.fill(child: _buildSelectionOverlay()),
-                  if (!_isReadOnlyMode &&
-                      _selectedTableBlockId == null &&
-                      _selectedImageBlockId == null)
+                  // Bar first, selection overlay (handles + Copy/Cut toolbar)
+                  // on top of it so they never hide behind the bar.
+                  if (!_isReadOnlyMode)
                     Positioned(
                       bottom: 0,
                       left: 0,
                       right: 0,
                       child: _buildContextualBar(chromeBg),
                     ),
+                  Positioned.fill(child: _buildSelectionOverlay()),
                 ],
               ),
             ),
-            if (!_isReadOnlyMode &&
-                (_selectedTableBlockId != null ||
-                    _selectedImageBlockId != null))
-              _buildContextualBar(chromeBg),
             if (!_isReadOnlyMode) _buildModernBottomToolbar(chromeBg),
           ],
         ),
@@ -7629,8 +7646,15 @@ class _WordEditorState extends State<WordEditor> {
       if (moveCursorToEnd) {
         ctrl.selection = TextSelection.collapsed(offset: ctrl.text.length);
       }
-      SystemChannels.textInput.invokeMethod('TextInput.show');
       selectThisCell();
+      // Re-assert the keyboard AFTER focus has settled on this cell. Doing it
+      // earlier raced with the previous field releasing the input connection,
+      // which made the keyboard open and immediately close.
+      Future.delayed(const Duration(milliseconds: 90), () {
+        if (mounted && focus.hasFocus) {
+          SystemChannels.textInput.invokeMethod('TextInput.show');
+        }
+      });
       ensureCellVisibleAboveKeyboard();
     }
 
