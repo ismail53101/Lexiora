@@ -7755,14 +7755,29 @@ class _WordEditorState extends State<WordEditor> {
                         flex: math.max(1, table.cells[r][c].colSpan),
                         child: Container(
                           decoration: BoxDecoration(
-                            border: table.borderStyle == TableBorderStyle.none
-                                ? null
-                                : Border(
-                                    left: side,
-                                    right: side,
-                                    top: side,
-                                    bottom: side,
-                                  ),
+                            border: switch (table.borderStyle) {
+                              TableBorderStyle.all => Border(
+                                  left: c == 0 ? side : BorderSide.none,
+                                  right: side,
+                                  top: r == 0 ? side : BorderSide.none,
+                                  bottom: side,
+                                ),
+                              TableBorderStyle.outer => Border(
+                                  left: c == 0 ? side : BorderSide.none,
+                                  right: c + math.max(1, table.cells[r][c].colSpan) >= table.cols
+                                      ? side
+                                      : BorderSide.none,
+                                  top: r == 0 ? side : BorderSide.none,
+                                  bottom: r == table.rows - 1
+                                      ? side
+                                      : BorderSide.none,
+                                ),
+                              TableBorderStyle.horizontal => Border(
+                                  top: r == 0 ? side : BorderSide.none,
+                                  bottom: side,
+                                ),
+                              TableBorderStyle.none => null,
+                            },
                           ),
                           constraints: BoxConstraints(minHeight: _tableRowMinH),
                           child: _buildTableCellWidget(table, r, c),
