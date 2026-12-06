@@ -10640,125 +10640,186 @@ class _WordEditorState extends State<WordEditor> {
 
   void _openPageSettingsSheet() {
     var ps = _doc.pageSettings;
+
+    bool isNormalMargins(PageSettings value) =>
+        value.marginTop == 38 &&
+        value.marginBottom == 38 &&
+        value.marginLeft == 36 &&
+        value.marginRight == 36;
+    bool isNarrowMargins(PageSettings value) =>
+        value.marginTop == 18 &&
+        value.marginBottom == 18 &&
+        value.marginLeft == 18 &&
+        value.marginRight == 18;
+    bool isWideMargins(PageSettings value) =>
+        value.marginTop == 54 &&
+        value.marginBottom == 54 &&
+        value.marginLeft == 54 &&
+        value.marginRight == 54;
+
+    String positionLabel(PageNumberPosition position) {
+      switch (position) {
+        case PageNumberPosition.none:
+          return 'No page number';
+        case PageNumberPosition.headerLeft:
+          return 'Header — Left';
+        case PageNumberPosition.headerCenter:
+          return 'Header — Center';
+        case PageNumberPosition.headerRight:
+          return 'Header — Right';
+        case PageNumberPosition.footerLeft:
+          return 'Footer — Left';
+        case PageNumberPosition.footerCenter:
+          return 'Footer — Center';
+        case PageNumberPosition.footerRight:
+          return 'Footer — Right';
+      }
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Page Layout',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Text('Size: '),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('A4'),
-                    selected: ps.pageSize == PageSizeOption.a4,
-                    onSelected: (_) =>
-                        setSheet(() => ps = ps.copyWith(pageSize: PageSizeOption.a4)),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('Letter'),
-                    selected: ps.pageSize == PageSizeOption.letter,
-                    onSelected: (_) => setSheet(
-                        () => ps = ps.copyWith(pageSize: PageSizeOption.letter)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Text('Orientation: '),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('Portrait'),
-                    selected: ps.orientation == PageOrientation.portrait,
-                    onSelected: (_) => setSheet(() =>
-                        ps = ps.copyWith(orientation: PageOrientation.portrait)),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('Landscape'),
-                    selected: ps.orientation == PageOrientation.landscape,
-                    onSelected: (_) => setSheet(() =>
-                        ps = ps.copyWith(orientation: PageOrientation.landscape)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Text('Margins: '),
-                  TextButton(
-                    onPressed: () => setSheet(() => ps = ps.copyWith(
-                          marginTop: 38,
-                          marginBottom: 38,
-                          marginLeft: 36,
-                          marginRight: 36,
-                        )),
-                    child: const Text('Normal'),
-                  ),
-                  TextButton(
-                    onPressed: () => setSheet(() => ps = ps.copyWith(
-                          marginTop: 18,
-                          marginBottom: 18,
-                          marginLeft: 18,
-                          marginRight: 18,
-                        )),
-                    child: const Text('Narrow'),
-                  ),
-                  TextButton(
-                    onPressed: () => setSheet(() => ps = ps.copyWith(
-                          marginTop: 54,
-                          marginBottom: 54,
-                          marginLeft: 54,
-                          marginRight: 54,
-                        )),
-                    child: const Text('Wide'),
-                  ),
-                ],
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Show Page Numbers'),
-                value: ps.showPageNumbers,
-                onChanged: (v) => setSheet(() => ps = ps.copyWith(showPageNumbers: v)),
-              ),
-              if (ps.showPageNumbers)
-                DropdownButton<PageNumberPosition>(
-                  value: ps.pageNumberPosition,
-                  isExpanded: true,
-                  items: PageNumberPosition.values
-                      .where((p) => p != PageNumberPosition.none)
-                      .map((p) => DropdownMenuItem(value: p, child: Text(p.name)))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) {
-                      setSheet(() => ps = ps.copyWith(pageNumberPosition: v));
-                    }
-                  },
+        builder: (ctx, setSheet) => SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + MediaQuery.of(ctx).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Page Layout',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                const Text('Paper size'),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('A4'),
+                      selected: ps.pageSize == PageSizeOption.a4,
+                      onSelected: (_) => setSheet(
+                          () => ps = ps.copyWith(pageSize: PageSizeOption.a4)),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Letter'),
+                      selected: ps.pageSize == PageSizeOption.letter,
+                      onSelected: (_) => setSheet(
+                          () => ps = ps.copyWith(pageSize: PageSizeOption.letter)),
+                    ),
+                  ],
                 ),
-              const SizedBox(height: 10),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton(
-                  onPressed: () {
-                    _recordUndoSnapshot();
-                    setState(() => _doc.pageSettings = ps);
-                    _markDirty(scheduleStats: false);
-                    Navigator.pop(ctx);
-                  },
-                  child: const Text('Apply'),
+                const SizedBox(height: 10),
+                const Text('Orientation'),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Portrait'),
+                      selected: ps.orientation == PageOrientation.portrait,
+                      onSelected: (_) => setSheet(() => ps =
+                          ps.copyWith(orientation: PageOrientation.portrait)),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Landscape'),
+                      selected: ps.orientation == PageOrientation.landscape,
+                      onSelected: (_) => setSheet(() => ps =
+                          ps.copyWith(orientation: PageOrientation.landscape)),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+                const Text('Page margins'),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Normal'),
+                      selected: isNormalMargins(ps),
+                      onSelected: (_) => setSheet(() => ps = ps.copyWith(
+                            marginTop: 38,
+                            marginBottom: 38,
+                            marginLeft: 36,
+                            marginRight: 36,
+                          )),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Narrow'),
+                      selected: isNarrowMargins(ps),
+                      onSelected: (_) => setSheet(() => ps = ps.copyWith(
+                            marginTop: 18,
+                            marginBottom: 18,
+                            marginLeft: 18,
+                            marginRight: 18,
+                          )),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Wide'),
+                      selected: isWideMargins(ps),
+                      onSelected: (_) => setSheet(() => ps = ps.copyWith(
+                            marginTop: 54,
+                            marginBottom: 54,
+                            marginLeft: 54,
+                            marginRight: 54,
+                          )),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Show Page Numbers'),
+                  value: ps.showPageNumbers,
+                  onChanged: (v) => setSheet(
+                      () => ps = ps.copyWith(showPageNumbers: v)),
+                ),
+                if (ps.showPageNumbers) ...[
+                  const Text('Page number position'),
+                  DropdownButton<PageNumberPosition>(
+                    value: ps.pageNumberPosition,
+                    isExpanded: true,
+                    items: PageNumberPosition.values
+                        .where((p) => p != PageNumberPosition.none)
+                        .map((p) => DropdownMenuItem(
+                              value: p,
+                              child: Text(positionLabel(p)),
+                            ))
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        setSheet(
+                            () => ps = ps.copyWith(pageNumberPosition: v));
+                      }
+                    },
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton(
+                    onPressed: () {
+                      _recordUndoSnapshot();
+                      setState(() {
+                        _doc.pageSettings = ps;
+                        // Page Setup options describe the physical page, so
+                        // show the matching page preview after applying them.
+                        _printLayout = true;
+                      });
+                      _markDirty(scheduleStats: false);
+                      Navigator.pop(ctx);
+                    },
+                    child: const Text('Apply'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
