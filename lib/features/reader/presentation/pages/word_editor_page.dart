@@ -5883,11 +5883,14 @@ class _WordEditorState extends State<WordEditor> {
         _ => throw ArgumentError('Unsupported export format: $format'),
       };
       final extension = format;
-      final savedPath = await FilePicker.platform.saveFile(
+      final savedPath = await FilePicker.saveFile(
         dialogTitle: 'Save As',
         fileName: '${_doc.title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')}.$extension',
-        type: FileType.custom,
-        allowedExtensions: [extension],
+        mimeType: switch (extension) {
+          'pdf' => 'application/pdf',
+          'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          _ => 'text/plain',
+        },
         bytes: await file.readAsBytes(),
       );
       if (!mounted) return;
