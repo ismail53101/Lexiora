@@ -6853,7 +6853,7 @@ class _WordEditorState extends State<WordEditor> {
                   _applyInlineFormat((s) => s.copyWith(italic: !s.italic)),
             ),
             IconButton(
-              tooltip: 'Highlight',
+              tooltip: 'Text Highlight',
               icon: const Icon(Icons.highlight, size: 20),
               onPressed: () => _openColorPickerSheet(isHighlight: true),
             ),
@@ -8424,9 +8424,9 @@ class _WordEditorState extends State<WordEditor> {
         onPressed: () => _openColorPickerSheet(isHighlight: false),
       ),
       IconButton(
-        tooltip: 'Highlight Color',
+        tooltip: 'Text Highlight',
         icon: Icon(
-          Icons.format_color_fill,
+          Icons.highlight,
           color: s.highlightColorValue != null
               ? Color(s.highlightColorValue!)
               : null,
