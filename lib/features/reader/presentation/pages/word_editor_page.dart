@@ -7018,21 +7018,15 @@ class _WordEditorState extends State<WordEditor> {
               Text(pageText, style: TextStyle(fontSize: _s(10), color: mutedColor)),
             Expanded(
               child: Text(
-                isEmpty
-                    ? (isHeader ? 'Tap to add header' : 'Tap to add footer')
-                    : config.text,
+                config.text,
                 textAlign: textAlign,
                 style: TextStyle(
-                  fontSize: isEmpty ? _s(9) : config.fontSize * _layoutScale,
+                  fontSize: config.fontSize * _layoutScale,
                   fontWeight: config.bold ? FontWeight.bold : FontWeight.normal,
-                  fontStyle: isEmpty || config.italic
-                      ? FontStyle.italic
-                      : FontStyle.normal,
-                  color: isEmpty
-                      ? mutedColor.withOpacity(0.55)
-                      : config.colorValue != null
-                          ? Color(config.colorValue!)
-                          : mutedColor,
+                  fontStyle: config.italic ? FontStyle.italic : FontStyle.normal,
+                  color: config.colorValue != null
+                      ? Color(config.colorValue!)
+                      : mutedColor,
                 ),
               ),
             ),
