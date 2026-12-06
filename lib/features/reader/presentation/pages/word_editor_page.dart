@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -5831,6 +5832,75 @@ class _WordEditorState extends State<WordEditor> {
     }
   }
 
+  Future<void> _showSaveAsSheet() async {
+    final formats = <({String id, String label, String extension, IconData icon})>[
+      (id: 'docx', label: 'Word Document', extension: 'docx', icon: Icons.description_outlined),
+      (id: 'pdf', label: 'PDF Document', extension: 'pdf', icon: Icons.picture_as_pdf_outlined),
+      (id: 'txt', label: 'Plain Text', extension: 'txt', icon: Icons.text_snippet_outlined),
+    ];
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Save As', style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 6),
+              Text(
+                'Choose a file format to save a separate copy.',
+                style: Theme.of(sheetContext).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              for (final format in formats)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(format.icon),
+                  title: Text(format.label),
+                  subtitle: Text('.${format.extension}'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.pop(sheetContext, format.id),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    await _saveAsFormat(selected);
+  }
+
+  Future<void> _saveAsFormat(String format) async {
+    try {
+      final File file = switch (format) {
+        'docx' => await _WordExportService.exportDocx(_doc),
+        'pdf' => await _WordExportService.exportPdf(_doc),
+        'txt' => await _WordExportService.exportTxt(_doc),
+        _ => throw ArgumentError('Unsupported export format: $format'),
+      };
+      final extension = format;
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save As',
+        fileName: '${_doc.title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')}.$extension',
+        type: FileType.custom,
+        allowedExtensions: [extension],
+        bytes: await file.readAsBytes(),
+      );
+      if (!mounted) return;
+      if (savedPath == null) {
+        _showToast('Save cancelled');
+      } else {
+        _showToast('Saved successfully');
+      }
+    } catch (e) {
+      _showError('Save As failed: $e');
+    }
+  }
+
   void _showToast(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -6316,9 +6386,9 @@ class _WordEditorState extends State<WordEditor> {
           ),
         ),
         IconButton(
-          tooltip: 'Share DOCX',
+          tooltip: 'Save As / Export',
           icon: const Icon(Icons.ios_share_rounded, size: 20),
-          onPressed: () => _exportAndShare('docx'),
+          onPressed: _showSaveAsSheet,
         ),
         PopupMenuButton<String>(
           tooltip: 'Menu',
