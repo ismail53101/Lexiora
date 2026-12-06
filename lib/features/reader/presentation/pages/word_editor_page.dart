@@ -6864,7 +6864,7 @@ class _WordEditorState extends State<WordEditor> {
             ),
             IconButton(
               tooltip: 'Text Highlight',
-              icon: const Icon(Icons.highlight, size: 20),
+              icon: const Icon(Icons.border_color, size: 20),
               onPressed: () => _openColorPickerSheet(isHighlight: true),
             ),
             IconButton(
@@ -8436,7 +8436,7 @@ class _WordEditorState extends State<WordEditor> {
       IconButton(
         tooltip: 'Text Highlight',
         icon: Icon(
-          Icons.highlight,
+          Icons.border_color,
           color: s.highlightColorValue != null
               ? Color(s.highlightColorValue!)
               : null,
