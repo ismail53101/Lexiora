@@ -3115,7 +3115,6 @@ class _WordExportService {
     final file = File('${dir.path}/${_sanitizeFileName(doc.title)}.pdf');
 
     final ps = doc.pageSettings;
-    // True paper size in points: A4 = 595.28 x 841.89, Letter = 612 x 792.
     final bool pdfLandscape = ps.orientation == PageOrientation.landscape;
     final bool pdfA4 = ps.pageSize == PageSizeOption.a4;
     final double shortPt = pdfA4 ? 595.28 : 612.0;
@@ -3125,13 +3124,17 @@ class _WordExportService {
     final contentW = pageW - ps.marginLeft - ps.marginRight;
 
     final pagesContent = <StringBuffer>[StringBuffer()];
+    final pageImages = <List<String>>[<String>[]];
+    final imageObjects = <String, Uint8List>{};
     double y = pageH - ps.marginTop;
 
     void nextPage() {
       pagesContent.add(StringBuffer());
+      pageImages.add(<String>[]);
       y = pageH - ps.marginTop;
     }
 
+    int imageCounter = 0;
     int numCounter = 0;
     for (final block in doc.blocks) {
       if (block is PageBreakBlock) {
@@ -3187,12 +3190,12 @@ class _WordExportService {
             final cellX = ps.marginLeft + c * colW;
             final spanW = colW * cell.colSpan;
             pagesContent.last.writeln(
-              '0.7 w ${cellX.toStringAsFixed(1)} ${(y - rowH + 6).toStringAsFixed(1)} ${spanW.toStringAsFixed(1)} ${rowH.toStringAsFixed(1)} re S',
+              '0.7 w $cellX ${y - rowH + 6} $spanW $rowH re S',
             );
             final txt = cell.plainText;
             final clipped = txt.length > 24 ? '${txt.substring(0, 21)}...' : txt;
             pagesContent.last.writeln(
-              'BT /F1 10.5 Tf ${(cellX + 4).toStringAsFixed(1)} ${(y - 10).toStringAsFixed(1)} Td (${_pdfEscape(clipped)}) Tj ET',
+              'BT /F1 10.5 Tf ${cellX + 4} ${y - 10} Td (${_pdfEscape(clipped)}) Tj ET',
             );
           }
           y -= rowH;
@@ -3200,11 +3203,73 @@ class _WordExportService {
         y -= 8;
       } else if (block is ImageBlock) {
         numCounter = 0;
-        if (y - 28 < ps.marginBottom) nextPage();
-        pagesContent.last.writeln(
-          'BT /F1 11 Tf ${ps.marginLeft.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td ([Embedded Image ${block.width.round()}x${block.height.round()}]) Tj ET',
-        );
-        y -= 24;
+        if (block.base64Data.isEmpty) continue;
+        try {
+          final codec = await ui.instantiateImageCodec(block.bytes);
+          final frame = await codec.getNextFrame();
+          final image = frame.image;
+          final width = image.width;
+          final height = image.height;
+          final rgbaData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          image.dispose();
+          codec.dispose();
+          if (rgbaData == null || width <= 0 || height <= 0) continue;
+
+          // Encode RGB scanlines with PNG predictor rows, then Flate-compress
+          // them for a standards-compliant PDF image XObject.
+          final rgba = rgbaData.buffer.asUint8List(
+            rgbaData.offsetInBytes,
+            rgbaData.lengthInBytes,
+          );
+          final pngRows = BytesBuilder(copy: false);
+          for (int row = 0; row < height; row++) {
+            pngRows.addByte(0);
+            final rowStart = row * width * 4;
+            final rgb = Uint8List(width * 3);
+            for (int col = 0; col < width; col++) {
+              final src = rowStart + col * 4;
+              final dst = col * 3;
+              final alpha = rgba[src + 3] / 255.0;
+              rgb[dst] = (rgba[src] * alpha + 255 * (1 - alpha)).round();
+              rgb[dst + 1] = (rgba[src + 1] * alpha + 255 * (1 - alpha)).round();
+              rgb[dst + 2] = (rgba[src + 2] * alpha + 255 * (1 - alpha)).round();
+            }
+            pngRows.add(rgb);
+          }
+          final compressed = Uint8List.fromList(ZLibEncoder().convert(pngRows.takeBytes()));
+          final imageName = 'Im${imageCounter++}';
+          final imageStream = BytesBuilder(copy: false)
+            ..add(ascii.encode(
+              '<< /Type /XObject /Subtype /Image /Width $width /Height $height '
+              '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode '
+              '/DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns $width >> '
+              '/Length ${compressed.length} >>\nstream\n',
+            ))
+            ..add(compressed)
+            ..add(ascii.encode('\nendstream'));
+          imageObjects[imageName] = imageStream.takeBytes();
+
+          var drawW = math.min(block.width, contentW);
+          var drawH = drawW / (block.aspectRatio > 0 ? block.aspectRatio : width / height);
+          if (drawH > pageH - ps.marginTop - ps.marginBottom) {
+            drawH = pageH - ps.marginTop - ps.marginBottom;
+            drawW = drawH * (block.aspectRatio > 0 ? block.aspectRatio : width / height);
+          }
+          if (y - drawH < ps.marginBottom) nextPage();
+          final x = switch (block.alignment) {
+            ImageAlignment.left => ps.marginLeft,
+            ImageAlignment.right => pageW - ps.marginRight - drawW,
+            ImageAlignment.center => ps.marginLeft + (contentW - drawW) / 2,
+          };
+          final bottom = y - drawH;
+          pagesContent.last.writeln(
+            'q $drawW 0 0 $drawH $x $bottom cm /$imageName Do Q',
+          );
+          pageImages.last.add(imageName);
+          y = bottom - 12;
+        } catch (_) {
+          // Keep exporting the remaining document if one image is unreadable.
+        }
       }
     }
 
@@ -3223,9 +3288,7 @@ class _WordExportService {
       }
       if (ps.showPageNumbers && ps.pageNumberPosition != PageNumberPosition.none) {
         final label = 'Page ${i + 1} of $totalPages';
-        final py = ps.pageNumberPosition.name.startsWith('header')
-            ? pageH - 22
-            : 18.0;
+        final py = ps.pageNumberPosition.name.startsWith('header') ? pageH - 22 : 18.0;
         final px = ps.pageNumberPosition.name.endsWith('Right')
             ? pageW - ps.marginRight - 65
             : ps.pageNumberPosition.name.endsWith('Center')
@@ -3237,57 +3300,70 @@ class _WordExportService {
       }
     }
 
-    final objects = <String>[];
-    final pageIds = <int>[];
-    int nextObjId = 5;
-    for (int i = 0; i < pagesContent.length; i++) {
-      pageIds.add(nextObjId);
-      nextObjId += 2;
+    final objects = <Uint8List>[];
+    Uint8List objectBytes(String body) => Uint8List.fromList(ascii.encode(body));
+    Uint8List streamObject(Uint8List dictionaryAndStream) =>
+        Uint8List.fromList(ascii.encode(''));
+
+    objects.add(objectBytes('<< /Type /Catalog /Pages 2 0 R >>'));
+    objects.add(objectBytes(
+      '<< /Type /Pages /Kids [${List.generate(totalPages, (i) => '${5 + imageObjects.length + i * 2} 0 R').join(' ')}] /Count $totalPages >>',
+    ));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'));
+
+    for (final entry in imageObjects.entries) {
+      objects.add(entry.value);
+    }
+    for (int i = 0; i < totalPages; i++) {
+      final pageId = 5 + imageObjects.length + i * 2;
+      final contentId = pageId + 1;
+      final xObjects = pageImages[i]
+          .map((name) => '/$name ${5 + imageObjects.keys.toList().indexOf(name)} 0 R')
+          .join(' ');
+      final resourceXObject = xObjects.isEmpty ? '' : '/XObject << $xObjects >>';
+      final stream = ascii.encode(pagesContent[i].toString());
+      objects.add(objectBytes(
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toStringAsFixed(2)} ${pageH.toStringAsFixed(2)}] '
+        '/Resources << /Font << /F1 3 0 R /F2 4 0 R >> $resourceXObject >> /Contents $contentId 0 R >>',
+      ));
+      objects.add(Uint8List.fromList([
+        ...ascii.encode('<< /Length ${stream.length} >>\nstream\n'),
+        ...stream,
+        ...ascii.encode('\nendstream'),
+      ]));
     }
 
-    objects.add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-    objects.add(
-      '2 0 obj\n<< /Type /Pages /Kids [${pageIds.map((id) => '$id 0 R').join(' ')}] /Count ${pageIds.length} >>\nendobj\n',
-    );
-    objects.add(
-      '3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
-    );
-    objects.add(
-      '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
-    );
-
-    for (int i = 0; i < pagesContent.length; i++) {
-      final pId = pageIds[i];
-      final cId = pId + 1;
-      final stream = pagesContent[i].toString();
-      objects.add(
-        '$pId 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toStringAsFixed(2)} ${pageH.toStringAsFixed(2)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents $cId 0 R >>\nendobj\n',
-      );
-      objects.add(
-        '$cId 0 obj\n<< /Length ${stream.length} >>\nstream\n$stream\nendstream\nendobj\n',
-      );
-    }
-
-    final pdfOut = StringBuffer('%PDF-1.4\n');
+    final output = BytesBuilder(copy: false);
     final offsets = <int>[0];
-    for (final obj in objects) {
-      offsets.add(pdfOut.length);
-      pdfOut.write(obj);
+    output.add(ascii.encode('%PDF-1.4\n'));
+    var currentOffset = ascii.encode('%PDF-1.4\n').length;
+    for (int i = 0; i < objects.length; i++) {
+      offsets.add(currentOffset);
+      final header = ascii.encode('${i + 1} 0 obj\n');
+      final footer = ascii.encode('\nendobj\n');
+      output.add(header);
+      output.add(objects[i]);
+      output.add(footer);
+      currentOffset += header.length + objects[i].length + footer.length;
     }
-    final xrefStart = pdfOut.length;
-    pdfOut.writeln('xref');
-    pdfOut.writeln('0 ${objects.length + 1}');
-    pdfOut.writeln('0000000000 65535 f ');
+    final xrefStart = currentOffset;
+    final xref = StringBuffer()
+      ..writeln('xref')
+      ..writeln('0 ${objects.length + 1}')
+      ..writeln('0000000000 65535 f ');
     for (int i = 1; i < offsets.length; i++) {
-      pdfOut.writeln('${offsets[i].toString().padLeft(10, '0')} 00000 n ');
+      xref.writeln('${offsets[i].toString().padLeft(10, '0')} 00000 n ');
     }
-    pdfOut.writeln('trailer');
-    pdfOut.writeln('<< /Size ${objects.length + 1} /Root 1 0 R >>');
-    pdfOut.writeln('startxref');
-    pdfOut.writeln('$xrefStart');
-    pdfOut.writeln('%%EOF');
+    xref
+      ..writeln('trailer')
+      ..writeln('<< /Size ${objects.length + 1} /Root 1 0 R >>')
+      ..writeln('startxref')
+      ..writeln(xrefStart)
+      ..writeln('%%EOF');
+    output.add(ascii.encode(xref.toString()));
 
-    await file.writeAsBytes(latin1.encode(pdfOut.toString()), flush: true);
+    await file.writeAsBytes(output.takeBytes(), flush: true);
     return file;
   }
 
