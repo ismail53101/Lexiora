@@ -4024,6 +4024,18 @@ class _WordEditorState extends State<WordEditor> {
         return;
       }
     }
+    // EditableText notifies its controller before the widget's onChanged
+    // callback commits the new characters into ParagraphBlock. During that
+    // short interval, reading styleAt() from the old block overwrites a
+    // just-toggled typing style (superscript, subscript, caps, spacing, etc.)
+    // with the previous run's style. Keep the pending typing style until the
+    // text and document model are synchronized again.
+    if (ctrl.selection.isCollapsed &&
+        ctrl.text.replaceAll(RichBlockEditingController.listSentinel, '') !=
+            block.plainText) {
+      return;
+    }
+
     final bool isRange = !ctrl.selection.isCollapsed;
     if (isRange != _lastNativeRange) {
       _lastNativeRange = isRange;
