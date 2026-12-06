@@ -4818,7 +4818,10 @@ class _WordEditorState extends State<WordEditor> {
       final s = ctrl.selection.start;
       final e = ctrl.selection.end;
       block.formatRange(s, e, transform);
-      _activeTypingStyle = block.styleAt(e);
+      // Read the style from inside the formatted range. Using the exclusive
+      // end offset can pick up the next run's old style when the selection
+      // ends exactly at a run boundary, leaving the Text ribbon out of sync.
+      _activeTypingStyle = block.styleAt(s);
       ctrl.activeTypingStyle = _activeTypingStyle;
       _syncControllersWithDoc();
       // Selection is released after formatting (same as after Copy); the
