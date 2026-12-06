@@ -6994,9 +6994,7 @@ class _WordEditorState extends State<WordEditor> {
         ((isHeader && posName.startsWith('header')) ||
             (!isHeader && posName.startsWith('footer')));
 
-    if (config.text.isEmpty && !showNumHere) {
-      return const SizedBox.shrink();
-    }
+    final isEmpty = config.text.trim().isEmpty && !showNumHere;
 
     final textAlign = switch (config.alignment) {
       TextAlignOption.center => TextAlign.center,
@@ -7009,24 +7007,32 @@ class _WordEditorState extends State<WordEditor> {
     final pageText = showNumHere ? '$pageNum / $totalPages' : '';
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: _isReadOnlyMode ? null : () => _openHeaderFooterDialog(isHeader: isHeader),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: _s(2)),
+      child: Container(
+        constraints: BoxConstraints(minHeight: _s(isEmpty ? 26 : 18)),
+        padding: EdgeInsets.symmetric(vertical: _s(3)),
         child: Row(
           children: [
             if (showNumHere && posName.endsWith('Left'))
               Text(pageText, style: TextStyle(fontSize: _s(10), color: mutedColor)),
             Expanded(
               child: Text(
-                config.text,
+                isEmpty
+                    ? (isHeader ? 'Tap to add header' : 'Tap to add footer')
+                    : config.text,
                 textAlign: textAlign,
                 style: TextStyle(
-                  fontSize: config.fontSize * _layoutScale,
+                  fontSize: isEmpty ? _s(9) : config.fontSize * _layoutScale,
                   fontWeight: config.bold ? FontWeight.bold : FontWeight.normal,
-                  fontStyle: config.italic ? FontStyle.italic : FontStyle.normal,
-                  color: config.colorValue != null
-                      ? Color(config.colorValue!)
-                      : mutedColor,
+                  fontStyle: isEmpty || config.italic
+                      ? FontStyle.italic
+                      : FontStyle.normal,
+                  color: isEmpty
+                      ? mutedColor.withOpacity(0.55)
+                      : config.colorValue != null
+                          ? Color(config.colorValue!)
+                          : mutedColor,
                 ),
               ),
             ),
@@ -10764,53 +10770,66 @@ class _WordEditorState extends State<WordEditor> {
     final ctrl = TextEditingController(text: current.text);
     var config = current;
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           title: Text(isHeader ? 'Edit Header' : 'Edit Footer'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: ctrl,
-                decoration: InputDecoration(
-                  labelText: isHeader ? 'Header Text' : 'Footer Text',
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: ctrl,
+                  minLines: 1,
+                  maxLines: 3,
+                  textInputAction: TextInputAction.newline,
+                  decoration: InputDecoration(
+                    labelText: isHeader ? 'Header Text' : 'Footer Text',
+                    hintText: isHeader
+                        ? 'Text shown at the top of every page'
+                        : 'Text shown at the bottom of every page',
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.format_bold,
-                        color: config.bold ? Theme.of(context).colorScheme.primary : null),
-                    onPressed: () =>
-                        setDlg(() => config = config.copyWith(bold: !config.bold)),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.format_italic,
-                        color: config.italic ? Theme.of(context).colorScheme.primary : null),
-                    onPressed: () =>
-                        setDlg(() => config = config.copyWith(italic: !config.italic)),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.format_align_left),
-                    onPressed: () => setDlg(
-                        () => config = config.copyWith(alignment: TextAlignOption.left)),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.format_align_center),
-                    onPressed: () => setDlg(
-                        () => config = config.copyWith(alignment: TextAlignOption.center)),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.format_align_right),
-                    onPressed: () => setDlg(
-                        () => config = config.copyWith(alignment: TextAlignOption.right)),
-                  ),
-                ],
-              ),
-            ],
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.format_bold,
+                          color: config.bold
+                              ? Theme.of(context).colorScheme.primary
+                              : null),
+                      onPressed: () =>
+                          setDlg(() => config = config.copyWith(bold: !config.bold)),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.format_italic,
+                          color: config.italic
+                              ? Theme.of(context).colorScheme.primary
+                              : null),
+                      onPressed: () =>
+                          setDlg(() => config = config.copyWith(italic: !config.italic)),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.format_align_left),
+                      onPressed: () => setDlg(() =>
+                          config = config.copyWith(alignment: TextAlignOption.left)),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.format_align_center),
+                      onPressed: () => setDlg(() =>
+                          config = config.copyWith(alignment: TextAlignOption.center)),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.format_align_right),
+                      onPressed: () => setDlg(() =>
+                          config = config.copyWith(alignment: TextAlignOption.right)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -10819,8 +10838,8 @@ class _WordEditorState extends State<WordEditor> {
             ),
             FilledButton(
               onPressed: () {
-                _recordUndoSnapshot();
                 final updated = config.copyWith(text: ctrl.text);
+                _recordUndoSnapshot();
                 setState(() {
                   _doc.pageSettings = isHeader
                       ? _doc.pageSettings.copyWith(header: updated)
@@ -10834,7 +10853,7 @@ class _WordEditorState extends State<WordEditor> {
           ],
         ),
       ),
-    );
+    ).whenComplete(ctrl.dispose);
   }
 
   void _showWordCountDialog() {
