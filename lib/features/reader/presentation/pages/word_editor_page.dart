@@ -4033,7 +4033,12 @@ class _WordEditorState extends State<WordEditor> {
     }
     if (ctrl.selection.isCollapsed) {
       final offset = ctrl.selection.baseOffset.clamp(0, block.plainText.length);
-      final style = block.styleAt(offset);
+      // At a collapsed caret, use the character immediately before the caret
+      // when available. styleAt(offset) reads the next run at a formatting
+      // boundary (or the default style at end-of-text), which was resetting
+      // superscript/subscript, caps and other typing formats before input.
+      final styleOffset = offset > 0 ? offset - 1 : offset;
+      final style = block.styleAt(styleOffset);
       if (style != _activeTypingStyle) {
         _activeTypingStyle = style;
         ctrl.activeTypingStyle = style;
