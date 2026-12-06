@@ -4040,6 +4040,16 @@ class _WordEditorState extends State<WordEditor> {
         if (mounted) setState(() {});
       }
     } else {
+      // Keep the Text ribbon in sync with the selected text, not the
+      // previously active caret style. This is important when selecting a
+      // differently formatted run and then choosing a formatting action.
+      final selectedStyle = block.styleAt(
+        ctrl.selection.start.clamp(0, block.plainText.length),
+      );
+      if (selectedStyle != _activeTypingStyle) {
+        _activeTypingStyle = selectedStyle;
+        ctrl.activeTypingStyle = selectedStyle;
+      }
       if (mounted) setState(() {});
     }
   }
@@ -8307,32 +8317,32 @@ class _WordEditorState extends State<WordEditor> {
         tooltip: 'Decrease Font Size',
         icon: const Icon(Icons.text_decrease, size: 19),
         onPressed: () => _applyInlineFormat(
-          (st) => st.copyWith(fontSize: ((st.fontSize ?? 12.5) - 2).clamp(8.0, 72.0)),
+          (st) => st.copyWith(fontSize: ((s.fontSize ?? 12.5) - 2).clamp(8.0, 72.0)),
         ),
       ),
       IconButton(
         tooltip: 'Increase Font Size',
         icon: const Icon(Icons.text_increase, size: 19),
         onPressed: () => _applyInlineFormat(
-          (st) => st.copyWith(fontSize: ((st.fontSize ?? 12.5) + 2).clamp(8.0, 72.0)),
+          (st) => st.copyWith(fontSize: ((s.fontSize ?? 12.5) + 2).clamp(8.0, 72.0)),
         ),
       ),
       IconButton(
         tooltip: 'Bold',
         icon: Icon(Icons.format_bold, color: s.bold ? primary : null),
-        onPressed: () => _applyInlineFormat((st) => st.copyWith(bold: !st.bold)),
+        onPressed: () => _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
       ),
       IconButton(
         tooltip: 'Italic',
         icon: Icon(Icons.format_italic, color: s.italic ? primary : null),
         onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(italic: !st.italic)),
+            _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
       ),
       IconButton(
         tooltip: 'Underline',
         icon: Icon(Icons.format_underlined, color: s.underline ? primary : null),
         onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(underline: !st.underline)),
+            _applyInlineFormat((st) => st.copyWith(underline: !s.underline)),
       ),
       IconButton(
         tooltip: 'Double underline',
@@ -8359,13 +8369,13 @@ class _WordEditorState extends State<WordEditor> {
         icon: Icon(Icons.strikethrough_s,
             color: s.strikethrough ? primary : null),
         onPressed: () => _applyInlineFormat(
-            (st) => st.copyWith(strikethrough: !st.strikethrough)),
+            (st) => st.copyWith(strikethrough: !s.strikethrough)),
       ),
       IconButton(
         tooltip: 'Superscript',
         icon: Icon(Icons.superscript, color: s.superscript ? primary : null),
         onPressed: () => _applyInlineFormat((st) => st.copyWith(
-              superscript: !st.superscript,
+              superscript: !s.superscript,
               subscript: false,
             )),
       ),
@@ -8373,7 +8383,7 @@ class _WordEditorState extends State<WordEditor> {
         tooltip: 'Subscript',
         icon: Icon(Icons.subscript, color: s.subscript ? primary : null),
         onPressed: () => _applyInlineFormat((st) => st.copyWith(
-              subscript: !st.subscript,
+              subscript: !s.subscript,
               superscript: false,
             )),
       ),
@@ -8385,7 +8395,7 @@ class _WordEditorState extends State<WordEditor> {
                 fontWeight: FontWeight.w700,
                 color: s.allCaps ? primary : null)),
         onPressed: () => _applyInlineFormat(
-            (st) => st.copyWith(allCaps: !st.allCaps, smallCaps: false)),
+            (st) => st.copyWith(allCaps: !s.allCaps, smallCaps: false)),
       ),
       IconButton(
         tooltip: 'Small Caps',
@@ -8395,7 +8405,7 @@ class _WordEditorState extends State<WordEditor> {
                 fontWeight: FontWeight.w700,
                 color: s.smallCaps ? primary : null)),
         onPressed: () => _applyInlineFormat(
-            (st) => st.copyWith(smallCaps: !st.smallCaps, allCaps: false)),
+            (st) => st.copyWith(smallCaps: !s.smallCaps, allCaps: false)),
       ),
       IconButton(
         tooltip: 'Letter spacing (tap to change)',
