@@ -344,6 +344,113 @@ double _helvTextWidth(String s, bool bold, double size) {
   return sum * size / 1000.0;
 }
 
+const List<int> _kTimesRoman = <int>[
+  250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 278, 278, 564, 564, 564, 444,
+  921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722,
+  556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611, 333, 278, 333, 469, 500,
+  333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778, 500, 500,
+  500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541, 500,
+  500, 500, 333, 500, 444, 1000, 500, 500, 333, 1000, 556, 333, 889, 500, 611, 500,
+  500, 333, 333, 444, 444, 350, 500, 1000, 333, 980, 389, 333, 722, 500, 444, 722,
+  250, 333, 500, 500, 500, 500, 200, 500, 333, 760, 276, 500, 564, 500, 760, 333,
+  400, 564, 500, 500, 333, 500, 453, 250, 333, 500, 310, 500, 750, 750, 750, 444,
+  722, 722, 722, 722, 722, 722, 889, 667, 611, 611, 611, 611, 333, 333, 333, 333,
+  722, 722, 722, 722, 722, 722, 722, 564, 722, 722, 722, 722, 722, 722, 556, 500,
+  444, 444, 444, 444, 444, 444, 667, 444, 444, 444, 444, 444, 278, 278, 278, 278,
+  500, 500, 500, 500, 500, 500, 500, 564, 500, 500, 500, 500, 500, 500, 500, 500,
+];
+const List<int> _kTimesBold = <int>[
+  250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500,
+  930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778,
+  611, 778, 722, 556, 667, 722, 722, 1000, 722, 722, 667, 333, 278, 333, 581, 500,
+  333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556, 278, 833, 556, 500,
+  556, 556, 444, 389, 333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520, 500,
+  500, 500, 333, 500, 500, 1000, 500, 500, 333, 1000, 556, 333, 1000, 500, 667, 500,
+  500, 333, 333, 500, 500, 350, 500, 1000, 333, 1000, 389, 333, 722, 500, 444, 722,
+  250, 333, 500, 500, 500, 500, 220, 500, 333, 747, 300, 500, 570, 500, 747, 333,
+  400, 570, 500, 500, 333, 556, 540, 250, 333, 500, 330, 500, 750, 750, 750, 500,
+  722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 389, 389, 389, 389,
+  722, 722, 778, 778, 778, 778, 778, 570, 778, 722, 722, 722, 722, 722, 611, 556,
+  500, 500, 500, 500, 500, 500, 722, 444, 444, 444, 444, 444, 278, 278, 278, 278,
+  500, 556, 500, 500, 500, 500, 500, 570, 500, 556, 556, 556, 556, 500, 556, 500,
+];
+const List<int> _kTimesItalic = <int>[
+  250, 333, 420, 500, 500, 833, 778, 214, 333, 333, 500, 675, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 675, 675, 675, 500,
+  920, 611, 611, 667, 722, 611, 611, 722, 722, 333, 444, 667, 556, 833, 667, 722,
+  611, 722, 611, 500, 556, 722, 611, 833, 611, 556, 556, 389, 278, 389, 422, 500,
+  333, 500, 500, 444, 500, 444, 278, 500, 500, 278, 278, 444, 278, 722, 500, 500,
+  500, 500, 389, 389, 278, 500, 444, 667, 444, 444, 389, 400, 275, 400, 541, 500,
+  500, 500, 333, 500, 556, 889, 500, 500, 333, 1000, 500, 333, 944, 500, 556, 500,
+  500, 333, 333, 556, 556, 350, 500, 889, 333, 980, 389, 333, 667, 500, 389, 556,
+  250, 389, 500, 500, 500, 500, 275, 500, 333, 760, 276, 500, 675, 500, 760, 333,
+  400, 675, 500, 500, 333, 500, 523, 250, 333, 500, 310, 500, 750, 750, 750, 500,
+  611, 611, 611, 611, 611, 611, 889, 667, 611, 611, 611, 611, 333, 333, 333, 333,
+  722, 667, 722, 722, 722, 722, 722, 675, 722, 722, 722, 722, 722, 556, 611, 500,
+  500, 500, 500, 500, 500, 500, 667, 444, 444, 444, 444, 444, 278, 278, 278, 278,
+  500, 500, 500, 500, 500, 500, 500, 675, 500, 500, 500, 500, 500, 444, 500, 444,
+];
+const List<int> _kTimesBoldItalic = <int>[
+  250, 389, 555, 500, 500, 833, 778, 278, 333, 333, 500, 570, 250, 333, 250, 278,
+  500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500,
+  832, 667, 667, 667, 722, 667, 667, 722, 778, 389, 500, 667, 611, 889, 722, 722,
+  611, 722, 667, 556, 611, 722, 667, 889, 667, 611, 611, 333, 278, 333, 570, 500,
+  333, 500, 500, 444, 500, 444, 333, 500, 556, 278, 278, 500, 278, 778, 556, 500,
+  500, 500, 389, 389, 278, 556, 444, 667, 500, 444, 389, 348, 220, 348, 570, 500,
+  500, 500, 333, 500, 500, 1000, 500, 500, 333, 1000, 556, 333, 944, 500, 611, 500,
+  500, 333, 333, 500, 500, 350, 500, 1000, 333, 1000, 389, 333, 722, 500, 389, 611,
+  250, 389, 500, 500, 500, 500, 220, 500, 333, 747, 266, 500, 606, 500, 747, 333,
+  400, 570, 500, 500, 333, 576, 500, 250, 333, 500, 300, 500, 750, 750, 750, 500,
+  667, 667, 667, 667, 667, 667, 944, 667, 667, 667, 667, 667, 389, 389, 389, 389,
+  722, 722, 722, 722, 722, 722, 722, 570, 722, 722, 722, 722, 722, 611, 611, 500,
+  500, 500, 500, 500, 500, 500, 722, 444, 444, 444, 444, 444, 278, 278, 278, 278,
+  500, 556, 500, 500, 500, 500, 500, 570, 500, 556, 556, 556, 556, 444, 500, 444,
+];
+
+const Set<String> _kRasterFonts = <String>{
+  'Carlito',
+  'Caladea',
+  'Amiri',
+  'NotoNastaliqUrdu',
+  'NotoNaskhArabic',
+};
+
+bool _hasArabicScript(String t) {
+  for (final r in t.runes) {
+    if ((r >= 0x0590 && r <= 0x08FF) ||
+        (r >= 0xFB1D && r <= 0xFDFF) ||
+        (r >= 0xFE70 && r <= 0xFEFF)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// Width in points of [s] in the PDF base-14 font that is really used.
+/// group: 0 = Helvetica, 1 = Times, 2 = Courier.
+double _pdfTextWidth(String s, int group, bool bold, bool italic, double size) {
+  if (group == 2) return s.runes.length * 0.6 * size;
+  final List<int> table = group == 1
+      ? (bold
+          ? (italic ? _kTimesBoldItalic : _kTimesBold)
+          : (italic ? _kTimesItalic : _kTimesRoman))
+      : (bold ? _kHelvBoldWidths : _kHelvWidths);
+  int sum = 0;
+  for (final r in s.runes) {
+    final idx = _pdfWinAnsiByte(r) - 32;
+    sum += (idx >= 0 && idx < table.length) ? table[idx] : 500;
+  }
+  return sum * size / 1000.0;
+}
+
+class _RasterParagraph {
+  final Uint8List stream;
+  final double heightPt;
+  _RasterParagraph(this.stream, this.heightPt);
+}
+
 /// One row of the Word-style Styles gallery.
 class _StyleGalleryItem {
   final String id;
@@ -3371,21 +3478,42 @@ class _WordExportService {
           currentLineWidth = 0;
         }
 
+        final bool needsRaster = block.runs.any((r) =>
+                r.text.isNotEmpty &&
+                (_hasArabicScript(r.text) ||
+                    _kRasterFonts.contains(r.style.fontFamily))) ||
+            _kRasterFonts.contains(baseStyle.fontFamily);
+
+        String pdfRgb(Color c) =>
+            '${(c.red / 255).toStringAsFixed(3)} '
+            '${(c.green / 255).toStringAsFixed(3)} '
+            '${(c.blue / 255).toStringAsFixed(3)}';
+
         void drawRunText(String text, TextStyleAttributes style) {
-          final effectiveSize = (style.fontSize ?? fontSize) *
-              ((style.superscript || style.subscript) ? 0.72 : 1.0);
           final bold = style.bold || baseBold;
           final italic = style.italic || baseItalic;
-          final fontKey = bold && italic
-              ? '/F4'
-              : bold
-                  ? '/F2'
-                  : italic
-                      ? '/F3'
-                      : '/F1';
+          final family = style.fontFamily ?? baseStyle.fontFamily;
+          final int group = (family == 'Tinos' || family == 'serif')
+              ? 1
+              : (family == 'Cousine' || family == 'monospace')
+                  ? 2
+                  : 0;
+          final fontKey =
+              '/F${group * 4 + (bold && italic ? 4 : bold ? 2 : italic ? 3 : 1)}';
+          final baseSz = style.fontSize ?? fontSize;
+          final isScript = style.superscript || style.subscript;
+          final effectiveSize = baseSz * (isScript ? 0.72 : 1.0);
+          final rise = style.superscript
+              ? baseSz * 0.36
+              : style.subscript
+                  ? -baseSz * 0.14
+                  : 0.0;
           final color = style.colorValue != null
               ? Color(style.colorValue!)
               : baseColor;
+          final spacing = style.letterSpacing ?? 0.0;
+          final underline = style.underline || style.linkUrl != null;
+
           for (final tokenMatch in RegExp(r'\s+|\S+').allMatches(text)) {
             final token = tokenMatch.group(0)!;
             final parts = token.split('\n');
@@ -3394,30 +3522,60 @@ class _WordExportService {
                   .replaceAll('\u2611', '[x]')
                   .replaceAll('\u2610', '[ ]');
               if (rawPart.isNotEmpty) {
-                final shown = style.allCaps || style.smallCaps
-                    ? rawPart.toUpperCase()
-                    : rawPart;
-
-                // Measure with the real Helvetica metrics the PDF is written
-                // in (not the editor's Roboto), so words never collide.
-                final spacing = style.letterSpacing ?? 0.0;
-                final measuredWidth =
-                    _helvTextWidth(shown, bold, effectiveSize) +
-                        spacing * shown.runes.length;
-                if (shown.trim().isNotEmpty &&
-                    currentLineWidth + measuredWidth > availableLineWidth &&
+                final pieces = <(String, double)>[];
+                if (style.smallCaps && !style.allCaps) {
+                  int i = 0;
+                  while (i < rawPart.length) {
+                    final lower = rawPart[i] != rawPart[i].toUpperCase();
+                    int j = i + 1;
+                    while (j < rawPart.length &&
+                        (rawPart[j] != rawPart[j].toUpperCase()) == lower) {
+                      j++;
+                    }
+                    pieces.add((
+                      rawPart.substring(i, j).toUpperCase(),
+                      lower ? effectiveSize * 0.8 : effectiveSize,
+                    ));
+                    i = j;
+                  }
+                } else {
+                  pieces.add((
+                    style.allCaps ? rawPart.toUpperCase() : rawPart,
+                    effectiveSize,
+                  ));
+                }
+                final widths = <double>[];
+                double tokenW = 0;
+                for (final pc in pieces) {
+                  final w = _pdfTextWidth(pc.$1, group, bold, italic, pc.$2) +
+                      spacing * pc.$1.runes.length;
+                  widths.add(w);
+                  tokenW += w;
+                }
+                // Measured with the real PDF font metrics, never the
+                // editor's font, so word gaps stay correct.
+                if (rawPart.trim().isNotEmpty &&
+                    currentLineWidth + tokenW > availableLineWidth &&
                     currentLine.isNotEmpty) {
                   finishLine();
                 }
-                currentLine.add({
-                  'text': shown,
-                  'fontKey': fontKey,
-                  'size': effectiveSize,
-                  'color': color,
-                  'width': measuredWidth,
-                  'spacing': spacing,
-                });
-                currentLineWidth += measuredWidth;
+                for (int pi = 0; pi < pieces.length; pi++) {
+                  currentLine.add({
+                    'text': pieces[pi].$1,
+                    'fontKey': fontKey,
+                    'size': pieces[pi].$2,
+                    'color': color,
+                    'width': widths[pi],
+                    'spacing': spacing,
+                    'rise': rise,
+                    'underline': underline,
+                    'ustyle': style.underlineStyle,
+                    'strike': style.strikethrough,
+                    'shadow': style.shadow,
+                    'highlight': style.highlightColorValue ?? 0,
+                  });
+                  currentLineWidth += widths[pi];
+                }
               }
               if (partIndex < parts.length - 1) finishLine();
             }
@@ -3425,76 +3583,198 @@ class _WordExportService {
         }
 
         y -= block.attributes.spaceBefore;
-        if (isQuote) y -= block.attributes.intenseQuote ? 8.0 : 3.0;
+        final double quotePad =
+            isQuote ? (block.attributes.intenseQuote ? 8.0 : 3.0) : 0.0;
+        if (isQuote) y -= quotePad;
         if (isCode) y -= 8.0;
-        // Baseline for the decorative opening quote in the reserved side gutter.
-        final quoteFirstBaseline = y;
-        if (prefix.isNotEmpty) drawRunText(prefix, const TextStyleAttributes());
-        for (final run in block.runs) {
-          if (run.text.isNotEmpty) drawRunText(run.text, run.style);
-        }
-        if (currentLine.isNotEmpty || laidOutLines.isEmpty) finishLine();
+        // Where the (Intense Quote) top rule goes, and on which page.
+        double quoteTopY = y + quotePad;
+        int quotePage = pagesContent.length - 1;
 
-        for (final line in laidOutLines) {
-          if (y - lineHeight < contentBottom) nextPage();
-          final lineWidth = line.fold<double>(
-            0,
-            (sum, segment) => sum + (segment['width'] as double),
+        if (needsRaster) {
+          // Urdu / Calibri / Cambria ... : draw the paragraph exactly like the
+          // editor does (real shaping, fonts, underline, highlight) and embed
+          // it as a picture.
+          final img = await _rasterizeParagraph(
+            block: block,
+            prefix: prefix,
+            base: baseStyle,
+            widthPt: availableLineWidth,
+            rtl: paragraphTextDirection == TextDirection.rtl,
           );
-          final alignmentOffset = switch (block.attributes.alignment) {
-            TextAlignOption.center =>
-              math.max(0.0, (availableLineWidth - lineWidth) / 2),
-            TextAlignOption.right =>
-              math.max(0.0, availableLineWidth - lineWidth),
-            TextAlignOption.justify => 0.0,
-            TextAlignOption.left when paragraphTextDirection == TextDirection.rtl =>
-              math.max(0.0, availableLineWidth - lineWidth),
-            _ => 0.0,
-          };
-          double drawX = lineStartX + alignmentOffset;
-          for (final segment in line) {
-            final segmentText = segment['text'] as String;
-            final segmentColor = segment['color'] as Color;
-            final segmentSize = segment['size'] as double;
-            final segmentFontKey = segment['fontKey'] as String;
+          if (img != null) {
+            double drawW = availableLineWidth;
+            double drawH = img.heightPt;
+            final maxH = pageH - ps.marginTop - contentBottom - headerReserve;
+            if (maxH > 50 && drawH > maxH) {
+              final f = maxH / drawH;
+              drawH *= f;
+              drawW *= f;
+            }
+            if (y - drawH < contentBottom) {
+              nextPage();
+              quoteTopY = y + quotePad;
+              quotePage = pagesContent.length - 1;
+            }
+            final name = 'Im${imageCounter++}';
+            imageObjects[name] = img.stream;
+            final bottom = y - drawH;
+            final xPos = paragraphTextDirection == TextDirection.rtl
+                ? lineStartX + (availableLineWidth - drawW)
+                : lineStartX;
             pagesContent.last.writeln(
-              'BT $segmentFontKey ${segmentSize.toStringAsFixed(1)} Tf '
-              '${(segmentColor.red / 255).toStringAsFixed(3)} '
-              '${(segmentColor.green / 255).toStringAsFixed(3)} '
-              '${(segmentColor.blue / 255).toStringAsFixed(3)} rg '
-              '${(segment['spacing'] as double).toStringAsFixed(2)} Tc '
-              '${drawX.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td '
-              '(${_pdfEscape(segmentText)}) Tj 0 Tc ET',
+              'q ${drawW.toStringAsFixed(2)} 0 0 ${drawH.toStringAsFixed(2)} '
+              '${xPos.toStringAsFixed(2)} ${bottom.toStringAsFixed(2)} cm /$name Do Q',
             );
-            drawX += segment['width'] as double;
+            pageImages.last.add(name);
+            y = bottom;
           }
-          y -= lineHeight;
+        } else {
+          // Baseline for the decorative opening quote in the reserved side gutter.
+          final quoteFirstBaseline = y;
+          if (prefix.isNotEmpty) drawRunText(prefix, const TextStyleAttributes());
+          for (final run in block.runs) {
+            if (run.text.isNotEmpty) drawRunText(run.text, run.style);
+          }
+          if (currentLine.isNotEmpty || laidOutLines.isEmpty) finishLine();
+
+          for (final line in laidOutLines) {
+            if (y - lineHeight < contentBottom) nextPage();
+            final lineWidth = line.fold<double>(
+              0,
+              (sum, segment) => sum + (segment['width'] as double),
+            );
+            final alignmentOffset = switch (block.attributes.alignment) {
+              TextAlignOption.center =>
+                math.max(0.0, (availableLineWidth - lineWidth) / 2),
+              TextAlignOption.right =>
+                math.max(0.0, availableLineWidth - lineWidth),
+              TextAlignOption.justify => 0.0,
+              TextAlignOption.left
+                  when paragraphTextDirection == TextDirection.rtl =>
+                math.max(0.0, availableLineWidth - lineWidth),
+              _ => 0.0,
+            };
+            // Pass 1: highlight rectangles (behind the text).
+            double hx = lineStartX + alignmentOffset;
+            for (final seg in line) {
+              final w = seg['width'] as double;
+              final hl = seg['highlight'] as int;
+              if ((hl >> 24) != 0) {
+                final sz = seg['size'] as double;
+                pagesContent.last.writeln(
+                  '${pdfRgb(Color(hl))} rg ${hx.toStringAsFixed(2)} '
+                  '${(y - sz * 0.22).toStringAsFixed(2)} ${w.toStringAsFixed(2)} '
+                  '${(sz * 1.05).toStringAsFixed(2)} re f',
+                );
+              }
+              hx += w;
+            }
+            // Pass 2: text, shadow and underline / strikethrough.
+            double drawX = lineStartX + alignmentOffset;
+            for (final segment in line) {
+              final segmentText = segment['text'] as String;
+              final segmentColor = segment['color'] as Color;
+              final segmentSize = segment['size'] as double;
+              final segmentFontKey = segment['fontKey'] as String;
+              final segW = segment['width'] as double;
+              final sp = (segment['spacing'] as double).toStringAsFixed(2);
+              final rise = segment['rise'] as double;
+              final ty = y + rise;
+              if (segment['shadow'] as bool && segmentText.trim().isNotEmpty) {
+                pagesContent.last.writeln(
+                  'BT $segmentFontKey ${segmentSize.toStringAsFixed(1)} Tf '
+                  '0.55 0.55 0.55 rg $sp Tc '
+                  '${(drawX + 0.7).toStringAsFixed(1)} ${(ty - 0.7).toStringAsFixed(1)} Td '
+                  '(${_pdfEscape(segmentText)}) Tj 0 Tc ET',
+                );
+              }
+              pagesContent.last.writeln(
+                'BT $segmentFontKey ${segmentSize.toStringAsFixed(1)} Tf '
+                '${pdfRgb(segmentColor)} rg $sp Tc '
+                '${drawX.toStringAsFixed(1)} ${ty.toStringAsFixed(1)} Td '
+                '(${_pdfEscape(segmentText)}) Tj 0 Tc ET',
+              );
+              final lw = math.max(0.5, segmentSize * 0.055);
+              if (segment['underline'] as bool) {
+                final uy = ty - segmentSize * 0.13;
+                final ust = segment['ustyle'] as int;
+                final c = pdfRgb(segmentColor);
+                if (ust == 2) {
+                  final sb = StringBuffer(
+                      '$c RG ${lw.toStringAsFixed(2)} w ${drawX.toStringAsFixed(2)} ${uy.toStringAsFixed(2)} m ');
+                  double px = drawX;
+                  bool up = true;
+                  while (px < drawX + segW) {
+                    px = math.min(px + 2.0, drawX + segW);
+                    sb.write(
+                        '${px.toStringAsFixed(2)} ${(uy + (up ? 0.9 : -0.9)).toStringAsFixed(2)} l ');
+                    up = !up;
+                  }
+                  sb.write('S');
+                  pagesContent.last.writeln(sb.toString());
+                } else {
+                  pagesContent.last.writeln(
+                    '$c RG ${lw.toStringAsFixed(2)} w ${drawX.toStringAsFixed(2)} '
+                    '${uy.toStringAsFixed(2)} m ${(drawX + segW).toStringAsFixed(2)} ${uy.toStringAsFixed(2)} l S',
+                  );
+                  if (ust == 1) {
+                    final uy2 = uy - lw * 2.4;
+                    pagesContent.last.writeln(
+                      '${drawX.toStringAsFixed(2)} ${uy2.toStringAsFixed(2)} m '
+                      '${(drawX + segW).toStringAsFixed(2)} ${uy2.toStringAsFixed(2)} l S',
+                    );
+                  }
+                }
+              }
+              if (segment['strike'] as bool) {
+                final sy = ty + segmentSize * 0.28;
+                pagesContent.last.writeln(
+                  '${pdfRgb(segmentColor)} RG ${lw.toStringAsFixed(2)} w '
+                  '${drawX.toStringAsFixed(2)} ${sy.toStringAsFixed(2)} m '
+                  '${(drawX + segW).toStringAsFixed(2)} ${sy.toStringAsFixed(2)} l S',
+                );
+              }
+              drawX += segW;
+            }
+            y -= lineHeight;
+          }
+          if (isQuote) {
+            final quoteColor = baseColor;
+            final lastBaseline = quoteFirstBaseline -
+                math.max(0, laidOutLines.length - 1) * lineHeight;
+            final quoteMarkSize = math.max(18.0, fontSize * 1.65);
+            pagesContent.last
+              ..writeln(
+                'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
+                '${pdfRgb(quoteColor)} rg '
+                '${(ps.marginLeft + 2).toStringAsFixed(1)} '
+                '${(quoteFirstBaseline - 2).toStringAsFixed(1)} Td '
+                '(${_pdfEscape('\u201C')}) Tj ET',
+              )
+              ..writeln(
+                'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
+                '${pdfRgb(quoteColor)} rg '
+                '${(pageW - ps.marginRight - quoteMarkSize * 0.62).toStringAsFixed(1)} '
+                '${(lastBaseline - lineHeight * 0.35).toStringAsFixed(1)} Td '
+                '(${_pdfEscape('\u201D')}) Tj ET',
+              );
+          }
         }
         if (isQuote) {
-          final quoteColor = baseColor;
-          final lastBaseline = quoteFirstBaseline -
-              math.max(0, laidOutLines.length - 1) * lineHeight;
-          final quoteMarkSize = math.max(18.0, fontSize * 1.65);
-          pagesContent.last
-            ..writeln(
-              'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
-              '${(quoteColor.red / 255).toStringAsFixed(3)} '
-              '${(quoteColor.green / 255).toStringAsFixed(3)} '
-              '${(quoteColor.blue / 255).toStringAsFixed(3)} rg '
-              '${(ps.marginLeft + 2).toStringAsFixed(1)} '
-              '${(quoteFirstBaseline - 2).toStringAsFixed(1)} Td '
-              '(${_pdfEscape('“')}) Tj ET',
-            )
-            ..writeln(
-              'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
-              '${(quoteColor.red / 255).toStringAsFixed(3)} '
-              '${(quoteColor.green / 255).toStringAsFixed(3)} '
-              '${(quoteColor.blue / 255).toStringAsFixed(3)} rg '
-              '${(pageW - ps.marginRight - quoteMarkSize * 0.62).toStringAsFixed(1)} '
-              '${(lastBaseline - lineHeight * 0.35).toStringAsFixed(1)} Td '
-              '(${_pdfEscape('”')}) Tj ET',
+          y -= quotePad;
+          if (block.attributes.intenseQuote) {
+            // Word's "Intense Quote": a rule above and below the paragraph.
+            final rule = '${pdfRgb(baseColor)} RG 0.75 w';
+            pagesContent[quotePage].writeln(
+              '$rule ${lineStartX.toStringAsFixed(2)} ${quoteTopY.toStringAsFixed(2)} m '
+              '${lineEndX.toStringAsFixed(2)} ${quoteTopY.toStringAsFixed(2)} l S',
             );
-          y -= block.attributes.intenseQuote ? 8.0 : 3.0;
+            pagesContent.last.writeln(
+              '$rule ${lineStartX.toStringAsFixed(2)} ${y.toStringAsFixed(2)} m '
+              '${lineEndX.toStringAsFixed(2)} ${y.toStringAsFixed(2)} l S',
+            );
+          }
         }
         if (isCode) y -= 8.0;
         y -= block.attributes.spaceAfter;
@@ -3655,27 +3935,33 @@ class _WordExportService {
 
     objects.add(objectBytes('<< /Type /Catalog /Pages 2 0 R >>'));
     objects.add(objectBytes(
-      '<< /Type /Pages /Kids [${List.generate(totalPages, (i) => '${7 + imageObjects.length + i * 2} 0 R').join(' ')}] /Count $totalPages >>',
+      '<< /Type /Pages /Kids [${List.generate(totalPages, (i) => '${15 + imageObjects.length + i * 2} 0 R').join(' ')}] /Count $totalPages >>',
     ));
     objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
     objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
     objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>'));
     objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding >>'));
+    for (final f in const [
+      'Times-Roman', 'Times-Bold', 'Times-Italic', 'Times-BoldItalic',
+      'Courier', 'Courier-Bold', 'Courier-Oblique', 'Courier-BoldOblique',
+    ]) {
+      objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /$f /Encoding /WinAnsiEncoding >>'));
+    }
 
     for (final entry in imageObjects.entries) {
       objects.add(entry.value);
     }
     for (int i = 0; i < totalPages; i++) {
-      final pageId = 7 + imageObjects.length + i * 2;
+      final pageId = 15 + imageObjects.length + i * 2;
       final contentId = pageId + 1;
       final xObjects = pageImages[i]
-          .map((name) => '/$name ${7 + imageObjects.keys.toList().indexOf(name)} 0 R')
+          .map((name) => '/$name ${15 + imageObjects.keys.toList().indexOf(name)} 0 R')
           .join(' ');
       final resourceXObject = xObjects.isEmpty ? '' : '/XObject << $xObjects >>';
       final stream = ascii.encode(pagesContent[i].toString());
       objects.add(objectBytes(
         '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toStringAsFixed(2)} ${pageH.toStringAsFixed(2)}] '
-        '/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> '
+        '/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R /F7 9 0 R /F8 10 0 R /F9 11 0 R /F10 12 0 R /F11 13 0 R /F12 14 0 R >> '
         '/ExtGState << /GSHeader << /Type /ExtGState /ca ${(Color(ps.header.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} /CA ${(Color(ps.header.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} >> '
         '/GSFooter << /Type /ExtGState /ca ${(Color(ps.footer.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} /CA ${(Color(ps.footer.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} >> >> '
         '$resourceXObject >> /Contents $contentId 0 R >>',
@@ -3740,6 +4026,183 @@ class _WordExportService {
       }
     }
     return lines;
+  }
+
+  /// Draws one paragraph with the editor's own text engine (real Urdu shaping,
+  /// bundled fonts, underline, highlight, ...) and returns it as a PDF image
+  /// XObject (RGB, Flate) together with its height in points.
+  static Future<_RasterParagraph?> _rasterizeParagraph({
+    required ParagraphBlock block,
+    required String prefix,
+    required TextStyle base,
+    required double widthPt,
+    required bool rtl,
+    double scale = 3.0,
+  }) async {
+    try {
+      final attrs = block.attributes;
+      final k = scale;
+      final baseSize = base.fontSize ?? 12.5;
+      final baseBold = (base.fontWeight?.index ?? 3) >= 5;
+      final baseItalic = base.fontStyle == FontStyle.italic;
+      final baseColor = base.color ?? const Color(0xFF1A1D21);
+
+      TextStyle styleFor(TextStyleAttributes st, {double sizeFactor = 1.0}) {
+        final size = (st.fontSize ?? baseSize) *
+            ((st.superscript || st.subscript) ? 0.72 : 1.0) *
+            sizeFactor;
+        final color =
+            st.colorValue != null ? Color(st.colorValue!) : baseColor;
+        final deco = <TextDecoration>[];
+        if (st.underline || st.linkUrl != null) deco.add(TextDecoration.underline);
+        if (st.strikethrough) deco.add(TextDecoration.lineThrough);
+        return TextStyle(
+          fontSize: size * k,
+          fontFamily: st.fontFamily ?? base.fontFamily,
+          fontWeight: (st.bold || baseBold) ? FontWeight.w700 : FontWeight.w400,
+          fontStyle: (st.italic || baseItalic) ? FontStyle.italic : FontStyle.normal,
+          color: color,
+          backgroundColor: st.highlightColorValue != null
+              ? Color(st.highlightColorValue!)
+              : null,
+          letterSpacing: st.letterSpacing != null ? st.letterSpacing! * k : null,
+          decoration:
+              deco.isEmpty ? TextDecoration.none : TextDecoration.combine(deco),
+          decorationColor: color,
+          decorationStyle: st.underlineStyle == 1
+              ? TextDecorationStyle.double
+              : st.underlineStyle == 2
+                  ? TextDecorationStyle.wavy
+                  : TextDecorationStyle.solid,
+          shadows: st.shadow
+              ? [
+                  Shadow(
+                    color: const Color(0x73000000),
+                    offset: Offset(1.2 * k, 1.2 * k),
+                    blurRadius: 1.6 * k,
+                  ),
+                ]
+              : null,
+          height: attrs.lineSpacing,
+        );
+      }
+
+      final spans = <InlineSpan>[];
+      if (prefix.isNotEmpty) {
+        spans.add(TextSpan(
+            text: prefix, style: styleFor(const TextStyleAttributes())));
+      }
+      for (final run in block.runs) {
+        if (run.text.isEmpty) continue;
+        final st = run.style;
+        if (st.smallCaps && !st.allCaps) {
+          int i = 0;
+          final t = run.text;
+          while (i < t.length) {
+            final lower = t[i] != t[i].toUpperCase();
+            int j = i + 1;
+            while (j < t.length && (t[j] != t[j].toUpperCase()) == lower) {
+              j++;
+            }
+            spans.add(TextSpan(
+              text: _upperKeepLen(t.substring(i, j)),
+              style: styleFor(st, sizeFactor: lower ? 0.8 : 1.0),
+            ));
+            i = j;
+          }
+        } else if (st.superscript || st.subscript) {
+          final map = st.superscript ? _kSuperChars : _kSubChars;
+          final t = st.allCaps ? _upperKeepLen(run.text) : run.text;
+          int i = 0;
+          while (i < t.length) {
+            final mapped = map.containsKey(t[i]);
+            int j = i + 1;
+            while (j < t.length && map.containsKey(t[j]) == mapped) {
+              j++;
+            }
+            final part = t.substring(i, j);
+            if (mapped) {
+              final b = StringBuffer();
+              for (int q = 0; q < part.length; q++) {
+                b.write(map[part[q]]);
+              }
+              spans.add(TextSpan(
+                  text: b.toString(),
+                  style: styleFor(st, sizeFactor: 1 / 0.72)));
+            } else {
+              spans.add(TextSpan(text: part, style: styleFor(st)));
+            }
+            i = j;
+          }
+        } else {
+          spans.add(TextSpan(
+            text: st.allCaps ? _upperKeepLen(run.text) : run.text,
+            style: styleFor(st),
+          ));
+        }
+      }
+
+      final painter = TextPainter(
+        text: TextSpan(
+            style: styleFor(const TextStyleAttributes()), children: spans),
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        textAlign: switch (attrs.alignment) {
+          TextAlignOption.center => TextAlign.center,
+          TextAlignOption.right => TextAlign.right,
+          TextAlignOption.justify => TextAlign.justify,
+          TextAlignOption.left => rtl ? TextAlign.right : TextAlign.left,
+        },
+        textScaler: TextScaler.noScaling,
+      )..layout(minWidth: widthPt * k, maxWidth: widthPt * k);
+
+      final int w = (widthPt * k).ceil();
+      final int h = math.max(1, painter.height.ceil());
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+        ui.Paint()..color = const Color(0xFFFFFFFF),
+      );
+      painter.paint(canvas, Offset.zero);
+      final heightPt = painter.height / k;
+      painter.dispose();
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(w, h);
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      image.dispose();
+      picture.dispose();
+      if (data == null) return null;
+      final rgba = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+
+      final rows = BytesBuilder(copy: false);
+      for (int row = 0; row < h; row++) {
+        rows.addByte(0);
+        final rgb = Uint8List(w * 3);
+        final rowStart = row * w * 4;
+        for (int col = 0; col < w; col++) {
+          final src = rowStart + col * 4;
+          final dst = col * 3;
+          rgb[dst] = rgba[src];
+          rgb[dst + 1] = rgba[src + 1];
+          rgb[dst + 2] = rgba[src + 2];
+        }
+        rows.add(rgb);
+      }
+      final compressed =
+          Uint8List.fromList(ZLibEncoder().convert(rows.takeBytes()));
+      final out = BytesBuilder(copy: false)
+        ..add(ascii.encode(
+          '<< /Type /XObject /Subtype /Image /Width $w /Height $h '
+          '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode '
+          '/DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns $w >> '
+          '/Length ${compressed.length} >>\nstream\n',
+        ))
+        ..add(compressed)
+        ..add(ascii.encode('\nendstream'));
+      return _RasterParagraph(out.takeBytes(), heightPt);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Escapes [s] for a PDF literal string in WinAnsiEncoding. Typographic
