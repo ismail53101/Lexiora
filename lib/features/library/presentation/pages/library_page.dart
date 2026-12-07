@@ -448,6 +448,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
         SnackBar(content: Text('Scan failed: ${failure.message}')),
       ),
       (DiscoveryOutcome o) {
+        // Auto-discovery indexes files before rendering covers so scanning
+        // stays responsive. Run the cover backfill after every successful scan
+        // so PDFs saved outside the app (for example Word Editor > Save As PDF)
+        // receive a real first-page thumbnail without requiring a Library reopen.
+        unawaited(_backfillMissingCovers());
         if (initial) return; // silent on first automatic scan
         messenger.showSnackBar(
           SnackBar(
@@ -460,6 +465,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
         );
       },
     );
+  }
+
+  /// Generates first-page covers for any documents added by discovery.
+  /// The repository emits an update when each cover path is persisted, so
+  /// visible cards replace their placeholder automatically.
+  Future<void> _backfillMissingCovers() async {
+    await ref.read(backfillCoversProvider).call(const NoParams());
   }
 
   /// Manual import via the system file picker (one or several PDFs). Imported
