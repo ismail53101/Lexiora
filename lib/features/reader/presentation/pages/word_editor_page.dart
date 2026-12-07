@@ -4568,9 +4568,14 @@ class _WordEditorState extends State<WordEditor> {
       ParagraphStyleType.heading1 ||
       ParagraphStyleType.heading2 ||
       ParagraphStyleType.heading3 ||
-      ParagraphStyleType.heading4 =>
+      ParagraphStyleType.heading4 ||
+      ParagraphStyleType.quote =>
         block.attributes.copyWith(
           styleType: ParagraphStyleType.normal,
+          intenseQuote: false,
+          alignment: TextAlignOption.left,
+          spaceBefore: 0.0,
+          spaceAfter: 6.0,
           isChecked: false,
         ),
       _ => block.attributes.copyWith(isChecked: false),
@@ -4605,6 +4610,24 @@ class _WordEditorState extends State<WordEditor> {
     if (idx <= 0) return;
 
     _recordUndoSnapshot();
+
+    // Backspace at the start of an empty Quote paragraph should exit the
+    // quote style first, rather than merging it back into the previous quote
+    // and making the quote formatting appear to come back.
+    if (block.isEmpty &&
+        block.attributes.styleType == ParagraphStyleType.quote) {
+      block.attributes = block.attributes.copyWith(
+        styleType: ParagraphStyleType.normal,
+        intenseQuote: false,
+        alignment: TextAlignOption.left,
+        spaceBefore: 0.0,
+        spaceAfter: 6.0,
+      );
+      _syncControllersWithDoc();
+      _markDirty();
+      setState(() {});
+      return;
+    }
 
     if (block.attributes.listType != ListType.none) {
       block.attributes = block.attributes.copyWith(
