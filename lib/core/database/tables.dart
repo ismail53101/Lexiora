@@ -94,6 +94,20 @@ class Notes extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// An independent notebook note. Kept separate from PDF-anchored [Notes] so
+/// the existing reader notes and their page/selection anchors are untouched.
+@DataClassName('NotebookEntryRow')
+class NotebookEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withLength(min: 1, max: 512)();
+  TextColumn get content => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// The current reading position and computed progress for a document (one row
 /// per document).
 @DataClassName('ReadingProgressRow')
