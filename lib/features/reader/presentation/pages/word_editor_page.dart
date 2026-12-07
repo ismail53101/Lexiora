@@ -3611,7 +3611,7 @@ class _WordExportService {
               drawH *= f;
               drawW *= f;
             }
-            if (y - drawH < contentBottom) {
+            if (y - drawH - (isQuote ? quotePad * 2 : 0) < contentBottom) {
               nextPage();
               quoteTopY = y + quotePad;
               quotePage = pagesContent.length - 1;
@@ -3628,15 +3628,45 @@ class _WordExportService {
             );
             pageImages.last.add(name);
             y = bottom;
+            if (isQuote) {
+              final quoteMarkSize = math.max(18.0, fontSize * 1.65);
+              pagesContent[quotePage]
+                ..writeln(
+                  'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
+                  '${pdfRgb(baseColor)} rg '
+                  '${(ps.marginLeft + 2).toStringAsFixed(1)} '
+                  '${(quoteTopY - 2).toStringAsFixed(1)} Td '
+                  '(${_pdfEscape('\\u201C')}) Tj ET',
+                )
+                ..writeln(
+                  'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
+                  '${pdfRgb(baseColor)} rg '
+                  '${(pageW - ps.marginRight - quoteMarkSize * 0.62).toStringAsFixed(1)} '
+                  '${(bottom - lineHeight * 0.35).toStringAsFixed(1)} Td '
+                  '(${_pdfEscape('\\u201D')}) Tj ET',
+                );
+            }
           }
         } else {
-          // Baseline for the decorative opening quote in the reserved side gutter.
-          final quoteFirstBaseline = y;
           if (prefix.isNotEmpty) drawRunText(prefix, const TextStyleAttributes());
           for (final run in block.runs) {
             if (run.text.isNotEmpty) drawRunText(run.text, run.style);
           }
           if (currentLine.isNotEmpty || laidOutLines.isEmpty) finishLine();
+
+          // Keep a quote paragraph and its ornaments together when it fits on
+          // one page. Pagination must consider the full paragraph after images.
+          final quoteBlockHeight = laidOutLines.length * lineHeight + quotePad * 2;
+          final fullPageContentHeight = pageH - ps.marginTop -
+              contentBottom - headerReserve;
+          if (isQuote &&
+              quoteBlockHeight <= fullPageContentHeight &&
+              y - quoteBlockHeight < contentBottom) {
+            nextPage();
+            quoteTopY = y + quotePad;
+            quotePage = pagesContent.length - 1;
+          }
+          final quoteFirstBaseline = y;
 
           for (final line in laidOutLines) {
             if (y - lineHeight < contentBottom) nextPage();
@@ -3744,7 +3774,7 @@ class _WordExportService {
             final lastBaseline = quoteFirstBaseline -
                 math.max(0, laidOutLines.length - 1) * lineHeight;
             final quoteMarkSize = math.max(18.0, fontSize * 1.65);
-            pagesContent.last
+            pagesContent[quotePage]
               ..writeln(
                 'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
                 '${pdfRgb(quoteColor)} rg '
@@ -3770,7 +3800,7 @@ class _WordExportService {
               '$rule ${lineStartX.toStringAsFixed(2)} ${quoteTopY.toStringAsFixed(2)} m '
               '${lineEndX.toStringAsFixed(2)} ${quoteTopY.toStringAsFixed(2)} l S',
             );
-            pagesContent.last.writeln(
+            pagesContent[quotePage].writeln(
               '$rule ${lineStartX.toStringAsFixed(2)} ${y.toStringAsFixed(2)} m '
               '${lineEndX.toStringAsFixed(2)} ${y.toStringAsFixed(2)} l S',
             );
