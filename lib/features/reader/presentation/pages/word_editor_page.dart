@@ -9427,25 +9427,31 @@ class _WordEditorState extends State<WordEditor> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 8, 7),
-              child: Row(
-                children: [
-                  _modernCategoryChip(ToolbarCategory.text, 'Text',
-                      const _Glyph('Aa', size: 14)),
-                  _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
-                      const Icon(Icons.format_align_left_rounded)),
-                  _modernCategoryChip(ToolbarCategory.insert, 'Insert',
-                      const Icon(Icons.add_photo_alternate_rounded)),
-                  _modernCategoryChip(ToolbarCategory.document, 'Layout',
-                      const Icon(Icons.article_rounded)),
-                  const Spacer(),
-                  _toolbarIconButton(
-                    tooltip: 'Paste',
-                    icon: Icons.content_paste_rounded,
-                    onPressed: _pasteAtCursor,
-                  ),
-                ],
+            SizedBox(
+              height: 58,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(10, 7, 8, 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _modernCategoryChip(ToolbarCategory.text, 'Text',
+                        const _Glyph('Aa', size: 16)),
+                    _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
+                        const Icon(Icons.format_align_left_rounded)),
+                    _modernCategoryChip(ToolbarCategory.insert, 'Insert',
+                        const Icon(Icons.add_photo_alternate_rounded)),
+                    _modernCategoryChip(ToolbarCategory.document, 'Layout',
+                        const Icon(Icons.article_rounded)),
+                    const SizedBox(width: 4),
+                    _toolbarIconButton(
+                      tooltip: 'Paste',
+                      icon: Icons.content_paste_rounded,
+                      onPressed: _pasteAtCursor,
+                    ),
+                  ],
+                ),
               ),
             ),
             Divider(height: 1, color: theme.dividerColor.withOpacity(0.55)),
@@ -9506,7 +9512,14 @@ class _WordEditorState extends State<WordEditor> {
   ) {
     final selected = _toolbarCategory == cat;
     final primary = Theme.of(context).colorScheme.primary;
-    return Expanded(
+    final width = switch (cat) {
+      ToolbarCategory.text => 82.0,
+      ToolbarCategory.paragraph => 116.0,
+      ToolbarCategory.insert => 91.0,
+      ToolbarCategory.document => 91.0,
+    };
+    return SizedBox(
+      width: width,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Material(
@@ -9521,7 +9534,7 @@ class _WordEditorState extends State<WordEditor> {
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
               constraints: const BoxConstraints(minHeight: 43),
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
                 border: selected
@@ -9540,29 +9553,27 @@ class _WordEditorState extends State<WordEditor> {
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: MainAxisSize.max,
                 children: [
                   IconTheme(
                     data: IconThemeData(
-                      size: 17,
+                      size: 18,
                       color: selected
                           ? primary
                           : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     child: icon,
                   ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight:
-                            selected ? FontWeight.w800 : FontWeight.w600,
-                        color: selected ? primary : null,
-                      ),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight:
+                          selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected ? primary : null,
                     ),
                   ),
                 ],
