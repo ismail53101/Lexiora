@@ -3928,7 +3928,10 @@ class _WordExportService {
                     ? '/F3'
                     : '/F1';
         buf.writeln(
-          'q /GSHeader gs ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg BT $fontKey ${ps.header.fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${(pageH - ps.marginTop - ps.header.fontSize).toStringAsFixed(1)} Td (${_pdfEscape(ps.header.text)}) Tj ET Q',
+          // PDF headers are anchored to the physical page top, independently
+          // of the body top margin. This keeps them in the header band rather
+          // than dropping them down to the first body-text line.
+          'q /GSHeader gs ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg BT $fontKey ${ps.header.fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${(pageH - 24.0 - ps.header.fontSize).toStringAsFixed(1)} Td (${_pdfEscape(ps.header.text)}) Tj ET Q',
         );
       }
       if (ps.footer.text.isNotEmpty) {
