@@ -263,6 +263,87 @@ class TextRun {
   }
 }
 
+const List<int> _kHelvWidths = <int>[
+  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+  556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+  333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+  556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 556,
+  556, 556, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 556, 611, 556,
+  556, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 556, 500, 667,
+  278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 556, 737, 333,
+  400, 584, 556, 556, 333, 556, 537, 278, 333, 556, 365, 556, 834, 834, 834, 611,
+  667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278,
+  722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611,
+  556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278,
+  556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500,
+];
+const List<int> _kHelvBoldWidths = <int>[
+  278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278,
+  556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611,
+  975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778,
+  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556,
+  333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611,
+  611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 556,
+  556, 556, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 556, 611, 556,
+  556, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 556, 500, 667,
+  278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 556, 737, 333,
+  400, 584, 556, 556, 333, 611, 556, 278, 333, 556, 365, 556, 834, 834, 834, 611,
+  722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278,
+  722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611,
+  556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278,
+  611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556,
+];
+
+/// WinAnsi byte that the PDF writer really emits for [r] (63 = '?').
+int _pdfWinAnsiByte(int r) {
+  if (r == 0xA0) return 32;
+  if (r >= 32 && r <= 126) return r;
+  switch (r) {
+    case 0x2018:
+      return 0x91; // ‘
+    case 0x2019:
+      return 0x92; // ’
+    case 0x201C:
+      return 0x93; // “
+    case 0x201D:
+      return 0x94; // ”
+    case 0x2022:
+      return 0x95; // •
+    case 0x2013:
+      return 0x96; // –
+    case 0x2014:
+      return 0x97; // —
+    case 0x2026:
+      return 0x85; // …
+    case 0x20AC:
+      return 0x80; // €
+    case 0x2122:
+      return 0x99; // ™
+    case 0x25E6:
+      return 0x6F; // ◦ -> o
+    case 0x25AA:
+      return 0x95; // ▪ -> bullet
+  }
+  if (r >= 0xA1 && r <= 0xFF) return r;
+  return 63;
+}
+
+/// Width in points of [s] when written in Helvetica / Helvetica-Bold (the
+/// fonts the PDF actually uses). Measuring with the same metrics as the
+/// output keeps word gaps correct, especially in large bold headings.
+double _helvTextWidth(String s, bool bold, double size) {
+  final table = bold ? _kHelvBoldWidths : _kHelvWidths;
+  int sum = 0;
+  for (final r in s.runes) {
+    final byte = _pdfWinAnsiByte(r);
+    final idx = byte - 32;
+    sum += (idx >= 0 && idx < table.length) ? table[idx] : 556;
+  }
+  return sum * size / 1000.0;
+}
+
 /// One row of the Word-style Styles gallery.
 class _StyleGalleryItem {
   final String id;
@@ -3305,43 +3386,24 @@ class _WordExportService {
           final color = style.colorValue != null
               ? Color(style.colorValue!)
               : baseColor;
-          final fontStyle = TextStyle(
-            fontSize: effectiveSize,
-            fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-            fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-            fontFamily: style.fontFamily,
-            letterSpacing: style.letterSpacing,
-          );
-
           for (final tokenMatch in RegExp(r'\s+|\S+').allMatches(text)) {
             final token = tokenMatch.group(0)!;
             final parts = token.split('\n');
             for (int partIndex = 0; partIndex < parts.length; partIndex++) {
-              final rawPart = parts[partIndex];
+              final rawPart = parts[partIndex]
+                  .replaceAll('\u2611', '[x]')
+                  .replaceAll('\u2610', '[ ]');
               if (rawPart.isNotEmpty) {
                 final shown = style.allCaps || style.smallCaps
                     ? rawPart.toUpperCase()
                     : rawPart;
 
-                // TextPainter trims trailing whitespace when a whitespace
-                // token is measured on its own. The PDF writer positions each
-                // token independently, so a zero-width space token makes
-                // adjacent words (especially styled heading runs) collide:
-                // "Economic" + "Instability" -> "EconomicInstability".
-                // Measure spaces as equivalent non-breaking spaces, but keep
-                // the original normal spaces in the emitted PDF text.
-                final measureText = shown.trim().isEmpty
-                    ? shown
-                        .replaceAll(' ', '\u00A0')
-                        .replaceAll('\t', '\u00A0\u00A0\u00A0\u00A0')
-                    : shown;
-                final measure = TextPainter(
-                  text: TextSpan(text: measureText, style: fontStyle),
-                  textDirection: paragraphTextDirection,
-                  textScaler: TextScaler.noScaling,
-                )..layout();
-                final measuredWidth = measure.width;
-                measure.dispose();
+                // Measure with the real Helvetica metrics the PDF is written
+                // in (not the editor's Roboto), so words never collide.
+                final spacing = style.letterSpacing ?? 0.0;
+                final measuredWidth =
+                    _helvTextWidth(shown, bold, effectiveSize) +
+                        spacing * shown.runes.length;
                 if (shown.trim().isNotEmpty &&
                     currentLineWidth + measuredWidth > availableLineWidth &&
                     currentLine.isNotEmpty) {
@@ -3353,6 +3415,7 @@ class _WordExportService {
                   'size': effectiveSize,
                   'color': color,
                   'width': measuredWidth,
+                  'spacing': spacing,
                 });
                 currentLineWidth += measuredWidth;
               }
@@ -3399,8 +3462,9 @@ class _WordExportService {
               '${(segmentColor.red / 255).toStringAsFixed(3)} '
               '${(segmentColor.green / 255).toStringAsFixed(3)} '
               '${(segmentColor.blue / 255).toStringAsFixed(3)} rg '
+              '${(segment['spacing'] as double).toStringAsFixed(2)} Tc '
               '${drawX.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td '
-              '(${_pdfEscape(segmentText)}) Tj ET',
+              '(${_pdfEscape(segmentText)}) Tj 0 Tc ET',
             );
             drawX += segment['width'] as double;
           }
@@ -3678,14 +3742,27 @@ class _WordExportService {
     return lines;
   }
 
-  static String _pdfEscape(String s) => s
-      // WinAnsi octal escapes preserve typographic opening/closing quotes.
-      .replaceAll('“', r'\223')
-      .replaceAll('”', r'\224')
-      .replaceAll('\\', '\\\\')
-      .replaceAll('(', '\\(')
-      .replaceAll(')', '\\)')
-      .replaceAll(RegExp(r'[^\x20-\x7E]'), '?');
+  /// Escapes [s] for a PDF literal string in WinAnsiEncoding. Typographic
+  /// characters (quotes, bullets, dashes) become octal escapes AFTER the
+  /// backslash/parenthesis escaping, so "\223" is not turned into "\\223".
+  static String _pdfEscape(String s) {
+    final b = StringBuffer();
+    for (final r in s.runes) {
+      final byte = _pdfWinAnsiByte(r);
+      if (byte == 0x5C) {
+        b.write(r'\\');
+      } else if (byte == 0x28) {
+        b.write(r'\(');
+      } else if (byte == 0x29) {
+        b.write(r'\)');
+      } else if (byte >= 32 && byte <= 126) {
+        b.writeCharCode(byte);
+      } else {
+        b.write('\\${byte.toRadixString(8).padLeft(3, '0')}');
+      }
+    }
+    return b.toString();
+  }
 
   static String _xmlEscape(String s) => s
       .replaceAll('&', '&amp;')
