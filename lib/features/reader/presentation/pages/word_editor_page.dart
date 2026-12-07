@@ -3279,7 +3279,6 @@ class _WordExportService {
         final laidOutLines = <List<Map<String, Object>>>[];
         var currentLine = <Map<String, Object>>[];
         double currentLineWidth = 0;
-        double currentLineHeight = lineHeight;
 
         void finishLine() {
           if (currentLine.isEmpty) {
@@ -3289,7 +3288,6 @@ class _WordExportService {
           }
           currentLine = <Map<String, Object>>[];
           currentLineWidth = 0;
-          currentLineHeight = lineHeight;
         }
 
         void drawRunText(String text, TextStyleAttributes style) {
@@ -3343,10 +3341,6 @@ class _WordExportService {
                   'width': measuredWidth,
                 });
                 currentLineWidth += measuredWidth;
-                currentLineHeight = math.max(
-                  currentLineHeight,
-                  math.max(lineHeight, measure.height),
-                );
               }
               if (partIndex < parts.length - 1) finishLine();
             }
