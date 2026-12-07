@@ -83,6 +83,7 @@ final Provider<ImportWordDocuments> importWordDocumentsProvider =
   (Ref ref) => ImportWordDocuments(
     ref.watch(libraryRepositoryProvider),
     sl<PdfImportService>(),
+    sl<PdfCoverService>(),
   ),
 );
 
