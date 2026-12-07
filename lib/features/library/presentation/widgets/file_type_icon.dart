@@ -67,7 +67,7 @@ class _FileTypeIconPainter extends CustomPainter {
         ..strokeWidth = 3.2
         ..strokeCap = StrokeCap.round;
       for (final double y in [23, 31, 39]) {
-        canvas.drawLine(13 == 0 ? Offset.zero : Offset(13, y), Offset(34, y), line);
+        canvas.drawLine(Offset(13, y), Offset(34, y), line);
       }
       final TextPainter doc = TextPainter(
         text: const TextSpan(
