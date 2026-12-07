@@ -59,7 +59,6 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
 
   Future<void> _save() async {
     final String title = _titleController.text.trim();
-    final String content = _contentController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Add a title before saving.')),
