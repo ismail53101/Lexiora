@@ -13,6 +13,7 @@ import 'package:lexiora/features/bookmarks/domain/repositories/bookmarks_reposit
 import 'package:lexiora/features/library/data/services/google_drive_service.dart';
 import 'package:lexiora/features/library/domain/entities/library_document.dart';
 import 'package:lexiora/features/library/domain/repositories/library_repository.dart';
+import 'package:lexiora/features/reader/presentation/pages/word_editor_page.dart';
 import 'package:lexiora/features/notes/domain/repositories/notes_repository.dart';
 import 'package:lexiora/features/reading_progress/domain/repositories/reading_progress_repository.dart';
 import 'package:path/path.dart' as p;
@@ -271,10 +272,11 @@ class ImportPdfs implements UseCase<ImportOutcome, NoParams> {
 /// DOCX files are kept as editable documents; legacy DOC files are stored as-is
 /// and are opened externally because the in-app editor only supports DOCX.
 class ImportWordDocuments implements UseCase<ImportOutcome, NoParams> {
-  const ImportWordDocuments(this._repo, this._import);
+  const ImportWordDocuments(this._repo, this._import, this._cover);
 
   final LibraryRepository _repo;
   final PdfImportService _import;
+  final PdfCoverService _cover;
 
   @override
   ResultFuture<ImportOutcome> call(NoParams params) => guard(() async {
@@ -294,9 +296,15 @@ class ImportWordDocuments implements UseCase<ImportOutcome, NoParams> {
             _discardCopy(f.path);
             continue;
           }
+          final String id = _uuid.v4();
+          final String? cover = await WordDocumentCoverGenerator.generateCover(
+            documentId: id,
+            docxPath: f.path,
+            coverService: _cover,
+          );
           await _repo.insert(
             LibraryDocument(
-              id: _uuid.v4(),
+              id: id,
               title: title,
               fileName: f.name,
               filePath: f.path,
@@ -304,6 +312,7 @@ class ImportWordDocuments implements UseCase<ImportOutcome, NoParams> {
               pageCount: 0,
               isFavorite: false,
               importedAt: now,
+              coverPath: cover,
               isManaged: true,
             ),
           );
@@ -590,14 +599,18 @@ class BackfillCovers implements UseCase<int, NoParams> {
         final List<LibraryDocument> all = await _repo.watchAll().first;
         int updated = 0;
         for (final LibraryDocument doc in all) {
-          // Word documents do not have PDF page thumbnails.
-          if (doc.isWord) continue;
           final String? existing = doc.coverPath;
           if (existing != null && existing.isNotEmpty) continue;
-          final String? cover = await _cover.generateCover(
-            documentId: doc.id,
-            pdfPath: doc.filePath,
-          );
+          final String? cover = doc.isWord
+              ? await WordDocumentCoverGenerator.generateCover(
+                  documentId: doc.id,
+                  docxPath: doc.filePath,
+                  coverService: _cover,
+                )
+              : await _cover.generateCover(
+                  documentId: doc.id,
+                  pdfPath: doc.filePath,
+                );
           if (cover == null) continue;
           await _repo.updateCoverPath(doc.id, cover);
           updated++;
