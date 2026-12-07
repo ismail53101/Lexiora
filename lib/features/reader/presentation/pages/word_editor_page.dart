@@ -9455,50 +9455,26 @@ class _WordEditorState extends State<WordEditor> {
               ),
             ),
             Divider(height: 1, color: theme.dividerColor.withOpacity(0.55)),
-            if (_toolbarCategory == ToolbarCategory.text)
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.47,
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTextQuickFormatRow(),
-                      const SizedBox(height: 13),
-                      _buildToolbarSectionLabel(Icons.palette_rounded, 'Text Color'),
-                      const SizedBox(height: 7),
-                      _buildTextColorSwatches(),
-                      const SizedBox(height: 13),
-                      _buildToolbarSectionLabel(Icons.border_color_rounded, 'Highlight'),
-                      const SizedBox(height: 7),
-                      _buildHighlightSwatches(),
-                      const SizedBox(height: 14),
-                      _buildToolbarSectionLabel(Icons.tune_rounded, 'More Text Options'),
-                      const SizedBox(height: 8),
-                      _buildMoreTextOptions(),
-                    ],
-                  ),
-                ),
-              )
-            else
-              SizedBox(
-                height: 54,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: switch (_toolbarCategory) {
-                      ToolbarCategory.text => _buildTextToolbarActions(),
-                      ToolbarCategory.paragraph =>
-                        _buildParagraphToolbarActions(attrs),
-                      ToolbarCategory.insert => _buildInsertToolbarActions(),
-                      ToolbarCategory.document => _buildDocumentToolbarActions(),
-                    },
-                  ),
-                ),
-              ),
+            SizedBox(
+              height: 62,
+              child: _toolbarCategory == ToolbarCategory.text
+                  ? _buildTextQuickFormatRow()
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Row(
+                        children: switch (_toolbarCategory) {
+                          ToolbarCategory.text => _buildTextToolbarActions(),
+                          ToolbarCategory.paragraph =>
+                            _buildParagraphToolbarActions(attrs),
+                          ToolbarCategory.insert => _buildInsertToolbarActions(),
+                          ToolbarCategory.document =>
+                            _buildDocumentToolbarActions(),
+                        },
+                      ),
+                    ),
+            ),
           ],
         ),
       ),
@@ -9629,7 +9605,7 @@ class _WordEditorState extends State<WordEditor> {
             onTap: onPressed,
             child: SizedBox(
               width: width,
-              height: 43,
+              height: 46,
               child: Tooltip(
                 message: tooltip,
                 child: Center(
@@ -9655,114 +9631,120 @@ class _WordEditorState extends State<WordEditor> {
       );
     }
 
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: OutlinedButton.icon(
-                onPressed: _openFontSheet,
-                icon: const _Glyph('Aa', size: 15),
-                label: Text(
-                  _kFontLabels[s.fontFamily] ?? s.fontFamily ?? 'Default',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
-                  minimumSize: const Size(0, 43),
-                  foregroundColor: muted,
-                  side: BorderSide(color: primary.withOpacity(0.20)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 154,
+            height: 44,
+            child: OutlinedButton.icon(
+              onPressed: _openFontSheet,
+              icon: const _Glyph('Aa', size: 15),
+              label: Text(
+                _kFontLabels[s.fontFamily] ?? s.fontFamily ?? 'Default',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            const SizedBox(width: 6),
-            SizedBox(
-              width: 57,
-              height: 43,
-              child: OutlinedButton(
-                onPressed: _openFontSheet,
-                style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  foregroundColor: muted,
-                  side: BorderSide(color: primary.withOpacity(0.20)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                ),
-                child: Text(
-                  (s.fontSize ?? 12.5).round().toString(),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                foregroundColor: muted,
+                side: BorderSide(color: primary.withOpacity(0.20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
                 ),
               ),
             ),
-            const SizedBox(width: 5),
-            formatButton(
-              tooltip: 'Decrease font size',
-              child: const _Glyph('A', size: 18, badge: '\u2212'),
-              onPressed: () => _applyInlineFormat(
-                (st) => st.copyWith(
-                  fontSize: ((s.fontSize ?? 12.5) - 1).clamp(8.0, 72.0),
+          ),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 55,
+            height: 44,
+            child: OutlinedButton(
+              onPressed: _openFontSheet,
+              style: OutlinedButton.styleFrom(
+                padding: EdgeInsets.zero,
+                foregroundColor: muted,
+                side: BorderSide(color: primary.withOpacity(0.20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
                 ),
               ),
-            ),
-            formatButton(
-              tooltip: 'Increase font size',
-              child: const _Glyph('A', size: 18, badge: '+'),
-              onPressed: () => _applyInlineFormat(
-                (st) => st.copyWith(
-                  fontSize: ((s.fontSize ?? 12.5) + 1).clamp(8.0, 72.0),
-                ),
+              child: Text(
+                (s.fontSize ?? 12.5).round().toString(),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 7),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            formatButton(
-              tooltip: 'Bold',
-              selected: s.bold,
-              child: const _Glyph('B', bold: true),
-              onPressed: () =>
-                  _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
-            ),
-            formatButton(
-              tooltip: 'Italic',
-              selected: s.italic,
-              child: const _Glyph('I', italic: true, serif: true),
-              onPressed: () =>
-                  _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
-            ),
-            formatButton(
-              tooltip: 'Underline',
-              selected: s.underline,
-              child: const _Glyph('U', underline: true),
-              onPressed: () => _applyInlineFormat(
-                (st) => st.copyWith(underline: !s.underline),
+          ),
+          formatButton(
+            tooltip: 'Decrease font size',
+            child: const _Glyph('A', size: 18, badge: '\u2212'),
+            onPressed: () => _applyInlineFormat(
+              (st) => st.copyWith(
+                fontSize: ((s.fontSize ?? 12.5) - 1).clamp(8.0, 72.0),
               ),
             ),
-            formatButton(
-              tooltip: 'Strikethrough',
-              selected: s.strikethrough,
-              child: const _Glyph('S', strike: true),
-              onPressed: () => _applyInlineFormat(
-                (st) => st.copyWith(strikethrough: !s.strikethrough),
+          ),
+          formatButton(
+            tooltip: 'Increase font size',
+            child: const _Glyph('A', size: 18, badge: '+'),
+            onPressed: () => _applyInlineFormat(
+              (st) => st.copyWith(
+                fontSize: ((s.fontSize ?? 12.5) + 1).clamp(8.0, 72.0),
               ),
             ),
-            formatButton(
-              tooltip: 'More formatting',
-              child: const Icon(Icons.more_horiz_rounded),
-              onPressed: _openMoreTextOptionsSheet,
+          ),
+          formatButton(
+            tooltip: 'Bold',
+            selected: s.bold,
+            child: const _Glyph('B', bold: true),
+            onPressed: () =>
+                _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
+          ),
+          formatButton(
+            tooltip: 'Italic',
+            selected: s.italic,
+            child: const _Glyph('I', italic: true, serif: true),
+            onPressed: () =>
+                _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
+          ),
+          formatButton(
+            tooltip: 'Underline',
+            selected: s.underline,
+            child: const _Glyph('U', underline: true),
+            onPressed: () => _applyInlineFormat(
+              (st) => st.copyWith(underline: !s.underline),
             ),
-          ],
-        ),
-      ],
+          ),
+          formatButton(
+            tooltip: 'Strikethrough',
+            selected: s.strikethrough,
+            child: const _Glyph('S', strike: true),
+            onPressed: () => _applyInlineFormat(
+              (st) => st.copyWith(strikethrough: !s.strikethrough),
+            ),
+          ),
+          formatButton(
+            tooltip: 'Text color',
+            child: const Icon(Icons.format_color_text_rounded),
+            onPressed: () => _openColorPickerSheet(isHighlight: false),
+          ),
+          formatButton(
+            tooltip: 'Highlight',
+            selected: s.highlightColorValue != null,
+            child: const Icon(Icons.border_color_rounded),
+            onPressed: () => _openColorPickerSheet(isHighlight: true),
+          ),
+          formatButton(
+            tooltip: 'More text options',
+            child: const Icon(Icons.more_horiz_rounded),
+            onPressed: _openMoreTextOptionsSheet,
+          ),
+        ],
+      ),
     );
   }
 
