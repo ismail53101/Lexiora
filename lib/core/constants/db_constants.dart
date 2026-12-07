@@ -55,7 +55,8 @@ abstract final class DbConstants {
   /// ai_projects. Existing projects remain top-level.
   /// v21 → v22: removes the retired Study Planner Goals table and feature.
   /// v22 → v23: adds Grammar-only staged-quiz progress and reward unlock state.
-  static const int schemaVersion = 23;
+  /// v23 → v24: adds independent notebook entries without modifying PDF notes.
+  static const int schemaVersion = 24;
 }
 
 /// Constants for the Quiz Engine's one-time demo seed.
