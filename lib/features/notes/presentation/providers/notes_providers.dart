@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lexiora/app/di/injector.dart';
 import 'package:lexiora/features/notes/domain/entities/note.dart';
+import 'package:lexiora/features/notes/domain/entities/notebook_entry.dart';
+import 'package:lexiora/features/notes/domain/repositories/notebook_repository.dart';
 import 'package:lexiora/features/notes/domain/repositories/notes_repository.dart';
 import 'package:lexiora/features/notes/domain/usecases/notes_usecases.dart';
 
@@ -23,4 +25,14 @@ final Provider<UpdateNoteContent> updateNoteProvider =
 
 final Provider<DeleteNote> deleteNoteProvider = Provider<DeleteNote>(
   (Ref ref) => DeleteNote(ref.watch(notesRepositoryProvider)),
+);
+
+
+/// Independent notebook storage; intentionally separate from PDF Notes.
+final Provider<NotebookRepository> notebookRepositoryProvider =
+    Provider<NotebookRepository>((Ref ref) => sl<NotebookRepository>());
+
+final StreamProvider<List<NotebookEntry>> notebookEntriesProvider =
+    StreamProvider<List<NotebookEntry>>(
+  (Ref ref) => ref.watch(notebookRepositoryProvider).watchAll(),
 );
