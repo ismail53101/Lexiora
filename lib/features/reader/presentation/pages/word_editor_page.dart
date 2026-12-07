@@ -3423,7 +3423,6 @@ class _WordExportService {
       final buf = pagesContent[i];
       if (ps.header.text.isNotEmpty) {
         final color = Color(ps.header.colorValue ?? 0x8A000000);
-        final alpha = (color.alpha / 255).toStringAsFixed(3);
         final width = ps.header.text.runes.length * ps.header.fontSize * 0.52;
         final x = switch (ps.header.alignment) {
           TextAlignOption.center => (pageW - width) / 2,
