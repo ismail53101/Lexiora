@@ -124,6 +124,12 @@ abstract final class AppRoutes {
   static const String notesPattern = '/documents/:id/notes';
   static String notes(String documentId) => '/documents/$documentId/notes';
 
+  // Independent Notes notebook editor. The reserved id "new" opens a blank
+  // entry; any other id loads an existing notebook entry.
+  static const String notebookEditorPattern = '/notes/notebook/:id';
+  static String notebookEditor(String id) =>
+      '/notes/notebook/${Uri.encodeComponent(id)}';
+
   static const String highlightsName = 'highlights';
   static const String highlightsPattern = '/documents/:id/highlights';
   static String highlights(String documentId) =>
