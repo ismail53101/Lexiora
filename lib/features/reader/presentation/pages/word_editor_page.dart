@@ -275,6 +275,23 @@ String _upperKeepLen(String s) {
   return b.toString();
 }
 
+const Map<String, String> _kSuperChars = <String, String>{
+  '0': '\u2070', '1': '\u00B9', '2': '\u00B2', '3': '\u00B3',
+  '4': '\u2074', '5': '\u2075', '6': '\u2076', '7': '\u2077',
+  '8': '\u2078', '9': '\u2079', '+': '\u207A', '-': '\u207B',
+  '\u2212': '\u207B', '=': '\u207C', '(': '\u207D', ')': '\u207E',
+  'n': '\u207F', 'i': '\u2071',
+};
+const Map<String, String> _kSubChars = <String, String>{
+  '0': '\u2080', '1': '\u2081', '2': '\u2082', '3': '\u2083',
+  '4': '\u2084', '5': '\u2085', '6': '\u2086', '7': '\u2087',
+  '8': '\u2088', '9': '\u2089', '+': '\u208A', '-': '\u208B',
+  '\u2212': '\u208B', '=': '\u208C', '(': '\u208D', ')': '\u208E',
+  'a': '\u2090', 'e': '\u2091', 'o': '\u2092', 'x': '\u2093',
+  'h': '\u2095', 'k': '\u2096', 'l': '\u2097', 'm': '\u2098',
+  'n': '\u2099', 'p': '\u209A', 's': '\u209B', 't': '\u209C',
+};
+
 /// Font families bundled with the app -> name shown in the font picker.
 const Map<String, String> _kFontLabels = <String, String>{
   'NotoNastaliqUrdu': 'نستعلیق  Nastaliq',
@@ -2474,10 +2491,8 @@ class RichBlockEditingController extends TextEditingController {
     final fontFeatures = <ui.FontFeature>[];
     if (attrs.superscript) {
       effectiveSize = (effectiveSize ?? 12.5 * textScale) * 0.72;
-      fontFeatures.add(const ui.FontFeature.superscripts());
     } else if (attrs.subscript) {
       effectiveSize = (effectiveSize ?? 12.5 * textScale) * 0.72;
-      fontFeatures.add(const ui.FontFeature.subscripts());
     }
 
     Color? textColor = attrs.colorValue != null
@@ -2587,6 +2602,34 @@ class RichBlockEditingController extends TextEditingController {
           }
           _emit(children, rt.substring(i, j), rStart + i,
               lower ? small : runStyle, selColor);
+          i = j;
+        }
+      } else if (overlapping.isEmpty &&
+          (run.style.superscript || run.style.subscript)) {
+        // Real raised / lowered glyphs (x², H₂O). Characters that have a
+        // Unicode super/subscript form are swapped (same length, display
+        // only); the rest are just made smaller.
+        final map = run.style.superscript ? _kSuperChars : _kSubChars;
+        final full = runStyle.copyWith(
+          fontSize: (runStyle.fontSize ?? 12.5 * textScale) / 0.72,
+        );
+        int i = 0;
+        while (i < rt.length) {
+          final bool mapped = map.containsKey(rt[i]);
+          int j = i + 1;
+          while (j < rt.length && map.containsKey(rt[j]) == mapped) {
+            j++;
+          }
+          final part = rt.substring(i, j);
+          if (mapped) {
+            final b = StringBuffer();
+            for (int k = 0; k < part.length; k++) {
+              b.write(map[part[k]]);
+            }
+            _emit(children, b.toString(), rStart + i, full, selColor);
+          } else {
+            _emit(children, part, rStart + i, runStyle, selColor);
+          }
           i = j;
         }
       } else if (overlapping.isEmpty) {
@@ -4039,6 +4082,7 @@ class _WordEditorState extends State<WordEditor> {
     final bool isRange = !ctrl.selection.isCollapsed;
     if (isRange != _lastNativeRange) {
       _lastNativeRange = isRange;
+      if (isRange) _liftSelectionAboveBottom();
       if (!isRange) _selToolbarVisible = false;
       if (mounted) setState(() {});
       return;
@@ -5401,6 +5445,41 @@ class _WordEditorState extends State<WordEditor> {
     setState(() {});
   }
 
+  /// When a selection starts close to the bottom edge, scroll the page up a
+  /// little so both handles and the Copy/Cut toolbar are fully reachable.
+  void _liftSelectionAboveBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_verticalScrollController.hasClients) return;
+      final sel = _overlaySelection();
+      if (sel == null) return;
+      final ca = _caretGlobalRect(sel.$1);
+      final cb = _caretGlobalRect(sel.$2);
+      final box = _viewportKey.currentContext?.findRenderObject();
+      if (ca == null || cb == null || box is! RenderBox || !box.attached) {
+        return;
+      }
+      final vp = MatrixUtils.transformRect(
+        box.getTransformTo(null),
+        Offset.zero & box.size,
+      );
+      final lowest = math.max(ca.bottom, cb.bottom);
+      final limit = vp.bottom - _kBottomBarClearance - 70;
+      // Only for selections that start near the bottom, never for huge ones.
+      if (lowest <= limit || lowest > vp.bottom + 200) return;
+      final pos = _verticalScrollController.position;
+      final target = (pos.pixels + (lowest - limit))
+          .clamp(0.0, pos.maxScrollExtent)
+          .toDouble();
+      if (target != pos.pixels) {
+        _verticalScrollController.animateTo(
+          target,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   Widget _buildSelectionOverlay() {
     return ValueListenableBuilder<int>(
       valueListenable: _overlayTick,
@@ -5421,7 +5500,7 @@ class _WordEditorState extends State<WordEditor> {
         final ta = box.globalToLocal(Offset(ca.left, ca.top));
         final tb = box.globalToLocal(Offset(cb.left, cb.top));
         final double limitH = H - (_isReadOnlyMode ? 0.0 : _kBottomBarClearance - 8);
-        bool visible(Offset p) => p.dy >= -2 && p.dy <= limitH - 40;
+        bool visible(Offset p) => p.dy >= -2 && p.dy <= H - 6;
         final primary = Theme.of(context).colorScheme.primary;
         final bool aIsStart = _xRangeOrder(sel.$1, sel.$2) <= 0;
 
@@ -6233,7 +6312,9 @@ class _WordEditorState extends State<WordEditor> {
                                 : null,
                             child: Padding(
                               padding: EdgeInsets.only(
-                                bottom: _isReadOnlyMode ? 0.0 : _kBottomBarClearance,
+                                bottom: _isReadOnlyMode
+                                    ? 0.0
+                                    : _kBottomBarClearance + 140.0,
                               ),
                               child: _buildPagesColumn(),
                             ),
@@ -8432,7 +8513,7 @@ class _WordEditorState extends State<WordEditor> {
         icon: Icon(Icons.space_bar,
             color: (s.letterSpacing ?? 0) != 0 ? primary : null),
         onPressed: () => _applyInlineFormat((st) {
-          const steps = [0.0, 0.5, 1.0, 2.0, 3.0];
+          const steps = [0.0, 1.0, 2.0, 3.0, 5.0];
           final cur = st.letterSpacing ?? 0.0;
           final idx = steps.indexWhere((v) => (v - cur).abs() < 0.01);
           final next = steps[(idx + 1) % steps.length];
