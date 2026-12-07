@@ -3254,21 +3254,42 @@ class _WordExportService {
         final baseColor = baseStyle.color ?? const Color(0xFF1A1D21);
         final baseBold = (baseStyle.fontWeight?.index ?? 3) >= 5;
         final baseItalic = baseStyle.fontStyle == FontStyle.italic;
-        final indent = block.attributes.indentLeft + block.attributes.listLevel * 18.0;
+        final isQuote = block.attributes.styleType == ParagraphStyleType.quote;
+        final isCode = block.attributes.styleType == ParagraphStyleType.code;
+        final quoteInset = isQuote ? 28.0 : (isCode ? 8.0 : 0.0);
+        final indent = block.attributes.indentLeft +
+            block.attributes.listLevel * 20.0 + quoteInset;
         final lineStartX = ps.marginLeft + indent;
+        final lineEndX = pageW - ps.marginRight - quoteInset -
+            (isCode ? 8.0 : 0.0);
+        final availableLineWidth = math.max(1.0, lineEndX - lineStartX);
         final lineHeight = fontSize * block.attributes.lineSpacing;
+        final paragraphTextDirection =
+            _textIsRtl(block.plainText) ? TextDirection.rtl : TextDirection.ltr;
         final prefix = switch (block.attributes.listType) {
-          ListType.bullet => '* ',
+          ListType.bullet => '${block.attributes.bulletSymbol ?? (block.attributes.listLevel % 3 == 0 ? '•' : block.attributes.listLevel % 3 == 1 ? '◦' : '▪')} ',
           ListType.numbered => '$numCounter. ',
-          ListType.checklist => block.attributes.isChecked ? '[x] ' : '[ ] ',
+          ListType.checklist => block.attributes.isChecked ? '☑ ' : '☐ ',
           ListType.none => '',
         };
-        double x = lineStartX;
 
-        void nextTextLine([double height = 0]) {
-          y -= math.max(lineHeight, height);
-          x = lineStartX;
-          if (y < contentBottom) nextPage();
+        // Use Flutter's real font metrics instead of the old fixed
+        // rune-count estimate, which compressed paragraphs and changed
+        // wrapping and pagination compared with the Word editing surface.
+        final laidOutLines = <List<Map<String, Object>>>[];
+        var currentLine = <Map<String, Object>>[];
+        double currentLineWidth = 0;
+        double currentLineHeight = lineHeight;
+
+        void finishLine() {
+          if (currentLine.isEmpty) {
+            laidOutLines.add(<Map<String, Object>>[]);
+          } else {
+            laidOutLines.add(currentLine);
+          }
+          currentLine = <Map<String, Object>>[];
+          currentLineWidth = 0;
+          currentLineHeight = lineHeight;
         }
 
         void drawRunText(String text, TextStyleAttributes style) {
@@ -3286,42 +3307,97 @@ class _WordExportService {
           final color = style.colorValue != null
               ? Color(style.colorValue!)
               : baseColor;
-          final tokens = RegExp(r'\s+|\S+').allMatches(text);
-          for (final tokenMatch in tokens) {
+          final fontStyle = TextStyle(
+            fontSize: effectiveSize,
+            fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+            fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+            fontFamily: style.fontFamily,
+            letterSpacing: style.letterSpacing,
+          );
+
+          for (final tokenMatch in RegExp(r'\\s+|\\S+').allMatches(text)) {
             final token = tokenMatch.group(0)!;
-            if (token.contains('\n')) {
-              final parts = token.split('\n');
-              for (int i = 0; i < parts.length; i++) {
-                if (parts[i].isNotEmpty) {
-                  pagesContent.last.writeln(
-                    'BT $fontKey ${effectiveSize.toStringAsFixed(1)} Tf ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg ${x.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td (${_pdfEscape(parts[i])}) Tj ET',
-                  );
-                  x += parts[i].runes.length * effectiveSize * (bold ? 0.56 : 0.52);
+            final parts = token.split('\\n');
+            for (int partIndex = 0; partIndex < parts.length; partIndex++) {
+              final rawPart = parts[partIndex];
+              if (rawPart.isNotEmpty) {
+                final shown = style.allCaps || style.smallCaps
+                    ? rawPart.toUpperCase()
+                    : rawPart;
+                final measure = TextPainter(
+                  text: TextSpan(text: shown, style: fontStyle),
+                  textDirection: paragraphTextDirection,
+                  textScaler: TextScaler.noScaling,
+                )..layout();
+                final measuredWidth = measure.width;
+                if (shown.trim().isNotEmpty &&
+                    currentLineWidth + measuredWidth > availableLineWidth &&
+                    currentLine.isNotEmpty) {
+                  finishLine();
                 }
-                if (i < parts.length - 1) nextTextLine(effectiveSize * block.attributes.lineSpacing);
+                currentLine.add({
+                  'text': shown,
+                  'fontKey': fontKey,
+                  'size': effectiveSize,
+                  'color': color,
+                  'width': measuredWidth,
+                });
+                currentLineWidth += measuredWidth;
+                currentLineHeight = math.max(
+                  currentLineHeight,
+                  math.max(lineHeight, measure.height),
+                );
               }
-              continue;
+              if (partIndex < parts.length - 1) finishLine();
             }
-            final shown = style.allCaps || style.smallCaps ? token.toUpperCase() : token;
-            final width = shown.runes.length * effectiveSize * (bold ? 0.56 : 0.52);
-            if (shown.trim().isNotEmpty && x + width > pageW - ps.marginRight && x > lineStartX) {
-              nextTextLine(effectiveSize * block.attributes.lineSpacing);
-            }
-            pagesContent.last.writeln(
-              'BT $fontKey ${effectiveSize.toStringAsFixed(1)} Tf ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg ${x.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td (${_pdfEscape(shown)}) Tj ET',
-            );
-            x += width;
           }
         }
 
         y -= block.attributes.spaceBefore;
-        if (prefix.isNotEmpty) {
-          final prefixStyle = TextStyleAttributes();
-          drawRunText(prefix, prefixStyle);
-        }
+        if (isQuote) y -= block.attributes.intenseQuote ? 8.0 : 3.0;
+        if (isCode) y -= 8.0;
+        if (prefix.isNotEmpty) drawRunText(prefix, const TextStyleAttributes());
         for (final run in block.runs) {
           if (run.text.isNotEmpty) drawRunText(run.text, run.style);
         }
+        if (currentLine.isNotEmpty || laidOutLines.isEmpty) finishLine();
+
+        for (final line in laidOutLines) {
+          if (y - lineHeight < contentBottom) nextPage();
+          final lineWidth = line.fold<double>(
+            0,
+            (sum, segment) => sum + (segment['width'] as double),
+          );
+          final alignmentOffset = switch (block.attributes.alignment) {
+            TextAlignOption.center =>
+              math.max(0.0, (availableLineWidth - lineWidth) / 2),
+            TextAlignOption.right =>
+              math.max(0.0, availableLineWidth - lineWidth),
+            TextAlignOption.justify => 0.0,
+            TextAlignOption.left when paragraphTextDirection == TextDirection.rtl =>
+              math.max(0.0, availableLineWidth - lineWidth),
+            _ => 0.0,
+          };
+          double drawX = lineStartX + alignmentOffset;
+          for (final segment in line) {
+            final segmentText = segment['text'] as String;
+            final segmentColor = segment['color'] as Color;
+            final segmentSize = segment['size'] as double;
+            final segmentFontKey = segment['fontKey'] as String;
+            pagesContent.last.writeln(
+              'BT $segmentFontKey ${segmentSize.toStringAsFixed(1)} Tf '
+              '${(segmentColor.red / 255).toStringAsFixed(3)} '
+              '${(segmentColor.green / 255).toStringAsFixed(3)} '
+              '${(segmentColor.blue / 255).toStringAsFixed(3)} rg '
+              '${drawX.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td '
+              '(${_pdfEscape(segmentText)}) Tj ET',
+            );
+            drawX += segment['width'] as double;
+          }
+          y -= lineHeight;
+        }
+        if (isQuote) y -= block.attributes.intenseQuote ? 8.0 : 3.0;
+        if (isCode) y -= 8.0;
         y -= block.attributes.spaceAfter;
       } else if (block is TableBlock) {
         numCounter = 0;
