@@ -3583,8 +3583,14 @@ class _WordExportService {
         }
 
         y -= block.attributes.spaceBefore;
-        final double quotePad =
-            isQuote ? (block.attributes.intenseQuote ? 8.0 : 3.0) : 0.0;
+        // The top rule must sit above the full font ascent, not through
+        // the first line's glyphs. A fixed 8pt gap is too small for larger
+        // quote fonts and causes the rule to strike through the text.
+        final double quotePad = isQuote
+            ? (block.attributes.intenseQuote
+                ? math.max(15.0, fontSize * 1.25)
+                : 3.0)
+            : 0.0;
         if (isQuote) y -= quotePad;
         if (isCode) y -= 8.0;
         // Where the (Intense Quote) top rule goes, and on which page.
