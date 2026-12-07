@@ -4514,6 +4514,7 @@ class _WordEditorState extends State<WordEditor> {
 
   TextStyleAttributes _activeTypingStyle = const TextStyleAttributes();
   ToolbarCategory _toolbarCategory = ToolbarCategory.text;
+  bool _isFormattingExpanded = false;
   bool _isDirty = false;
   bool _isSaving = false;
   bool _isLoadingFile = false;
@@ -9319,22 +9320,26 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   Widget _buildModernBottomToolbar(Color chromeBg) {
+    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    final expanded = _isFormattingExpanded && !keyboardOpen;
     final activePara = _findParagraph(_activeBlockId);
     final attrs = activePara?.attributes ?? const ParagraphAttributes();
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 6),
       decoration: BoxDecoration(
         color: chromeBg,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: primary.withOpacity(_darkUi ? 0.18 : 0.10)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: primary.withOpacity(_darkUi ? 0.16 : 0.10)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(_darkUi ? 0.32 : 0.07),
-            blurRadius: 18,
-            offset: const Offset(0, 5),
+            color: Colors.black.withOpacity(_darkUi ? 0.22 : 0.055),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -9344,73 +9349,196 @@ class _WordEditorState extends State<WordEditor> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 8, 7),
-              child: Row(
-                children: [
-                  _modernCategoryChip(ToolbarCategory.text, 'Text',
-                      Icons.text_fields_rounded),
-                  _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
-                      Icons.subject_rounded),
-                  _modernCategoryChip(ToolbarCategory.insert, 'Insert',
-                      Icons.add_photo_alternate_outlined),
-                  _modernCategoryChip(ToolbarCategory.document, 'Layout',
-                      Icons.dashboard_customize_outlined),
-                  const Spacer(),
-                  _toolbarIconButton(
-                    tooltip: 'Paste',
-                    icon: Icons.content_paste_go_rounded,
-                    onPressed: _pasteAtCursor,
-                  ),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: theme.dividerColor.withOpacity(0.55)),
-            if (_toolbarCategory == ToolbarCategory.text)
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.47,
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTextQuickFormatRow(),
-                      const SizedBox(height: 13),
-                      _buildToolbarSectionLabel(Icons.palette_outlined, 'Text Color'),
-                      const SizedBox(height: 7),
-                      _buildTextColorSwatches(),
-                      const SizedBox(height: 13),
-                      _buildToolbarSectionLabel(Icons.border_color_rounded, 'Highlight'),
-                      const SizedBox(height: 7),
-                      _buildHighlightSwatches(),
-                      const SizedBox(height: 14),
-                      _buildToolbarSectionLabel(Icons.tune_rounded, 'More Text Options'),
-                      const SizedBox(height: 8),
-                      _buildMoreTextOptions(),
-                    ],
-                  ),
-                ),
-              )
-            else
-              SizedBox(
-                height: 54,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: switch (_toolbarCategory) {
-                      ToolbarCategory.text => _buildTextToolbarActions(),
-                      ToolbarCategory.paragraph =>
-                        _buildParagraphToolbarActions(attrs),
-                      ToolbarCategory.insert => _buildInsertToolbarActions(),
-                      ToolbarCategory.document => _buildDocumentToolbarActions(),
-                    },
-                  ),
+            if (keyboardOpen)
+              _buildKeyboardToolbarRow()
+            else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 5, 7, 5),
+                child: Row(
+                  children: [
+                    _modernCategoryChip(ToolbarCategory.text, 'Text',
+                        Icons.text_fields_rounded),
+                    _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
+                        Icons.subject_rounded),
+                    _modernCategoryChip(ToolbarCategory.insert, 'Insert',
+                        Icons.add_photo_alternate_outlined),
+                    _modernCategoryChip(ToolbarCategory.document, 'Layout',
+                        Icons.dashboard_customize_outlined),
+                    IconButton(
+                      tooltip: expanded ? 'Collapse toolbar' : 'Expand toolbar',
+                      visualDensity: VisualDensity.compact,
+                      constraints:
+                          const BoxConstraints.tightFor(width: 34, height: 36),
+                      onPressed: () => setState(
+                          () => _isFormattingExpanded = !_isFormattingExpanded),
+                      icon: Icon(
+                        expanded
+                            ? Icons.keyboard_arrow_down_rounded
+                            : Icons.keyboard_arrow_up_rounded,
+                        size: 21,
+                        color: primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              if (expanded) ...[
+                Divider(height: 1, color: theme.dividerColor.withOpacity(0.5)),
+                if (_toolbarCategory == ToolbarCategory.text)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.34,
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(12, 9, 12, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildTextQuickFormatRow(),
+                          const SizedBox(height: 10),
+                          _buildToolbarSectionLabel(
+                              Icons.palette_outlined, 'Text Color'),
+                          const SizedBox(height: 5),
+                          _buildTextColorSwatches(),
+                          const SizedBox(height: 10),
+                          _buildToolbarSectionLabel(
+                              Icons.border_color_rounded, 'Highlight'),
+                          const SizedBox(height: 5),
+                          _buildHighlightSwatches(),
+                          const SizedBox(height: 10),
+                          _buildToolbarSectionLabel(
+                              Icons.tune_rounded, 'More Text Options'),
+                          const SizedBox(height: 5),
+                          _buildMoreTextOptions(),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 52,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Row(
+                        children: switch (_toolbarCategory) {
+                          ToolbarCategory.text => _buildTextToolbarActions(),
+                          ToolbarCategory.paragraph =>
+                            _buildParagraphToolbarActions(attrs),
+                          ToolbarCategory.insert => _buildInsertToolbarActions(),
+                          ToolbarCategory.document =>
+                            _buildDocumentToolbarActions(),
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKeyboardToolbarRow() {
+    final s = _activeTypingStyle;
+    final primary = Theme.of(context).colorScheme.primary;
+    final selected = _toolbarCategory;
+    return SizedBox(
+      height: 46,
+      child: Row(
+        children: [
+          _keyboardCategoryButton(
+            ToolbarCategory.text,
+            Icons.text_fields_rounded,
+          ),
+          _keyboardCategoryButton(
+            ToolbarCategory.paragraph,
+            Icons.subject_rounded,
+          ),
+          _keyboardCategoryButton(
+            ToolbarCategory.insert,
+            Icons.add_photo_alternate_outlined,
+          ),
+          _keyboardCategoryButton(
+            ToolbarCategory.document,
+            Icons.dashboard_customize_outlined,
+          ),
+          const VerticalDivider(width: 1, indent: 9, endIndent: 9),
+          IconButton(
+            tooltip: 'Bold',
+            visualDensity: VisualDensity.compact,
+            onPressed: () =>
+                _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
+            icon: Icon(Icons.format_bold,
+                color: s.bold ? primary : null, size: 21),
+          ),
+          IconButton(
+            tooltip: 'Italic',
+            visualDensity: VisualDensity.compact,
+            onPressed: () =>
+                _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
+            icon: Icon(Icons.format_italic,
+                color: s.italic ? primary : null, size: 21),
+          ),
+          IconButton(
+            tooltip: 'Underline',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _applyInlineFormat(
+                (st) => st.copyWith(underline: !s.underline)),
+            icon: Icon(Icons.format_underlined,
+                color: s.underline ? primary : null, size: 21),
+          ),
+          IconButton(
+            tooltip: selected == ToolbarCategory.text
+                ? 'Text color and highlight'
+                : 'Open selected tools',
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              if (selected == ToolbarCategory.text) {
+                _openColorPickerSheet(isHighlight: false);
+              } else {
+                FocusScope.of(context).unfocus();
+                setState(() => _isFormattingExpanded = true);
+              }
+            },
+            icon: const Icon(Icons.palette_outlined, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _keyboardCategoryButton(ToolbarCategory category, IconData icon) {
+    final active = _toolbarCategory == category;
+    final primary = Theme.of(context).colorScheme.primary;
+    return Expanded(
+      child: IconButton(
+        tooltip: switch (category) {
+          ToolbarCategory.text => 'Text formatting',
+          ToolbarCategory.paragraph => 'Paragraph',
+          ToolbarCategory.insert => 'Insert',
+          ToolbarCategory.document => 'Layout',
+        },
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.zero,
+        onPressed: () {
+          if (category == ToolbarCategory.text) {
+            setState(() => _toolbarCategory = category);
+          } else {
+            FocusScope.of(context).unfocus();
+            setState(() {
+              _toolbarCategory = category;
+              _isFormattingExpanded = true;
+            });
+          }
+        },
+        icon: Icon(icon, size: 19, color: active ? primary : null),
+        style: IconButton.styleFrom(
+          backgroundColor: active ? primary.withOpacity(0.12) : null,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
     );
@@ -9433,7 +9561,14 @@ class _WordEditorState extends State<WordEditor> {
           borderRadius: BorderRadius.circular(15),
           child: InkWell(
             borderRadius: BorderRadius.circular(15),
-            onTap: () => setState(() => _toolbarCategory = cat),
+            onTap: () => setState(() {
+              if (_toolbarCategory == cat) {
+                _isFormattingExpanded = !_isFormattingExpanded;
+              } else {
+                _toolbarCategory = cat;
+                _isFormattingExpanded = true;
+              }
+            }),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
