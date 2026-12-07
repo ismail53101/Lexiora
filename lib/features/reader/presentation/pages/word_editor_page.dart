@@ -263,6 +263,44 @@ class TextRun {
   }
 }
 
+/// One row of the Word-style Styles gallery.
+class _StyleGalleryItem {
+  final String id;
+  final String label;
+  final bool paragraph;
+  final TextStyle style;
+  final bool center;
+  final bool lines;
+  final bool smallCaps;
+  final bool indent;
+  const _StyleGalleryItem(
+    this.id,
+    this.label,
+    this.paragraph,
+    this.style, {
+    this.center = false,
+    this.lines = false,
+    this.smallCaps = false,
+    this.indent = false,
+  });
+}
+
+/// Preview text in small capitals (lower-case letters -> smaller capitals).
+TextSpan _smallCapsSpan(String text, TextStyle style) {
+  final base = style.fontSize ?? 14;
+  final spans = <TextSpan>[];
+  for (final r in text.runes) {
+    final ch = String.fromCharCode(r);
+    final up = ch.toUpperCase();
+    final lower = ch != up;
+    spans.add(TextSpan(
+      text: up,
+      style: lower ? style.copyWith(fontSize: base * 0.8) : style,
+    ));
+  }
+  return TextSpan(children: spans, style: style);
+}
+
 /// Upper-cases [s] without ever changing its length (the text field's
 /// offsets must stay identical to the stored text).
 String _upperKeepLen(String s) {
@@ -346,6 +384,8 @@ class ParagraphAttributes {
   final double lineSpacing;
   final String? bulletSymbol;
   final String? numberingFormat;
+  /// Word's "Intense Quote" look (only used with ParagraphStyleType.quote).
+  final bool intenseQuote;
 
   const ParagraphAttributes({
     this.styleType = ParagraphStyleType.normal,
@@ -360,6 +400,7 @@ class ParagraphAttributes {
     this.lineSpacing = 1.25,
     this.bulletSymbol,
     this.numberingFormat,
+    this.intenseQuote = false,
   });
 
   static const Object _paSentinel = Object();
@@ -377,8 +418,10 @@ class ParagraphAttributes {
     double? lineSpacing,
     Object? bulletSymbol = _paSentinel,
     Object? numberingFormat = _paSentinel,
+    bool? intenseQuote,
   }) {
     return ParagraphAttributes(
+      intenseQuote: intenseQuote ?? this.intenseQuote,
       styleType: styleType ?? this.styleType,
       alignment: alignment ?? this.alignment,
       listType: listType ?? this.listType,
@@ -411,6 +454,7 @@ class ParagraphAttributes {
         'lineSpacing': lineSpacing,
         if (bulletSymbol != null) 'bulletSymbol': bulletSymbol,
         if (numberingFormat != null) 'numberingFormat': numberingFormat,
+        if (intenseQuote) 'intenseQuote': true,
       };
 
   factory ParagraphAttributes.fromJson(Map<String, dynamic> json) {
@@ -436,6 +480,7 @@ class ParagraphAttributes {
       lineSpacing: (json['lineSpacing'] as num?)?.toDouble() ?? 1.25,
       bulletSymbol: json['bulletSymbol'] as String?,
       numberingFormat: json['numberingFormat'] as String?,
+      intenseQuote: json['intenseQuote'] as bool? ?? false,
     );
   }
 }
@@ -2455,7 +2500,9 @@ class RichBlockEditingController extends TextEditingController {
         return TextStyle(
           fontSize: 13,
           fontStyle: FontStyle.italic,
-          color: isDarkCanvas ? const Color(0xFFB3BAC4) : const Color(0xFF4A5568),
+          color: attrs.intenseQuote
+              ? (isDarkCanvas ? const Color(0xFF79B8FF) : const Color(0xFF1F4E79))
+              : (isDarkCanvas ? const Color(0xFFB3BAC4) : const Color(0xFF404040)),
           height: attrs.lineSpacing,
         );
       case ParagraphStyleType.code:
@@ -4935,7 +4982,15 @@ class _WordEditorState extends State<WordEditor> {
     setState(() {});
   }
 
-  void _applyHeadingStyle(ParagraphStyleType styleType) {
+  void _applyHeadingStyle(
+    ParagraphStyleType styleType, {
+    bool intenseQuote = false,
+    TextAlignOption? alignment,
+    double? indentLeft,
+    double? lineSpacing,
+    double? spaceBefore,
+    double? spaceAfter,
+  }) {
     final defaultSpacingAfter = switch (styleType) {
       ParagraphStyleType.title => 10.0,
       ParagraphStyleType.subtitle => 12.0,
@@ -4952,8 +5007,16 @@ class _WordEditorState extends State<WordEditor> {
     _applyParagraphTransform(
       (a) => a.copyWith(
         styleType: styleType,
-        spaceBefore: defaultSpacingBefore,
-        spaceAfter: defaultSpacingAfter,
+        intenseQuote: intenseQuote,
+        // Leaving a Quote style returns to left alignment, like Word.
+        alignment: alignment ??
+            (a.styleType == ParagraphStyleType.quote
+                ? TextAlignOption.left
+                : a.alignment),
+        indentLeft: indentLeft ?? (a.indentLeft == 36.0 ? 0.0 : a.indentLeft),
+        lineSpacing: lineSpacing ?? a.lineSpacing,
+        spaceBefore: spaceBefore ?? defaultSpacingBefore,
+        spaceAfter: spaceAfter ?? defaultSpacingAfter,
       ),
     );
 
@@ -7441,6 +7504,9 @@ class _WordEditorState extends State<WordEditor> {
     final totalLeftIndent = attrs.indentLeft + (attrs.listLevel * 20.0);
     final isQuote = attrs.styleType == ParagraphStyleType.quote;
     final isCode = attrs.styleType == ParagraphStyleType.code;
+    final Color quoteLine = _darkPaper
+        ? const Color(0xFF79B8FF)
+        : const Color(0xFF1F4E79);
 
     return RepaintBoundary(
       key: _blockKeys[block.id],
@@ -7449,10 +7515,12 @@ class _WordEditorState extends State<WordEditor> {
           // Like Word, space-before is dropped at the top of a page.
           top: atPageTop ? 0.0 : _s(attrs.spaceBefore),
           bottom: _s(attrs.spaceAfter),
-          left: _s(totalLeftIndent),
+          left: _s(totalLeftIndent + (isQuote ? 28.0 : 0.0)),
+          right: _s(isQuote ? 28.0 : 0.0),
         ),
         padding: isQuote
-            ? EdgeInsets.only(left: _s(10), top: _s(3), bottom: _s(3))
+            ? EdgeInsets.symmetric(
+                vertical: _s(attrs.intenseQuote ? 8 : 3))
             : isCode
                 ? EdgeInsets.all(_s(8))
                 : EdgeInsets.zero,
@@ -7462,12 +7530,10 @@ class _WordEditorState extends State<WordEditor> {
               : isCode
                   ? (_darkPaper ? const Color(0xFF161920) : const Color(0xFFF6F8FA))
                   : null,
-          border: isQuote
+          border: (isQuote && attrs.intenseQuote)
               ? Border(
-                  left: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: _s(3),
-                  ),
+                  top: BorderSide(color: quoteLine, width: _s(1)),
+                  bottom: BorderSide(color: quoteLine, width: _s(1)),
                 )
               : null,
           borderRadius: isCode ? BorderRadius.circular(6) : null,
@@ -8557,7 +8623,11 @@ class _WordEditorState extends State<WordEditor> {
     return [
       TextButton.icon(
         icon: const Icon(Icons.title, size: 18),
-        label: Text(attrs.styleType.name, style: const TextStyle(fontSize: 12)),
+        label: Text(
+            (attrs.styleType == ParagraphStyleType.quote && attrs.intenseQuote)
+                ? 'intense quote'
+                : attrs.styleType.name,
+            style: const TextStyle(fontSize: 12)),
         onPressed: _openHeadingsSheet,
       ),
       IconButton(
@@ -9952,43 +10022,281 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
+  /// Paragraphs the current style action applies to (selection / caret).
+  List<ParagraphBlock> _styleTargetBlocks() {
+    if (_xActive) return _crossSlices().map((x) => x.block).toList();
+    if (_allBlocksSelected) {
+      return _doc.blocks.whereType<ParagraphBlock>().toList();
+    }
+    final b = _findParagraph(_activeBlockId);
+    return b == null ? <ParagraphBlock>[] : <ParagraphBlock>[b];
+  }
+
+  void _applyStyleGalleryItem(String id) {
+    switch (id) {
+      // ---- paragraph styles ----
+      case 'normal':
+        _applyHeadingStyle(ParagraphStyleType.normal,
+            lineSpacing: 1.25, spaceAfter: 6.0, spaceBefore: 0.0);
+        break;
+      case 'nospacing':
+        _applyHeadingStyle(ParagraphStyleType.normal,
+            lineSpacing: 1.0, spaceAfter: 0.0, spaceBefore: 0.0);
+        break;
+      case 'h1':
+        _applyHeadingStyle(ParagraphStyleType.heading1);
+        break;
+      case 'h2':
+        _applyHeadingStyle(ParagraphStyleType.heading2);
+        break;
+      case 'h3':
+        _applyHeadingStyle(ParagraphStyleType.heading3);
+        break;
+      case 'h4':
+        _applyHeadingStyle(ParagraphStyleType.heading4);
+        break;
+      case 'title':
+        _applyHeadingStyle(ParagraphStyleType.title);
+        break;
+      case 'subtitle':
+        _applyHeadingStyle(ParagraphStyleType.subtitle);
+        break;
+      case 'quote':
+        _applyHeadingStyle(ParagraphStyleType.quote,
+            alignment: TextAlignOption.center, spaceBefore: 8.0, spaceAfter: 10.0);
+        break;
+      case 'intensequote':
+        _applyHeadingStyle(ParagraphStyleType.quote,
+            intenseQuote: true,
+            alignment: TextAlignOption.center,
+            spaceBefore: 10.0,
+            spaceAfter: 12.0);
+        break;
+      case 'listparagraph':
+        _applyHeadingStyle(ParagraphStyleType.normal,
+            indentLeft: 36.0, lineSpacing: 1.25, spaceAfter: 6.0, spaceBefore: 0.0);
+        break;
+      case 'comment':
+        _applyHeadingStyle(ParagraphStyleType.normal,
+            lineSpacing: 1.0, spaceAfter: 4.0, spaceBefore: 0.0);
+        for (final b in _styleTargetBlocks()) {
+          b.formatRange(0, b.plainText.length,
+              (st) => st.copyWith(fontSize: 10.0));
+        }
+        _activeTypingStyle = _activeTypingStyle.copyWith(fontSize: 10.0);
+        final c = _activeBlockId != null ? _blockControllers[_activeBlockId] : null;
+        c?.activeTypingStyle = _activeTypingStyle;
+        _syncControllersWithDoc();
+        _markDirty();
+        setState(() {});
+        break;
+      case 'code':
+        _applyHeadingStyle(ParagraphStyleType.code);
+        break;
+      // ---- character styles (apply to the selected text / next typing) ----
+      case 'subtleemphasis':
+        _applyInlineFormat((st) =>
+            st.copyWith(italic: true, colorValue: 0xFF595959));
+        break;
+      case 'emphasis':
+        _applyInlineFormat((st) => st.copyWith(italic: true));
+        break;
+      case 'intenseemphasis':
+        _applyInlineFormat((st) =>
+            st.copyWith(italic: true, colorValue: 0xFF1F4E79));
+        break;
+      case 'strong':
+        _applyInlineFormat((st) => st.copyWith(bold: true));
+        break;
+      case 'subtlereference':
+        _applyInlineFormat((st) => st.copyWith(
+            smallCaps: true, allCaps: false, colorValue: 0xFF5A5A5A));
+        break;
+      case 'intensereference':
+        _applyInlineFormat((st) => st.copyWith(
+            smallCaps: true,
+            allCaps: false,
+            bold: true,
+            letterSpacing: 0.5,
+            colorValue: 0xFF1F4E79));
+        break;
+      case 'booktitle':
+        _applyInlineFormat((st) =>
+            st.copyWith(bold: true, italic: true, letterSpacing: 0.5));
+        break;
+    }
+  }
+
   void _openHeadingsSheet() {
-    final styles = [
-      (ParagraphStyleType.normal, 'Normal', 13.0, FontWeight.normal),
-      (ParagraphStyleType.title, 'Title', 28.0, FontWeight.bold),
-      (ParagraphStyleType.subtitle, 'Subtitle', 15.0, FontWeight.w400),
-      (ParagraphStyleType.heading1, 'Heading 1', 20.0, FontWeight.bold),
-      (ParagraphStyleType.heading2, 'Heading 2', 16.5, FontWeight.w600),
-      (ParagraphStyleType.heading3, 'Heading 3', 14.5, FontWeight.w600),
-      (ParagraphStyleType.heading4, 'Heading 4', 13.0, FontWeight.w600),
-      (ParagraphStyleType.quote, 'Quote', 13.0, FontWeight.normal),
-      (ParagraphStyleType.code, 'Code / Preformatted', 12.0, FontWeight.normal),
+    final cur = _findParagraph(_activeBlockId)?.attributes;
+    final bool dark = _darkPaper;
+    final Color ink = dark ? const Color(0xFFE6E8EC) : const Color(0xFF1A1D21);
+    final Color paper = dark ? const Color(0xFF1E2128) : Colors.white;
+    final Color deep = dark ? const Color(0xFF79B8FF) : const Color(0xFF1F4E79);
+    final Color gray = dark ? const Color(0xFFA0A8B3) : const Color(0xFF595959);
+
+    final items = <_StyleGalleryItem>[
+      _StyleGalleryItem('normal', 'Normal', true, TextStyle(fontSize: 14, color: ink)),
+      _StyleGalleryItem('nospacing', 'No Spacing', true, TextStyle(fontSize: 14, color: ink)),
+      _StyleGalleryItem('h1', 'Heading 1', true,
+          TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: dark ? const Color(0xFF79B8FF) : const Color(0xFF1B4F9C))),
+      _StyleGalleryItem('h2', 'Heading 2', true,
+          TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: dark ? const Color(0xFF9ECBFF) : const Color(0xFF245FB3))),
+      _StyleGalleryItem('title', 'Title', true,
+          TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: ink)),
+      _StyleGalleryItem('subtitle', 'Subtitle', true,
+          TextStyle(fontSize: 15, letterSpacing: 1.0, color: gray)),
+      _StyleGalleryItem('subtleemphasis', 'Subtle Emphasis', false,
+          TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: gray)),
+      _StyleGalleryItem('emphasis', 'Emphasis', false,
+          TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: ink)),
+      _StyleGalleryItem('intenseemphasis', 'Intense Emphasis', false,
+          TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: deep)),
+      _StyleGalleryItem('strong', 'Strong', false,
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink)),
+      _StyleGalleryItem('quote', 'Quote', true,
+          TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: gray),
+          center: true),
+      _StyleGalleryItem('intensequote', 'Intense Quote', true,
+          TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: deep),
+          center: true, lines: true),
+      _StyleGalleryItem('subtlereference', 'Subtle Reference', false,
+          TextStyle(fontSize: 14, color: gray), smallCaps: true),
+      _StyleGalleryItem('intensereference', 'Intense Reference', false,
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: deep),
+          smallCaps: true),
+      _StyleGalleryItem('booktitle', 'Book Title', false,
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w700, fontStyle: FontStyle.italic, letterSpacing: 0.5, color: ink)),
+      _StyleGalleryItem('listparagraph', 'List Paragraph', true,
+          TextStyle(fontSize: 14, color: ink), indent: true),
+      _StyleGalleryItem('comment', 'Comment Text', true,
+          TextStyle(fontSize: 11, color: ink)),
+      _StyleGalleryItem('h3', 'Heading 3', true,
+          TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: ink)),
+      _StyleGalleryItem('h4', 'Heading 4', true,
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ink)),
+      _StyleGalleryItem('code', 'Code / Preformatted', true,
+          TextStyle(fontSize: 13, fontFamily: 'monospace', color: ink)),
     ];
+
+    bool isCurrent(String id) {
+      if (cur == null) return false;
+      switch (id) {
+        case 'normal':
+          return cur.styleType == ParagraphStyleType.normal;
+        case 'h1':
+          return cur.styleType == ParagraphStyleType.heading1;
+        case 'h2':
+          return cur.styleType == ParagraphStyleType.heading2;
+        case 'h3':
+          return cur.styleType == ParagraphStyleType.heading3;
+        case 'h4':
+          return cur.styleType == ParagraphStyleType.heading4;
+        case 'title':
+          return cur.styleType == ParagraphStyleType.title;
+        case 'subtitle':
+          return cur.styleType == ParagraphStyleType.subtitle;
+        case 'quote':
+          return cur.styleType == ParagraphStyleType.quote && !cur.intenseQuote;
+        case 'intensequote':
+          return cur.styleType == ParagraphStyleType.quote && cur.intenseQuote;
+        case 'code':
+          return cur.styleType == ParagraphStyleType.code;
+      }
+      return false;
+    }
 
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        children: styles.map((item) {
-          return ListTile(
-            title: Text(
-              item.$2,
-              style: TextStyle(
-                fontSize: item.$3,
-                fontWeight: item.$4,
-                fontFamily: item.$1 == ParagraphStyleType.code ? 'monospace' : null,
-                fontStyle: item.$1 == ParagraphStyleType.quote
-                    ? FontStyle.italic
-                    : FontStyle.normal,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final primary = Theme.of(ctx).colorScheme.primary;
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.72,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 14, 16, 6),
+                child: Row(
+                  children: [
+                    Text('Styles',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    Spacer(),
+                    Text('¶ paragraph  •  a text',
+                        style: TextStyle(fontSize: 11, color: Colors.grey)),
+                  ],
+                ),
               ),
-            ),
-            onTap: () {
-              _applyHeadingStyle(item.$1);
-              Navigator.pop(ctx);
-            },
-          );
-        }).toList(),
-      ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                  itemCount: items.length,
+                  itemBuilder: (_, i) {
+                    final it = items[i];
+                    final Widget label = it.smallCaps
+                        ? Text.rich(_smallCapsSpan(it.label, it.style))
+                        : Text(it.label, style: it.style);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _applyStyleGalleryItem(it.id);
+                        },
+                        child: Container(
+                          padding: EdgeInsets.fromLTRB(
+                              it.indent ? 36 : 12, it.lines ? 8 : 10, 12, it.lines ? 8 : 10),
+                          decoration: BoxDecoration(
+                            color: paper,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: isCurrent(it.id)
+                                  ? primary
+                                  : Colors.grey.withOpacity(0.35),
+                              width: isCurrent(it.id) ? 2 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  alignment: it.center
+                                      ? Alignment.center
+                                      : Alignment.centerLeft,
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: it.center ? 24 : 0,
+                                      vertical: it.lines ? 6 : 0),
+                                  decoration: it.lines
+                                      ? BoxDecoration(
+                                          border: Border.symmetric(
+                                            horizontal: BorderSide(color: deep, width: 1),
+                                          ),
+                                        )
+                                      : null,
+                                  child: label,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(it.paragraph ? '¶' : 'a',
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.grey)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
