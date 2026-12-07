@@ -9840,37 +9840,41 @@ class _WordEditorState extends State<WordEditor> {
     ];
     final current = _activeTypingStyle.highlightColorValue;
 
-    return Row(
-      children: [
-        for (final color in colors)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: _buildHighlightSwatch(
-                color,
-                selected: current != null &&
-                    (current & 0xFFFFFF) == (color.value & 0xFFFFFF),
-                onTap: () => _applyInlineFormat(
-                  (st) => st.copyWith(highlightColorValue: color.value),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: [
+          for (final color in colors)
+            Padding(
+              padding: const EdgeInsets.only(right: 9),
+              child: SizedBox(
+                width: 58,
+                child: _buildHighlightSwatch(
+                  color,
+                  selected: current != null &&
+                      (current & 0xFFFFFF) == (color.value & 0xFFFFFF),
+                  onTap: () => _applyInlineFormat(
+                    (st) => st.copyWith(highlightColorValue: color.value),
+                  ),
                 ),
               ),
             ),
-          ),
-        const SizedBox(width: 3),
-        _toolbarIconButton(
-          tooltip: 'More highlight colors',
-          icon: Icons.edit_rounded,
-          onPressed: () => _openColorPickerSheet(isHighlight: true),
-        ),
-        if (current != null)
           _toolbarIconButton(
-            tooltip: 'Remove highlight',
-            icon: Icons.format_color_reset,
-            onPressed: () => _applyInlineFormat(
-              (st) => st.copyWith(highlightColorValue: null),
-            ),
+            tooltip: 'More highlight colors',
+            icon: Icons.edit_rounded,
+            onPressed: () => _openColorPickerSheet(isHighlight: true),
           ),
-      ],
+          if (current != null)
+            _toolbarIconButton(
+              tooltip: 'Remove highlight',
+              icon: Icons.format_color_reset,
+              onPressed: () => _applyInlineFormat(
+                (st) => st.copyWith(highlightColorValue: null),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -9965,10 +9969,13 @@ class _WordEditorState extends State<WordEditor> {
 
   Widget _buildMoreTextOptions() {
     final s = _activeTypingStyle;
-    return Row(
-      children: [
-        Expanded(
-          child: _moreTextOption(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: [
+          _moreTextOption(
+            width: 82,
             glyph: const _Glyph('x', size: 20, badge: '2'),
             label: 'Superscript',
             selected: s.superscript,
@@ -9977,9 +9984,8 @@ class _WordEditorState extends State<WordEditor> {
                   subscript: false,
                 )),
           ),
-        ),
-        Expanded(
-          child: _moreTextOption(
+          _moreTextOption(
+            width: 82,
             glyph: const _Glyph('x', size: 20, sub: '2'),
             label: 'Subscript',
             selected: s.subscript,
@@ -9988,17 +9994,15 @@ class _WordEditorState extends State<WordEditor> {
                   superscript: false,
                 )),
           ),
-        ),
-        Expanded(
-          child: _moreTextOption(
+          _moreTextOption(
+            width: 76,
             glyph: const _Glyph('Aa', size: 19),
             label: 'Case',
             selected: s.allCaps || s.smallCaps,
             onTap: _openCaseOptionsSheet,
           ),
-        ),
-        Expanded(
-          child: _moreTextOption(
+          _moreTextOption(
+            width: 82,
             icon: Icons.space_bar_rounded,
             label: 'Spacing',
             selected: (s.letterSpacing ?? 0) != 0,
@@ -10010,15 +10014,14 @@ class _WordEditorState extends State<WordEditor> {
               return st.copyWith(letterSpacing: next == 0.0 ? null : next);
             }),
           ),
-        ),
-        Expanded(
-          child: _moreTextOption(
+          _moreTextOption(
+            width: 76,
             icon: Icons.style_rounded,
             label: 'Style',
             onTap: _openHeadingsSheet,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -10028,11 +10031,14 @@ class _WordEditorState extends State<WordEditor> {
     required String label,
     required VoidCallback onTap,
     bool selected = false,
+    double width = 76,
   }) {
     final primary = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Material(
+      child: SizedBox(
+        width: width,
+        child: Material(
         color: selected ? primary.withOpacity(0.12) : Colors.transparent,
         borderRadius: BorderRadius.circular(13),
         child: InkWell(
@@ -10068,6 +10074,7 @@ class _WordEditorState extends State<WordEditor> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
