@@ -3931,7 +3931,7 @@ class _WordExportService {
           // PDF headers are anchored to the physical page top, independently
           // of the body top margin. This keeps them in the header band rather
           // than dropping them down to the first body-text line.
-          'q /GSHeader gs ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg BT $fontKey ${ps.header.fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${(pageH - 24.0 - ps.header.fontSize).toStringAsFixed(1)} Td (${_pdfEscape(ps.header.text)}) Tj ET Q',
+          'q /GSHeader gs ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg BT $fontKey ${ps.header.fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${(pageH - 8.0 - ps.header.fontSize).toStringAsFixed(1)} Td (${_pdfEscape(ps.header.text)}) Tj ET Q',
         );
       }
       if (ps.footer.text.isNotEmpty) {
@@ -8148,12 +8148,6 @@ class _WordEditorState extends State<WordEditor> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildHeaderFooterArea(
-                    isHeader: true,
-                    pageNum: p + 1,
-                    totalPages: pages.length,
-                  ),
-                  SizedBox(height: _s(6)),
                   ...blockWidgets,
                 ],
               ),
@@ -8169,8 +8163,23 @@ class _WordEditorState extends State<WordEditor> {
           ),
         ),
       );
-      if (overlays.isEmpty) return pageWidget;
-      return Stack(clipBehavior: Clip.none, children: [pageWidget, ...overlays]);
+      // Keep the header in a fixed page-top band instead of placing it
+      // inside the body-margin padding. This matches the physical PDF header
+      // position and prevents body content from pushing the header downward.
+      final headerOverlay = Positioned(
+        top: _s(6),
+        left: ps.marginLeft * L,
+        right: ps.marginRight * L,
+        child: _buildHeaderFooterArea(
+          isHeader: true,
+          pageNum: p + 1,
+          totalPages: pages.length,
+        ),
+      );
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [pageWidget, headerOverlay, ...overlays],
+      );
     }
 
     final column = SizedBox(
