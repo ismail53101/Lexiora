@@ -9351,7 +9351,7 @@ class _WordEditorState extends State<WordEditor> {
                   _modernCategoryChip(ToolbarCategory.text, 'Text',
                       Icons.text_fields_rounded),
                   _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
-                      Icons.format_paragraph_rounded),
+                      Icons.subject_rounded),
                   _modernCategoryChip(ToolbarCategory.insert, 'Insert',
                       Icons.add_photo_alternate_outlined),
                   _modernCategoryChip(ToolbarCategory.document, 'Layout',
@@ -9626,21 +9626,21 @@ class _WordEditorState extends State<WordEditor> {
             formatButton(
               tooltip: 'Bold',
               selected: s.bold,
-              child: const Icon(Icons.format_bold_rounded),
+              child: const Icon(Icons.format_bold),
               onPressed: () =>
                   _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
             ),
             formatButton(
               tooltip: 'Italic',
               selected: s.italic,
-              child: const Icon(Icons.format_italic_rounded),
+              child: const Icon(Icons.format_italic),
               onPressed: () =>
                   _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
             ),
             formatButton(
               tooltip: 'Underline',
               selected: s.underline,
-              child: const Icon(Icons.format_underlined_rounded),
+              child: const Icon(Icons.format_underlined),
               onPressed: () => _applyInlineFormat(
                 (st) => st.copyWith(underline: !s.underline),
               ),
@@ -9648,7 +9648,7 @@ class _WordEditorState extends State<WordEditor> {
             formatButton(
               tooltip: 'Strikethrough',
               selected: s.strikethrough,
-              child: const Icon(Icons.strikethrough_s_rounded),
+              child: const Icon(Icons.strikethrough_s),
               onPressed: () => _applyInlineFormat(
                 (st) => st.copyWith(strikethrough: !s.strikethrough),
               ),
@@ -9719,7 +9719,7 @@ class _WordEditorState extends State<WordEditor> {
           if (current != null)
             _toolbarIconButton(
               tooltip: 'Automatic text color',
-              icon: Icons.format_color_reset_rounded,
+              icon: Icons.format_color_reset,
               onPressed: () =>
                   _applyInlineFormat((st) => st.copyWith(colorValue: null)),
             ),
@@ -9763,7 +9763,7 @@ class _WordEditorState extends State<WordEditor> {
         if (current != null)
           _toolbarIconButton(
             tooltip: 'Remove highlight',
-            icon: Icons.format_color_reset_rounded,
+            icon: Icons.format_color_reset,
             onPressed: () => _applyInlineFormat(
               (st) => st.copyWith(highlightColorValue: null),
             ),
@@ -9867,7 +9867,7 @@ class _WordEditorState extends State<WordEditor> {
       children: [
         Expanded(
           child: _moreTextOption(
-            icon: Icons.superscript_rounded,
+            icon: Icons.superscript,
             label: 'Superscript',
             selected: s.superscript,
             onTap: () => _applyInlineFormat((st) => st.copyWith(
@@ -9878,7 +9878,7 @@ class _WordEditorState extends State<WordEditor> {
         ),
         Expanded(
           child: _moreTextOption(
-            icon: Icons.subscript_rounded,
+            icon: Icons.subscript,
             label: 'Subscript',
             selected: s.subscript,
             onTap: () => _applyInlineFormat((st) => st.copyWith(
@@ -10129,7 +10129,7 @@ class _WordEditorState extends State<WordEditor> {
       ),
       IconButton(
         tooltip: 'Bold',
-        icon: Icon(Icons.format_bold_rounded,
+        icon: Icon(Icons.format_bold,
             color: _activeTypingStyle.bold
                 ? Theme.of(context).colorScheme.primary
                 : null),
@@ -10139,7 +10139,7 @@ class _WordEditorState extends State<WordEditor> {
       ),
       IconButton(
         tooltip: 'Italic',
-        icon: Icon(Icons.format_italic_rounded,
+        icon: Icon(Icons.format_italic,
             color: _activeTypingStyle.italic
                 ? Theme.of(context).colorScheme.primary
                 : null),
