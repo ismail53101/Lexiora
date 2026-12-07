@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:lexiora/features/library/domain/entities/library_document.dart';
+import 'file_type_icon.dart';
 
 /// Actions offered from a document card's overflow menu.
 enum DocumentCardAction { favorite, rename, delete }
@@ -63,7 +64,7 @@ class DocumentCard extends StatelessWidget {
                     bottom: 8,
                     left: 8,
                     child: _Badge(
-                      icon: document.isWord ? Icons.article_outlined : Icons.description_outlined,
+                      icon: FileTypeIcon(isWord: document.isWord, size: 16),
                       label: document.isWord ? 'Word' : document.pageCount > 0 ? '${document.pageCount} p' : 'PDF',
                     ),
                   ),
@@ -270,7 +271,7 @@ class _Menu extends StatelessWidget {
 class _Badge extends StatelessWidget {
   const _Badge({required this.icon, required this.label});
 
-  final IconData icon;
+  final Widget icon;
   final String label;
 
   @override
@@ -284,7 +285,7 @@ class _Badge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: Colors.white),
+          SizedBox(width: 16, height: 16, child: icon),
           const SizedBox(width: 4),
           Text(
             label,
