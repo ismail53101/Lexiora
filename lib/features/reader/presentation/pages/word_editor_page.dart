@@ -3313,9 +3313,9 @@ class _WordExportService {
             letterSpacing: style.letterSpacing,
           );
 
-          for (final tokenMatch in RegExp(r'\\s+|\\S+').allMatches(text)) {
+          for (final tokenMatch in RegExp(r'\s+|\S+').allMatches(text)) {
             final token = tokenMatch.group(0)!;
-            final parts = token.split('\\n');
+            final parts = token.split('\n');
             for (int partIndex = 0; partIndex < parts.length; partIndex++) {
               final rawPart = parts[partIndex];
               if (rawPart.isNotEmpty) {
