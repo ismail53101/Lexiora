@@ -3636,14 +3636,14 @@ class _WordExportService {
                   '${pdfRgb(baseColor)} rg '
                   '${(ps.marginLeft + 2).toStringAsFixed(1)} '
                   '${(quoteTopY - 2).toStringAsFixed(1)} Td '
-                  '(${_pdfEscape('\\u201C')}) Tj ET',
+                  '(${_pdfEscape('\u201C')}) Tj ET',
                 )
                 ..writeln(
                   'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
                   '${pdfRgb(baseColor)} rg '
                   '${(pageW - ps.marginRight - quoteMarkSize * 0.62).toStringAsFixed(1)} '
                   '${(bottom - lineHeight * 0.35).toStringAsFixed(1)} Td '
-                  '(${_pdfEscape('\\u201D')}) Tj ET',
+                  '(${_pdfEscape('\u201D')}) Tj ET',
                 );
             }
           }
