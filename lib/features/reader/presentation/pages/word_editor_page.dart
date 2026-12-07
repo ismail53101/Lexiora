@@ -4212,8 +4212,9 @@ class _WordEditorState extends State<WordEditor> {
   /// (detecting `- ` / `• ` bullets and numbered/short section headings).
   ParagraphBlock _buildSmartPastedBlock(
     String rawLine,
-    ParagraphAttributes fallbackAttrs,
-  ) {
+    ParagraphAttributes fallbackAttrs, {
+    bool isFirstLine = false,
+  }) {
     final trimmed = rawLine.trim();
     // Bullet line: "- item", "* item", "• item"
     final bulletMatch = RegExp(r'^[-*•]\s+(.+)$').firstMatch(trimmed);
@@ -4229,22 +4230,66 @@ class _WordEditorState extends State<WordEditor> {
       );
     }
 
-    // Numbered section heading like "1. Introduction", "13. Conclusion"
-    // or standalone short heading like "Introduction", "Conclusion", "References"
-    final isNumberedHeading = RegExp(r'^\d+\.\s+[A-Z].{2,75}$').hasMatch(trimmed) &&
-        !trimmed.endsWith('.') &&
-        !trimmed.endsWith(',');
-    final isShortTitleLine = trimmed.length >= 3 &&
+    final bool endsLikeSentence = trimmed.endsWith('.') ||
+        trimmed.endsWith(',') ||
+        trimmed.endsWith(';') ||
+        trimmed.endsWith(':');
+
+    // Heading level from the numbering used in the pasted text:
+    //   "1. Introduction"          -> Heading 1
+    //   "A. Weak Institutions"     -> Heading 2
+    //   "1.1 Background"           -> Heading 2
+    //   "1.1.1 Details"            -> Heading 3
+    ParagraphStyleType? level;
+    if (!endsLikeSentence && trimmed.length <= 90) {
+      if (RegExp(r'^\d+\.\d+\.\d+\.?\s+\S').hasMatch(trimmed)) {
+        level = ParagraphStyleType.heading3;
+      } else if (RegExp(r'^\d+\.\d+\.?\s+\S').hasMatch(trimmed)) {
+        level = ParagraphStyleType.heading2;
+      } else if (RegExp(r'^\d+[.)]\s+[A-Z]').hasMatch(trimmed)) {
+        level = ParagraphStyleType.heading1;
+      } else if (RegExp(r'^[A-Z][.)]\s+[A-Z]').hasMatch(trimmed)) {
+        level = ParagraphStyleType.heading2;
+      }
+    }
+
+    // Short un-numbered line such as "Conclusion", "References".
+    final bool isShortTitleLine = trimmed.length >= 3 &&
         trimmed.length <= 55 &&
-        !trimmed.endsWith('.') &&
-        !trimmed.endsWith(',') &&
-        !trimmed.endsWith(';') &&
-        !trimmed.endsWith(':') &&
+        !endsLikeSentence &&
         !trimmed.endsWith('?') &&
         RegExp(r'^[A-Z]').hasMatch(trimmed) &&
         trimmed.split(RegExp(r'\s+')).length <= 8;
+    // First line of a paste into the top of the document: the page Title.
+    final bool isTitleLine = isFirstLine &&
+        level == null &&
+        trimmed.length >= 3 &&
+        trimmed.length <= 100 &&
+        !endsLikeSentence &&
+        RegExp(r'^[A-Z]').hasMatch(trimmed);
 
-    if (isNumberedHeading || isShortTitleLine) {
+    if (level == null && isTitleLine) {
+      return ParagraphBlock(
+        id: _generateId(),
+        runs: [TextRun(text: trimmed, style: _activeTypingStyle)],
+        attributes: fallbackAttrs.copyWith(
+          styleType: ParagraphStyleType.title,
+          listType: ListType.none,
+          spaceBefore: 0.0,
+          spaceAfter: 12.0,
+          isChecked: false,
+        ),
+      );
+    }
+
+    if (level != null || isShortTitleLine) {
+      final t = level ?? ParagraphStyleType.heading1;
+      final double before = switch (t) {
+        ParagraphStyleType.heading1 => 12.0,
+        ParagraphStyleType.heading2 => 10.0,
+        _ => 8.0,
+      };
+      final double after = t == ParagraphStyleType.heading1 ? 6.0 : 4.0;
       return ParagraphBlock(
         id: _generateId(),
         runs: [
@@ -4254,10 +4299,26 @@ class _WordEditorState extends State<WordEditor> {
           ),
         ],
         attributes: fallbackAttrs.copyWith(
-          styleType: ParagraphStyleType.heading1,
+          styleType: t,
           listType: ListType.none,
-          spaceBefore: 12.0,
-          spaceAfter: 6.0,
+          spaceBefore: before,
+          spaceAfter: after,
+          isChecked: false,
+        ),
+      );
+    }
+
+    // A whole line wrapped in quotation marks -> Quote style.
+    if (RegExp('^["\u201C].{10,}["\u201D]\$').hasMatch(trimmed)) {
+      return ParagraphBlock(
+        id: _generateId(),
+        runs: [TextRun(text: trimmed, style: _activeTypingStyle)],
+        attributes: fallbackAttrs.copyWith(
+          styleType: ParagraphStyleType.quote,
+          listType: ListType.none,
+          alignment: TextAlignOption.center,
+          spaceBefore: 8.0,
+          spaceAfter: 10.0,
           isChecked: false,
         ),
       );
@@ -4272,6 +4333,24 @@ class _WordEditorState extends State<WordEditor> {
         isChecked: false,
       ),
     );
+  }
+
+  /// The first pasted line lands in the current (empty) paragraph; give it the
+  /// same smart styling (Title / heading / bullet) as the lines after it.
+  void _styleFirstPastedLine(ParagraphBlock block, String line) {
+    final smart = _buildSmartPastedBlock(
+      line,
+      block.attributes,
+      isFirstLine: _indexOfBlock(block.id) == 0,
+    );
+    final a = smart.attributes;
+    if (a.styleType == ParagraphStyleType.normal &&
+        a.listType == ListType.none) {
+      return; // plain text: leave the paragraph as it is
+    }
+    block.attributes = a;
+    block.runs = smart.runs;
+    block.normalizeRuns();
   }
 
   void _handleParagraphChanged(ParagraphBlock block, String newValue) {
@@ -4328,7 +4407,9 @@ class _WordEditorState extends State<WordEditor> {
       // Multi-line paste (e.g. from Gboard clipboard): create a ParagraphBlock
       // for every pasted line and auto-detect headings/bullets.
       _recordUndoSnapshot();
+      final bool wasEmptyBlock = block.isEmpty;
       ctrl.commitTextChangeToBlock(lines.first);
+      if (wasEmptyBlock) _styleFirstPastedLine(block, lines.first);
       final idx = _indexOfBlock(block.id);
       ParagraphBlock? lastInserted;
       if (idx >= 0) {
@@ -4813,7 +4894,11 @@ class _WordEditorState extends State<WordEditor> {
           .replaceAll('\r\n', '\n')
           .replaceAll('\r', '\n')
           .split('\n');
+      final bool wasEmptyBlock = block.plainText.isEmpty;
       block.replaceRange(start, end, lines.first, style: _activeTypingStyle);
+      if (wasEmptyBlock && lines.length > 1) {
+        _styleFirstPastedLine(block, lines.first);
+      }
       int idx = _indexOfBlock(block.id);
       for (int i = 1; i < lines.length; i++) {
         _doc.blocks.insert(
