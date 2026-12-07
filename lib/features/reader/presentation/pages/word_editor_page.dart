@@ -3213,16 +3213,23 @@ class _WordExportService {
     final pageW = pdfLandscape ? longPt : shortPt;
     final pageH = pdfLandscape ? shortPt : longPt;
     final contentW = pageW - ps.marginLeft - ps.marginRight;
+    final headerReserve = ps.header.text.trim().isEmpty
+        ? 0.0
+        : ps.header.fontSize + 18.5;
+    final footerReserve = ps.footer.text.trim().isEmpty
+        ? 0.0
+        : ps.footer.fontSize + 6.0;
+    final contentBottom = ps.marginBottom + footerReserve;
 
     final pagesContent = <StringBuffer>[StringBuffer()];
     final pageImages = <List<String>>[<String>[]];
     final imageObjects = <String, Uint8List>{};
-    double y = pageH - ps.marginTop;
+    double y = pageH - ps.marginTop - headerReserve;
 
     void nextPage() {
       pagesContent.add(StringBuffer());
       pageImages.add(<String>[]);
-      y = pageH - ps.marginTop;
+      y = pageH - ps.marginTop - headerReserve;
     }
 
     int imageCounter = 0;
@@ -3243,30 +3250,77 @@ class _WordExportService {
           block.attributes,
           isDarkCanvas: false,
         );
-        final fontSize = baseStyle.fontSize ?? 12.0;
-        final isBold = (baseStyle.fontWeight?.index ?? 3) >= 5 ||
-            (block.runs.isNotEmpty && block.runs.first.style.bold);
-        final fontKey = isBold ? '/F2' : '/F1';
+        final fontSize = baseStyle.fontSize ?? 12.5;
+        final baseColor = baseStyle.color ?? const Color(0xFF1A1D21);
+        final baseBold = (baseStyle.fontWeight?.index ?? 3) >= 5;
+        final baseItalic = baseStyle.fontStyle == FontStyle.italic;
+        final indent = block.attributes.indentLeft + block.attributes.listLevel * 18.0;
+        final lineStartX = ps.marginLeft + indent;
+        final lineHeight = fontSize * block.attributes.lineSpacing;
         final prefix = switch (block.attributes.listType) {
           ListType.bullet => '* ',
           ListType.numbered => '$numCounter. ',
           ListType.checklist => block.attributes.isChecked ? '[x] ' : '[ ] ',
           ListType.none => '',
         };
-        final fullText = '$prefix${block.plainText}';
-        final indent = block.attributes.indentLeft + block.attributes.listLevel * 18.0;
-        final maxChars = math.max(12, ((contentW - indent) / (fontSize * 0.52)).floor());
-        final wrappedLines = _wrapText(fullText, maxChars);
-        final lineHeight = fontSize * block.attributes.lineSpacing;
+        double x = lineStartX;
+
+        void nextTextLine([double height = 0]) {
+          y -= math.max(lineHeight, height);
+          x = lineStartX;
+          if (y < contentBottom) nextPage();
+        }
+
+        void drawRunText(String text, TextStyleAttributes style) {
+          final effectiveSize = (style.fontSize ?? fontSize) *
+              ((style.superscript || style.subscript) ? 0.72 : 1.0);
+          final bold = style.bold || baseBold;
+          final italic = style.italic || baseItalic;
+          final fontKey = bold && italic
+              ? '/F4'
+              : bold
+                  ? '/F2'
+                  : italic
+                      ? '/F3'
+                      : '/F1';
+          final color = style.colorValue != null
+              ? Color(style.colorValue!)
+              : baseColor;
+          final tokens = RegExp(r'\s+|\S+').allMatches(text);
+          for (final tokenMatch in tokens) {
+            final token = tokenMatch.group(0)!;
+            if (token.contains('\n')) {
+              final parts = token.split('\n');
+              for (int i = 0; i < parts.length; i++) {
+                if (parts[i].isNotEmpty) {
+                  pagesContent.last.writeln(
+                    'BT $fontKey ${effectiveSize.toStringAsFixed(1)} Tf ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg ${x.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td (${_pdfEscape(parts[i])}) Tj ET',
+                  );
+                  x += parts[i].runes.length * effectiveSize * (bold ? 0.56 : 0.52);
+                }
+                if (i < parts.length - 1) nextTextLine(effectiveSize * block.attributes.lineSpacing);
+              }
+              continue;
+            }
+            final shown = style.allCaps || style.smallCaps ? token.toUpperCase() : token;
+            final width = shown.runes.length * effectiveSize * (bold ? 0.56 : 0.52);
+            if (shown.trim().isNotEmpty && x + width > pageW - ps.marginRight && x > lineStartX) {
+              nextTextLine(effectiveSize * block.attributes.lineSpacing);
+            }
+            pagesContent.last.writeln(
+              'BT $fontKey ${effectiveSize.toStringAsFixed(1)} Tf ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg ${x.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td (${_pdfEscape(shown)}) Tj ET',
+            );
+            x += width;
+          }
+        }
 
         y -= block.attributes.spaceBefore;
-        for (final line in wrappedLines) {
-          if (y - lineHeight < ps.marginBottom) nextPage();
-          final x = ps.marginLeft + indent;
-          pagesContent.last.writeln(
-            'BT $fontKey ${fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${y.toStringAsFixed(1)} Td (${_pdfEscape(line)}) Tj ET',
-          );
-          y -= lineHeight;
+        if (prefix.isNotEmpty) {
+          final prefixStyle = TextStyleAttributes();
+          drawRunText(prefix, prefixStyle);
+        }
+        for (final run in block.runs) {
+          if (run.text.isNotEmpty) drawRunText(run.text, run.style);
         }
         y -= block.attributes.spaceAfter;
       } else if (block is TableBlock) {
@@ -3274,7 +3328,7 @@ class _WordExportService {
         const rowH = 22.0;
         final colW = contentW / math.max(1, block.cols);
         for (final row in block.cells) {
-          if (y - rowH < ps.marginBottom) nextPage();
+          if (y - rowH < contentBottom) nextPage();
           for (int c = 0; c < row.length; c++) {
             final cell = row[c];
             if (cell.isMergedPlaceholder) continue;
@@ -3346,7 +3400,7 @@ class _WordExportService {
             drawH = pageH - ps.marginTop - ps.marginBottom;
             drawW = drawH * (block.aspectRatio > 0 ? block.aspectRatio : width / height);
           }
-          if (y - drawH < ps.marginBottom) nextPage();
+          if (y - drawH < contentBottom) nextPage();
           final x = switch (block.alignment) {
             ImageAlignment.left => ps.marginLeft,
             ImageAlignment.right => pageW - ps.marginRight - drawW,
@@ -3368,13 +3422,42 @@ class _WordExportService {
     for (int i = 0; i < totalPages; i++) {
       final buf = pagesContent[i];
       if (ps.header.text.isNotEmpty) {
+        final color = Color(ps.header.colorValue ?? 0x8A000000);
+        final alpha = (color.alpha / 255).toStringAsFixed(3);
+        final width = ps.header.text.runes.length * ps.header.fontSize * 0.52;
+        final x = switch (ps.header.alignment) {
+          TextAlignOption.center => (pageW - width) / 2,
+          TextAlignOption.right => pageW - ps.marginRight - width,
+          TextAlignOption.left || TextAlignOption.justify => ps.marginLeft,
+        };
+        final fontKey = ps.header.bold && ps.header.italic
+            ? '/F4'
+            : ps.header.bold
+                ? '/F2'
+                : ps.header.italic
+                    ? '/F3'
+                    : '/F1';
         buf.writeln(
-          'BT /F1 ${ps.header.fontSize.toStringAsFixed(1)} Tf ${ps.marginLeft.toStringAsFixed(1)} ${(pageH - 22).toStringAsFixed(1)} Td (${_pdfEscape(ps.header.text)}) Tj ET',
+          'q /GSHeader gs ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg BT $fontKey ${ps.header.fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${(pageH - ps.marginTop - ps.header.fontSize).toStringAsFixed(1)} Td (${_pdfEscape(ps.header.text)}) Tj ET Q',
         );
       }
       if (ps.footer.text.isNotEmpty) {
+        final color = Color(ps.footer.colorValue ?? 0x8A000000);
+        final width = ps.footer.text.runes.length * ps.footer.fontSize * 0.52;
+        final x = switch (ps.footer.alignment) {
+          TextAlignOption.center => (pageW - width) / 2,
+          TextAlignOption.right => pageW - ps.marginRight - width,
+          TextAlignOption.left || TextAlignOption.justify => ps.marginLeft,
+        };
+        final fontKey = ps.footer.bold && ps.footer.italic
+            ? '/F4'
+            : ps.footer.bold
+                ? '/F2'
+                : ps.footer.italic
+                    ? '/F3'
+                    : '/F1';
         buf.writeln(
-          'BT /F1 ${ps.footer.fontSize.toStringAsFixed(1)} Tf ${ps.marginLeft.toStringAsFixed(1)} 18 Td (${_pdfEscape(ps.footer.text)}) Tj ET',
+          'q /GSFooter gs ${(color.red / 255).toStringAsFixed(3)} ${(color.green / 255).toStringAsFixed(3)} ${(color.blue / 255).toStringAsFixed(3)} rg BT $fontKey ${ps.footer.fontSize.toStringAsFixed(1)} Tf ${x.toStringAsFixed(1)} ${(ps.marginBottom + 2).toStringAsFixed(1)} Td (${_pdfEscape(ps.footer.text)}) Tj ET Q',
         );
       }
       if (ps.showPageNumbers && ps.pageNumberPosition != PageNumberPosition.none) {
@@ -3398,25 +3481,30 @@ class _WordExportService {
 
     objects.add(objectBytes('<< /Type /Catalog /Pages 2 0 R >>'));
     objects.add(objectBytes(
-      '<< /Type /Pages /Kids [${List.generate(totalPages, (i) => '${5 + imageObjects.length + i * 2} 0 R').join(' ')}] /Count $totalPages >>',
+      '<< /Type /Pages /Kids [${List.generate(totalPages, (i) => '${7 + imageObjects.length + i * 2} 0 R').join(' ')}] /Count $totalPages >>',
     ));
     objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'));
     objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>'));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique >>'));
 
     for (final entry in imageObjects.entries) {
       objects.add(entry.value);
     }
     for (int i = 0; i < totalPages; i++) {
-      final pageId = 5 + imageObjects.length + i * 2;
+      final pageId = 7 + imageObjects.length + i * 2;
       final contentId = pageId + 1;
       final xObjects = pageImages[i]
-          .map((name) => '/$name ${5 + imageObjects.keys.toList().indexOf(name)} 0 R')
+          .map((name) => '/$name ${7 + imageObjects.keys.toList().indexOf(name)} 0 R')
           .join(' ');
       final resourceXObject = xObjects.isEmpty ? '' : '/XObject << $xObjects >>';
       final stream = ascii.encode(pagesContent[i].toString());
       objects.add(objectBytes(
         '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toStringAsFixed(2)} ${pageH.toStringAsFixed(2)}] '
-        '/Resources << /Font << /F1 3 0 R /F2 4 0 R >> $resourceXObject >> /Contents $contentId 0 R >>',
+        '/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> '
+        '/ExtGState << /GSHeader << /Type /ExtGState /ca ${(Color(ps.header.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} /CA ${(Color(ps.header.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} >> '
+        '/GSFooter << /Type /ExtGState /ca ${(Color(ps.footer.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} /CA ${(Color(ps.footer.colorValue ?? 0x8A000000).alpha / 255).toStringAsFixed(3)} >> >> '
+        '$resourceXObject >> /Contents $contentId 0 R >>',
       ));
       objects.add(Uint8List.fromList([
         ...ascii.encode('<< /Length ${stream.length} >>\nstream\n'),
