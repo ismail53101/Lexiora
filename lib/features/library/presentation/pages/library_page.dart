@@ -601,6 +601,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
         isManaged: true,
       );
       await ref.read(libraryRepositoryProvider).insert(document);
+      // Generate the same real first-page preview used for imported DOCX files.
+      await ref.read(backfillCoversProvider).call(const NoParams());
       if (!mounted) return;
       setState(() => _importing = false);
       await context.push(AppRoutes.wordEditorFor(document.id));
