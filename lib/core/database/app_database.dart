@@ -27,6 +27,7 @@ part 'app_database.g.dart';
     Bookmarks,
     Highlights,
     Notes,
+    NotebookEntries,
     ReadingProgress,
     ReadingSessions,
     Settings,
@@ -210,6 +211,11 @@ class AppDatabase extends _$AppDatabase {
           // milestone state. Additive; existing user data is untouched.
           if (from < 23) {
             await m.createTable(grammarQuizStageProgresses);
+          }
+          // v23 → v24: independent offline notebook. The existing PDF Notes
+          // table is deliberately left unchanged so all anchored notes survive.
+          if (from < 24) {
+            await m.createTable(notebookEntries);
           }
         },
         beforeOpen: (OpeningDetails details) async {
