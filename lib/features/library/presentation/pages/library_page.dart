@@ -18,6 +18,7 @@ import 'package:lexiora/features/library/domain/entities/library_document.dart';
 import 'package:lexiora/features/library/domain/usecases/library_usecases.dart';
 import 'package:lexiora/features/library/presentation/providers/library_providers.dart';
 import 'package:lexiora/features/library/presentation/widgets/document_card.dart';
+import 'package:lexiora/features/library/presentation/widgets/file_type_icon.dart';
 
 /// Ways to order the library.
 enum LibrarySort { name, importDate, lastOpened, fileSize }
@@ -166,6 +167,18 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
             ),
             orElse: () => const SizedBox.shrink(),
           ),
+          documents.maybeWhen(
+            data: (List<LibraryDocument> docs) {
+              final List<LibraryDocument> visible = _applyView(docs);
+              final int pdfCount = visible.where((LibraryDocument d) => !d.isWord).length;
+              final int wordCount = visible.where((LibraryDocument d) => d.isWord).length;
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _libraryTypeTabs(context, pdfCount, wordCount),
+              );
+            },
+            orElse: () => const SizedBox.shrink(),
+          ),
           Expanded(
             child: _permissionChecking
                 ? const Center(child: CircularProgressIndicator())
@@ -187,7 +200,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                           children: [
-                            _libraryTypeTabs(context, pdfs.length, wordDocs.length),
                             const SizedBox(height: 8),
                             if (selected.isEmpty)
                               _emptyScrollable(_emptyContent())
@@ -195,7 +207,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
                               _documentSection(
                                 context,
                                 _showDocx ? 'Word files' : 'PDF files',
-                                _showDocx ? Icons.description_outlined : Icons.picture_as_pdf_outlined,
+                                _showDocx,
                                 selected,
                               ),
                           ],
@@ -214,12 +226,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
       segments: <ButtonSegment<bool>>[
         ButtonSegment<bool>(
           value: false,
-          icon: const Icon(Icons.picture_as_pdf_outlined),
+          icon: const FileTypeIcon(isWord: false, size: 23),
           label: Text('PDF files  ($pdfCount)'),
         ),
         ButtonSegment<bool>(
           value: true,
-          icon: const Icon(Icons.description_outlined),
+          icon: const FileTypeIcon(isWord: true, size: 23),
           label: Text('Word  ($docxCount)'),
         ),
       ],
@@ -231,13 +243,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
     );
   }
 
-  Widget _documentSection(BuildContext context, String title, IconData icon, List<LibraryDocument> documents) {
+  Widget _documentSection(BuildContext context, String title, bool isWord, List<LibraryDocument> documents) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(0, 12, 0, 10),
         child: Row(
           children: [
-            Icon(icon, size: 20),
+            FileTypeIcon(isWord: isWord, size: 22),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
