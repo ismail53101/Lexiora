@@ -3322,12 +3322,26 @@ class _WordExportService {
                 final shown = style.allCaps || style.smallCaps
                     ? rawPart.toUpperCase()
                     : rawPart;
+
+                // TextPainter trims trailing whitespace when a whitespace
+                // token is measured on its own. The PDF writer positions each
+                // token independently, so a zero-width space token makes
+                // adjacent words (especially styled heading runs) collide:
+                // "Economic" + "Instability" -> "EconomicInstability".
+                // Measure spaces as equivalent non-breaking spaces, but keep
+                // the original normal spaces in the emitted PDF text.
+                final measureText = shown.trim().isEmpty
+                    ? shown
+                        .replaceAll(' ', '\u00A0')
+                        .replaceAll('\t', '\u00A0\u00A0\u00A0\u00A0')
+                    : shown;
                 final measure = TextPainter(
-                  text: TextSpan(text: shown, style: fontStyle),
+                  text: TextSpan(text: measureText, style: fontStyle),
                   textDirection: paragraphTextDirection,
                   textScaler: TextScaler.noScaling,
                 )..layout();
                 final measuredWidth = measure.width;
+                measure.dispose();
                 if (shown.trim().isNotEmpty &&
                     currentLineWidth + measuredWidth > availableLineWidth &&
                     currentLine.isNotEmpty) {
