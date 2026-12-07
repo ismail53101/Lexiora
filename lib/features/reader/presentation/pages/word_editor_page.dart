@@ -3364,6 +3364,8 @@ class _WordExportService {
         y -= block.attributes.spaceBefore;
         if (isQuote) y -= block.attributes.intenseQuote ? 8.0 : 3.0;
         if (isCode) y -= 8.0;
+        // Baseline for the decorative opening quote in the reserved side gutter.
+        final quoteFirstBaseline = y;
         if (prefix.isNotEmpty) drawRunText(prefix, const TextStyleAttributes());
         for (final run in block.runs) {
           if (run.text.isNotEmpty) drawRunText(run.text, run.style);
@@ -3404,7 +3406,32 @@ class _WordExportService {
           }
           y -= lineHeight;
         }
-        if (isQuote) y -= block.attributes.intenseQuote ? 8.0 : 3.0;
+        if (isQuote) {
+          final quoteColor = baseColor;
+          final lastBaseline = quoteFirstBaseline -
+              math.max(0, laidOutLines.length - 1) * lineHeight;
+          final quoteMarkSize = math.max(18.0, fontSize * 1.65);
+          pagesContent.last
+            ..writeln(
+              'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
+              '${(quoteColor.red / 255).toStringAsFixed(3)} '
+              '${(quoteColor.green / 255).toStringAsFixed(3)} '
+              '${(quoteColor.blue / 255).toStringAsFixed(3)} rg '
+              '${(ps.marginLeft + 2).toStringAsFixed(1)} '
+              '${(quoteFirstBaseline - 2).toStringAsFixed(1)} Td '
+              '(${_pdfEscape('“')}) Tj ET',
+            )
+            ..writeln(
+              'BT /F2 ${quoteMarkSize.toStringAsFixed(1)} Tf '
+              '${(quoteColor.red / 255).toStringAsFixed(3)} '
+              '${(quoteColor.green / 255).toStringAsFixed(3)} '
+              '${(quoteColor.blue / 255).toStringAsFixed(3)} rg '
+              '${(pageW - ps.marginRight - quoteMarkSize * 0.62).toStringAsFixed(1)} '
+              '${(lastBaseline - lineHeight * 0.35).toStringAsFixed(1)} Td '
+              '(${_pdfEscape('”')}) Tj ET',
+            );
+          y -= block.attributes.intenseQuote ? 8.0 : 3.0;
+        }
         if (isCode) y -= 8.0;
         y -= block.attributes.spaceAfter;
       } else if (block is TableBlock) {
@@ -3566,10 +3593,10 @@ class _WordExportService {
     objects.add(objectBytes(
       '<< /Type /Pages /Kids [${List.generate(totalPages, (i) => '${7 + imageObjects.length + i * 2} 0 R').join(' ')}] /Count $totalPages >>',
     ));
-    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'));
-    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'));
-    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>'));
-    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique >>'));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>'));
+    objects.add(objectBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding >>'));
 
     for (final entry in imageObjects.entries) {
       objects.add(entry.value);
@@ -3652,6 +3679,9 @@ class _WordExportService {
   }
 
   static String _pdfEscape(String s) => s
+      // WinAnsi octal escapes preserve typographic opening/closing quotes.
+      .replaceAll('“', r'\223')
+      .replaceAll('”', r'\224')
       .replaceAll('\\', '\\\\')
       .replaceAll('(', '\\(')
       .replaceAll(')', '\\)')
@@ -7915,11 +7945,50 @@ class _WordEditorState extends State<WordEditor> {
               );
             }
 
+            final quoteField = isQuote
+                ? Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      fieldWidget,
+                      Positioned(
+                        left: -_s(24),
+                        top: -_s(11),
+                        child: IgnorePointer(
+                          child: Text(
+                            '“',
+                            style: TextStyle(
+                              fontSize: _s(27),
+                              height: 1,
+                              color: quoteLine,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: -_s(24),
+                        bottom: -_s(13),
+                        child: IgnorePointer(
+                          child: Text(
+                            '”',
+                            style: TextStyle(
+                              fontSize: _s(27),
+                              height: 1,
+                              color: quoteLine,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : fieldWidget;
+
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (leadingPrefix != null) leadingPrefix!,
-                Expanded(child: fieldWidget),
+                Expanded(child: quoteField),
               ],
             );
           },
