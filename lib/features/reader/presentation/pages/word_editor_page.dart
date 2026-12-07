@@ -9321,84 +9321,799 @@ class _WordEditorState extends State<WordEditor> {
   Widget _buildModernBottomToolbar(Color chromeBg) {
     final activePara = _findParagraph(_activeBlockId);
     final attrs = activePara?.attributes ?? const ParagraphAttributes();
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
       decoration: BoxDecoration(
         color: chromeBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.withOpacity(0.18)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: primary.withOpacity(_darkUi ? 0.18 : 0.10)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(_darkUi ? 0.4 : 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(_darkUi ? 0.32 : 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.fromLTRB(10, 8, 8, 7),
               child: Row(
                 children: [
-                  _modernCategoryChip(ToolbarCategory.text, 'Text'),
-                  _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph'),
-                  _modernCategoryChip(ToolbarCategory.insert, 'Insert'),
-                  _modernCategoryChip(ToolbarCategory.document, 'Layout'),
+                  _modernCategoryChip(ToolbarCategory.text, 'Text',
+                      Icons.text_fields_rounded),
+                  _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
+                      Icons.format_paragraph_rounded),
+                  _modernCategoryChip(ToolbarCategory.insert, 'Insert',
+                      Icons.add_photo_alternate_outlined),
+                  _modernCategoryChip(ToolbarCategory.document, 'Layout',
+                      Icons.dashboard_customize_outlined),
                   const Spacer(),
-                  IconButton(
+                  _toolbarIconButton(
                     tooltip: 'Paste',
-                    icon: const Icon(Icons.content_paste_rounded, size: 18),
+                    icon: Icons.content_paste_go_rounded,
                     onPressed: _pasteAtCursor,
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1),
-            SizedBox(
-              height: 46,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Row(
-                  children: switch (_toolbarCategory) {
-                    ToolbarCategory.text => _buildTextToolbarActions(),
-                    ToolbarCategory.paragraph => _buildParagraphToolbarActions(attrs),
-                    ToolbarCategory.insert => _buildInsertToolbarActions(),
-                    ToolbarCategory.document => _buildDocumentToolbarActions(),
-                  },
+            Divider(height: 1, color: theme.dividerColor.withOpacity(0.55)),
+            if (_toolbarCategory == ToolbarCategory.text)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.47,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildTextQuickFormatRow(),
+                      const SizedBox(height: 13),
+                      _buildToolbarSectionLabel(Icons.palette_outlined, 'Text Color'),
+                      const SizedBox(height: 7),
+                      _buildTextColorSwatches(),
+                      const SizedBox(height: 13),
+                      _buildToolbarSectionLabel(Icons.border_color_rounded, 'Highlight'),
+                      const SizedBox(height: 7),
+                      _buildHighlightSwatches(),
+                      const SizedBox(height: 14),
+                      _buildToolbarSectionLabel(Icons.tune_rounded, 'More Text Options'),
+                      const SizedBox(height: 8),
+                      _buildMoreTextOptions(),
+                    ],
+                  ),
+                ),
+              )
+            else
+              SizedBox(
+                height: 54,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: switch (_toolbarCategory) {
+                      ToolbarCategory.text => _buildTextToolbarActions(),
+                      ToolbarCategory.paragraph =>
+                        _buildParagraphToolbarActions(attrs),
+                      ToolbarCategory.insert => _buildInsertToolbarActions(),
+                      ToolbarCategory.document => _buildDocumentToolbarActions(),
+                    },
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _modernCategoryChip(ToolbarCategory cat, String label) {
+  Widget _modernCategoryChip(
+    ToolbarCategory cat,
+    String label,
+    IconData icon,
+  ) {
     final selected = _toolbarCategory == cat;
     final primary = Theme.of(context).colorScheme.primary;
-    return GestureDetector(
-      onTap: () => setState(() => _toolbarCategory = cat),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        margin: const EdgeInsets.only(right: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected ? primary.withOpacity(0.15) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Material(
+          color: selected
+              ? primary.withOpacity(_darkUi ? 0.24 : 0.13)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(15),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(15),
+            onTap: () => setState(() => _toolbarCategory = cat),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              constraints: const BoxConstraints(minHeight: 43),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                border: selected
+                    ? Border.all(color: primary.withOpacity(0.30))
+                    : null,
+                gradient: selected
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          primary.withOpacity(_darkUi ? 0.30 : 0.17),
+                          primary.withOpacity(_darkUi ? 0.12 : 0.07),
+                        ],
+                      )
+                    : null,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 17, color: selected ? primary : null),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight:
+                            selected ? FontWeight.w800 : FontWeight.w600,
+                        color: selected ? primary : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        child: Text(
+      ),
+    );
+  }
+
+  Widget _toolbarIconButton({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return IconButton(
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+      style: IconButton.styleFrom(
+        backgroundColor:
+            selected ? primary.withOpacity(0.14) : Colors.transparent,
+        foregroundColor: selected ? primary : null,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      icon: Icon(icon, size: 20),
+      onPressed: onPressed,
+    );
+  }
+
+  Widget _buildTextQuickFormatRow() {
+    final s = _activeTypingStyle;
+    final primary = Theme.of(context).colorScheme.primary;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
+    Widget formatButton({
+      required String tooltip,
+      required Widget child,
+      required VoidCallback onPressed,
+      bool selected = false,
+      double width = 42,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Material(
+          color: selected ? primary.withOpacity(0.14) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onPressed,
+            child: SizedBox(
+              width: width,
+              height: 43,
+              child: Tooltip(
+                message: tooltip,
+                child: Center(
+                  child: DefaultTextStyle(
+                    style: TextStyle(
+                      color: selected ? primary : muted,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    child: IconTheme(
+                      data: IconThemeData(
+                        color: selected ? primary : muted,
+                        size: 21,
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: OutlinedButton.icon(
+                onPressed: _openFontSheet,
+                icon: const Icon(Icons.font_download_outlined, size: 17),
+                label: Text(
+                  _kFontLabels[s.fontFamily] ?? s.fontFamily ?? 'Default',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  minimumSize: const Size(0, 43),
+                  foregroundColor: muted,
+                  side: BorderSide(color: primary.withOpacity(0.20)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 57,
+              height: 43,
+              child: OutlinedButton(
+                onPressed: _openFontSheet,
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  foregroundColor: muted,
+                  side: BorderSide(color: primary.withOpacity(0.20)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
+                child: Text(
+                  (s.fontSize ?? 12.5).round().toString(),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const SizedBox(width: 5),
+            formatButton(
+              tooltip: 'Decrease font size',
+              child: const Icon(Icons.text_decrease_rounded),
+              onPressed: () => _applyInlineFormat(
+                (st) => st.copyWith(
+                  fontSize: ((s.fontSize ?? 12.5) - 1).clamp(8.0, 72.0),
+                ),
+              ),
+            ),
+            formatButton(
+              tooltip: 'Increase font size',
+              child: const Icon(Icons.text_increase_rounded),
+              onPressed: () => _applyInlineFormat(
+                (st) => st.copyWith(
+                  fontSize: ((s.fontSize ?? 12.5) + 1).clamp(8.0, 72.0),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 7),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            formatButton(
+              tooltip: 'Bold',
+              selected: s.bold,
+              child: const Icon(Icons.format_bold_rounded),
+              onPressed: () =>
+                  _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
+            ),
+            formatButton(
+              tooltip: 'Italic',
+              selected: s.italic,
+              child: const Icon(Icons.format_italic_rounded),
+              onPressed: () =>
+                  _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
+            ),
+            formatButton(
+              tooltip: 'Underline',
+              selected: s.underline,
+              child: const Icon(Icons.format_underlined_rounded),
+              onPressed: () => _applyInlineFormat(
+                (st) => st.copyWith(underline: !s.underline),
+              ),
+            ),
+            formatButton(
+              tooltip: 'Strikethrough',
+              selected: s.strikethrough,
+              child: const Icon(Icons.strikethrough_s_rounded),
+              onPressed: () => _applyInlineFormat(
+                (st) => st.copyWith(strikethrough: !s.strikethrough),
+              ),
+            ),
+            formatButton(
+              tooltip: 'More formatting',
+              child: const Icon(Icons.more_horiz_rounded),
+              onPressed: _openMoreTextOptionsSheet,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildToolbarSectionLabel(IconData icon, String label) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: theme.colorScheme.primary),
+        const SizedBox(width: 7),
+        Text(
           label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? primary : null,
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.1,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTextColorSwatches() {
+    const colors = <Color>[
+      Color(0xFF17191F),
+      Color(0xFF666A70),
+      Color(0xFF9A9DA3),
+      Color(0xFFFFFFFF),
+      Color(0xFFE84B55),
+      Color(0xFF2786E8),
+      Color(0xFF39B96B),
+      Color(0xFFF39A24),
+      Color(0xFF9654D8),
+    ];
+    final current = _activeTypingStyle.colorValue;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final color in colors)
+            _buildDigitalColorSwatch(
+              color,
+              selected: current != null &&
+                  (current & 0xFFFFFF) == (color.value & 0xFFFFFF),
+              onTap: () => _applyInlineFormat(
+                (st) => st.copyWith(colorValue: color.value),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(left: 5),
+            child: _toolbarIconButton(
+              tooltip: 'More text colors',
+              icon: Icons.colorize_rounded,
+              onPressed: () => _openColorPickerSheet(isHighlight: false),
+            ),
+          ),
+          if (current != null)
+            _toolbarIconButton(
+              tooltip: 'Automatic text color',
+              icon: Icons.format_color_reset_rounded,
+              onPressed: () =>
+                  _applyInlineFormat((st) => st.copyWith(colorValue: null)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHighlightSwatches() {
+    const colors = <Color>[
+      Color(0xFFFFF176),
+      Color(0xFFB9F2A8),
+      Color(0xFFF5A9D0),
+      Color(0xFFA9DDF4),
+      Color(0xFFD5C2F7),
+    ];
+    final current = _activeTypingStyle.highlightColorValue;
+
+    return Row(
+      children: [
+        for (final color in colors)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: _buildHighlightSwatch(
+                color,
+                selected: current != null &&
+                    (current & 0xFFFFFF) == (color.value & 0xFFFFFF),
+                onTap: () => _applyInlineFormat(
+                  (st) => st.copyWith(highlightColorValue: color.value),
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(width: 3),
+        _toolbarIconButton(
+          tooltip: 'More highlight colors',
+          icon: Icons.edit_rounded,
+          onPressed: () => _openColorPickerSheet(isHighlight: true),
+        ),
+        if (current != null)
+          _toolbarIconButton(
+            tooltip: 'Remove highlight',
+            icon: Icons.format_color_reset_rounded,
+            onPressed: () => _applyInlineFormat(
+              (st) => st.copyWith(highlightColorValue: null),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildDigitalColorSwatch(
+    Color color, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final light = color.computeLuminance() > 0.58;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            width: selected ? 37 : 33,
+            height: selected ? 37 : 33,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: selected
+                    ? primary
+                    : Colors.grey.withOpacity(light ? 0.65 : 0.25),
+                width: selected ? 2.5 : 1,
+              ),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: primary.withOpacity(0.18),
+                        blurRadius: 8,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: selected
+                ? Icon(
+                    Icons.check_rounded,
+                    size: 19,
+                    color: light ? Colors.black87 : Colors.white,
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHighlightSwatch(
+    Color color, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 37,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? primary : Colors.grey.withOpacity(0.18),
+              width: selected ? 2.5 : 1,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: primary.withOpacity(0.16),
+                      blurRadius: 7,
+                    ),
+                  ]
+                : null,
+          ),
+          child: selected
+              ? const Icon(Icons.check_rounded,
+                  color: Colors.black87, size: 19)
+              : null,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMoreTextOptions() {
+    final s = _activeTypingStyle;
+    return Row(
+      children: [
+        Expanded(
+          child: _moreTextOption(
+            icon: Icons.superscript_rounded,
+            label: 'Superscript',
+            selected: s.superscript,
+            onTap: () => _applyInlineFormat((st) => st.copyWith(
+                  superscript: !s.superscript,
+                  subscript: false,
+                )),
+          ),
+        ),
+        Expanded(
+          child: _moreTextOption(
+            icon: Icons.subscript_rounded,
+            label: 'Subscript',
+            selected: s.subscript,
+            onTap: () => _applyInlineFormat((st) => st.copyWith(
+                  subscript: !s.subscript,
+                  superscript: false,
+                )),
+          ),
+        ),
+        Expanded(
+          child: _moreTextOption(
+            icon: Icons.text_fields_rounded,
+            label: 'Case',
+            selected: s.allCaps || s.smallCaps,
+            onTap: _openCaseOptionsSheet,
+          ),
+        ),
+        Expanded(
+          child: _moreTextOption(
+            icon: Icons.space_bar_rounded,
+            label: 'Spacing',
+            selected: (s.letterSpacing ?? 0) != 0,
+            onTap: () => _applyInlineFormat((st) {
+              const steps = [0.0, 1.0, 2.0, 3.0, 5.0];
+              final cur = st.letterSpacing ?? 0.0;
+              final idx = steps.indexWhere((v) => (v - cur).abs() < 0.01);
+              final next = steps[(idx + 1) % steps.length];
+              return st.copyWith(letterSpacing: next == 0.0 ? null : next);
+            }),
+          ),
+        ),
+        Expanded(
+          child: _moreTextOption(
+            icon: Icons.style_rounded,
+            label: 'Style',
+            onTap: _openHeadingsSheet,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _moreTextOption({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    bool selected = false,
+  }) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Material(
+        color: selected ? primary.withOpacity(0.12) : Colors.transparent,
+        borderRadius: BorderRadius.circular(13),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(13),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 23, color: selected ? primary : null),
+                const SizedBox(height: 5),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? primary : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openCaseOptionsSheet() {
+    final s = _activeTypingStyle;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Change Case',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                leading: const Icon(Icons.text_fields_rounded),
+                title: const Text('Normal case'),
+                selected: !s.allCaps && !s.smallCaps,
+                onTap: () {
+                  _applyInlineFormat((st) =>
+                      st.copyWith(allCaps: false, smallCaps: false));
+                  Navigator.pop(sheetContext);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.keyboard_capslock_rounded),
+                title: const Text('UPPERCASE'),
+                selected: s.allCaps,
+                onTap: () {
+                  _applyInlineFormat((st) =>
+                      st.copyWith(allCaps: true, smallCaps: false));
+                  Navigator.pop(sheetContext);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.text_format_rounded),
+                title: const Text('Small Caps'),
+                selected: s.smallCaps,
+                onTap: () {
+                  _applyInlineFormat((st) =>
+                      st.copyWith(smallCaps: true, allCaps: false));
+                  Navigator.pop(sheetContext);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openMoreTextOptionsSheet() {
+    final s = _activeTypingStyle;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _moreSheetAction(
+                'Double underline',
+                Icons.drag_handle_rounded,
+                s.underline && s.underlineStyle == 1,
+                () => _applyInlineFormat((st) => st.copyWith(
+                      underline: !(st.underline && st.underlineStyle == 1),
+                      underlineStyle:
+                          st.underline && st.underlineStyle == 1 ? 0 : 1,
+                    )),
+              ),
+              _moreSheetAction(
+                'Wavy underline',
+                Icons.waves_rounded,
+                s.underline && s.underlineStyle == 2,
+                () => _applyInlineFormat((st) => st.copyWith(
+                      underline: !(st.underline && st.underlineStyle == 2),
+                      underlineStyle:
+                          st.underline && st.underlineStyle == 2 ? 0 : 2,
+                    )),
+              ),
+              _moreSheetAction(
+                'Text shadow',
+                Icons.blur_on_rounded,
+                s.shadow,
+                () => _applyInlineFormat(
+                    (st) => st.copyWith(shadow: !st.shadow)),
+              ),
+              _moreSheetAction(
+                'Clear formatting',
+                Icons.format_clear_rounded,
+                false,
+                () => _applyInlineFormat((st) => st.cleared()),
+              ),
+              _moreSheetAction(
+                'Text color',
+                Icons.palette_outlined,
+                false,
+                () => _openColorPickerSheet(isHighlight: false),
+              ),
+              _moreSheetAction(
+                'Highlight',
+                Icons.border_color_rounded,
+                false,
+                () => _openColorPickerSheet(isHighlight: true),
+              ),
+              _moreSheetAction(
+                'Font family & size',
+                Icons.font_download_outlined,
+                false,
+                _openFontSheet,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _moreSheetAction(
+    String label,
+    IconData icon,
+    bool selected,
+    VoidCallback onTap,
+  ) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return SizedBox(
+      width: (MediaQuery.of(context).size.width - 48) / 2,
+      child: OutlinedButton.icon(
+        onPressed: () {
+          Navigator.pop(context);
+          onTap();
+        },
+        icon: Icon(icon, color: selected ? primary : null, size: 18),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        style: OutlinedButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          foregroundColor: selected ? primary : null,
+          side: BorderSide(
+            color: selected
+                ? primary.withOpacity(0.5)
+                : Colors.grey.withOpacity(0.25),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
       ),
@@ -9406,151 +10121,31 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   List<Widget> _buildTextToolbarActions() {
-    final s = _activeTypingStyle;
-    final primary = Theme.of(context).colorScheme.primary;
-
     return [
-      TextButton(
+      TextButton.icon(
         onPressed: _openFontSheet,
-        child: Text(
-          '${_kFontLabels[s.fontFamily] ?? s.fontFamily ?? 'Default'} • ${(s.fontSize ?? 12.5).round()}',
-          style: const TextStyle(fontSize: 12.5),
-        ),
-      ),
-      IconButton(
-        tooltip: 'Decrease Font Size',
-        icon: const Icon(Icons.text_decrease, size: 19),
-        onPressed: () => _applyInlineFormat(
-          (st) => st.copyWith(fontSize: ((s.fontSize ?? 12.5) - 2).clamp(8.0, 72.0)),
-        ),
-      ),
-      IconButton(
-        tooltip: 'Increase Font Size',
-        icon: const Icon(Icons.text_increase, size: 19),
-        onPressed: () => _applyInlineFormat(
-          (st) => st.copyWith(fontSize: ((s.fontSize ?? 12.5) + 2).clamp(8.0, 72.0)),
-        ),
+        icon: const Icon(Icons.font_download_outlined, size: 18),
+        label: const Text('Font'),
       ),
       IconButton(
         tooltip: 'Bold',
-        icon: Icon(Icons.format_bold, color: s.bold ? primary : null),
-        onPressed: () => _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
+        icon: Icon(Icons.format_bold_rounded,
+            color: _activeTypingStyle.bold
+                ? Theme.of(context).colorScheme.primary
+                : null),
+        onPressed: () => _applyInlineFormat(
+          (st) => st.copyWith(bold: !_activeTypingStyle.bold),
+        ),
       ),
       IconButton(
         tooltip: 'Italic',
-        icon: Icon(Icons.format_italic, color: s.italic ? primary : null),
-        onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
-      ),
-      IconButton(
-        tooltip: 'Underline',
-        icon: Icon(Icons.format_underlined, color: s.underline ? primary : null),
-        onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(underline: !s.underline)),
-      ),
-      IconButton(
-        tooltip: 'Double underline',
-        icon: Icon(Icons.drag_handle,
-            color: (s.underline && s.underlineStyle == 1) ? primary : null),
-        onPressed: () => _applyInlineFormat((st) {
-          final on = st.underline && st.underlineStyle == 1;
-          return st.copyWith(
-              underline: !on, underlineStyle: on ? 0 : 1);
-        }),
-      ),
-      IconButton(
-        tooltip: 'Wavy underline',
-        icon: Icon(Icons.waves,
-            color: (s.underline && s.underlineStyle == 2) ? primary : null),
-        onPressed: () => _applyInlineFormat((st) {
-          final on = st.underline && st.underlineStyle == 2;
-          return st.copyWith(
-              underline: !on, underlineStyle: on ? 0 : 2);
-        }),
-      ),
-      IconButton(
-        tooltip: 'Strikethrough',
-        icon: Icon(Icons.strikethrough_s,
-            color: s.strikethrough ? primary : null),
+        icon: Icon(Icons.format_italic_rounded,
+            color: _activeTypingStyle.italic
+                ? Theme.of(context).colorScheme.primary
+                : null),
         onPressed: () => _applyInlineFormat(
-            (st) => st.copyWith(strikethrough: !s.strikethrough)),
-      ),
-      IconButton(
-        tooltip: 'Superscript',
-        icon: Icon(Icons.superscript, color: s.superscript ? primary : null),
-        onPressed: () => _applyInlineFormat((st) => st.copyWith(
-              superscript: !s.superscript,
-              subscript: false,
-            )),
-      ),
-      IconButton(
-        tooltip: 'Subscript',
-        icon: Icon(Icons.subscript, color: s.subscript ? primary : null),
-        onPressed: () => _applyInlineFormat((st) => st.copyWith(
-              subscript: !s.subscript,
-              superscript: false,
-            )),
-      ),
-      IconButton(
-        tooltip: 'ALL CAPS',
-        icon: Text('AA',
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: s.allCaps ? primary : null)),
-        onPressed: () => _applyInlineFormat(
-            (st) => st.copyWith(allCaps: !s.allCaps, smallCaps: false)),
-      ),
-      IconButton(
-        tooltip: 'Small Caps',
-        icon: Text('Aa',
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: s.smallCaps ? primary : null)),
-        onPressed: () => _applyInlineFormat(
-            (st) => st.copyWith(smallCaps: !s.smallCaps, allCaps: false)),
-      ),
-      IconButton(
-        tooltip: 'Letter spacing (tap to change)',
-        icon: Icon(Icons.space_bar,
-            color: (s.letterSpacing ?? 0) != 0 ? primary : null),
-        onPressed: () => _applyInlineFormat((st) {
-          const steps = [0.0, 1.0, 2.0, 3.0, 5.0];
-          final cur = st.letterSpacing ?? 0.0;
-          final idx = steps.indexWhere((v) => (v - cur).abs() < 0.01);
-          final next = steps[(idx + 1) % steps.length];
-          return st.copyWith(letterSpacing: next == 0.0 ? null : next);
-        }),
-      ),
-      IconButton(
-        tooltip: 'Text shadow',
-        icon: Icon(Icons.blur_on, color: s.shadow ? primary : null),
-        onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(shadow: !st.shadow)),
-      ),
-      IconButton(
-        tooltip: 'Text Color',
-        icon: Icon(
-          Icons.format_color_text,
-          color: s.colorValue != null ? Color(s.colorValue!) : null,
+          (st) => st.copyWith(italic: !_activeTypingStyle.italic),
         ),
-        onPressed: () => _openColorPickerSheet(isHighlight: false),
-      ),
-      IconButton(
-        tooltip: 'Text Highlight',
-        icon: Icon(
-          Icons.border_color,
-          color: s.highlightColorValue != null
-              ? Color(s.highlightColorValue!)
-              : null,
-        ),
-        onPressed: () => _openColorPickerSheet(isHighlight: true),
-      ),
-      IconButton(
-        tooltip: 'Clear Formatting',
-        icon: const Icon(Icons.format_clear),
-        onPressed: () => _applyInlineFormat((st) => st.cleared()),
       ),
     ];
   }
