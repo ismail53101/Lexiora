@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:lexiora/core/services/pdf_cover_service.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12642,5 +12643,44 @@ class _WordEditorState extends State<WordEditor> {
         ),
       ),
     );
+  }
+}
+
+
+/// Builds a real first-page preview for imported DOCX files using the same
+/// DOCX importer and PDF exporter as the in-app Word editor. The temporary PDF
+/// is removed after its first page has been rasterized into the cover cache.
+class WordDocumentCoverGenerator {
+  const WordDocumentCoverGenerator._();
+
+  static Future<String?> generateCover({
+    required String documentId,
+    required String docxPath,
+    required PdfCoverService coverService,
+  }) async {
+    if (!docxPath.toLowerCase().endsWith('.docx')) return null;
+    File? temporaryPdf;
+    try {
+      final WordDocument document =
+          await _DocumentImporter.fromFile(File(docxPath));
+      // Keep temporary export names unique when two documents share a title.
+      document.title = '${document.title}_$documentId';
+      temporaryPdf = await _WordExportService.exportPdf(document);
+      return await coverService.generateCover(
+        documentId: documentId,
+        pdfPath: temporaryPdf.path,
+      );
+    } on Object {
+      // A thumbnail is an enhancement; it must never block opening/importing.
+      return null;
+    } finally {
+      if (temporaryPdf != null) {
+        try {
+          if (await temporaryPdf.exists()) await temporaryPdf.delete();
+        } on Object {
+          // Ignore cache cleanup failures; the source document remains safe.
+        }
+      }
+    }
   }
 }
