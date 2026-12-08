@@ -40,7 +40,10 @@ class NotesModule extends FeatureModule {
           path: AppRoutes.notebookEditorPattern,
           builder: (_, state) {
             final String id = state.pathParameters['id'] ?? 'new';
-            return NotebookEditorPage(entryId: id == 'new' ? null : id);
+            return NotebookEditorPage(
+              entryId: id == 'new' ? null : id,
+              folderName: state.uri.queryParameters['folder'] ?? '',
+            );
           },
         ),
       ];
