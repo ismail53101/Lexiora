@@ -7337,7 +7337,8 @@ class _WordEditorState extends State<WordEditor> {
         backgroundColor: uiBg,
         resizeToAvoidBottomInset: true,
         appBar: _buildModernAppBar(chromeBg, textPrimary),
-        floatingActionButton: FloatingActionButton.extended(
+        floatingActionButton: (_isReadOnlyMode || widget.externalPersistence)
+            ? FloatingActionButton.extended(
           heroTag: 'notebook-mode-toggle',
           onPressed: () {
             FocusManager.instance.primaryFocus?.unfocus();
@@ -7346,6 +7347,8 @@ class _WordEditorState extends State<WordEditor> {
           icon: Icon(_isReadOnlyMode ? Icons.edit_outlined : Icons.chrome_reader_mode_outlined),
           label: Text(_isReadOnlyMode ? 'Edit' : 'Read'),
         ),
+              )
+            : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         body: Column(
           children: [
