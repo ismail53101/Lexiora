@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:google_mlkit_selfie_segmentation/google_mlkit_selfie_segmentation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:lexiora/core/services/pdf_cover_service.dart';
@@ -11164,18 +11163,11 @@ class _WordEditorState extends State<WordEditor> {
       }
       final srcRgba = rgbaData.buffer.asUint8List();
 
-      SegmentationMask? mask;
-      try {
-        final segmenter = SelfieSegmenter(
-          mode: SegmenterMode.single,
-          enableRawSizeMask: true,
-        );
-        final inputImage = InputImage.fromFilePath(picked.path);
-        mask = await segmenter.processImage(inputImage);
-        await segmenter.close();
-      } catch (_) {
-        mask = null;
-      }
+      final Float32List mask = _computePassportForegroundMask(
+        srcRgba,
+        srcImage.width,
+        srcImage.height,
+      );
 
       if (!mounted) return;
       await _showPassportStudioSheet(
@@ -11188,10 +11180,103 @@ class _WordEditorState extends State<WordEditor> {
     }
   }
 
+  /// Pure-Dart corner flood-fill + edge-feathered background mask (1.0 = person,
+  /// 0.0 = background) so no external ML package is required in pubspec.yaml.
+  Float32List _computePassportForegroundMask(
+    Uint8List rgba,
+    int w,
+    int h, {
+    double tolerance = 46.0,
+  }) {
+    final total = w * h;
+    final mask = Float32List(total)..fillRange(0, total, 1.0);
+    if (total == 0) return mask;
+
+    // Sample average corner background colors (top-left & top-right)
+    int sampleIdx(int x, int y) => (y * w + x) * 4;
+    final seeds = <(int, int)>[
+      (0, 0),
+      (w - 1, 0),
+      (0, math.min(h - 1, 4)),
+      (w - 1, math.min(h - 1, 4)),
+    ];
+
+    final visited = Uint8List(total);
+    final queue = <int>[];
+
+    bool matchesSeed(int pIdx, int r0, int g0, int b0) {
+      final i = pIdx * 4;
+      final dr = rgba[i] - r0;
+      final dg = rgba[i + 1] - g0;
+      final db = rgba[i + 2] - b0;
+      return math.sqrt(dr * dr + dg * dg + db * db) <= tolerance;
+    }
+
+    for (final s in seeds) {
+      final p = s.$2 * w + s.$1;
+      if (visited[p] == 1) continue;
+      final si = sampleIdx(s.$1, s.$2);
+      final r0 = rgba[si];
+      final g0 = rgba[si + 1];
+      final b0 = rgba[si + 2];
+
+      visited[p] = 1;
+      queue.add(p);
+      while (queue.isNotEmpty) {
+        final cur = queue.removeLast();
+        mask[cur] = 0.0;
+        final cx = cur % w;
+        final cy = cur ~/ w;
+        if (cx > 0) {
+          final n = cur - 1;
+          if (visited[n] == 0 && matchesSeed(n, r0, g0, b0)) {
+            visited[n] = 1;
+            queue.add(n);
+          }
+        }
+        if (cx + 1 < w) {
+          final n = cur + 1;
+          if (visited[n] == 0 && matchesSeed(n, r0, g0, b0)) {
+            visited[n] = 1;
+            queue.add(n);
+          }
+        }
+        if (cy > 0) {
+          final n = cur - w;
+          if (visited[n] == 0 && matchesSeed(n, r0, g0, b0)) {
+            visited[n] = 1;
+            queue.add(n);
+          }
+        }
+        if (cy + 1 < h) {
+          final n = cur + w;
+          if (visited[n] == 0 && matchesSeed(n, r0, g0, b0)) {
+            visited[n] = 1;
+            queue.add(n);
+          }
+        }
+      }
+    }
+
+    // 1-pass soft feathering on boundary pixels
+    final smoothed = Float32List.fromList(mask);
+    for (int y = 1; y < h - 1; y++) {
+      for (int x = 1; x < w - 1; x++) {
+        final p = y * w + x;
+        if (mask[p] > 0.0 && mask[p] < 1.0) continue;
+        final avg = (mask[p - 1] + mask[p + 1] + mask[p - w] + mask[p + w]) * 0.25;
+        if (mask[p] == 1.0 && avg < 0.75) {
+          smoothed[p] = 0.55;
+        }
+      }
+    }
+    return smoothed;
+  }
+
   Future<Uint8List> _renderPassportSinglePng({
     required ui.Image srcImage,
     required Uint8List srcRgba,
-    required SegmentationMask? mask,
+    required Float32List mask,
     required Color? bgColor,
     required double aspectRatio,
     required double zoom,
@@ -11204,34 +11289,24 @@ class _WordEditorState extends State<WordEditor> {
     final int srcH = srcImage.height;
 
     ui.Image fgOrComposite = srcImage;
-    if (bgColor != null && mask != null && mask.confidences.isNotEmpty) {
-      final mW = mask.width;
-      final mH = mask.height;
-      final conf = mask.confidences;
+    if (bgColor != null && mask.length == srcW * srcH) {
       final outRgba = Uint8List(srcRgba.length);
-      final bgR = bgColor.red;
-      final bgG = bgColor.green;
-      final bgB = bgColor.blue;
+      final bgR = (bgColor.r * 255.0).round().clamp(0, 255);
+      final bgG = (bgColor.g * 255.0).round().clamp(0, 255);
+      final bgB = (bgColor.b * 255.0).round().clamp(0, 255);
 
-      for (int y = 0; y < srcH; y++) {
-        final my = (y * mH / srcH).floor().clamp(0, mH - 1);
-        for (int x = 0; x < srcW; x++) {
-          final mx = (x * mW / srcW).floor().clamp(0, mW - 1);
-          final c = conf[my * mW + mx];
-          final double alpha = ((c - 0.35) / 0.35).clamp(0.0, 1.0);
-          final idx = (y * srcW + x) * 4;
-          outRgba[idx] =
-              (srcRgba[idx] * alpha + bgR * (1.0 - alpha)).round().clamp(0, 255);
-          outRgba[idx + 1] =
-              (srcRgba[idx + 1] * alpha + bgG * (1.0 - alpha))
-                  .round()
-                  .clamp(0, 255);
-          outRgba[idx + 2] =
-              (srcRgba[idx + 2] * alpha + bgB * (1.0 - alpha))
-                  .round()
-                  .clamp(0, 255);
-          outRgba[idx + 3] = 255;
-        }
+      for (int p = 0; p < srcW * srcH; p++) {
+        final double alpha = mask[p];
+        final idx = p * 4;
+        outRgba[idx] =
+            (srcRgba[idx] * alpha + bgR * (1.0 - alpha)).round().clamp(0, 255);
+        outRgba[idx + 1] = (srcRgba[idx + 1] * alpha + bgG * (1.0 - alpha))
+            .round()
+            .clamp(0, 255);
+        outRgba[idx + 2] = (srcRgba[idx + 2] * alpha + bgB * (1.0 - alpha))
+            .round()
+            .clamp(0, 255);
+        outRgba[idx + 3] = 255;
       }
 
       final completer = Completer<ui.Image>();
@@ -11268,8 +11343,9 @@ class _WordEditorState extends State<WordEditor> {
       cropH = cropW / aspectRatio;
     }
     final cx = (srcW - cropW) / 2.0;
-    final cy = ((srcH - cropH) / 2.0 + verticalShift * srcH)
-        .clamp(0.0, math.max(0.0, srcH - cropH));
+    final double cy = ((srcH - cropH) / 2.0 + verticalShift * srcH)
+        .clamp(0.0, math.max(0.0, srcH - cropH))
+        .toDouble();
 
     canvas.drawImageRect(
       fgOrComposite,
@@ -11354,7 +11430,7 @@ class _WordEditorState extends State<WordEditor> {
   Future<void> _showPassportStudioSheet({
     required ui.Image srcImage,
     required Uint8List srcRgba,
-    required SegmentationMask? mask,
+    required Float32List mask,
   }) async {
     final bgOptions = <(String, Color?)>[
       ('Original', null),
@@ -11372,7 +11448,7 @@ class _WordEditorState extends State<WordEditor> {
     ];
     final copyOptions = [1, 4, 6, 8, 12];
 
-    int bgIdx = mask != null ? 1 : 0;
+    int bgIdx = 0;
     int sizeIdx = 0;
     int copies = 6;
     double zoom = 1.05;
@@ -11432,7 +11508,7 @@ class _WordEditorState extends State<WordEditor> {
                             fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       const Spacer(),
-                      if (mask == null)
+                      if (false)
                         const Text(
                           'Original BG only',
                           style: TextStyle(fontSize: 11, color: Colors.orange),
@@ -11463,7 +11539,7 @@ class _WordEditorState extends State<WordEditor> {
                     child: Row(
                       children: List.generate(bgOptions.length, (i) {
                         final item = bgOptions[i];
-                        final disabled = i > 0 && mask == null;
+                        const disabled = false;
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
