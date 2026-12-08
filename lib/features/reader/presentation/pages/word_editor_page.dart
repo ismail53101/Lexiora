@@ -4591,6 +4591,9 @@ class WordEditor extends StatefulWidget {
   /// Optional callback invoked when the document is saved.
   final ValueChanged<WordDocument>? onDocumentSaved;
 
+  /// When true, the host owns persistence; no internal .wdoc.json is written.
+  final bool externalPersistence;
+
   /// Initial UI dark mode state (defaults to system/theme brightness).
   final bool? initialDarkMode;
 
@@ -4607,6 +4610,7 @@ class WordEditor extends StatefulWidget {
     this.initialFileBytes,
     this.initialFileName,
     this.onDocumentSaved,
+    this.externalPersistence = false,
     this.initialDarkMode,
     this.startInReadMode = false,
   });
@@ -4887,7 +4891,12 @@ class _WordEditorState extends State<WordEditor> {
     _autosaveTimer?.cancel();
     _statsTimer?.cancel();
     if (_isDirty) {
-      _DocumentStorageService.saveDocument(_doc);
+      if (widget.onDocumentSaved != null) {
+        widget.onDocumentSaved!(_doc.deepCopy());
+      }
+      if (!widget.externalPersistence) {
+        _DocumentStorageService.saveDocument(_doc);
+      }
     }
     for (final c in _blockControllers.values) {
       c.dispose();
@@ -6942,8 +6951,10 @@ class _WordEditorState extends State<WordEditor> {
     if (_isSaving) return;
     setState(() => _isSaving = true);
     try {
-      await _DocumentStorageService.saveDocument(_doc);
-      widget.onDocumentSaved?.call(_doc);
+      if (!widget.externalPersistence) {
+        await _DocumentStorageService.saveDocument(_doc);
+      }
+      widget.onDocumentSaved?.call(_doc.deepCopy());
       if (mounted) {
         setState(() {
           _isDirty = false;
