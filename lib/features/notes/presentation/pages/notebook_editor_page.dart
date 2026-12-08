@@ -26,11 +26,13 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
   WordDocument? _document;
   bool _loading = false;
   bool _saving = false;
-  bool _saveQueued = false;
+  WordDocument? _queuedDocument;
+  late final String _newEntryId;
 
   @override
   void initState() {
     super.initState();
+    _newEntryId = _uuid.v4();
     _loading = widget.entryId != null;
     if (widget.entryId != null) {
       _loadEntry();
@@ -101,17 +103,19 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
 
   Future<void> _persistDocument(WordDocument document) async {
     if (_saving) {
-      _saveQueued = true;
+      _queuedDocument = document.deepCopy();
       return;
     }
     _saving = true;
+    WordDocument? pending = document.deepCopy();
     try {
-      do {
-        _saveQueued = false;
+      while (pending != null) {
+        final WordDocument current = pending;
+        pending = null;
         final DateTime now = DateTime.now();
-        document.updatedAt = now;
+        current.updatedAt = now;
         final entry = NotebookEntry(
-          id: _existing?.id ?? _uuid.v4(),
+          id: _existing?.id ?? _newEntryId,
           title: document.title.trim().isEmpty
               ? 'Untitled note'
               : document.title.trim(),
@@ -122,14 +126,16 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
                 : _readFolderName(_existing!.content).isNotEmpty
                     ? _readFolderName(_existing!.content)
                     : widget.folderName,
-            'document': document.toJson(),
+            'document': current.toJson(),
           }),
           createdAt: _existing?.createdAt ?? now,
           updatedAt: now,
         );
         await ref.read(notebookRepositoryProvider).save(entry);
         _existing = entry;
-      } while (_saveQueued);
+        pending = _queuedDocument;
+        _queuedDocument = null;
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
