@@ -47,7 +47,7 @@ class AllNotesPage extends ConsumerWidget {
         body: TabBarView(
           children: [
             _buildPdfNotes(context, theme, notesAsync, docsAsync),
-            _buildNotebook(context, theme, notebookAsync),
+            _buildNotebook(context, theme, notebookAsync, ref),
           ],
         ),
       ),
@@ -119,6 +119,7 @@ class AllNotesPage extends ConsumerWidget {
     BuildContext context,
     ThemeData theme,
     AsyncValue<List<NotebookEntry>> notebookAsync,
+    WidgetRef ref,
   ) {
     return notebookAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -128,7 +129,8 @@ class AllNotesPage extends ConsumerWidget {
         final Map<String, List<NotebookEntry>> grouped = <String, List<NotebookEntry>>{};
         for (final entry in entries) {
           final String folder = _folderName(entry.content);
-          grouped.putIfAbsent(folder, () => <NotebookEntry>[]).add(entry);
+          grouped.putIfAbsent(folder, () => <NotebookEntry>[]);
+          if (!_isFolderMarker(entry.content)) grouped[folder]!.add(entry);
         }
         final folders = grouped.keys.toList()..sort((a, b) {
           if (a.isEmpty) return -1;
@@ -143,7 +145,7 @@ class AllNotesPage extends ConsumerWidget {
                 children: [
                   Expanded(child: Text('Subject folders', style: theme.textTheme.titleMedium)),
                   TextButton.icon(
-                    onPressed: () => _createFolder(context),
+                    onPressed: () => _createFolder(context, ref),
                     icon: const Icon(Icons.create_new_folder_outlined),
                     label: const Text('New folder'),
                   ),
@@ -157,7 +159,7 @@ class AllNotesPage extends ConsumerWidget {
                       title: 'Your notebook is empty',
                       message: 'Create a subject folder, then add rich notes inside it.',
                       action: FilledButton.icon(
-                        onPressed: () => _createFolder(context),
+                        onPressed: () => _createFolder(context, ref),
                         icon: const Icon(Icons.create_new_folder_outlined),
                         label: const Text('Create subject folder'),
                       ),
@@ -200,7 +202,7 @@ class AllNotesPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _createFolder(BuildContext context) async {
+  Future<void> _createFolder(BuildContext context, WidgetRef ref) async {
     final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
@@ -221,9 +223,27 @@ class AllNotesPage extends ConsumerWidget {
     );
     controller.dispose();
     if (name == null || name.trim().isEmpty || !context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Folder "${name.trim()}" is ready. Add a note using the folder + button.')),
-    );
+    final String folderName = name.trim();
+    final existing = await ref.read(notebookRepositoryProvider).watchAll().first;
+    if (existing.any((entry) => _folderName(entry.content).toLowerCase() == folderName.toLowerCase())) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('A folder with this name already exists.')));
+      return;
+    }
+    final now = DateTime.now();
+    await ref.read(notebookRepositoryProvider).save(NotebookEntry(
+      id: 'folder-${now.microsecondsSinceEpoch}',
+      title: folderName,
+      content: jsonEncode(<String, dynamic>{'notebookFolderMarker': true, 'folderName': folderName}),
+      createdAt: now,
+      updatedAt: now,
+    ));
+  }
+
+  bool _isFolderMarker(String content) {
+    try {
+      final dynamic value = jsonDecode(content);
+      return value is Map<String, dynamic> && value['notebookFolderMarker'] == true;
+    } catch (_) { return false; }
   }
 
   String _folderName(String content) {
