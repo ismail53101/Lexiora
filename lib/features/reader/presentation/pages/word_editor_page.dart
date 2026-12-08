@@ -10394,6 +10394,12 @@ class _WordEditorState extends State<WordEditor> {
 
   List<Widget> _buildParagraphToolbarActions(ParagraphAttributes attrs) {
     return [
+      _ribbonButton(
+        icon: const Icon(Icons.text_fields_rounded),
+        label: 'Styles',
+        onPressed: _openHeadingsSheet,
+        gradient: _kGradBrand,
+      ),
       _ribbonDivider(),
       _toolbarIconButton(
         tooltip: 'Align Left',
@@ -11911,7 +11917,7 @@ class _WordEditorState extends State<WordEditor> {
           TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ink)),
       _StyleGalleryItem('code', 'Code / Preformatted', true,
           TextStyle(fontSize: 13, fontFamily: 'monospace', color: ink)),
-    ];
+    ].where((item) => item.paragraph).toList();
 
     bool isCurrent(String id) {
       if (cur == null) return false;
