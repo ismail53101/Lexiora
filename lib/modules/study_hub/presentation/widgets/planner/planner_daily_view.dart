@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lexiora/modules/study_hub/data/services/study_export_service.dart';
 import 'package:lexiora/modules/study_hub/domain/entities/study_task.dart';
 import 'package:lexiora/modules/study_hub/domain/study_dates.dart';
 import 'package:lexiora/modules/study_hub/presentation/pages/plan_day_page.dart';
@@ -100,6 +101,12 @@ class PlannerDailyViewState extends State<PlannerDailyView> {
               ),
           const SizedBox(height: 12),
           AddTaskButton(day: key),
+          PlannerExportButton(
+            startDay: key,
+            endDay: key,
+            title: 'Daily Study Planner',
+            period: PlannerExportPeriod.daily,
+          ),
         ],
       );
     });
