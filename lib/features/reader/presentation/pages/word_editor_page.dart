@@ -7377,6 +7377,7 @@ class _WordEditorState extends State<WordEditor> {
                           final dist = (pts[0] - pts[1]).distance;
                           final nextZoom = _pinchStartZoom * (dist / _pinchStartDistance);
                           _setZoomScale(nextZoom);
+                        }
                       },
                       onPointerUp: (event) {
                         final tapMs = _selTapDownTime == null
