@@ -251,7 +251,10 @@ class StudyExportService {
                   children: <pw.Widget>[
                     _plannerSectionTitle('TIME  /  SUBJECT  /  TOPIC'),
                     pw.Expanded(
-                      child: pw.Table(
+                      child: pw.FittedBox(
+                        fit: pw.BoxFit.scaleDown,
+                        alignment: pw.Alignment.topLeft,
+                        child: pw.Table(
                         border: pw.TableBorder.all(
                           color: PdfColors.grey500,
                           width: 0.55,
@@ -296,6 +299,7 @@ class StudyExportService {
                               ],
                             ),
                         ],
+                        ),
                       ),
                     ),
                   ],
