@@ -11478,45 +11478,54 @@ class _WordEditorState extends State<WordEditor> {
 
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Font Family', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            // Each category remains on its own horizontally scrollable row.
-            const Text('Basic Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            _buildFontFamilyRow(ctx, basicFamilies, familyLabels),
-            const SizedBox(height: 10),
-            const Text('Urdu Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            _buildFontFamilyRow(ctx, urduFamilies, familyLabels),
-            const SizedBox(height: 10),
-            const Text('English Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
-            _buildFontFamilyRow(ctx, englishFamilies, familyLabels),
-            const SizedBox(height: 14),
-            const Text('Font Size', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: sizes.map((sz) {
-                return ChoiceChip(
-                  label: Text('$sz'),
-                  selected: (_activeTypingStyle.fontSize ?? 12.5) == sz,
-                  onSelected: (_) {
-                    _applyInlineFormat((s) => s.copyWith(fontSize: sz));
-                    Navigator.pop(ctx);
-                  },
-                );
-              }).toList(),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) {
+        final maxSheetHeight = MediaQuery.of(ctx).size.height * 0.82;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxSheetHeight),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Font Family', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                // Each category remains on its own horizontally scrollable row.
+                const Text('Basic Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                _buildFontFamilyRow(ctx, basicFamilies, familyLabels),
+                const SizedBox(height: 10),
+                const Text('Urdu Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                _buildFontFamilyRow(ctx, urduFamilies, familyLabels),
+                const SizedBox(height: 10),
+                const Text('English Fonts', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                _buildFontFamilyRow(ctx, englishFamilies, familyLabels),
+                const SizedBox(height: 14),
+                const Text('Font Size', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: sizes.map((sz) {
+                    return ChoiceChip(
+                      label: Text('$sz'),
+                      selected: (_activeTypingStyle.fontSize ?? 12.5) == sz,
+                      onSelected: (_) {
+                        _applyInlineFormat((s) => s.copyWith(fontSize: sz));
+                        Navigator.pop(ctx);
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
