@@ -55,6 +55,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
   String _query = '';
   LibrarySort _sort = LibrarySort.importDate;
   bool _showDocx = false;
+  Timer? _libraryNoticeTimer;
+  String? _libraryNotice;
 
   @override
   void initState() {
@@ -71,8 +73,19 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
 
   @override
   void dispose() {
+    _libraryNoticeTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// Shows a compact, non-layout-shifting success notice at the top of the
+  /// Library content. Routine scans never call this; only newly added files do.
+  void _showLibraryNotice(String message) {
+    _libraryNoticeTimer?.cancel();
+    setState(() => _libraryNotice = message);
+    _libraryNoticeTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _libraryNotice = null);
+    });
   }
 
   @override
@@ -157,8 +170,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
             : const Icon(Icons.file_upload_outlined),
         label: Text(_importing ? 'Importing…' : (_showDocx ? 'Add Word' : 'Add PDF')),
       ),
-      body: Column(
+      body: Stack(
         children: [
+          Column(
+            children: [
           categories.maybeWhen(
             data: (List<Category> cats) => _CategoryBar(
               categories: cats,
@@ -216,6 +231,49 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
                     },
                   ),
           ),
+            ],
+          ),
+          if (_libraryNotice != null)
+            Positioned(
+              top: 8,
+              left: 16,
+              right: 16,
+              child: IgnorePointer(
+                child: AnimatedSlide(
+                  offset: Offset.zero,
+                  duration: const Duration(milliseconds: 180),
+                  child: AnimatedOpacity(
+                    opacity: 1,
+                    duration: const Duration(milliseconds: 180),
+                    child: Material(
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      elevation: 2,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle_outline, size: 17,
+                                color: Theme.of(context).colorScheme.onSecondaryContainer),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                _libraryNotice!,
+                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -457,12 +515,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
         // adds files; this avoids a persistent-looking "up to date" toast
         // interrupting the Library screen during resume or manual refresh.
         if (initial || o.added == 0) return;
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              'Added ${o.added} new file${o.added == 1 ? '' : 's'}',
-            ),
-          ),
+        _showLibraryNotice(
+          'Added ${o.added} new file${o.added == 1 ? '' : 's'}',
         );
       },
     );
@@ -512,7 +566,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
               ? 'That PDF is already in your library'
               : 'Those PDFs are already in your library';
         }
-        messenger.showSnackBar(SnackBar(content: Text(msg)));
+        if (o.added > 0) _showLibraryNotice(msg);
       },
     );
   }
@@ -652,7 +706,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
             ? 'Added ${o.added} Word file${o.added == 1 ? '' : 's'}'
                 '${o.duplicates > 0 ? ' · skipped ${o.duplicates} duplicate${o.duplicates == 1 ? '' : 's'}' : ''}'
             : 'Those Word files are already in your library';
-        messenger.showSnackBar(SnackBar(content: Text(message)));
+        if (o.added > 0) _showLibraryNotice(message);
       },
     );
   }
