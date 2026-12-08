@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lexiora/modules/study_hub/data/services/study_export_service.dart';
 import 'package:lexiora/modules/study_hub/domain/entities/study_task.dart';
 import 'package:lexiora/modules/study_hub/domain/study_dates.dart';
 import 'package:lexiora/modules/study_hub/presentation/providers/study_hub_providers.dart';
@@ -207,6 +208,12 @@ class PlannerMonthlyViewState extends State<PlannerMonthlyView> {
           ),
           const SizedBox(height: 18),
           AddTaskButton(day: selectedKey),
+          PlannerExportButton(
+            startDay: dayKey(_month),
+            endDay: dayKey(lastDay),
+            title: 'Monthly Study Planner',
+            period: PlannerExportPeriod.monthly,
+          ),
         ],
       );
     });
