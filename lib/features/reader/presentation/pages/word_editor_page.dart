@@ -452,9 +452,41 @@ class _RasterParagraph {
   _RasterParagraph(this.stream, this.heightPt);
 }
 
-/// Crisp typographic toolbar glyphs (B  I  U  S  Aa  A+  A-  x²  x₂).
-/// They follow the surrounding IconTheme colour, so selected / disabled
-/// states look exactly like the other toolbar icons.
+const List<Color> _kGradBrand = <Color>[Color(0xFF7C4DFF), Color(0xFF448AFF)];
+const List<Color> _kGradPill = <Color>[Color(0xFF6C63FF), Color(0xFFB06AFF)];
+const List<Color> _kGradTeal = <Color>[Color(0xFF00BFA5), Color(0xFF2979FF)];
+const List<Color> _kGradSunset = <Color>[Color(0xFFFF9800), Color(0xFFFF4081)];
+const List<Color> _kGradOcean = <Color>[Color(0xFF2979FF), Color(0xFF00B0FF)];
+const List<Color> _kGradItalic = <Color>[
+  Color(0xFFFF8A65),
+  Color(0xFFE040FB),
+  Color(0xFF2979FF),
+];
+const List<Color> _kGradUnderline = <Color>[Color(0xFF3D5AFE), Color(0xFFE040FB)];
+
+/// Paints [child] (drawn in white) with a diagonal colour gradient.
+class _GradientMask extends StatelessWidget {
+  final List<Color> colors;
+  final Widget child;
+  const _GradientMask({required this.colors, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (rect) => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: colors,
+      ).createShader(rect),
+      child: child,
+    );
+  }
+}
+
+/// Crisp typographic toolbar glyphs (B  I  U  S  Aa  A+  A-  x²  x₂),
+/// optionally filled with a colour gradient. Without a gradient they follow
+/// the surrounding IconTheme colour.
 class _Glyph extends StatelessWidget {
   final String text;
   final bool bold;
@@ -466,6 +498,7 @@ class _Glyph extends StatelessWidget {
   final String? badge; // small mark top-right ("+", "-", "2")
   final String? sub; // small mark bottom-right
   final Color? color;
+  final List<Color>? gradient;
   const _Glyph(
     this.text, {
     this.bold = false,
@@ -477,14 +510,17 @@ class _Glyph extends StatelessWidget {
     this.badge,
     this.sub,
     this.color,
+    this.gradient,
   });
 
   @override
   Widget build(BuildContext context) {
-    final c = color ??
-        IconTheme.of(context).color ??
-        DefaultTextStyle.of(context).style.color ??
-        Colors.black87;
+    final c = gradient != null
+        ? Colors.white
+        : (color ??
+            IconTheme.of(context).color ??
+            DefaultTextStyle.of(context).style.color ??
+            Colors.black87);
     final style = TextStyle(
       fontSize: size,
       height: 1.0,
@@ -502,8 +538,11 @@ class _Glyph extends StatelessWidget {
       decoration: TextDecoration.none,
     );
     final hasMark = badge != null || sub != null;
-    return Padding(
-      padding: EdgeInsets.only(right: hasMark ? size * 0.42 : 0),
+    Widget inner = Padding(
+      padding: EdgeInsets.only(
+        right: hasMark ? size * 0.5 : 0,
+        bottom: underline ? size * 0.22 : 0,
+      ),
       child: Stack(
         alignment: Alignment.center,
         clipBehavior: Clip.none,
@@ -532,6 +571,10 @@ class _Glyph extends StatelessWidget {
         ],
       ),
     );
+    if (gradient != null) {
+      inner = _GradientMask(colors: gradient!, child: inner);
+    }
+    return inner;
   }
 }
 
@@ -4604,6 +4647,8 @@ class _WordEditorState extends State<WordEditor> {
   bool _isEditingTitle = false;
   bool _isReadOnlyMode = false;
   bool _darkUi = true;
+  // Text tab: compact single row by default, colours / highlight / more on demand.
+  bool _textPanelExpanded = false;
   bool _darkPaper = false; // Crisp white A4 paper by default like mobile Word
   double _zoomScale = 1.0;
   double _baseZoomScale = 1.0;
@@ -9427,54 +9472,128 @@ class _WordEditorState extends State<WordEditor> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              height: 58,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(10, 7, 8, 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _modernCategoryChip(ToolbarCategory.text, 'Text',
-                        const _Glyph('Aa', size: 16)),
-                    _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
-                        const Icon(Icons.format_align_left_rounded)),
-                    _modernCategoryChip(ToolbarCategory.insert, 'Insert',
-                        const Icon(Icons.add_photo_alternate_rounded)),
-                    _modernCategoryChip(ToolbarCategory.document, 'Layout',
-                        const Icon(Icons.article_rounded)),
-                    const SizedBox(width: 4),
-                    _toolbarIconButton(
-                      tooltip: 'Paste',
-                      icon: Icons.content_paste_rounded,
-                      onPressed: _pasteAtCursor,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 8, 7),
+              child: Row(
+                children: [
+                  _modernCategoryChip(
+                      ToolbarCategory.text, 'Text', null, _kGradBrand),
+                  _modernCategoryChip(ToolbarCategory.paragraph, 'Paragraph',
+                      const Icon(Icons.edit_note_rounded), _kGradTeal),
+                  _modernCategoryChip(ToolbarCategory.insert, 'Insert',
+                      const Icon(Icons.add_photo_alternate_rounded), _kGradSunset),
+                  _modernCategoryChip(ToolbarCategory.document, 'Layout',
+                      const Icon(Icons.space_dashboard_rounded), _kGradOcean),
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Tooltip(
+                      message: 'Paste',
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(15),
+                          onTap: _pasteAtCursor,
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: _darkUi
+                                  ? const Color(0xFF2B2F3A)
+                                  : const Color(0xFFEFEAFF),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _kGradBrand.first.withOpacity(0.28),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Center(
+                              child: _GradientMask(
+                                colors: _kGradBrand,
+                                child: Icon(Icons.content_paste_rounded,
+                                    size: 24, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             Divider(height: 1, color: theme.dividerColor.withOpacity(0.55)),
-            SizedBox(
-              height: 62,
-              child: _toolbarCategory == ToolbarCategory.text
-                  ? _buildTextQuickFormatRow()
-                  : SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Row(
-                        children: switch (_toolbarCategory) {
-                          ToolbarCategory.text => _buildTextToolbarActions(),
-                          ToolbarCategory.paragraph =>
-                            _buildParagraphToolbarActions(attrs),
-                          ToolbarCategory.insert => _buildInsertToolbarActions(),
-                          ToolbarCategory.document =>
-                            _buildDocumentToolbarActions(),
-                        },
+            if (_toolbarCategory == ToolbarCategory.text)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.47,
+                ),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildTextQuickFormatRow(),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => setState(
+                            () => _textPanelExpanded = !_textPanelExpanded),
+                        child: SizedBox(
+                          height: 24,
+                          width: double.infinity,
+                          child: Center(
+                            child: Icon(
+                              _textPanelExpanded
+                                  ? Icons.keyboard_arrow_up_rounded
+                                  : Icons.keyboard_arrow_down_rounded,
+                              size: 22,
+                              color: theme.colorScheme.onSurface
+                                  .withOpacity(0.45),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-            ),
+                      if (_textPanelExpanded) ...[
+                        const SizedBox(height: 6),
+                        _buildToolbarSectionLabel(
+                            Icons.palette_rounded, 'Text Color'),
+                        const SizedBox(height: 7),
+                        _buildTextColorSwatches(),
+                        const SizedBox(height: 13),
+                        _buildToolbarSectionLabel(
+                            Icons.border_color_rounded, 'Highlight'),
+                        const SizedBox(height: 7),
+                        _buildHighlightSwatches(),
+                        const SizedBox(height: 14),
+                        _buildToolbarSectionLabel(
+                            Icons.tune_rounded, 'More Text Options'),
+                        const SizedBox(height: 8),
+                        _buildMoreTextOptions(),
+                      ],
+                    ],
+                  ),
+                ),
+              )
+            else
+              SizedBox(
+                height: 54,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: switch (_toolbarCategory) {
+                      ToolbarCategory.text => _buildTextToolbarActions(),
+                      ToolbarCategory.paragraph =>
+                        _buildParagraphToolbarActions(attrs),
+                      ToolbarCategory.insert => _buildInsertToolbarActions(),
+                      ToolbarCategory.document => _buildDocumentToolbarActions(),
+                    },
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -9484,76 +9603,74 @@ class _WordEditorState extends State<WordEditor> {
   Widget _modernCategoryChip(
     ToolbarCategory cat,
     String label,
-    Widget icon,
+    Widget? icon,
+    List<Color> iconGradient,
   ) {
     final selected = _toolbarCategory == cat;
-    final primary = Theme.of(context).colorScheme.primary;
-    final width = switch (cat) {
-      ToolbarCategory.text => 82.0,
-      ToolbarCategory.paragraph => 116.0,
-      ToolbarCategory.insert => 91.0,
-      ToolbarCategory.document => 91.0,
-    };
-    return SizedBox(
-      width: width,
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    Widget? iconWidget;
+    if (icon != null) {
+      final white = IconTheme(
+        data: const IconThemeData(size: 19, color: Colors.white),
+        child: icon,
+      );
+      iconWidget = selected
+          ? white
+          : _GradientMask(colors: iconGradient, child: white);
+    }
+    return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Material(
-          color: selected
-              ? primary.withOpacity(_darkUi ? 0.24 : 0.13)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(15),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(15),
-            onTap: () => setState(() => _toolbarCategory = cat),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              constraints: const BoxConstraints(minHeight: 43),
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                border: selected
-                    ? Border.all(color: primary.withOpacity(0.30))
-                    : null,
-                gradient: selected
-                    ? LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          primary.withOpacity(_darkUi ? 0.30 : 0.17),
-                          primary.withOpacity(_darkUi ? 0.12 : 0.07),
-                        ],
-                      )
-                    : null,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  IconTheme(
-                    data: IconThemeData(
-                      size: 18,
-                      color: selected
-                          ? primary
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    child: icon,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _toolbarCategory = cat),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            constraints: const BoxConstraints(minHeight: 43),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: selected
+                  ? const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: _kGradPill,
+                    )
+                  : null,
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: _kGradPill.first.withOpacity(0.38),
+                        blurRadius: 14,
+                        offset: const Offset(0, 5),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (iconWidget != null) ...[
+                  iconWidget,
+                  const SizedBox(width: 5),
+                ],
+                Flexible(
+                  child: Text(
                     label,
                     maxLines: 1,
-                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight:
-                          selected ? FontWeight.w800 : FontWeight.w600,
-                      color: selected ? primary : null,
+                      fontSize: 11.5,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected
+                          ? Colors.white
+                          : onSurface.withOpacity(0.80),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -9578,52 +9695,41 @@ class _WordEditorState extends State<WordEditor> {
         foregroundColor: selected ? primary : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      icon: Icon(icon, size: 20),
+      icon: _GradientMask(
+        colors: _kGradBrand,
+        child: Icon(icon, size: 21, color: Colors.white),
+      ),
       onPressed: onPressed,
     );
   }
 
   Widget _buildTextQuickFormatRow() {
     final s = _activeTypingStyle;
-    final primary = Theme.of(context).colorScheme.primary;
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final onSurface = theme.colorScheme.onSurface;
+    final muted = onSurface.withOpacity(0.74);
 
-    Widget formatButton({
+    Widget tool({
       required String tooltip,
       required Widget child,
       required VoidCallback onPressed,
       bool selected = false,
-      double width = 42,
     }) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.only(left: 2),
         child: Material(
           color: selected ? primary.withOpacity(0.14) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             onTap: onPressed,
-            child: SizedBox(
-              width: width,
-              height: 46,
-              child: Tooltip(
-                message: tooltip,
-                child: Center(
-                  child: DefaultTextStyle(
-                    style: TextStyle(
-                      color: selected ? primary : muted,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    child: IconTheme(
-                      data: IconThemeData(
-                        color: selected ? primary : muted,
-                        size: 21,
-                      ),
-                      child: child,
-                    ),
-                  ),
-                ),
+            child: Tooltip(
+              message: tooltip,
+              child: SizedBox(
+                width: 40,
+                height: 44,
+                child: Center(child: child),
               ),
             ),
           ),
@@ -9631,120 +9737,89 @@ class _WordEditorState extends State<WordEditor> {
       );
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 154,
-            height: 44,
-            child: OutlinedButton.icon(
-              onPressed: _openFontSheet,
-              icon: const _Glyph('Aa', size: 15),
-              label: Text(
-                _kFontLabels[s.fontFamily] ?? s.fontFamily ?? 'Default',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 9),
-                foregroundColor: muted,
-                side: BorderSide(color: primary.withOpacity(0.20)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
+    return Row(
+      children: [
+        Expanded(
+          child: Material(
+            color: onSurface.withOpacity(_darkUi ? 0.10 : 0.06),
+            borderRadius: BorderRadius.circular(18),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: _openFontSheet,
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.only(left: 14, right: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${_kFontLabels[s.fontFamily] ?? s.fontFamily ?? 'Default'}'
+                        ' \u2022 ${(s.fontSize ?? 12.5).round()}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: muted,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.arrow_drop_down_rounded, size: 24, color: muted),
+                  ],
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 6),
-          SizedBox(
-            width: 55,
-            height: 44,
-            child: OutlinedButton(
-              onPressed: _openFontSheet,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                foregroundColor: muted,
-                side: BorderSide(color: primary.withOpacity(0.20)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
-                ),
-              ),
-              child: Text(
-                (s.fontSize ?? 12.5).round().toString(),
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+        ),
+        const SizedBox(width: 4),
+        tool(
+          tooltip: 'Decrease font size',
+          child: _Glyph('A', size: 21, badge: '\u2212', color: muted),
+          onPressed: () => _applyInlineFormat(
+            (st) => st.copyWith(
+              fontSize: ((s.fontSize ?? 12.5) - 1).clamp(8.0, 72.0),
             ),
           ),
-          formatButton(
-            tooltip: 'Decrease font size',
-            child: const _Glyph('A', size: 18, badge: '\u2212'),
-            onPressed: () => _applyInlineFormat(
-              (st) => st.copyWith(
-                fontSize: ((s.fontSize ?? 12.5) - 1).clamp(8.0, 72.0),
-              ),
+        ),
+        tool(
+          tooltip: 'Increase font size',
+          child: const _Glyph('A',
+              size: 21, bold: true, badge: '+', gradient: _kGradBrand),
+          onPressed: () => _applyInlineFormat(
+            (st) => st.copyWith(
+              fontSize: ((s.fontSize ?? 12.5) + 1).clamp(8.0, 72.0),
             ),
           ),
-          formatButton(
-            tooltip: 'Increase font size',
-            child: const _Glyph('A', size: 18, badge: '+'),
-            onPressed: () => _applyInlineFormat(
-              (st) => st.copyWith(
-                fontSize: ((s.fontSize ?? 12.5) + 1).clamp(8.0, 72.0),
-              ),
-            ),
+        ),
+        tool(
+          tooltip: 'Bold',
+          selected: s.bold,
+          child: const _Glyph('B', size: 22, bold: true, gradient: _kGradBrand),
+          onPressed: () =>
+              _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
+        ),
+        tool(
+          tooltip: 'Italic',
+          selected: s.italic,
+          child: const _Glyph('I',
+              size: 22,
+              bold: true,
+              italic: true,
+              serif: true,
+              gradient: _kGradItalic),
+          onPressed: () =>
+              _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
+        ),
+        tool(
+          tooltip: 'Underline',
+          selected: s.underline,
+          child: const _Glyph('U',
+              size: 22, bold: true, underline: true, gradient: _kGradUnderline),
+          onPressed: () => _applyInlineFormat(
+            (st) => st.copyWith(underline: !s.underline),
           ),
-          formatButton(
-            tooltip: 'Bold',
-            selected: s.bold,
-            child: const _Glyph('B', bold: true),
-            onPressed: () =>
-                _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
-          ),
-          formatButton(
-            tooltip: 'Italic',
-            selected: s.italic,
-            child: const _Glyph('I', italic: true, serif: true),
-            onPressed: () =>
-                _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
-          ),
-          formatButton(
-            tooltip: 'Underline',
-            selected: s.underline,
-            child: const _Glyph('U', underline: true),
-            onPressed: () => _applyInlineFormat(
-              (st) => st.copyWith(underline: !s.underline),
-            ),
-          ),
-          formatButton(
-            tooltip: 'Strikethrough',
-            selected: s.strikethrough,
-            child: const _Glyph('S', strike: true),
-            onPressed: () => _applyInlineFormat(
-              (st) => st.copyWith(strikethrough: !s.strikethrough),
-            ),
-          ),
-          formatButton(
-            tooltip: 'Text color',
-            child: const Icon(Icons.format_color_text_rounded),
-            onPressed: () => _openColorPickerSheet(isHighlight: false),
-          ),
-          formatButton(
-            tooltip: 'Highlight',
-            selected: s.highlightColorValue != null,
-            child: const Icon(Icons.border_color_rounded),
-            onPressed: () => _openColorPickerSheet(isHighlight: true),
-          ),
-          formatButton(
-            tooltip: 'More text options',
-            child: const Icon(Icons.more_horiz_rounded),
-            onPressed: _openMoreTextOptionsSheet,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -9822,41 +9897,37 @@ class _WordEditorState extends State<WordEditor> {
     ];
     final current = _activeTypingStyle.highlightColorValue;
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        children: [
-          for (final color in colors)
-            Padding(
-              padding: const EdgeInsets.only(right: 9),
-              child: SizedBox(
-                width: 58,
-                child: _buildHighlightSwatch(
-                  color,
-                  selected: current != null &&
-                      (current & 0xFFFFFF) == (color.value & 0xFFFFFF),
-                  onTap: () => _applyInlineFormat(
-                    (st) => st.copyWith(highlightColorValue: color.value),
-                  ),
+    return Row(
+      children: [
+        for (final color in colors)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: _buildHighlightSwatch(
+                color,
+                selected: current != null &&
+                    (current & 0xFFFFFF) == (color.value & 0xFFFFFF),
+                onTap: () => _applyInlineFormat(
+                  (st) => st.copyWith(highlightColorValue: color.value),
                 ),
               ),
             ),
-          _toolbarIconButton(
-            tooltip: 'More highlight colors',
-            icon: Icons.edit_rounded,
-            onPressed: () => _openColorPickerSheet(isHighlight: true),
           ),
-          if (current != null)
-            _toolbarIconButton(
-              tooltip: 'Remove highlight',
-              icon: Icons.format_color_reset,
-              onPressed: () => _applyInlineFormat(
-                (st) => st.copyWith(highlightColorValue: null),
-              ),
+        const SizedBox(width: 3),
+        _toolbarIconButton(
+          tooltip: 'More highlight colors',
+          icon: Icons.edit_rounded,
+          onPressed: () => _openColorPickerSheet(isHighlight: true),
+        ),
+        if (current != null)
+          _toolbarIconButton(
+            tooltip: 'Remove highlight',
+            icon: Icons.format_color_reset,
+            onPressed: () => _applyInlineFormat(
+              (st) => st.copyWith(highlightColorValue: null),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
@@ -9951,13 +10022,19 @@ class _WordEditorState extends State<WordEditor> {
 
   Widget _buildMoreTextOptions() {
     final s = _activeTypingStyle;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        children: [
-          _moreTextOption(
-            width: 82,
+    return Row(
+      children: [
+        Expanded(
+          child: _moreTextOption(
+            glyph: const _Glyph('S', size: 19, strike: true),
+            label: 'Strike',
+            selected: s.strikethrough,
+            onTap: () => _applyInlineFormat(
+                (st) => st.copyWith(strikethrough: !s.strikethrough)),
+          ),
+        ),
+        Expanded(
+          child: _moreTextOption(
             glyph: const _Glyph('x', size: 20, badge: '2'),
             label: 'Superscript',
             selected: s.superscript,
@@ -9966,8 +10043,9 @@ class _WordEditorState extends State<WordEditor> {
                   subscript: false,
                 )),
           ),
-          _moreTextOption(
-            width: 82,
+        ),
+        Expanded(
+          child: _moreTextOption(
             glyph: const _Glyph('x', size: 20, sub: '2'),
             label: 'Subscript',
             selected: s.subscript,
@@ -9976,15 +10054,17 @@ class _WordEditorState extends State<WordEditor> {
                   superscript: false,
                 )),
           ),
-          _moreTextOption(
-            width: 76,
+        ),
+        Expanded(
+          child: _moreTextOption(
             glyph: const _Glyph('Aa', size: 19),
             label: 'Case',
             selected: s.allCaps || s.smallCaps,
             onTap: _openCaseOptionsSheet,
           ),
-          _moreTextOption(
-            width: 82,
+        ),
+        Expanded(
+          child: _moreTextOption(
             icon: Icons.space_bar_rounded,
             label: 'Spacing',
             selected: (s.letterSpacing ?? 0) != 0,
@@ -9996,14 +10076,15 @@ class _WordEditorState extends State<WordEditor> {
               return st.copyWith(letterSpacing: next == 0.0 ? null : next);
             }),
           ),
-          _moreTextOption(
-            width: 76,
+        ),
+        Expanded(
+          child: _moreTextOption(
             icon: Icons.style_rounded,
             label: 'Style',
             onTap: _openHeadingsSheet,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -10013,14 +10094,11 @@ class _WordEditorState extends State<WordEditor> {
     required String label,
     required VoidCallback onTap,
     bool selected = false,
-    double width = 76,
   }) {
     final primary = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: SizedBox(
-        width: width,
-        child: Material(
+      child: Material(
         color: selected ? primary.withOpacity(0.12) : Colors.transparent,
         borderRadius: BorderRadius.circular(13),
         child: InkWell(
@@ -10056,7 +10134,6 @@ class _WordEditorState extends State<WordEditor> {
               ],
             ),
           ),
-        ),
         ),
       ),
     );
@@ -10234,12 +10311,13 @@ class _WordEditorState extends State<WordEditor> {
     required Widget icon,
     required String label,
     required VoidCallback onPressed,
+    List<Color> gradient = _kGradBrand,
   }) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
       child: Material(
-        color: primary.withOpacity(_darkUi ? 0.16 : 0.08),
+        color: gradient.first.withOpacity(_darkUi ? 0.20 : 0.09),
         borderRadius: BorderRadius.circular(13),
         child: InkWell(
           borderRadius: BorderRadius.circular(13),
@@ -10251,9 +10329,12 @@ class _WordEditorState extends State<WordEditor> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconTheme(
-                    data: IconThemeData(size: 19, color: primary),
-                    child: icon,
+                  _GradientMask(
+                    colors: gradient,
+                    child: IconTheme(
+                      data: const IconThemeData(size: 20, color: Colors.white),
+                      child: icon,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -10261,7 +10342,7 @@ class _WordEditorState extends State<WordEditor> {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: primary,
+                      color: onSurface.withOpacity(0.88),
                     ),
                   ),
                 ],
@@ -10380,26 +10461,31 @@ class _WordEditorState extends State<WordEditor> {
         icon: const Icon(Icons.photo_library_rounded),
         label: 'Gallery',
         onPressed: () => _pickAndInsertImage(ImageSource.gallery),
+        gradient: _kGradSunset,
       ),
       _ribbonButton(
         icon: const Icon(Icons.photo_camera_rounded),
         label: 'Camera',
         onPressed: () => _pickAndInsertImage(ImageSource.camera),
+        gradient: _kGradPill,
       ),
       _ribbonButton(
         icon: const Icon(Icons.table_chart_rounded),
         label: 'Table',
         onPressed: _openInsertTableDialog,
+        gradient: _kGradTeal,
       ),
       _ribbonButton(
         icon: const Icon(Icons.link_rounded),
         label: 'Link',
         onPressed: _openHyperlinkDialog,
+        gradient: _kGradOcean,
       ),
       _ribbonButton(
         icon: const Icon(Icons.insert_page_break_rounded),
         label: 'Page Break',
         onPressed: _insertPageBreak,
+        gradient: _kGradBrand,
       ),
     ];
   }
@@ -10410,21 +10496,25 @@ class _WordEditorState extends State<WordEditor> {
         icon: const Icon(Icons.crop_portrait_rounded),
         label: 'Page Setup',
         onPressed: _openPageSettingsSheet,
+        gradient: _kGradOcean,
       ),
       _ribbonButton(
         icon: const Icon(Icons.vertical_align_top_rounded),
         label: 'Header',
         onPressed: () => _openHeaderFooterDialog(isHeader: true),
+        gradient: _kGradTeal,
       ),
       _ribbonButton(
         icon: const Icon(Icons.vertical_align_bottom_rounded),
         label: 'Footer',
         onPressed: () => _openHeaderFooterDialog(isHeader: false),
+        gradient: _kGradSunset,
       ),
       _ribbonButton(
         icon: const Icon(Icons.analytics_rounded),
         label: '${_stats.wordCount} words',
         onPressed: _showWordCountDialog,
+        gradient: _kGradBrand,
       ),
     ];
   }
