@@ -10027,8 +10027,6 @@ class _WordEditorState extends State<WordEditor> {
             }),
           ),
         ),
-
-        ),
       ],
     );
   }
