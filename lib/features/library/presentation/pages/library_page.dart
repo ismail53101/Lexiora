@@ -464,7 +464,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
 
   Future<void> _autoDiscover({bool initial = false}) async {
     if (_scanning) return;
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final PermissionService perm = ref.read(permissionServiceProvider);
     setState(() => _scanning = true);
 
@@ -483,13 +482,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
         _accessDenied = true;
       });
       if (!initial && status == StorageAccessStatus.permanentlyDenied) {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Enable “All files access” in Settings to see your PDFs.',
-            ),
-          ),
-        );
+        _showLibraryNotice('Enable “All files access” in Settings to see your PDFs.');
       }
       return;
     }
@@ -502,9 +495,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
       _accessDenied = false;
     });
     result.fold(
-      (failure) => messenger.showSnackBar(
-        SnackBar(content: Text('Scan failed: ${failure.message}')),
-      ),
+      (failure) => _showLibraryNotice('Scan failed: ${failure.message}'),
       (DiscoveryOutcome o) {
         // Auto-discovery indexes files before rendering covers so scanning
         // stays responsive. Run the cover backfill after every successful scan
@@ -533,7 +524,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
   /// files appear in the library immediately (the list is stream-backed);
   /// duplicates of already-known files are skipped.
   Future<void> _import() async {
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
 
     // The Library is intentionally permission-gated. Even the manual picker
     // must not add a PDF before the user has granted PDF/storage access.
@@ -550,9 +540,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
     if (!mounted) return;
     setState(() => _importing = false);
     result.fold(
-      (failure) => messenger.showSnackBar(
-        SnackBar(content: Text('Import failed: ${failure.message}')),
-      ),
+      (failure) => _showLibraryNotice('Import failed: ${failure.message}'),
       (ImportOutcome o) {
         if (o.picked == 0) return; // user cancelled the picker
         final String msg;
@@ -676,15 +664,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
     } on Object catch (error) {
       if (mounted) {
         setState(() => _importing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not create assignment: $error')),
-        );
+        _showLibraryNotice('Could not create assignment: $error');
       }
     }
   }
 
   Future<void> _importWord() async {
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final PermissionService perm = ref.read(permissionServiceProvider);
     final bool granted = await perm.isGrantedForDiscovery();
     if (!granted) {
@@ -697,9 +682,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
     if (!mounted) return;
     setState(() => _importing = false);
     result.fold(
-      (failure) => messenger.showSnackBar(
-        SnackBar(content: Text('Word import failed: ${failure.message}')),
-      ),
+      (failure) => _showLibraryNotice('Word import failed: ${failure.message}'),
       (ImportOutcome o) {
         if (o.picked == 0) return;
         final String message = o.added > 0
@@ -756,7 +739,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
   }
 
   Future<void> _confirmDelete(LibraryDocument doc) async {
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
@@ -782,12 +764,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
     final Result<void> result =
         await ref.read(deleteDocumentProvider).call(doc.id);
     result.fold(
-      (failure) => messenger.showSnackBar(
-        SnackBar(content: Text('Remove failed: ${failure.message}')),
-      ),
-      (_) => messenger.showSnackBar(
-        const SnackBar(content: Text('Removed from library')),
-      ),
+      (failure) => _showLibraryNotice('Remove failed: ${failure.message}'),
+      (_) => _showLibraryNotice('Removed from library'),
     );
   }
 }
