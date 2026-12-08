@@ -116,9 +116,9 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
         current.updatedAt = now;
         final entry = NotebookEntry(
           id: _existing?.id ?? _newEntryId,
-          title: document.title.trim().isEmpty
+          title: current.title.trim().isEmpty
               ? 'Untitled note'
-              : document.title.trim(),
+              : current.title.trim(),
           content: jsonEncode(<String, dynamic>{
             'notebookEntryVersion': 1,
             'folderName': _existing == null
