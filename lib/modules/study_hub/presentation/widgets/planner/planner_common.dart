@@ -801,3 +801,87 @@ class PlannerLegendRow extends StatelessWidget {
     );
   }
 }
+
+
+/// Consistent PDF export action shown at the bottom of each planner view.
+/// It fetches only the date range currently represented by that view.
+class PlannerExportButton extends ConsumerStatefulWidget {
+  const PlannerExportButton({
+    super.key,
+    required this.startDay,
+    required this.endDay,
+    required this.title,
+    required this.period,
+  });
+
+  final String startDay;
+  final String endDay;
+  final String title;
+  final PlannerExportPeriod period;
+
+  @override
+  ConsumerState<PlannerExportButton> createState() =>
+      _PlannerExportButtonState();
+}
+
+class _PlannerExportButtonState extends ConsumerState<PlannerExportButton> {
+  bool _exporting = false;
+
+  String get _label => switch (widget.period) {
+        PlannerExportPeriod.daily => 'Export Daily Planner to PDF',
+        PlannerExportPeriod.weekly => 'Export Weekly Planner to PDF',
+        PlannerExportPeriod.monthly => 'Export Monthly Planner to PDF',
+      };
+
+  Future<void> _export() async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    try {
+      final List<StudyTask> tasks = await ref
+          .read(studyHubRepositoryProvider)
+          .watchTasksInRange(widget.startDay, widget.endDay)
+          .first;
+      await ref.read(studyExportServiceProvider).exportPlannerPdfAndShare(
+            title: widget.title,
+            startDay: widget.startDay,
+            endDay: widget.endDay,
+            tasks: tasks,
+            period: widget.period,
+          );
+    } on Object catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('PDF export failed: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          onPressed: _exporting ? null : _export,
+          icon: _exporting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.picture_as_pdf_outlined),
+          label: Text(_exporting ? 'Preparing PDF…' : _label),
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
