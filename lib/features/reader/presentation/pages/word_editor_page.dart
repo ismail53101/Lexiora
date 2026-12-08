@@ -7357,7 +7357,7 @@ class _WordEditorState extends State<WordEditor> {
                           _selTapMoved = true;
                         }
                         _activePointers[event.pointer] = event.position;
-                        if (_activePointers.length == 2 && !_isReadOnlyMode) {
+                        if (_activePointers.length == 2 && !(_isReadOnlyMode && widget.externalPersistence)) {
                           final pts = _activePointers.values.toList();
                           _pinchStartDistance = (pts[0] - pts[1]).distance;
                           _pinchStartZoom = _zoomScale;
@@ -7374,7 +7374,7 @@ class _WordEditorState extends State<WordEditor> {
                         _activePointers[event.pointer] = event.position;
                         // Read Mode is handled by InteractiveViewer below. Do not
                         // run the editor's legacy manual pinch math at the same time.
-                        if (!_isReadOnlyMode &&
+                        if (!(_isReadOnlyMode && widget.externalPersistence) &&
                             _activePointers.length == 2 &&
                             _pinchStartDistance > 10) {
                           final pts = _activePointers.values.toList();
@@ -7424,7 +7424,7 @@ class _WordEditorState extends State<WordEditor> {
                               : (_darkUi
                                   ? const Color(0xFF0E0F11)
                                   : const Color(0xFF3A3C40)),
-                          child: _isReadOnlyMode
+                          child: (_isReadOnlyMode && widget.externalPersistence)
                               ? LayoutBuilder(
                                   builder: (context, constraints) {
                                     return InteractiveViewer(
