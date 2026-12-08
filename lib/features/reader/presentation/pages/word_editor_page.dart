@@ -10138,110 +10138,6 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
-  void _openMoreTextOptionsSheet() {
-    final s = _activeTypingStyle;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _moreSheetAction(
-                'Double underline',
-                Icons.drag_handle_rounded,
-                s.underline && s.underlineStyle == 1,
-                () => _applyInlineFormat((st) => st.copyWith(
-                      underline: !(st.underline && st.underlineStyle == 1),
-                      underlineStyle:
-                          st.underline && st.underlineStyle == 1 ? 0 : 1,
-                    )),
-              ),
-              _moreSheetAction(
-                'Wavy underline',
-                Icons.waves_rounded,
-                s.underline && s.underlineStyle == 2,
-                () => _applyInlineFormat((st) => st.copyWith(
-                      underline: !(st.underline && st.underlineStyle == 2),
-                      underlineStyle:
-                          st.underline && st.underlineStyle == 2 ? 0 : 2,
-                    )),
-              ),
-              _moreSheetAction(
-                'Text shadow',
-                Icons.blur_on_rounded,
-                s.shadow,
-                () => _applyInlineFormat(
-                    (st) => st.copyWith(shadow: !st.shadow)),
-              ),
-              _moreSheetAction(
-                'Clear formatting',
-                Icons.format_clear_rounded,
-                false,
-                () => _applyInlineFormat((st) => st.cleared()),
-              ),
-              _moreSheetAction(
-                'Text color',
-                Icons.palette_outlined,
-                false,
-                () => _openColorPickerSheet(isHighlight: false),
-              ),
-              _moreSheetAction(
-                'Highlight',
-                Icons.border_color_rounded,
-                false,
-                () => _openColorPickerSheet(isHighlight: true),
-              ),
-              _moreSheetAction(
-                'Font family & size',
-                Icons.font_download_outlined,
-                false,
-                _openFontSheet,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _moreSheetAction(
-    String label,
-    IconData icon,
-    bool selected,
-    VoidCallback onTap,
-  ) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return SizedBox(
-      width: (MediaQuery.of(context).size.width - 48) / 2,
-      child: OutlinedButton.icon(
-        onPressed: () {
-          Navigator.pop(context);
-          onTap();
-        },
-        icon: Icon(icon, color: selected ? primary : null, size: 18),
-        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-        style: OutlinedButton.styleFrom(
-          alignment: Alignment.centerLeft,
-          foregroundColor: selected ? primary : null,
-          side: BorderSide(
-            color: selected
-                ? primary.withOpacity(0.5)
-                : Colors.grey.withOpacity(0.25),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _ribbonDivider() => Container(
         width: 1,
         height: 24,
@@ -10416,6 +10312,32 @@ class _WordEditorState extends State<WordEditor> {
           (st) => st.copyWith(strikethrough: !style.strikethrough),
         ),
       ),
+      _toolbarIconButton(
+        tooltip: 'Double underline',
+        icon: Icons.format_underlined_rounded,
+        selected: style.underline && style.underlineStyle == 1,
+        onPressed: () => _applyInlineFormat((st) => st.copyWith(
+          underline: !(st.underline && st.underlineStyle == 1),
+          underlineStyle: st.underline && st.underlineStyle == 1 ? 0 : 1,
+        )),
+      ),
+      _toolbarIconButton(
+        tooltip: 'Wavy underline',
+        icon: Icons.waves_rounded,
+        selected: style.underline && style.underlineStyle == 2,
+        onPressed: () => _applyInlineFormat((st) => st.copyWith(
+          underline: !(st.underline && st.underlineStyle == 2),
+          underlineStyle: st.underline && st.underlineStyle == 2 ? 0 : 2,
+        )),
+      ),
+      _toolbarIconButton(
+        tooltip: 'Text shadow',
+        icon: Icons.blur_on_rounded,
+        selected: style.shadow,
+        onPressed: () => _applyInlineFormat(
+          (st) => st.copyWith(shadow: !st.shadow),
+        ),
+      ),
       _ribbonDivider(),
       _buildColorRibbonButton(
         tooltip: 'Text color',
@@ -10466,11 +10388,6 @@ class _WordEditorState extends State<WordEditor> {
           final next = steps[(index + 1) % steps.length];
           return st.copyWith(letterSpacing: next == 0.0 ? null : next);
         }),
-      ),
-      _toolbarIconButton(
-        tooltip: 'More text formatting options',
-        icon: Icons.more_horiz_rounded,
-        onPressed: _openMoreTextOptionsSheet,
       ),
     ];
   }
