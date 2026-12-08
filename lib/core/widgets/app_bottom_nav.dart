@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lexiora/app/router/app_routes.dart';
 
 /// The persistent bottom tab bar shown on each of the app's 5 top-level
-/// screens (Home, AI Assistant, Quiz, Notes, Profile).
+/// screens (Home, Library, Quiz, Notes, Profile).
 ///
 /// Each of those screens embeds this in its own `Scaffold.bottomNavigationBar`
 /// — there's no `ShellRoute` wrapping them, so each tab keeps owning its own
@@ -12,7 +12,7 @@ import 'package:lexiora/app/router/app_routes.dart';
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({super.key, required this.currentIndex});
 
-  /// Which tab is active: 0 Home, 1 AI Assistant, 2 Quiz, 3 Notes, 4 Profile.
+  /// Which tab is active: 0 Home, 1 Library, 2 Quiz, 3 Notes, 4 Profile.
   final int currentIndex;
 
   static const List<_Tab> _tabs = <_Tab>[
@@ -24,11 +24,10 @@ class AppBottomNav extends StatelessWidget {
       imageAsset: 'assets/branding/home_nav.webp',
     ),
     _Tab(
-      'AI Assistant',
-      Icons.smart_toy_outlined,
-      Icons.smart_toy_rounded,
-      AppRoutes.aiAssistant,
-      imageAsset: 'assets/branding/ai_assistant_nav.webp',
+      'Library',
+      Icons.local_library_outlined,
+      Icons.local_library_rounded,
+      AppRoutes.library,
     ),
     _Tab(
       'Quiz',
