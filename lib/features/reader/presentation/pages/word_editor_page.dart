@@ -7376,7 +7376,19 @@ class _WordEditorState extends State<WordEditor> {
                           final pts = _activePointers.values.toList();
                           final dist = (pts[0] - pts[1]).distance;
                           final nextZoom = _pinchStartZoom * (dist / _pinchStartDistance);
-                          _setZoomScale(nextZoom);
+                          if (_isReadOnlyMode) {
+                            final box = _viewportKey.currentContext?.findRenderObject();
+                            final globalFocal = Offset(
+                              (pts[0].dx + pts[1].dx) / 2,
+                              (pts[0].dy + pts[1].dy) / 2,
+                            );
+                            final focal = box is RenderBox
+                                ? box.globalToLocal(globalFocal)
+                                : Offset.zero;
+                            _setZoomScale(nextZoom, focalPoint: focal);
+                          } else {
+                            _setZoomScale(nextZoom);
+                          }
                         }
                       },
                       onPointerUp: (event) {
@@ -7466,22 +7478,35 @@ class _WordEditorState extends State<WordEditor> {
       ..scale(next);
   }
 
-  void _setZoomScale(double value) {
+  void _setZoomScale(double value, {Offset? focalPoint}) {
     final double next = value.clamp(_minZoom, _maxZoom).toDouble();
     final double prev = _zoomScale;
     if ((next - prev).abs() < 0.001) return;
-    final bool hasScroll = _verticalScrollController.hasClients;
-    final double offset = hasScroll ? _verticalScrollController.offset : 0.0;
+    final ratio = next / prev;
+    final hasVertical = _verticalScrollController.hasClients;
+    final hasHorizontal = _horizontalScrollController.hasClients;
+    final verticalOffset = hasVertical ? _verticalScrollController.offset : 0.0;
+    final horizontalOffset = hasHorizontal ? _horizontalScrollController.offset : 0.0;
     setState(() => _zoomScale = next);
-    if (hasScroll && prev > 0) {
-      // Keep the reader at the same place in the document while zooming.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_verticalScrollController.hasClients) return;
-        final double max = _verticalScrollController.position.maxScrollExtent;
-        _verticalScrollController
-            .jumpTo((offset * (next / prev)).clamp(0.0, max).toDouble());
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (hasVertical && _verticalScrollController.hasClients) {
+        final position = _verticalScrollController.position;
+        final focalY = focalPoint?.dy ?? 0.0;
+        final target = focalPoint == null
+            ? verticalOffset * ratio
+            : (verticalOffset + focalY) * ratio - focalY;
+        _verticalScrollController.jumpTo(target.clamp(0.0, position.maxScrollExtent).toDouble());
+      }
+      if (hasHorizontal && _horizontalScrollController.hasClients) {
+        final position = _horizontalScrollController.position;
+        final focalX = focalPoint?.dx ?? 0.0;
+        final target = focalPoint == null
+            ? horizontalOffset * ratio
+            : (horizontalOffset + focalX) * ratio - focalX;
+        _horizontalScrollController.jumpTo(target.clamp(0.0, position.maxScrollExtent).toDouble());
+      }
+    });
   }
 
   PreferredSizeWidget _buildModernAppBar(Color chromeBg, Color textPrimary) {
