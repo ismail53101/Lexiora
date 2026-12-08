@@ -10395,7 +10395,7 @@ class _WordEditorState extends State<WordEditor> {
       ),
       _toolbarIconButton(
         tooltip: 'Automatic text color',
-        icon: Icons.format_color_reset_rounded,
+        icon: Icons.format_color_reset,
         onPressed: () =>
             _applyInlineFormat((st) => st.copyWith(colorValue: null)),
       ),
@@ -10436,19 +10436,17 @@ class _WordEditorState extends State<WordEditor> {
         ),
       ),
       _ribbonDivider(),
-      _toolbarIconButton(
-        tooltip: 'Superscript',
-        icon: Icons.superscript_rounded,
-        selected: style.superscript,
+      _ribbonButton(
+        icon: const _Glyph('x', size: 17, badge: '2'),
+        label: 'Superscript',
         onPressed: () => _applyInlineFormat((st) => st.copyWith(
               superscript: !style.superscript,
               subscript: false,
             )),
       ),
-      _toolbarIconButton(
-        tooltip: 'Subscript',
-        icon: Icons.subscript_rounded,
-        selected: style.subscript,
+      _ribbonButton(
+        icon: const _Glyph('x', size: 17, sub: '2'),
+        label: 'Subscript',
         onPressed: () => _applyInlineFormat((st) => st.copyWith(
               subscript: !style.subscript,
               superscript: false,
@@ -10482,7 +10480,7 @@ class _WordEditorState extends State<WordEditor> {
 
   List<Widget> _buildParagraphToolbarActions(ParagraphAttributes attrs) {
     return [
-ibbonDivider(),
+      _ribbonDivider(),
       _toolbarIconButton(
         tooltip: 'Align Left',
         icon: Icons.format_align_left_rounded,
