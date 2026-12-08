@@ -49,7 +49,8 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
           final dynamic docJson = wrapped is Map<String, dynamic>
               ? wrapped
               : decoded;
-          if (docJson['blocks'] is List<dynamic>) {
+          if (docJson is Map<String, dynamic> &&
+              docJson['blocks'] is List<dynamic>) {
             return WordDocument.fromJson(docJson)..title = entry.title;
           }
         }
