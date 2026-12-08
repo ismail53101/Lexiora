@@ -10,9 +10,10 @@ import 'package:uuid/uuid.dart';
 /// Notebook notes reuse the full rich Word editor but persist only in the
 /// NotebookEntries table. They never enter the Word document file store.
 class NotebookEditorPage extends ConsumerStatefulWidget {
-  const NotebookEditorPage({super.key, this.entryId});
+  const NotebookEditorPage({super.key, this.entryId, this.folderName = ''});
 
   final String? entryId;
+  final String folderName;
 
   @override
   ConsumerState<NotebookEditorPage> createState() => _NotebookEditorPageState();
@@ -43,9 +44,14 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
     if (raw.startsWith('{')) {
       try {
         final dynamic decoded = jsonDecode(raw);
-        if (decoded is Map<String, dynamic> &&
-            decoded['blocks'] is List<dynamic>) {
-          return WordDocument.fromJson(decoded)..title = entry.title;
+        if (decoded is Map<String, dynamic>) {
+          final dynamic wrapped = decoded['document'];
+          final dynamic docJson = wrapped is Map<String, dynamic>
+              ? wrapped
+              : decoded;
+          if (docJson['blocks'] is List<dynamic>) {
+            return WordDocument.fromJson(docJson)..title = entry.title;
+          }
         }
       } catch (_) {
         // Older plain-text notebook entries are migrated in memory below.
@@ -82,6 +88,16 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
     }
   }
 
+  String _readFolderName(String content) {
+    try {
+      final dynamic value = jsonDecode(content);
+      if (value is Map<String, dynamic> && value['folderName'] is String) {
+        return (value['folderName'] as String).trim();
+      }
+    } catch (_) {}
+    return '';
+  }
+
   Future<void> _persistDocument(WordDocument document) async {
     if (_saving) {
       _saveQueued = true;
@@ -98,7 +114,15 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
           title: document.title.trim().isEmpty
               ? 'Untitled note'
               : document.title.trim(),
-          content: jsonEncode(document.toJson()),
+          content: jsonEncode(<String, dynamic>{
+            'notebookEntryVersion': 1,
+            'folderName': _existing == null
+                ? widget.folderName
+                : _readFolderName(_existing!.content).isNotEmpty
+                    ? _readFolderName(_existing!.content)
+                    : widget.folderName,
+            'document': document.toJson(),
+          }),
           createdAt: _existing?.createdAt ?? now,
           updatedAt: now,
         );
