@@ -7346,8 +7346,7 @@ class _WordEditorState extends State<WordEditor> {
           },
           icon: Icon(_isReadOnlyMode ? Icons.edit_outlined : Icons.chrome_reader_mode_outlined),
           label: Text(_isReadOnlyMode ? 'Edit' : 'Read'),
-        ),
-              )
+        )
             : null,
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         body: Column(
