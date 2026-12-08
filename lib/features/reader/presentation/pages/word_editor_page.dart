@@ -10482,12 +10482,6 @@ class _WordEditorState extends State<WordEditor> {
         gradient: _kGradPill,
       ),
       _ribbonButton(
-        icon: const Icon(Icons.badge_rounded),
-        label: 'Passport',
-        onPressed: _openPassportPhotoSourcePicker,
-        gradient: _kGradOcean,
-      ),
-      _ribbonButton(
         icon: const Icon(Icons.table_chart_rounded),
         label: 'Table',
         onPressed: _openInsertTableDialog,
