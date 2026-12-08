@@ -11223,57 +11223,18 @@ class _WordEditorState extends State<WordEditor> {
   /// Automatic and More Colors (full palette + hex + RGB). For highlighting it
   /// shows Word's highlight palette and "No Color".
   void _openColorPickerSheet({required bool isHighlight}) {
-    // --- Word "Office" theme: 10 base colours, 5 shades each -----------------
-    const themeBase = <int>[
-      0xFFFFFFFF, // white
-      0xFF000000, // black
-      0xFFE7E6E6, // light gray
-      0xFF44546A, // dark blue-gray
-      0xFF4472C4, // blue
-      0xFFED7D31, // orange
-      0xFFA5A5A5, // gray
-      0xFFFFC000, // gold
-      0xFF5B9BD5, // light blue
-      0xFF70AD47, // green
+    // Font colours stay dark for readable document text.
+    const fontColors = <int>[
+      0xFF17191F, 0xFF42464D, 0xFF263238, 0xFF17324D, 0xFF123B73,
+      0xFF174EA6, 0xFF006064, 0xFF14532D, 0xFF365314, 0xFF78350F,
+      0xFF9A3412, 0xFF991B1B, 0xFF881337, 0xFF581C87, 0xFF3730A3,
     ];
-    List<Color> shadesOf(int index) {
-      final base = Color(themeBase[index]);
-      if (index == 0) {
-        return const [
-          Color(0xFFF2F2F2),
-          Color(0xFFD9D9D9),
-          Color(0xFFBFBFBF),
-          Color(0xFFA6A6A6),
-          Color(0xFF808080),
-        ];
-      }
-      if (index == 1) {
-        return const [
-          Color(0xFF7F7F7F),
-          Color(0xFF595959),
-          Color(0xFF404040),
-          Color(0xFF262626),
-          Color(0xFF0D0D0D),
-        ];
-      }
-      return [
-        _mixColors(base, Colors.white, 0.80),
-        _mixColors(base, Colors.white, 0.60),
-        _mixColors(base, Colors.white, 0.40),
-        _mixColors(base, Colors.black, 0.25),
-        _mixColors(base, Colors.black, 0.50),
-      ];
-    }
 
-    const standard = <int>[
-      0xFFC00000, 0xFFFF0000, 0xFFFFC000, 0xFFFFFF00, 0xFF92D050,
-      0xFF00B050, 0xFF00B0F0, 0xFF0070C0, 0xFF002060, 0xFF7030A0,
-    ];
-    // Word's text-highlight colours.
+    // Highlight colours are intentionally light/pastel so text remains legible.
     const highlights = <int>[
-      0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFFFF00FF, 0xFF0000FF,
-      0xFFFF0000, 0xFF000080, 0xFF008080, 0xFF008000, 0xFF800080,
-      0xFF800000, 0xFF808000, 0xFF808080, 0xFFC0C0C0, 0xFF000000,
+      0xFFFFF59D, 0xFFC8E6C9, 0xFFF8BBD0, 0xFFB3E5FC, 0xFFD1C4E9,
+      0xFFFFE0B2, 0xFFFFCCBC, 0xFFE6EE9C, 0xFFB2DFDB, 0xFFD7CCC8,
+      0xFFFFF9C4, 0xFFDCEDC8, 0xFFF3E5F5, 0xFFE1F5FE, 0xFFFCE4EC,
     ];
 
     final int? current =
@@ -11515,18 +11476,15 @@ class _WordEditorState extends State<WordEditor> {
                   style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                 ),
                 if (isHighlight) ...[
-                  sectionTitle('Highlight Colors'),
+                  sectionTitle('Light Highlight Colors'),
                   swatchRow([for (final h in highlights.take(5)) Color(h)], columns: 5),
                   swatchRow([for (final h in highlights.skip(5).take(5)) Color(h)], columns: 5),
                   swatchRow([for (final h in highlights.skip(10)) Color(h)], columns: 5),
                 ] else ...[
-                  sectionTitle('Theme Colors'),
-                  swatchRow([for (final c in themeBase) Color(c)]),
-                  const SizedBox(height: 2),
-                  for (int row = 0; row < 5; row++)
-                    swatchRow([for (int col = 0; col < 10; col++) shadesOf(col)[row]]),
-                  sectionTitle('Standard Colors'),
-                  swatchRow([for (final c in standard) Color(c)]),
+                  sectionTitle('Dark Font Colors'),
+                  swatchRow([for (final c in fontColors.take(5)) Color(c)], columns: 5),
+                  swatchRow([for (final c in fontColors.skip(5).take(5)) Color(c)], columns: 5),
+                  swatchRow([for (final c in fontColors.skip(10)) Color(c)], columns: 5),
                 ],
                 const SizedBox(height: 8),
                 const Divider(height: 1),
