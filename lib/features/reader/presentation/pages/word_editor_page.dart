@@ -10297,24 +10297,71 @@ class _WordEditorState extends State<WordEditor> {
     );
   }
 
+  Widget _buildColorRibbonButton({
+    required String tooltip,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onPressed,
+    bool selected = false,
+    bool highlight = false,
+  }) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final iconColor = highlight
+        ? (selected ? color : const Color(0xFFB89BEA))
+        : color;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Material(
+        color: selected ? primary.withOpacity(0.12) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onPressed,
+          child: Tooltip(
+            message: tooltip,
+            child: SizedBox(
+              width: 42,
+              height: 46,
+              child: Center(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(icon, size: 22, color: iconColor),
+                    Positioned(
+                      bottom: -5,
+                      left: 2,
+                      right: 2,
+                      child: Container(
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: Colors.black.withOpacity(0.10),
+                            width: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   List<Widget> _buildTextToolbarActions() {
     final style = _activeTypingStyle;
-    const textColors = <Color>[
-      Color(0xFF17191F),
-      Color(0xFF42464D),
-      Color(0xFFB3261E),
-      Color(0xFF174EA6),
-      Color(0xFF137333),
-      Color(0xFFB06000),
-      Color(0xFF7627A8),
-    ];
-    const highlightColors = <Color>[
-      Color(0xFFFFF176),
-      Color(0xFFB9F2A8),
-      Color(0xFFF5A9D0),
-      Color(0xFFA9DDF4),
-      Color(0xFFD5C2F7),
-    ];
+    final textColor = style.colorValue != null
+        ? Color(style.colorValue!)
+        : const Color(0xFF252A32);
+    final highlightColor = style.highlightColorValue != null
+        ? Color(style.highlightColorValue!)
+        : const Color(0xFFFFF176);
 
     return [
       _ribbonButton(
@@ -10370,68 +10417,20 @@ class _WordEditorState extends State<WordEditor> {
         ),
       ),
       _ribbonDivider(),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 5),
-        child: Tooltip(
-          message: 'Text color',
-          child: Icon(Icons.format_color_text_rounded, size: 19),
-        ),
-      ),
-      for (final color in textColors)
-        _buildDigitalColorSwatch(
-          color,
-          selected: style.colorValue != null &&
-              (style.colorValue! & 0xFFFFFF) == (color.value & 0xFFFFFF),
-          onTap: () => _applyInlineFormat(
-            (st) => st.copyWith(colorValue: color.value),
-          ),
-        ),
-      _toolbarIconButton(
-        tooltip: 'More text colors',
-        icon: Icons.colorize_rounded,
+      _buildColorRibbonButton(
+        tooltip: 'Text color',
+        icon: Icons.format_color_text_rounded,
+        color: textColor,
+        selected: style.colorValue != null,
         onPressed: () => _openColorPickerSheet(isHighlight: false),
       ),
-      _toolbarIconButton(
-        tooltip: 'Automatic text color',
-        icon: Icons.format_color_reset,
-        onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(colorValue: null)),
-      ),
-      _ribbonDivider(),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 5),
-        child: Tooltip(
-          message: 'Highlight',
-          child: Icon(Icons.border_color_rounded, size: 19),
-        ),
-      ),
-      for (final color in highlightColors)
-        SizedBox(
-          width: 43,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: _buildHighlightSwatch(
-              color,
-              selected: style.highlightColorValue != null &&
-                  (style.highlightColorValue! & 0xFFFFFF) ==
-                      (color.value & 0xFFFFFF),
-              onTap: () => _applyInlineFormat(
-                (st) => st.copyWith(highlightColorValue: color.value),
-              ),
-            ),
-          ),
-        ),
-      _toolbarIconButton(
-        tooltip: 'More highlight colors',
-        icon: Icons.edit_rounded,
+      _buildColorRibbonButton(
+        tooltip: 'Highlight color',
+        icon: Icons.border_color_rounded,
+        color: highlightColor,
+        selected: style.highlightColorValue != null,
+        highlight: true,
         onPressed: () => _openColorPickerSheet(isHighlight: true),
-      ),
-      _toolbarIconButton(
-        tooltip: 'Remove highlight',
-        icon: Icons.format_color_reset_rounded,
-        onPressed: () => _applyInlineFormat(
-          (st) => st.copyWith(highlightColorValue: null),
-        ),
       ),
       _ribbonDivider(),
       _ribbonButton(
