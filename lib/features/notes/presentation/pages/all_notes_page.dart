@@ -127,10 +127,14 @@ class AllNotesPage extends ConsumerWidget {
           Center(child: Text('Could not load notebook: $e')),
       data: (List<NotebookEntry> entries) {
         final Map<String, List<NotebookEntry>> grouped = <String, List<NotebookEntry>>{};
+        final Set<String> seenDocumentIds = <String>{};
         for (final entry in entries) {
           final String folder = _folderName(entry.content);
           grouped.putIfAbsent(folder, () => <NotebookEntry>[]);
-          if (!_isFolderMarker(entry.content)) grouped[folder]!.add(entry);
+          if (_isFolderMarker(entry.content)) continue;
+          final String? documentId = _documentId(entry.content);
+          if (documentId != null && !seenDocumentIds.add(documentId)) continue;
+          grouped[folder]!.add(entry);
         }
         final folders = grouped.keys.toList()..sort((a, b) {
           if (a.isEmpty) return -1;
@@ -174,12 +178,34 @@ class AllNotesPage extends ConsumerWidget {
                               leading: Icon(folder.isEmpty ? Icons.folder_open_outlined : Icons.folder_outlined),
                               title: Text(folder.isEmpty ? 'Unfiled notes' : folder),
                               subtitle: Text('${grouped[folder]!.length} notes'),
-                              trailing: IconButton(
-                                tooltip: 'Add note to this folder',
-                                icon: const Icon(Icons.add_circle_outline),
-                                onPressed: () => context.push(
-                                  '${AppRoutes.notebookEditor('new')}?folder=${Uri.encodeQueryComponent(folder)}',
-                                ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    tooltip: 'Add note to this folder',
+                                    icon: const Icon(Icons.add_circle_outline),
+                                    onPressed: () => context.push(
+                                      '${AppRoutes.notebookEditor('new')}?folder=${Uri.encodeQueryComponent(folder)}',
+                                    ),
+                                  ),
+                                  if (folder.isNotEmpty)
+                                    PopupMenuButton<String>(
+                                      tooltip: 'Folder options',
+                                      onSelected: (value) {
+                                        if (value == 'delete') _deleteFolder(context, ref, entries, folder);
+                                      },
+                                      itemBuilder: (_) => const [
+                                        PopupMenuItem(
+                                          value: 'delete',
+                                          child: Row(children: [
+                                            Icon(Icons.delete_outline, color: Colors.red),
+                                            SizedBox(width: 10),
+                                            Text('Remove folder'),
+                                          ]),
+                                        ),
+                                      ],
+                                    ),
+                                ],
                               ),
                               children: [
                                 for (final entry in grouped[folder]!)
@@ -187,7 +213,22 @@ class AllNotesPage extends ConsumerWidget {
                                     leading: const Icon(Icons.edit_note_outlined),
                                     title: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                                     subtitle: Text(_notebookPreview(entry.content), maxLines: 2, overflow: TextOverflow.ellipsis),
-                                    trailing: const Icon(Icons.chevron_right),
+                                    trailing: PopupMenuButton<String>(
+                                      tooltip: 'Note options',
+                                      onSelected: (value) {
+                                        if (value == 'delete') _deleteNote(context, ref, entry);
+                                      },
+                                      itemBuilder: (_) => const [
+                                        PopupMenuItem(
+                                          value: 'delete',
+                                          child: Row(children: [
+                                            Icon(Icons.delete_outline, color: Colors.red),
+                                            SizedBox(width: 10),
+                                            Text('Delete note'),
+                                          ]),
+                                        ),
+                                      ],
+                                    ),
                                     onTap: () => context.push(AppRoutes.notebookEditor(entry.id)),
                                   ),
                               ],
@@ -237,6 +278,77 @@ class AllNotesPage extends ConsumerWidget {
       createdAt: now,
       updatedAt: now,
     ));
+  }
+
+  String? _documentId(String content) {
+    try {
+      final dynamic value = jsonDecode(content);
+      if (value is Map<String, dynamic>) {
+        final dynamic document = value['document'];
+        if (document is Map<String, dynamic> && document['id'] is String) return document['id'] as String;
+        if (value['blocks'] is List && value['id'] is String) return value['id'] as String;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _deleteNote(BuildContext context, WidgetRef ref, NotebookEntry entry) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete note?'),
+        content: Text('"\${entry.title}" will be permanently deleted.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await ref.read(notebookRepositoryProvider).delete(entry.id);
+  }
+
+  Future<void> _deleteFolder(BuildContext context, WidgetRef ref, List<NotebookEntry> allEntries, String folderName) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove subject folder?'),
+        content: Text('Remove "$folderName"? Its notes will be kept and moved to Unfiled notes.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Remove folder'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final repository = ref.read(notebookRepositoryProvider);
+    for (final entry in allEntries) {
+      if (_isFolderMarker(entry.content)) {
+        if (_folderName(entry.content).toLowerCase() == folderName.toLowerCase()) await repository.delete(entry.id);
+        continue;
+      }
+      if (_folderName(entry.content).toLowerCase() != folderName.toLowerCase()) continue;
+      try {
+        final dynamic decoded = jsonDecode(entry.content);
+        if (decoded is Map<String, dynamic>) {
+          final updated = Map<String, dynamic>.from(decoded)..['folderName'] = '';
+          await repository.save(NotebookEntry(
+            id: entry.id,
+            title: entry.title,
+            content: jsonEncode(updated),
+            createdAt: entry.createdAt,
+            updatedAt: DateTime.now(),
+          ));
+        }
+      } catch (_) {}
+    }
   }
 
   bool _isFolderMarker(String content) {
