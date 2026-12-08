@@ -4931,6 +4931,7 @@ class _WordEditorState extends State<WordEditor> {
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onXGlobalPointer);
     _xAutoScroll?.cancel();
     _overlayTick.dispose();
+    _readModeTransformController.dispose();
     _verticalScrollController.dispose();
     _horizontalScrollController.dispose();
     _titleController.dispose();
@@ -8319,7 +8320,7 @@ class _WordEditorState extends State<WordEditor> {
   Widget _buildPrintLayoutColumn() {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width;
-    final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
+    final zoom = (_isReadOnlyMode ? 1.0 : _zoomScale).clamp(_minZoom, _maxZoom).toDouble();
 
     // The page layout is the REAL A4/Letter page (595pt wide), so line breaks
     // and the page count match Word/WPS (a 6-page document stays 6 pages).
