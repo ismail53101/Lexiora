@@ -107,9 +107,9 @@ class StudyExportService {
   }
 
 
-  /// Creates a planner-focused PDF grouped by calendar day. The caller passes
-  /// the exact visible date range, so Daily / Weekly / Monthly exports cannot
-  /// accidentally include sessions from another period.
+  /// Exports exactly one printable A4 page for the selected planner period.
+  /// Every study subject has an empty pen-and-paper checkbox immediately
+  /// before its name. App status values are intentionally not printed.
   Future<String> exportPlannerPdfAndShare({
     required String title,
     required String startDay,
@@ -125,153 +125,44 @@ class StudyExportService {
             (a.startMinute ?? 0).compareTo(b.startMinute ?? 0);
         return timeOrder != 0 ? timeOrder : a.orderIndex.compareTo(b.orderIndex);
       });
-
     final Map<String, List<StudyTask>> byDay = <String, List<StudyTask>>{};
     for (final StudyTask task in ordered) {
       byDay.putIfAbsent(task.day, () => <StudyTask>[]).add(task);
     }
 
-    final ByteData fontData = await rootBundle.load('assets/fonts/NotoNaskhArabic.ttf');
+    final ByteData fontData =
+        await rootBundle.load('assets/fonts/NotoNaskhArabic.ttf');
     final pw.Font plannerFont = pw.Font.ttf(fontData);
+    final DateTime firstDate = parseDayKey(startDay);
+    final bool landscape = period != PlannerExportPeriod.daily;
     final pw.Document document = pw.Document(
       title: title,
       author: 'DarsNexa',
       subject: 'Study Planner',
     );
-    final int sessionCount =
-        ordered.where((StudyTask task) => !task.isBreak).length;
-    final String rangeLabel = startDay == endDay
-        ? _plannerDateLabel(startDay)
-        : '${_plannerDateLabel(startDay)} – ${_plannerDateLabel(endDay)}';
 
     document.addPage(
-      pw.MultiPage(
-        theme: pw.ThemeData.withFont(base: plannerFont, bold: plannerFont),
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.fromLTRB(30, 34, 30, 36),
-        footer: (pw.Context context) => pw.Container(
-          alignment: pw.Alignment.centerRight,
-          margin: const pw.EdgeInsets.only(top: 12),
-          child: pw.Text(
-            'DarsNexa Study Planner  •  ${context.pageNumber}',
-            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
-          ),
+      pw.Page(
+        pageFormat: landscape ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
+        margin: pw.EdgeInsets.fromLTRB(
+          landscape ? 18 : 26,
+          landscape ? 16 : 22,
+          landscape ? 18 : 26,
+          landscape ? 16 : 22,
         ),
+        theme: pw.ThemeData.withFont(base: plannerFont, bold: plannerFont),
         build: (pw.Context context) {
-          final List<pw.Widget> content = <pw.Widget>[
-            pw.Container(
-              padding: const pw.EdgeInsets.all(16),
-              decoration: const pw.BoxDecoration(
-                color: PdfColors.blueGrey900,
-                borderRadius: pw.BorderRadius.all(pw.Radius.circular(10)),
-              ),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: <pw.Widget>[
-                  pw.Text(
-                    'DARSNEXA  /  ${period.name.toUpperCase()} PLANNER',
-                    style: const pw.TextStyle(
-                      color: PdfColors.white,
-                      fontSize: 9,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  pw.SizedBox(height: 7),
-                  pw.Text(
-                    title,
-                    style: pw.TextStyle(
-                      color: PdfColors.white,
-                      fontSize: 21,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                  ),
-                  pw.SizedBox(height: 5),
-                  pw.Text(
-                    rangeLabel,
-                    style: const pw.TextStyle(
-                      color: PdfColors.grey300,
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            pw.SizedBox(height: 12),
-            pw.Row(
-              children: <pw.Widget>[
-                _plannerSummary('TOTAL ENTRIES', '${ordered.length}'),
-                pw.SizedBox(width: 8),
-                _plannerSummary('STUDY SESSIONS', '$sessionCount'),
-                pw.SizedBox(width: 8),
-                _plannerSummary(
-                  'BREAKS',
-                  '${ordered.where((StudyTask task) => task.isBreak).length}',
-                ),
-              ],
-            ),
-            pw.SizedBox(height: 18),
-          ];
-
-          if (byDay.isEmpty) {
-            content.add(
-              pw.Container(
-                padding: const pw.EdgeInsets.all(18),
-                decoration: pw.BoxDecoration(
-                  color: PdfColors.grey100,
-                  borderRadius: pw.BorderRadius.circular(8),
-                ),
-                child: pw.Text('No planner entries were added for this period.'),
-              ),
-            );
-          } else {
-            for (final MapEntry<String, List<StudyTask>> entry
-                in byDay.entries) {
-              content
-                ..add(
-                  pw.Container(
-                    width: double.infinity,
-                    padding: const pw.EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: const pw.BoxDecoration(
-                      color: PdfColors.lightBlue50,
-                      border: pw.Border(
-                        left: pw.BorderSide(
-                          color: PdfColors.blue700,
-                          width: 3,
-                        ),
-                      ),
-                    ),
-                    child: pw.Text(
-                      _plannerDateLabel(entry.key),
-                      style: pw.TextStyle(
-                        fontSize: 11,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.blueGrey900,
-                      ),
-                    ),
-                  ),
-                )
-                ..add(pw.SizedBox(height: 5))
-                ..add(_plannerTable(entry.value))
-                ..add(pw.SizedBox(height: 13));
-            }
+          if (period == PlannerExportPeriod.daily) {
+            return _dailyPlannerPage(title, firstDate, ordered);
           }
-
-          content.add(
-            pw.Align(
-              alignment: pw.Alignment.center,
-              child: pw.Text(
-                'Generated from your saved DarsNexa Study Planner entries.',
-                style: const pw.TextStyle(
-                  fontSize: 8,
-                  color: PdfColors.grey600,
-                ),
-              ),
-            ),
+          if (period == PlannerExportPeriod.weekly) {
+            return _weeklyPlannerPage(title, firstDate, byDay);
+          }
+          return _monthlyPlannerPage(
+            title,
+            DateTime(firstDate.year, firstDate.month),
+            byDay,
           );
-          return content;
         },
       ),
     );
@@ -280,101 +171,439 @@ class StudyExportService {
     final String safe = title
         .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
         .toLowerCase();
-    final String filename = 'darsnexa_$safe.pdf';
+    final String filename = 'darsnexa_' + safe + '.pdf';
     await shareBytes(bytes, filename, 'application/pdf');
     return filename;
   }
 
-  pw.Widget _plannerSummary(String label, String value) => pw.Expanded(
-        child: pw.Container(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-          decoration: pw.BoxDecoration(
-            color: PdfColors.grey100,
-            borderRadius: pw.BorderRadius.circular(7),
-          ),
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
+  pw.Widget _dailyPlannerPage(
+    String title,
+    DateTime date,
+    List<StudyTask> tasks,
+  ) {
+    final List<StudyTask> sessions =
+        tasks.where((StudyTask task) => !task.isBreak).toList();
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: <pw.Widget>[
+        _plannerHeader(title, _plannerDateLabel(dayKey(date))),
+        pw.SizedBox(height: 12),
+        pw.Expanded(
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: <pw.Widget>[
-              pw.Text(label,
-                  style: const pw.TextStyle(
-                      fontSize: 6.5, color: PdfColors.grey700)),
-              pw.SizedBox(height: 3),
-              pw.Text(value,
-                  style: pw.TextStyle(
-                      fontSize: 13, fontWeight: pw.FontWeight.bold)),
+              pw.Expanded(
+                flex: 3,
+                child: pw.Column(
+                  children: <pw.Widget>[
+                    _plannerSectionTitle("TODAY'S FOCUS"),
+                    pw.Container(
+                      height: 105,
+                      width: double.infinity,
+                      padding: const pw.EdgeInsets.all(8),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: PdfColors.grey500),
+                      ),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: <pw.Widget>[
+                          for (final StudyTask task in sessions.take(3))
+                            pw.Padding(
+                              padding: const pw.EdgeInsets.only(bottom: 5),
+                              child: _plannerSubject(task, 8),
+                            ),
+                        ],
+                      ),
+                    ),
+                    pw.SizedBox(height: 10),
+                    _plannerSectionTitle('NOTES'),
+                    pw.Expanded(
+                      child: pw.Container(
+                        width: double.infinity,
+                        padding: const pw.EdgeInsets.all(7),
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(color: PdfColors.grey500),
+                        ),
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: <pw.Widget>[
+                            for (final StudyTask task in sessions)
+                              if ((task.notes ?? '').trim().isNotEmpty)
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.only(bottom: 4),
+                                  child: pw.Text(
+                                    task.displaySubject + ': ' + task.notes!.trim(),
+                                    style: const pw.TextStyle(fontSize: 7),
+                                  ),
+                                ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(width: 12),
+              pw.Expanded(
+                flex: 5,
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                  children: <pw.Widget>[
+                    _plannerSectionTitle('TIME  /  SUBJECT  /  TOPIC'),
+                    pw.Expanded(
+                      child: pw.Table(
+                        border: pw.TableBorder.all(
+                          color: PdfColors.grey500,
+                          width: 0.55,
+                        ),
+                        columnWidths: <int, pw.TableColumnWidth>{
+                          0: const pw.FlexColumnWidth(1.25),
+                          1: const pw.FlexColumnWidth(2.0),
+                        },
+                        children: <pw.TableRow>[
+                          _plannerTableHeader(<String>['TIME', 'SUBJECT / TOPIC']),
+                          if (tasks.isEmpty) _plannerEmptyRow('No sessions scheduled'),
+                          for (final StudyTask task in tasks)
+                            pw.TableRow(
+                              verticalAlignment: pw.TableCellVerticalAlignment.middle,
+                              children: <pw.Widget>[
+                                _plannerCell(_plannerTime(task), 8),
+                                pw.Container(
+                                  padding: const pw.EdgeInsets.all(5),
+                                  child: task.isBreak
+                                      ? pw.Text(
+                                          'BREAK  ' + task.title,
+                                          style: pw.TextStyle(
+                                            fontSize: 8,
+                                            fontWeight: pw.FontWeight.bold,
+                                          ),
+                                        )
+                                      : pw.Column(
+                                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                                          children: <pw.Widget>[
+                                            _plannerSubject(task, 8),
+                                            if ((task.topic ?? '').trim().isNotEmpty)
+                                              pw.Padding(
+                                                padding: const pw.EdgeInsets.only(left: 11, top: 2),
+                                                child: pw.Text(
+                                                  task.topic!.trim(),
+                                                  style: const pw.TextStyle(fontSize: 7),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-      );
+        pw.SizedBox(height: 6),
+        _plannerFooter(),
+      ],
+    );
+  }
 
-  pw.Widget _plannerTable(List<StudyTask> tasks) {
-    pw.Widget cell(String value,
-        {PdfColor background = PdfColors.white, bool bold = false}) {
-      return pw.Container(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-        decoration: pw.BoxDecoration(
-          color: background,
-          border: const pw.Border(
-            bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
-          ),
-        ),
-        child: pw.Text(
-          value.isEmpty ? '—' : value,
-          style: pw.TextStyle(
-            fontSize: 8,
-            fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-            color: PdfColors.grey900,
+  pw.Widget _weeklyPlannerPage(
+    String title,
+    DateTime weekStart,
+    Map<String, List<StudyTask>> tasksByDay,
+  ) {
+    final List<pw.Widget> columns = <pw.Widget>[];
+    for (int i = 0; i < 7; i++) {
+      final DateTime date = weekStart.add(Duration(days: i));
+      final List<StudyTask> sessions =
+          (tasksByDay[dayKey(date)] ?? const <StudyTask>[])
+              .where((StudyTask task) => !task.isBreak)
+              .toList();
+      columns.add(
+        pw.Expanded(
+          child: pw.Container(
+            height: 468,
+            margin: const pw.EdgeInsets.only(right: 3),
+            padding: const pw.EdgeInsets.all(3),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColors.grey500, width: 0.5),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: <pw.Widget>[
+                pw.Container(
+                  width: double.infinity,
+                  color: PdfColors.blueGrey100,
+                  padding: const pw.EdgeInsets.symmetric(vertical: 4),
+                  child: pw.Text(
+                    _plannerWeekday(date.weekday) + ' ' + date.day.toString(),
+                    textAlign: pw.TextAlign.center,
+                    style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold),
+                  ),
+                ),
+                pw.SizedBox(height: 3),
+                pw.Expanded(
+                  child: pw.FittedBox(
+                    fit: pw.BoxFit.scaleDown,
+                    alignment: pw.Alignment.topLeft,
+                    child: pw.Container(
+                      width: 100,
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: <pw.Widget>[
+                          if (sessions.isEmpty)
+                            pw.Text('No sessions', style: const pw.TextStyle(fontSize: 6)),
+                          for (final StudyTask task in sessions)
+                            pw.Padding(
+                              padding: const pw.EdgeInsets.only(bottom: 4),
+                              child: pw.Column(
+                                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                                children: <pw.Widget>[
+                                  pw.Text(
+                                    _plannerTime(task),
+                                    style: const pw.TextStyle(fontSize: 6),
+                                  ),
+                                  _plannerSubject(task, 6.5),
+                                  if ((task.topic ?? '').trim().isNotEmpty)
+                                    pw.Padding(
+                                      padding: const pw.EdgeInsets.only(left: 10),
+                                      child: pw.Text(
+                                        task.topic!.trim(),
+                                        style: const pw.TextStyle(fontSize: 5.5),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                pw.Container(
+                  width: double.infinity,
+                  padding: const pw.EdgeInsets.only(top: 3),
+                  decoration: const pw.BoxDecoration(
+                    border: pw.Border(top: pw.BorderSide(color: PdfColors.grey400, width: 0.5)),
+                  ),
+                  child: pw.Text('Notes: __________', style: const pw.TextStyle(fontSize: 5.5)),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
-    final List<pw.TableRow> rows = <pw.TableRow>[
-      pw.TableRow(
-        children: <pw.Widget>[
-          cell('TIME', background: PdfColors.blueGrey100, bold: true),
-          cell('SUBJECT', background: PdfColors.blueGrey100, bold: true),
-          cell('TOPIC', background: PdfColors.blueGrey100, bold: true),
-          cell('STATUS / NOTES', background: PdfColors.blueGrey100, bold: true),
-        ],
-      ),
-      for (final StudyTask task in tasks)
-        pw.TableRow(
-          verticalAlignment: pw.TableCellVerticalAlignment.middle,
-          children: <pw.Widget>[
-            cell(
-              task.startMinute == null
-                  ? 'Not set'
-                  : '${formatMinuteOfDay(task.startMinute)}'
-                      '${task.endMinute == null ? '' : ' – ${formatMinuteOfDay(task.endMinute)}'}',
-              background: PdfColors.grey50,
-            ),
-            cell(
-              task.isBreak ? task.title : task.displaySubject,
-              bold: true,
-            ),
-            cell(task.topic ?? ''),
-            cell(
-              <String>[
-                if (!task.isBreak) task.status.label,
-                if (!task.isBreak) 'Priority: ${task.priority.label}',
-                if ((task.notes ?? '').trim().isNotEmpty) task.notes!.trim(),
-              ].join(' • '),
-            ),
-          ],
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: <pw.Widget>[
+        _plannerHeader(
+          title,
+          _plannerDateLabel(dayKey(weekStart)) + ' – ' +
+              _plannerDateLabel(dayKey(weekStart.add(const Duration(days: 6)))),
         ),
-    ];
-
-    return pw.Table(
-      columnWidths: <int, pw.TableColumnWidth>{
-        0: const pw.FlexColumnWidth(1.35),
-        1: const pw.FlexColumnWidth(1.35),
-        2: const pw.FlexColumnWidth(1.65),
-        3: const pw.FlexColumnWidth(1.65),
-      },
-      children: rows,
+        pw.SizedBox(height: 8),
+        pw.Row(children: columns),
+        pw.Spacer(),
+        _plannerFooter(),
+      ],
     );
   }
+
+  pw.Widget _monthlyPlannerPage(
+    String title,
+    DateTime month,
+    Map<String, List<StudyTask>> tasksByDay,
+  ) {
+    final int leading = DateTime(month.year, month.month, 1).weekday - 1;
+    final DateTime firstCell =
+        DateTime(month.year, month.month, 1).subtract(Duration(days: leading));
+    final List<pw.Widget> weeks = <pw.Widget>[];
+
+    for (int week = 0; week < 6; week++) {
+      final List<pw.Widget> cells = <pw.Widget>[];
+      for (int weekday = 0; weekday < 7; weekday++) {
+        final DateTime date = firstCell.add(Duration(days: week * 7 + weekday));
+        final bool inMonth = date.month == month.month;
+        final List<StudyTask> sessions = inMonth
+            ? (tasksByDay[dayKey(date)] ?? const <StudyTask>[])
+                .where((StudyTask task) => !task.isBreak)
+                .toList()
+            : const <StudyTask>[];
+        cells.add(
+          pw.Expanded(
+            child: pw.Container(
+              height: 66,
+              margin: const pw.EdgeInsets.all(1),
+              padding: const pw.EdgeInsets.all(2.5),
+              decoration: pw.BoxDecoration(
+                color: inMonth ? PdfColors.white : PdfColors.grey100,
+                border: pw.Border.all(color: PdfColors.grey400, width: 0.45),
+              ),
+              child: pw.FittedBox(
+                fit: pw.BoxFit.scaleDown,
+                alignment: pw.Alignment.topLeft,
+                child: pw.Container(
+                  width: 100,
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: <pw.Widget>[
+                      pw.Text(
+                        inMonth ? date.day.toString() : '',
+                        style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
+                      ),
+                      for (final StudyTask task in sessions)
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.only(top: 1.5),
+                          child: pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: <pw.Widget>[
+                              pw.Text(_plannerTime(task), style: const pw.TextStyle(fontSize: 5)),
+                              _plannerSubject(task, 5.5),
+                              if ((task.topic ?? '').trim().isNotEmpty)
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.only(left: 9),
+                                  child: pw.Text(
+                                    task.topic!.trim(),
+                                    style: const pw.TextStyle(fontSize: 4.8),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      weeks.add(pw.Expanded(child: pw.Row(children: cells)));
+    }
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: <pw.Widget>[
+        _plannerHeader(title, _plannerMonthName(month.month) + ' ' + month.year.toString()),
+        pw.SizedBox(height: 6),
+        pw.Row(
+          children: <pw.Widget>[
+            for (final String label in <String>['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'])
+              pw.Expanded(
+                child: pw.Container(
+                  padding: const pw.EdgeInsets.symmetric(vertical: 4),
+                  color: PdfColors.blueGrey100,
+                  child: pw.Text(
+                    label,
+                    textAlign: pw.TextAlign.center,
+                    style: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        pw.Expanded(child: pw.Column(children: weeks)),
+        _plannerFooter(),
+      ],
+    );
+  }
+
+  pw.Widget _plannerHeader(String title, String subtitle) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: <pw.Widget>[
+          pw.Text(
+            'DARSNEXA  /  STUDY PLANNER',
+            style: pw.TextStyle(fontSize: 7, letterSpacing: 1, color: PdfColors.blueGrey700),
+          ),
+          pw.SizedBox(height: 2),
+          pw.Text(
+            title.toUpperCase(),
+            style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.Text(subtitle, style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+        ],
+      );
+
+  pw.Widget _plannerSectionTitle(String text) => pw.Container(
+        width: double.infinity,
+        padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+        color: PdfColors.blueGrey100,
+        child: pw.Text(text, style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+      );
+
+  pw.TableRow _plannerTableHeader(List<String> labels) => pw.TableRow(
+        children: <pw.Widget>[
+          for (final String label in labels)
+            pw.Container(
+              padding: const pw.EdgeInsets.all(5),
+              color: PdfColors.blueGrey100,
+              child: pw.Text(label, style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            ),
+        ],
+      );
+
+  pw.TableRow _plannerEmptyRow(String message) => pw.TableRow(
+        children: <pw.Widget>[
+          pw.Container(padding: const pw.EdgeInsets.all(8), child: pw.Text(message, style: const pw.TextStyle(fontSize: 8))),
+          pw.Container(),
+        ],
+      );
+
+  pw.Widget _plannerCell(String text, double fontSize) => pw.Container(
+        padding: const pw.EdgeInsets.all(5),
+        child: pw.Text(text, style: pw.TextStyle(fontSize: fontSize)),
+      );
+
+  /// The empty square is placed directly before the subject label.
+  pw.Widget _plannerSubject(StudyTask task, double fontSize) => pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: <pw.Widget>[
+          pw.Container(
+            width: 7,
+            height: 7,
+            margin: const pw.EdgeInsets.only(top: 1.5, right: 3),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColors.black, width: 0.8),
+            ),
+          ),
+          pw.Expanded(
+            child: pw.Text(
+              task.displaySubject,
+              style: pw.TextStyle(fontSize: fontSize, fontWeight: pw.FontWeight.bold),
+            ),
+          ),
+        ],
+      );
+
+  String _plannerTime(StudyTask task) {
+    if (task.startMinute == null) return 'Time not set';
+    final String start = formatMinuteOfDay(task.startMinute);
+    final String end = task.endMinute == null
+        ? ''
+        : ' – ' + formatMinuteOfDay(task.endMinute);
+    return start + end;
+  }
+
+  String _plannerWeekday(int weekday) =>
+      const <String>['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'][weekday - 1];
+
+  String _plannerMonthName(int month) => const <String>[
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+      ][month - 1];
+
+  pw.Widget _plannerFooter() => pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: pw.Text(
+          'DarsNexa  •  Tick the box beside each subject when completed',
+          style: const pw.TextStyle(fontSize: 6, color: PdfColors.grey600),
+        ),
+      );
 
   String _plannerDateLabel(String key) {
     final DateTime date = parseDayKey(key);
@@ -386,8 +615,8 @@ class StudyExportService {
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December',
     ];
-    return '${weekdays[date.weekday - 1]}, ${date.day} '
-        '${months[date.month - 1]} ${date.year}';
+    return weekdays[date.weekday - 1] + ', ' + date.day.toString() + ' ' +
+        months[date.month - 1] + ' ' + date.year.toString();
   }
 
   // ── PDF ─────────────────────────────────────────────────────────────────────
