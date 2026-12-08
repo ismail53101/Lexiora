@@ -6706,10 +6706,13 @@ class _WordEditorState extends State<WordEditor> {
           children: [
             btn('Copy', () => _copySelection()),
             if (_isReadOnlyMode && widget.allowReadModeHighlight)
-              btn('Highlight', () => _applyInlineFormat(
-                    (style) => style.copyWith(
-                      highlightColorValue: 0xFFFFF176,
-                    ),
+              btn('Highlight', () {
+                setState(() => _selToolbarVisible = false);
+                _openColorPickerSheet(isHighlight: true);
+              }),
+            if (_isReadOnlyMode && widget.allowReadModeHighlight)
+              btn('Remove highlight', () => _applyInlineFormat(
+                    (style) => style.copyWith(highlightColorValue: null),
                   )),
             if (!_isReadOnlyMode) btn('Cut', () => _cutSelection()),
             if (!_isReadOnlyMode) btn('Paste', () => _pasteAtCursor()),
@@ -7512,21 +7515,29 @@ class _WordEditorState extends State<WordEditor> {
                 isDense: true,
                 hintText: 'Document Title',
               ),
+              onChanged: (val) {
+                // Persist title edits immediately, even if the user presses
+                // Android Back before submitting the keyboard.
+                _doc.title = val.trim().isEmpty ? 'Untitled note' : val.trim();
+                _markDirty(scheduleStats: false);
+              },
               onSubmitted: (val) {
                 setState(() {
-                  _doc.title = val.trim().isEmpty ? 'Untitled Document' : val.trim();
+                  _doc.title = val.trim().isEmpty ? 'Untitled note' : val.trim();
                   _titleController.text = _doc.title;
                   _isEditingTitle = false;
                   _markDirty(scheduleStats: false);
                 });
+                _saveDocument(silent: true);
               },
               onTapOutside: (_) {
                 setState(() {
                   final val = _titleController.text.trim();
-                  _doc.title = val.isEmpty ? 'Untitled Document' : val;
+                  _doc.title = val.isEmpty ? 'Untitled note' : val;
                   _isEditingTitle = false;
                   _markDirty(scheduleStats: false);
                 });
+                _saveDocument(silent: true);
               },
             )
           : GestureDetector(
@@ -8079,6 +8090,13 @@ class _WordEditorState extends State<WordEditor> {
               tooltip: 'Text Highlight',
               icon: const Icon(Icons.border_color, size: 20),
               onPressed: () => _openColorPickerSheet(isHighlight: true),
+            ),
+            IconButton(
+              tooltip: 'Remove Highlight',
+              icon: const Icon(Icons.format_color_reset, size: 20),
+              onPressed: () => _applyInlineFormat(
+                (style) => style.copyWith(highlightColorValue: null),
+              ),
             ),
             IconButton(
               tooltip: 'Clear Formatting',
