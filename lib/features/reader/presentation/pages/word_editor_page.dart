@@ -7357,7 +7357,7 @@ class _WordEditorState extends State<WordEditor> {
                           _selTapMoved = true;
                         }
                         _activePointers[event.pointer] = event.position;
-                        if (_activePointers.length == 2) {
+                        if (_activePointers.length == 2 && !_isReadOnlyMode) {
                           final pts = _activePointers.values.toList();
                           _pinchStartDistance = (pts[0] - pts[1]).distance;
                           _pinchStartZoom = _zoomScale;
@@ -7372,33 +7372,15 @@ class _WordEditorState extends State<WordEditor> {
                           _selTapMoved = true;
                         }
                         _activePointers[event.pointer] = event.position;
-                        if (_activePointers.length == 2 && _pinchStartDistance > 10) {
+                        // Read Mode is handled by InteractiveViewer below. Do not
+                        // run the editor's legacy manual pinch math at the same time.
+                        if (!_isReadOnlyMode &&
+                            _activePointers.length == 2 &&
+                            _pinchStartDistance > 10) {
                           final pts = _activePointers.values.toList();
                           final dist = (pts[0] - pts[1]).distance;
                           final nextZoom = _pinchStartZoom * (dist / _pinchStartDistance);
-                          if (_isReadOnlyMode) {
-                            final viewport = _viewportKey.currentContext?.findRenderObject();
-                            final globalFocal = Offset(
-                              (pts[0].dx + pts[1].dx) / 2,
-                              (pts[0].dy + pts[1].dy) / 2,
-                            );
-                            if (viewport is RenderBox &&
-                                viewport.attached &&
-                                viewport.hasSize) {
-                              final focal = viewport.globalToLocal(globalFocal);
-                              _setZoomScale(
-                                nextZoom,
-                                focalPoint: Offset(
-                                  focal.dx.clamp(0.0, viewport.size.width).toDouble(),
-                                  focal.dy.clamp(0.0, viewport.size.height).toDouble(),
-                                ),
-                              );
-                            } else {
-                              _setZoomScale(nextZoom);
-                            }
-                          } else {
-                            _setZoomScale(nextZoom);
-                          }
+                          _setZoomScale(nextZoom);
                         }
                       },
                       onPointerUp: (event) {
@@ -7442,18 +7424,42 @@ class _WordEditorState extends State<WordEditor> {
                               : (_darkUi
                                   ? const Color(0xFF0E0F11)
                                   : const Color(0xFF3A3C40)),
-                          child: SingleChildScrollView(
-                            controller: _verticalScrollController,
-                            physics: _activePointers.length >= 2
-                                ? const NeverScrollableScrollPhysics()
-                                : null,
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom: _isReadOnlyMode ? 24.0 : _kBottomBarClearance + 140.0,
-                              ),
-                              child: _buildPagesColumn(),
-                            ),
-                          )
+                          child: _isReadOnlyMode
+                              ? LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    return InteractiveViewer(
+                                      transformationController:
+                                          _readModeTransformController,
+                                      alignment: Alignment.topLeft,
+                                      constrained: false,
+                                      clipBehavior: Clip.hardEdge,
+                                      panEnabled: true,
+                                      scaleEnabled: true,
+                                      minScale: 0.65,
+                                      maxScale: 4.0,
+                                      boundaryMargin: EdgeInsets.zero,
+                                      child: SizedBox(
+                                        width: constraints.maxWidth,
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(bottom: 24),
+                                          child: _buildPagesColumn(),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                )
+                              : SingleChildScrollView(
+                                  controller: _verticalScrollController,
+                                  physics: _activePointers.length >= 2
+                                      ? const NeverScrollableScrollPhysics()
+                                      : null,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: _kBottomBarClearance + 140.0,
+                                    ),
+                                    child: _buildPagesColumn(),
+                                  ),
+                                )
                         ),
                       ),
                     ),
@@ -7639,6 +7645,9 @@ class _WordEditorState extends State<WordEditor> {
               onPressed: () {
                 FocusManager.instance.primaryFocus?.unfocus();
                 if (!_isReadOnlyMode) _saveDocument(silent: true);
+                if (_isReadOnlyMode) {
+                  _readModeTransformController.value = Matrix4.identity();
+                }
                 setState(() => _isReadOnlyMode = !_isReadOnlyMode);
               },
               icon: Icon(
