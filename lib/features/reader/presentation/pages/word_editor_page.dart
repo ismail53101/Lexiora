@@ -9526,74 +9526,24 @@ class _WordEditorState extends State<WordEditor> {
               ),
             ),
             Divider(height: 1, color: theme.dividerColor.withOpacity(0.55)),
-            if (_toolbarCategory == ToolbarCategory.text)
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.47,
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTextQuickFormatRow(),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => setState(
-                            () => _textPanelExpanded = !_textPanelExpanded),
-                        child: SizedBox(
-                          height: 24,
-                          width: double.infinity,
-                          child: Center(
-                            child: Icon(
-                              _textPanelExpanded
-                                  ? Icons.keyboard_arrow_up_rounded
-                                  : Icons.keyboard_arrow_down_rounded,
-                              size: 22,
-                              color: theme.colorScheme.onSurface
-                                  .withOpacity(0.45),
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (_textPanelExpanded) ...[
-                        const SizedBox(height: 6),
-                        _buildToolbarSectionLabel(
-                            Icons.palette_rounded, 'Text Color'),
-                        const SizedBox(height: 7),
-                        _buildTextColorSwatches(),
-                        const SizedBox(height: 13),
-                        _buildToolbarSectionLabel(
-                            Icons.border_color_rounded, 'Highlight'),
-                        const SizedBox(height: 7),
-                        _buildHighlightSwatches(),
-                        const SizedBox(height: 14),
-                        _buildToolbarSectionLabel(
-                            Icons.tune_rounded, 'More Text Options'),
-                        const SizedBox(height: 8),
-                        _buildMoreTextOptions(),
-                      ],
-                    ],
-                  ),
-                ),
-              )
-            else
-              SizedBox(
-                height: 54,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: switch (_toolbarCategory) {
-                      ToolbarCategory.text => _buildTextToolbarActions(),
-                      ToolbarCategory.paragraph =>
-                        _buildParagraphToolbarActions(attrs),
-                      ToolbarCategory.insert => _buildInsertToolbarActions(),
-                      ToolbarCategory.document => _buildDocumentToolbarActions(),
-                    },
-                  ),
+            SizedBox(
+              height: 58,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: switch (_toolbarCategory) {
+                    ToolbarCategory.text => _buildTextToolbarActions(),
+                    ToolbarCategory.paragraph =>
+                      _buildParagraphToolbarActions(attrs),
+                    ToolbarCategory.insert => _buildInsertToolbarActions(),
+                    ToolbarCategory.document => _buildDocumentToolbarActions(),
+                  },
                 ),
               ),
+            )
           ],
         ),
       ),
@@ -10077,12 +10027,7 @@ class _WordEditorState extends State<WordEditor> {
             }),
           ),
         ),
-        Expanded(
-          child: _moreTextOption(
-            icon: Icons.style_rounded,
-            label: 'Style',
-            onTap: _openHeadingsSheet,
-          ),
+
         ),
       ],
     );
@@ -10355,40 +10300,189 @@ class _WordEditorState extends State<WordEditor> {
   }
 
   List<Widget> _buildTextToolbarActions() {
-    final s = _activeTypingStyle;
+    final style = _activeTypingStyle;
+    const textColors = <Color>[
+      Color(0xFF17191F),
+      Color(0xFF42464D),
+      Color(0xFFB3261E),
+      Color(0xFF174EA6),
+      Color(0xFF137333),
+      Color(0xFFB06000),
+      Color(0xFF7627A8),
+    ];
+    const highlightColors = <Color>[
+      Color(0xFFFFF176),
+      Color(0xFFB9F2A8),
+      Color(0xFFF5A9D0),
+      Color(0xFFA9DDF4),
+      Color(0xFFD5C2F7),
+    ];
+
     return [
       _ribbonButton(
         icon: const _Glyph('Aa', size: 15),
-        label: 'Font',
+        label: _kFontLabels[style.fontFamily] ?? style.fontFamily ?? 'Default',
         onPressed: _openFontSheet,
+      ),
+      _ribbonButton(
+        icon: const Icon(Icons.text_decrease_rounded),
+        label: 'A−',
+        onPressed: () => _applyInlineFormat(
+          (st) => st.copyWith(
+            fontSize: ((style.fontSize ?? 12.5) - 1).clamp(8.0, 72.0),
+          ),
+        ),
+      ),
+      _ribbonButton(
+        icon: const Icon(Icons.text_increase_rounded),
+        label: 'A+',
+        onPressed: () => _applyInlineFormat(
+          (st) => st.copyWith(
+            fontSize: ((style.fontSize ?? 12.5) + 1).clamp(8.0, 72.0),
+          ),
+        ),
       ),
       _toolbarIconButton(
         tooltip: 'Bold',
         icon: Icons.format_bold_rounded,
-        selected: s.bold,
+        selected: style.bold,
         onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(bold: !s.bold)),
+            _applyInlineFormat((st) => st.copyWith(bold: !style.bold)),
       ),
       _toolbarIconButton(
         tooltip: 'Italic',
         icon: Icons.format_italic_rounded,
-        selected: s.italic,
+        selected: style.italic,
         onPressed: () =>
-            _applyInlineFormat((st) => st.copyWith(italic: !s.italic)),
+            _applyInlineFormat((st) => st.copyWith(italic: !style.italic)),
+      ),
+      _toolbarIconButton(
+        tooltip: 'Underline',
+        icon: Icons.format_underlined_rounded,
+        selected: style.underline,
+        onPressed: () =>
+            _applyInlineFormat((st) => st.copyWith(underline: !style.underline)),
+      ),
+      _toolbarIconButton(
+        tooltip: 'Strikethrough',
+        icon: Icons.format_strikethrough_rounded,
+        selected: style.strikethrough,
+        onPressed: () => _applyInlineFormat(
+          (st) => st.copyWith(strikethrough: !style.strikethrough),
+        ),
+      ),
+      _ribbonDivider(),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 5),
+        child: Tooltip(
+          message: 'Text color',
+          child: Icon(Icons.format_color_text_rounded, size: 19),
+        ),
+      ),
+      for (final color in textColors)
+        _buildDigitalColorSwatch(
+          color,
+          selected: style.colorValue != null &&
+              (style.colorValue! & 0xFFFFFF) == (color.value & 0xFFFFFF),
+          onTap: () => _applyInlineFormat(
+            (st) => st.copyWith(colorValue: color.value),
+          ),
+        ),
+      _toolbarIconButton(
+        tooltip: 'More text colors',
+        icon: Icons.colorize_rounded,
+        onPressed: () => _openColorPickerSheet(isHighlight: false),
+      ),
+      _toolbarIconButton(
+        tooltip: 'Automatic text color',
+        icon: Icons.format_color_reset_rounded,
+        onPressed: () =>
+            _applyInlineFormat((st) => st.copyWith(colorValue: null)),
+      ),
+      _ribbonDivider(),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 5),
+        child: Tooltip(
+          message: 'Highlight',
+          child: Icon(Icons.border_color_rounded, size: 19),
+        ),
+      ),
+      for (final color in highlightColors)
+        SizedBox(
+          width: 43,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: _buildHighlightSwatch(
+              color,
+              selected: style.highlightColorValue != null &&
+                  (style.highlightColorValue! & 0xFFFFFF) ==
+                      (color.value & 0xFFFFFF),
+              onTap: () => _applyInlineFormat(
+                (st) => st.copyWith(highlightColorValue: color.value),
+              ),
+            ),
+          ),
+        ),
+      _toolbarIconButton(
+        tooltip: 'More highlight colors',
+        icon: Icons.edit_rounded,
+        onPressed: () => _openColorPickerSheet(isHighlight: true),
+      ),
+      _toolbarIconButton(
+        tooltip: 'Remove highlight',
+        icon: Icons.format_color_reset_rounded,
+        onPressed: () => _applyInlineFormat(
+          (st) => st.copyWith(highlightColorValue: null),
+        ),
+      ),
+      _ribbonDivider(),
+      _toolbarIconButton(
+        tooltip: 'Superscript',
+        icon: Icons.superscript_rounded,
+        selected: style.superscript,
+        onPressed: () => _applyInlineFormat((st) => st.copyWith(
+              superscript: !style.superscript,
+              subscript: false,
+            )),
+      ),
+      _toolbarIconButton(
+        tooltip: 'Subscript',
+        icon: Icons.subscript_rounded,
+        selected: style.subscript,
+        onPressed: () => _applyInlineFormat((st) => st.copyWith(
+              subscript: !style.subscript,
+              superscript: false,
+            )),
+      ),
+      _ribbonButton(
+        icon: const _Glyph('Aa', size: 15),
+        label: 'Case',
+        onPressed: _openCaseOptionsSheet,
+      ),
+      _toolbarIconButton(
+        tooltip: 'Letter spacing',
+        icon: Icons.space_bar_rounded,
+        selected: (style.letterSpacing ?? 0) != 0,
+        onPressed: () => _applyInlineFormat((st) {
+          const steps = [0.0, 1.0, 2.0, 3.0, 5.0];
+          final current = st.letterSpacing ?? 0.0;
+          final index =
+              steps.indexWhere((value) => (value - current).abs() < 0.01);
+          final next = steps[(index + 1) % steps.length];
+          return st.copyWith(letterSpacing: next == 0.0 ? null : next);
+        }),
+      ),
+      _toolbarIconButton(
+        tooltip: 'More text formatting options',
+        icon: Icons.more_horiz_rounded,
+        onPressed: _openMoreTextOptionsSheet,
       ),
     ];
   }
 
   List<Widget> _buildParagraphToolbarActions(ParagraphAttributes attrs) {
     return [
-      _ribbonButton(
-        icon: const Icon(Icons.style_rounded),
-        label: (attrs.styleType == ParagraphStyleType.quote && attrs.intenseQuote)
-            ? 'Intense quote'
-            : attrs.styleType.name,
-        onPressed: _openHeadingsSheet,
-      ),
-      _ribbonDivider(),
+ibbonDivider(),
       _toolbarIconButton(
         tooltip: 'Align Left',
         icon: Icons.format_align_left_rounded,
