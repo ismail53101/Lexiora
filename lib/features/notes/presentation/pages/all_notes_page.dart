@@ -216,9 +216,18 @@ class AllNotesPage extends ConsumerWidget {
                                     trailing: PopupMenuButton<String>(
                                       tooltip: 'Note options',
                                       onSelected: (value) {
+                                        if (value == 'rename') _renameNote(context, ref, entry);
                                         if (value == 'delete') _deleteNote(context, ref, entry);
                                       },
                                       itemBuilder: (_) => const [
+                                        PopupMenuItem(
+                                          value: 'rename',
+                                          child: Row(children: [
+                                            Icon(Icons.drive_file_rename_outline),
+                                            SizedBox(width: 10),
+                                            Text('Rename note'),
+                                          ]),
+                                        ),
                                         PopupMenuItem(
                                           value: 'delete',
                                           child: Row(children: [
@@ -290,6 +299,50 @@ class AllNotesPage extends ConsumerWidget {
       }
     } catch (_) {}
     return null;
+  }
+
+  Future<void> _renameNote(BuildContext context, WidgetRef ref, NotebookEntry entry) async {
+    final controller = TextEditingController(text: entry.title);
+    final String? newName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Rename note'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(labelText: 'Note name'),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Save')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (newName == null || newName.isEmpty) return;
+    String updatedContent = entry.content;
+    try {
+      final dynamic decoded = jsonDecode(entry.content);
+      if (decoded is Map<String, dynamic>) {
+        final updated = Map<String, dynamic>.from(decoded);
+        final dynamic wrapped = updated['document'];
+        if (wrapped is Map<String, dynamic>) {
+          updated['document'] = Map<String, dynamic>.from(wrapped)..['title'] = newName;
+        } else if (updated['blocks'] is List) {
+          updated['title'] = newName;
+        }
+        updatedContent = jsonEncode(updated);
+      }
+    } catch (_) {}
+    await ref.read(notebookRepositoryProvider).save(NotebookEntry(
+      id: entry.id,
+      title: newName,
+      content: updatedContent,
+      createdAt: entry.createdAt,
+      updatedAt: DateTime.now(),
+    ));
   }
 
   Future<void> _deleteNote(BuildContext context, WidgetRef ref, NotebookEntry entry) async {
