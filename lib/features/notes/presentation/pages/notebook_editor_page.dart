@@ -152,6 +152,8 @@ class _NotebookEditorPageState extends ConsumerState<NotebookEditorPage> {
       key: ValueKey(_existing?.id ?? 'new-notebook-entry'),
       initialDocument: _document,
       externalPersistence: true,
+      startInReadMode: true,
+      allowReadModeHighlight: true,
       onDocumentSaved: (document) {
         _document = document.deepCopy();
         _persistDocument(document);
