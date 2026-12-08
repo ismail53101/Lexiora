@@ -125,69 +125,115 @@ class AllNotesPage extends ConsumerWidget {
       error: (Object e, StackTrace _) =>
           Center(child: Text('Could not load notebook: $e')),
       data: (List<NotebookEntry> entries) {
-        if (entries.isEmpty) {
-          return EmptyState(
-            icon: Icons.menu_book_outlined,
-            title: 'Your notebook is empty',
-            message: 'Create independent study notes without opening a PDF. '
-                'Your notes are saved on this device.',
-            action: FilledButton.icon(
-              onPressed: () => context.push(AppRoutes.notebookEditor('new')),
-              icon: const Icon(Icons.add),
-              label: const Text('Create first note'),
-            ),
-          );
+        final Map<String, List<NotebookEntry>> grouped = <String, List<NotebookEntry>>{};
+        for (final entry in entries) {
+          final String folder = _folderName(entry.content);
+          grouped.putIfAbsent(folder, () => <NotebookEntry>[]).add(entry);
         }
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
-          itemCount: entries.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
-          itemBuilder: (BuildContext context, int index) {
-            final NotebookEntry entry = entries[index];
-            return Card(
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                leading: CircleAvatar(
-                  backgroundColor: theme.colorScheme.secondaryContainer,
-                  foregroundColor: theme.colorScheme.onSecondaryContainer,
-                  child: const Icon(Icons.edit_note_outlined),
-                ),
-                title: Text(
-                  entry.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (entry.content.trim().isNotEmpty)
-                        Text(
-                          _notebookPreview(entry.content),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Updated ${_dateLabel(entry.updatedAt)}',
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+        final folders = grouped.keys.toList()..sort((a, b) {
+          if (a.isEmpty) return -1;
+          if (b.isEmpty) return 1;
+          return a.toLowerCase().compareTo(b.toLowerCase());
+        });
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text('Subject folders', style: theme.textTheme.titleMedium)),
+                  TextButton.icon(
+                    onPressed: () => _createFolder(context),
+                    icon: const Icon(Icons.create_new_folder_outlined),
+                    label: const Text('New folder'),
                   ),
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () =>
-                    context.push(AppRoutes.notebookEditor(entry.id)),
+                ],
               ),
-            );
-          },
+            ),
+            Expanded(
+              child: folders.isEmpty
+                  ? EmptyState(
+                      icon: Icons.menu_book_outlined,
+                      title: 'Your notebook is empty',
+                      message: 'Create a subject folder, then add rich notes inside it.',
+                      action: FilledButton.icon(
+                        onPressed: () => _createFolder(context),
+                        icon: const Icon(Icons.create_new_folder_outlined),
+                        label: const Text('Create subject folder'),
+                      ),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+                      children: [
+                        for (final folder in folders)
+                          Card(
+                            clipBehavior: Clip.antiAlias,
+                            child: ExpansionTile(
+                              leading: Icon(folder.isEmpty ? Icons.folder_open_outlined : Icons.folder_outlined),
+                              title: Text(folder.isEmpty ? 'Unfiled notes' : folder),
+                              subtitle: Text('${grouped[folder]!.length} notes'),
+                              trailing: IconButton(
+                                tooltip: 'Add note to this folder',
+                                icon: const Icon(Icons.add_circle_outline),
+                                onPressed: () => context.push(
+                                  '${AppRoutes.notebookEditor('new')}?folder=${Uri.encodeQueryComponent(folder)}',
+                                ),
+                              ),
+                              children: [
+                                for (final entry in grouped[folder]!)
+                                  ListTile(
+                                    leading: const Icon(Icons.edit_note_outlined),
+                                    title: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                    subtitle: Text(_notebookPreview(entry.content), maxLines: 2, overflow: TextOverflow.ellipsis),
+                                    trailing: const Icon(Icons.chevron_right),
+                                    onTap: () => context.push(AppRoutes.notebookEditor(entry.id)),
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
         );
       },
     );
+  }
+
+  Future<void> _createFolder(BuildContext context) async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Create subject folder'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(labelText: 'Subject name', hintText: 'e.g. Pakistan Affairs'),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Create')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim().isEmpty || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Folder "${name.trim()}" is ready. Add a note using the folder + button.')),
+    );
+  }
+
+  String _folderName(String content) {
+    try {
+      final dynamic value = jsonDecode(content);
+      if (value is Map<String, dynamic> && value['folderName'] is String) {
+        return (value['folderName'] as String).trim();
+      }
+    } catch (_) {}
+    return '';
   }
 
   String _dateLabel(DateTime value) {
@@ -219,9 +265,12 @@ String _notebookPreview(String content) {
   if (!raw.startsWith('{')) return raw;
   try {
     final dynamic value = jsonDecode(raw);
-    if (value is Map<String, dynamic> && value['blocks'] is List) {
+    final dynamic document = value is Map<String, dynamic> && value['document'] is Map<String, dynamic>
+          ? value['document']
+          : value;
+    if (document is Map<String, dynamic> && document['blocks'] is List) {
       final List<String> parts = <String>[];
-      for (final dynamic block in value['blocks'] as List) {
+      for (final dynamic block in document['blocks'] as List) {
         if (block is! Map<String, dynamic>) continue;
         final dynamic runs = block['runs'];
         if (runs is List) {
