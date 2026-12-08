@@ -7337,13 +7337,16 @@ class _WordEditorState extends State<WordEditor> {
         backgroundColor: uiBg,
         resizeToAvoidBottomInset: true,
         appBar: _buildModernAppBar(chromeBg, textPrimary),
-        floatingActionButton: _isReadOnlyMode
-            ? FloatingActionButton.extended(
-                onPressed: () => setState(() => _isReadOnlyMode = false),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit'),
-              )
-            : null,
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'notebook-mode-toggle',
+          onPressed: () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            setState(() => _isReadOnlyMode = !_isReadOnlyMode);
+          },
+          icon: Icon(_isReadOnlyMode ? Icons.edit_outlined : Icons.chrome_reader_mode_outlined),
+          label: Text(_isReadOnlyMode ? 'Edit' : 'Read'),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         body: Column(
           children: [
             if (_showFindBar) _buildFindReplaceBar(chromeBg, textPrimary),
