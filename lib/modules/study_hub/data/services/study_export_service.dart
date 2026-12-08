@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
+
 import 'package:archive/archive.dart';
 import 'package:lexiora/modules/study_hub/domain/entities/study_task.dart';
 import 'package:lexiora/modules/study_hub/domain/study_dates.dart';
@@ -129,6 +131,8 @@ class StudyExportService {
       byDay.putIfAbsent(task.day, () => <StudyTask>[]).add(task);
     }
 
+    final ByteData fontData = await rootBundle.load('assets/fonts/NotoNaskhArabic.ttf');
+    final pw.Font plannerFont = pw.Font.ttf(fontData);
     final pw.Document document = pw.Document(
       title: title,
       author: 'DarsNexa',
@@ -142,6 +146,7 @@ class StudyExportService {
 
     document.addPage(
       pw.MultiPage(
+        theme: pw.ThemeData.withFont(base: plannerFont, bold: plannerFont),
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(30, 34, 30, 36),
         footer: (pw.Context context) => pw.Container(
@@ -164,7 +169,7 @@ class StudyExportService {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: <pw.Widget>[
                   pw.Text(
-                    'DARSNEXA  /  STUDY PLANNER',
+                    'DARSNEXA  /  ${period.name.toUpperCase()} PLANNER',
                     style: const pw.TextStyle(
                       color: PdfColors.white,
                       fontSize: 9,
