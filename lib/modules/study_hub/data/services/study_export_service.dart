@@ -10,6 +10,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+enum PlannerExportPeriod { daily, weekly, monthly }
+
 enum ExportFormat {
   csv,
   pdf,
@@ -100,6 +102,287 @@ class StudyExportService {
         v.contains(',') || v.contains('"') || v.contains('\n') || v.contains('\r');
     final String escaped = v.replaceAll('"', '""');
     return needsQuote ? '"$escaped"' : escaped;
+  }
+
+
+  /// Creates a planner-focused PDF grouped by calendar day. The caller passes
+  /// the exact visible date range, so Daily / Weekly / Monthly exports cannot
+  /// accidentally include sessions from another period.
+  Future<String> exportPlannerPdfAndShare({
+    required String title,
+    required String startDay,
+    required String endDay,
+    required List<StudyTask> tasks,
+    required PlannerExportPeriod period,
+  }) async {
+    final List<StudyTask> ordered = List<StudyTask>.of(tasks)
+      ..sort((StudyTask a, StudyTask b) {
+        final int dayOrder = a.day.compareTo(b.day);
+        if (dayOrder != 0) return dayOrder;
+        final int timeOrder =
+            (a.startMinute ?? 0).compareTo(b.startMinute ?? 0);
+        return timeOrder != 0 ? timeOrder : a.orderIndex.compareTo(b.orderIndex);
+      });
+
+    final Map<String, List<StudyTask>> byDay = <String, List<StudyTask>>{};
+    for (final StudyTask task in ordered) {
+      byDay.putIfAbsent(task.day, () => <StudyTask>[]).add(task);
+    }
+
+    final pw.Document document = pw.Document(
+      title: title,
+      author: 'DarsNexa',
+      subject: 'Study Planner',
+    );
+    final int sessionCount =
+        ordered.where((StudyTask task) => !task.isBreak).length;
+    final String rangeLabel = startDay == endDay
+        ? _plannerDateLabel(startDay)
+        : '${_plannerDateLabel(startDay)} – ${_plannerDateLabel(endDay)}';
+
+    document.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(30, 34, 30, 36),
+        footer: (pw.Context context) => pw.Container(
+          alignment: pw.Alignment.centerRight,
+          margin: const pw.EdgeInsets.only(top: 12),
+          child: pw.Text(
+            'DarsNexa Study Planner  •  ${context.pageNumber}',
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+          ),
+        ),
+        build: (pw.Context context) {
+          final List<pw.Widget> content = <pw.Widget>[
+            pw.Container(
+              padding: const pw.EdgeInsets.all(16),
+              decoration: const pw.BoxDecoration(
+                color: PdfColors.blueGrey900,
+                borderRadius: pw.BorderRadius.all(pw.Radius.circular(10)),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: <pw.Widget>[
+                  pw.Text(
+                    'DARSNEXA  /  STUDY PLANNER',
+                    style: const pw.TextStyle(
+                      color: PdfColors.white,
+                      fontSize: 9,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  pw.SizedBox(height: 7),
+                  pw.Text(
+                    title,
+                    style: pw.TextStyle(
+                      color: PdfColors.white,
+                      fontSize: 21,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                  pw.SizedBox(height: 5),
+                  pw.Text(
+                    rangeLabel,
+                    style: const pw.TextStyle(
+                      color: PdfColors.grey300,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            pw.SizedBox(height: 12),
+            pw.Row(
+              children: <pw.Widget>[
+                _plannerSummary('TOTAL ENTRIES', '${ordered.length}'),
+                pw.SizedBox(width: 8),
+                _plannerSummary('STUDY SESSIONS', '$sessionCount'),
+                pw.SizedBox(width: 8),
+                _plannerSummary(
+                  'BREAKS',
+                  '${ordered.where((StudyTask task) => task.isBreak).length}',
+                ),
+              ],
+            ),
+            pw.SizedBox(height: 18),
+          ];
+
+          if (byDay.isEmpty) {
+            content.add(
+              pw.Container(
+                padding: const pw.EdgeInsets.all(18),
+                decoration: pw.BoxDecoration(
+                  color: PdfColors.grey100,
+                  borderRadius: pw.BorderRadius.circular(8),
+                ),
+                child: pw.Text('No planner entries were added for this period.'),
+              ),
+            );
+          } else {
+            for (final MapEntry<String, List<StudyTask>> entry
+                in byDay.entries) {
+              content
+                ..add(
+                  pw.Container(
+                    width: double.infinity,
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    decoration: const pw.BoxDecoration(
+                      color: PdfColors.lightBlue50,
+                      border: pw.Border(
+                        left: pw.BorderSide(
+                          color: PdfColors.blue700,
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                    child: pw.Text(
+                      _plannerDateLabel(entry.key),
+                      style: pw.TextStyle(
+                        fontSize: 11,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.blueGrey900,
+                      ),
+                    ),
+                  ),
+                )
+                ..add(pw.SizedBox(height: 5))
+                ..add(_plannerTable(entry.value))
+                ..add(pw.SizedBox(height: 13));
+            }
+          }
+
+          content.add(
+            pw.Align(
+              alignment: pw.Alignment.center,
+              child: pw.Text(
+                'Generated from your saved DarsNexa Study Planner entries.',
+                style: const pw.TextStyle(
+                  fontSize: 8,
+                  color: PdfColors.grey600,
+                ),
+              ),
+            ),
+          );
+          return content;
+        },
+      ),
+    );
+
+    final List<int> bytes = await document.save();
+    final String safe = title
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+        .toLowerCase();
+    final String filename = 'darsnexa_$safe.pdf';
+    await shareBytes(bytes, filename, 'application/pdf');
+    return filename;
+  }
+
+  pw.Widget _plannerSummary(String label, String value) => pw.Expanded(
+        child: pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+          decoration: pw.BoxDecoration(
+            color: PdfColors.grey100,
+            borderRadius: pw.BorderRadius.circular(7),
+          ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: <pw.Widget>[
+              pw.Text(label,
+                  style: const pw.TextStyle(
+                      fontSize: 6.5, color: PdfColors.grey700)),
+              pw.SizedBox(height: 3),
+              pw.Text(value,
+                  style: pw.TextStyle(
+                      fontSize: 13, fontWeight: pw.FontWeight.bold)),
+            ],
+          ),
+        ),
+      );
+
+  pw.Widget _plannerTable(List<StudyTask> tasks) {
+    pw.Widget cell(String value,
+        {PdfColor background = PdfColors.white, bool bold = false}) {
+      return pw.Container(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+        decoration: pw.BoxDecoration(
+          color: background,
+          border: const pw.Border(
+            bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
+          ),
+        ),
+        child: pw.Text(
+          value.isEmpty ? '—' : value,
+          style: pw.TextStyle(
+            fontSize: 8,
+            fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+            color: PdfColors.grey900,
+          ),
+        ),
+      );
+    }
+
+    final List<pw.TableRow> rows = <pw.TableRow>[
+      pw.TableRow(
+        children: <pw.Widget>[
+          cell('TIME', background: PdfColors.blueGrey100, bold: true),
+          cell('SUBJECT', background: PdfColors.blueGrey100, bold: true),
+          cell('TOPIC', background: PdfColors.blueGrey100, bold: true),
+          cell('STATUS / NOTES', background: PdfColors.blueGrey100, bold: true),
+        ],
+      ),
+      for (final StudyTask task in tasks)
+        pw.TableRow(
+          verticalAlignment: pw.TableCellVerticalAlignment.middle,
+          children: <pw.Widget>[
+            cell(
+              task.startMinute == null
+                  ? 'Not set'
+                  : '${formatMinuteOfDay(task.startMinute)}'
+                      '${task.endMinute == null ? '' : ' – ${formatMinuteOfDay(task.endMinute)}'}',
+              background: PdfColors.grey50,
+            ),
+            cell(
+              task.isBreak ? task.title : task.displaySubject,
+              bold: true,
+            ),
+            cell(task.topic ?? ''),
+            cell(
+              <String>[
+                if (!task.isBreak) task.status.label,
+                if (!task.isBreak) 'Priority: ${task.priority.label}',
+                if ((task.notes ?? '').trim().isNotEmpty) task.notes!.trim(),
+              ].join(' • '),
+            ),
+          ],
+        ),
+    ];
+
+    return pw.Table(
+      columnWidths: <int, pw.TableColumnWidth>{
+        0: const pw.FlexColumnWidth(1.35),
+        1: const pw.FlexColumnWidth(1.35),
+        2: const pw.FlexColumnWidth(1.65),
+        3: const pw.FlexColumnWidth(1.65),
+      },
+      children: rows,
+    );
+  }
+
+  String _plannerDateLabel(String key) {
+    final DateTime date = parseDayKey(key);
+    const List<String> weekdays = <String>[
+      'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+      'Friday', 'Saturday', 'Sunday',
+    ];
+    const List<String> months = <String>[
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+    return '${weekdays[date.weekday - 1]}, ${date.day} '
+        '${months[date.month - 1]} ${date.year}';
   }
 
   // ── PDF ─────────────────────────────────────────────────────────────────────
