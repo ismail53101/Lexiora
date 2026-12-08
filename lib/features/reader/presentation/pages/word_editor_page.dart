@@ -7360,7 +7360,7 @@ class _WordEditorState extends State<WordEditor> {
                         if (_activePointers.length == 2) {
                           final pts = _activePointers.values.toList();
                           _pinchStartDistance = (pts[0] - pts[1]).distance;
-                          _pinchStartZoom = _isReadOnlyMode ? _readModeZoom : _zoomScale;
+                          _pinchStartZoom = _zoomScale;
                           setState(() {});
                         }
                       },
@@ -7377,15 +7377,25 @@ class _WordEditorState extends State<WordEditor> {
                           final dist = (pts[0] - pts[1]).distance;
                           final nextZoom = _pinchStartZoom * (dist / _pinchStartDistance);
                           if (_isReadOnlyMode) {
-                            final box = _viewportKey.currentContext?.findRenderObject();
+                            final viewport = _viewportKey.currentContext?.findRenderObject();
                             final globalFocal = Offset(
                               (pts[0].dx + pts[1].dx) / 2,
                               (pts[0].dy + pts[1].dy) / 2,
                             );
-                            final focal = box is RenderBox
-                                ? box.globalToLocal(globalFocal)
-                                : Offset.zero;
-                            _setZoomScale(nextZoom, focalPoint: focal);
+                            if (viewport is RenderBox &&
+                                viewport.attached &&
+                                viewport.hasSize) {
+                              final focal = viewport.globalToLocal(globalFocal);
+                              _setZoomScale(
+                                nextZoom,
+                                focalPoint: Offset(
+                                  focal.dx.clamp(0.0, viewport.size.width).toDouble(),
+                                  focal.dy.clamp(0.0, viewport.size.height).toDouble(),
+                                ),
+                              );
+                            } else {
+                              _setZoomScale(nextZoom);
+                            }
                           } else {
                             _setZoomScale(nextZoom);
                           }
@@ -7619,20 +7629,23 @@ class _WordEditorState extends State<WordEditor> {
             ),
       actions: [
         if (widget.externalPersistence)
-          TextButton.icon(
-            onPressed: () {
-              FocusManager.instance.primaryFocus?.unfocus();
-              if (!_isReadOnlyMode) _saveDocument(silent: true);
-              setState(() => _isReadOnlyMode = !_isReadOnlyMode);
-            },
-            icon: Icon(
-              _isReadOnlyMode ? Icons.edit_outlined : Icons.chrome_reader_mode_outlined,
-              size: 18,
-              color: textPrimary,
-            ),
-            label: Text(
-              _isReadOnlyMode ? 'Edit' : 'Read',
-              style: TextStyle(color: textPrimary, fontWeight: FontWeight.w600),
+          SizedBox(
+            width: 42,
+            height: 48,
+            child: IconButton(
+              tooltip: _isReadOnlyMode ? 'Switch to Edit mode' : 'Switch to Read mode',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 42, height: 42),
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                if (!_isReadOnlyMode) _saveDocument(silent: true);
+                setState(() => _isReadOnlyMode = !_isReadOnlyMode);
+              },
+              icon: Icon(
+                _isReadOnlyMode ? Icons.edit_outlined : Icons.chrome_reader_mode_outlined,
+                size: 21,
+                color: textPrimary,
+              ),
             ),
           ),
         if (!_isReadOnlyMode) ...[
