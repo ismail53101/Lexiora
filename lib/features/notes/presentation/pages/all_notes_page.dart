@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -165,7 +167,7 @@ class AllNotesPage extends ConsumerWidget {
                     children: [
                       if (entry.content.trim().isNotEmpty)
                         Text(
-                          entry.content.trim(),
+                          _notebookPreview(entry.content),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -207,4 +209,33 @@ extension on AsyncValue<List<LibraryDocument>> {
         loading: () => fallback,
         error: (Object _, StackTrace _) => fallback,
       );
+}
+
+
+/// Rich notebook entries are stored as WordDocument JSON. Keep list previews
+/// human-readable while retaining compatibility with older plain-text notes.
+String _notebookPreview(String content) {
+  final String raw = content.trim();
+  if (!raw.startsWith('{')) return raw;
+  try {
+    final dynamic value = jsonDecode(raw);
+    if (value is Map<String, dynamic> && value['blocks'] is List) {
+      final List<String> parts = <String>[];
+      for (final dynamic block in value['blocks'] as List) {
+        if (block is! Map<String, dynamic>) continue;
+        final dynamic runs = block['runs'];
+        if (runs is List) {
+          for (final dynamic run in runs) {
+            if (run is Map<String, dynamic> && run['text'] is String) {
+              parts.add(run['text'] as String);
+            }
+          }
+        }
+      }
+      return parts.join().trim();
+    }
+  } catch (_) {
+    // Preserve legacy content even if it resembles malformed JSON.
+  }
+  return raw;
 }
