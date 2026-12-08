@@ -453,13 +453,14 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
         // so PDFs saved outside the app (for example Word Editor > Save As PDF)
         // receive a real first-page thumbnail without requiring a Library reopen.
         unawaited(_backfillMissingCovers());
-        if (initial) return; // silent on first automatic scan
+        // Keep routine scans silent. Only notify when discovery actually
+        // adds files; this avoids a persistent-looking "up to date" toast
+        // interrupting the Library screen during resume or manual refresh.
+        if (initial || o.added == 0) return;
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              o.added > 0
-                  ? 'Added ${o.added} new file${o.added == 1 ? '' : 's'}'
-                  : 'Library is up to date',
+              'Added ${o.added} new file${o.added == 1 ? '' : 's'}',
             ),
           ),
         );
