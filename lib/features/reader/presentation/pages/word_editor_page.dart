@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:google_mlkit_selfie_segmentation/google_mlkit_selfie_segmentation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:lexiora/core/services/pdf_cover_service.dart';
@@ -10482,6 +10483,12 @@ class _WordEditorState extends State<WordEditor> {
         gradient: _kGradPill,
       ),
       _ribbonButton(
+        icon: const Icon(Icons.badge_rounded),
+        label: 'Passport',
+        onPressed: _openPassportPhotoSourcePicker,
+        gradient: _kGradOcean,
+      ),
+      _ribbonButton(
         icon: const Icon(Icons.table_chart_rounded),
         label: 'Table',
         onPressed: _openInsertTableDialog,
@@ -11076,6 +11083,642 @@ class _WordEditorState extends State<WordEditor> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  void _openPassportPhotoSourcePicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Passport Photo Maker',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Pick a portrait photo to change background color, save 1 photo for online apply, or make an A4 print sheet.',
+                style: TextStyle(fontSize: 12.5, color: Colors.grey),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.photo_library_outlined),
+                      label: const Text('Gallery'),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _launchPassportPhotoStudio(ImageSource.gallery);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.camera_alt_outlined),
+                      label: const Text('Camera'),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _launchPassportPhotoStudio(ImageSource.camera);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _launchPassportPhotoStudio(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 1600,
+        imageQuality: 92,
+      );
+      if (picked == null) return;
+      final rawBytes = await picked.readAsBytes();
+      if (rawBytes.isEmpty) {
+        _showError('Selected photo is empty.');
+        return;
+      }
+
+      final codec = await ui.instantiateImageCodec(rawBytes);
+      final frame = await codec.getNextFrame();
+      final srcImage = frame.image;
+      final rgbaData =
+          await srcImage.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (rgbaData == null) {
+        _showError('Could not decode photo pixels.');
+        return;
+      }
+      final srcRgba = rgbaData.buffer.asUint8List();
+
+      SegmentationMask? mask;
+      try {
+        final segmenter = SelfieSegmenter(
+          mode: SegmenterMode.single,
+          enableRawSizeMask: true,
+        );
+        final inputImage = InputImage.fromFilePath(picked.path);
+        mask = await segmenter.processImage(inputImage);
+        await segmenter.close();
+      } catch (_) {
+        mask = null;
+      }
+
+      if (!mounted) return;
+      await _showPassportStudioSheet(
+        srcImage: srcImage,
+        srcRgba: srcRgba,
+        mask: mask,
+      );
+    } catch (e) {
+      _showError('Passport photo failed: $e');
+    }
+  }
+
+  Future<Uint8List> _renderPassportSinglePng({
+    required ui.Image srcImage,
+    required Uint8List srcRgba,
+    required SegmentationMask? mask,
+    required Color? bgColor,
+    required double aspectRatio,
+    required double zoom,
+    required double verticalShift,
+    required bool drawBorder,
+    int outHeight = 540,
+  }) async {
+    final int outW = (outHeight * aspectRatio).round();
+    final int srcW = srcImage.width;
+    final int srcH = srcImage.height;
+
+    ui.Image fgOrComposite = srcImage;
+    if (bgColor != null && mask != null && mask.confidences.isNotEmpty) {
+      final mW = mask.width;
+      final mH = mask.height;
+      final conf = mask.confidences;
+      final outRgba = Uint8List(srcRgba.length);
+      final bgR = bgColor.red;
+      final bgG = bgColor.green;
+      final bgB = bgColor.blue;
+
+      for (int y = 0; y < srcH; y++) {
+        final my = (y * mH / srcH).floor().clamp(0, mH - 1);
+        for (int x = 0; x < srcW; x++) {
+          final mx = (x * mW / srcW).floor().clamp(0, mW - 1);
+          final c = conf[my * mW + mx];
+          final double alpha = ((c - 0.35) / 0.35).clamp(0.0, 1.0);
+          final idx = (y * srcW + x) * 4;
+          outRgba[idx] =
+              (srcRgba[idx] * alpha + bgR * (1.0 - alpha)).round().clamp(0, 255);
+          outRgba[idx + 1] =
+              (srcRgba[idx + 1] * alpha + bgG * (1.0 - alpha))
+                  .round()
+                  .clamp(0, 255);
+          outRgba[idx + 2] =
+              (srcRgba[idx + 2] * alpha + bgB * (1.0 - alpha))
+                  .round()
+                  .clamp(0, 255);
+          outRgba[idx + 3] = 255;
+        }
+      }
+
+      final completer = Completer<ui.Image>();
+      ui.decodeImageFromPixels(
+        outRgba,
+        srcW,
+        srcH,
+        ui.PixelFormat.rgba8888,
+        completer.complete,
+      );
+      fgOrComposite = await completer.future;
+    }
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(
+      recorder,
+      Rect.fromLTWH(0, 0, outW.toDouble(), outHeight.toDouble()),
+    );
+
+    if (bgColor != null) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, outW.toDouble(), outHeight.toDouble()),
+        Paint()..color = bgColor,
+      );
+    }
+
+    final srcRatio = srcW / srcH;
+    double cropW, cropH;
+    if (srcRatio > aspectRatio) {
+      cropH = srcH / zoom;
+      cropW = cropH * aspectRatio;
+    } else {
+      cropW = srcW / zoom;
+      cropH = cropW / aspectRatio;
+    }
+    final cx = (srcW - cropW) / 2.0;
+    final cy = ((srcH - cropH) / 2.0 + verticalShift * srcH)
+        .clamp(0.0, math.max(0.0, srcH - cropH));
+
+    canvas.drawImageRect(
+      fgOrComposite,
+      Rect.fromLTWH(cx, cy, cropW, cropH),
+      Rect.fromLTWH(0, 0, outW.toDouble(), outHeight.toDouble()),
+      Paint()..filterQuality = FilterQuality.high,
+    );
+
+    if (drawBorder) {
+      canvas.drawRect(
+        Rect.fromLTWH(1, 1, outW - 2.0, outHeight - 2.0),
+        Paint()
+          ..color = const Color(0xFF9E9E9E)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+    }
+
+    final picture = recorder.endRecording();
+    final rendered = await picture.toImage(outW, outHeight);
+    final png = await rendered.toByteData(format: ui.ImageByteFormat.png);
+    return png!.buffer.asUint8List();
+  }
+
+  Future<Uint8List> _renderPassportSheetPng({
+    required Uint8List singlePhotoPng,
+    required int copies,
+  }) async {
+    final codec = await ui.instantiateImageCodec(singlePhotoPng);
+    final frame = await codec.getNextFrame();
+    final photoImg = frame.image;
+
+    final int cols = copies == 4 ? 2 : (copies == 6 ? 3 : 4);
+    final int rows = (copies / cols).ceil();
+    const int gap = 24;
+    const int pad = 28;
+    final int cellW = photoImg.width;
+    final int cellH = photoImg.height;
+    final int sheetW = pad * 2 + cols * cellW + (cols - 1) * gap;
+    final int sheetH = pad * 2 + rows * cellH + (rows - 1) * gap;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(
+      recorder,
+      Rect.fromLTWH(0, 0, sheetW.toDouble(), sheetH.toDouble()),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, sheetW.toDouble(), sheetH.toDouble()),
+      Paint()..color = Colors.white,
+    );
+
+    int drawn = 0;
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols; c++) {
+        if (drawn >= copies) break;
+        final dx = pad + c * (cellW + gap).toDouble();
+        final dy = pad + r * (cellH + gap).toDouble();
+        canvas.drawImage(photoImg, Offset(dx, dy), Paint());
+        drawn++;
+      }
+    }
+
+    final picture = recorder.endRecording();
+    final sheetImg = await picture.toImage(sheetW, sheetH);
+    final png = await sheetImg.toByteData(format: ui.ImageByteFormat.png);
+    return png!.buffer.asUint8List();
+  }
+
+  Future<File> _saveSinglePassportPhoto(Uint8List bytes) async {
+    Directory? targetDir;
+    try {
+      final dl = Directory('/storage/emulated/0/Download');
+      if (await dl.exists()) targetDir = dl;
+    } catch (_) {}
+    targetDir ??= await getApplicationDocumentsDirectory();
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final file = File('${targetDir.path}/passport_photo_$stamp.png');
+    await file.writeAsBytes(bytes, flush: true);
+    return file;
+  }
+
+  Future<void> _showPassportStudioSheet({
+    required ui.Image srcImage,
+    required Uint8List srcRgba,
+    required SegmentationMask? mask,
+  }) async {
+    final bgOptions = <(String, Color?)>[
+      ('Original', null),
+      ('White', Colors.white),
+      ('Off-White', const Color(0xFFF5F5F5)),
+      ('Sky Blue', const Color(0xFFCBE4F9)),
+      ('Passport Blue', const Color(0xFF2B7DE9)),
+      ('Light Gray', const Color(0xFFE5E7EB)),
+      ('Red', const Color(0xFFC62828)),
+    ];
+    final sizePresets = <(String, double, double)>[
+      ('35×45 mm', 35 / 45, 99.2),
+      ('2×2 in', 1.0, 144.0),
+      ('25×35 mm', 25 / 35, 70.9),
+    ];
+    final copyOptions = [1, 4, 6, 8, 12];
+
+    int bgIdx = mask != null ? 1 : 0;
+    int sizeIdx = 0;
+    int copies = 6;
+    double zoom = 1.05;
+    double vShift = -0.05;
+    bool drawBorder = true;
+    bool isBusy = false;
+    Uint8List? previewBytes = await _renderPassportSinglePng(
+      srcImage: srcImage,
+      srcRgba: srcRgba,
+      mask: mask,
+      bgColor: bgOptions[bgIdx].$2,
+      aspectRatio: sizePresets[sizeIdx].$2,
+      zoom: zoom,
+      verticalShift: vShift,
+      drawBorder: drawBorder,
+      outHeight: 320,
+    );
+    if (!mounted) return;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          Future<void> refreshPreview() async {
+            final png = await _renderPassportSinglePng(
+              srcImage: srcImage,
+              srcRgba: srcRgba,
+              mask: mask,
+              bgColor: bgOptions[bgIdx].$2,
+              aspectRatio: sizePresets[sizeIdx].$2,
+              zoom: zoom,
+              verticalShift: vShift,
+              drawBorder: drawBorder,
+              outHeight: 320,
+            );
+            if (ctx.mounted) setSheet(() => previewBytes = png);
+          }
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + MediaQuery.of(ctx).viewInsets.bottom,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Text(
+                        'Passport Photo Studio',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                      const Spacer(),
+                      if (mask == null)
+                        const Text(
+                          'Original BG only',
+                          style: TextStyle(fontSize: 11, color: Colors.orange),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Center(
+                    child: Container(
+                      height: 150,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: previewBytes != null
+                          ? Image.memory(previewBytes!, fit: BoxFit.contain)
+                          : const CircularProgressIndicator(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('Background Color',
+                      style: TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: List.generate(bgOptions.length, (i) {
+                        final item = bgOptions[i];
+                        final disabled = i > 0 && mask == null;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            avatar: item.$2 != null
+                                ? Container(
+                                    width: 14,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: item.$2,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.grey),
+                                    ),
+                                  )
+                                : const Icon(Icons.image, size: 15),
+                            label: Text(item.$1),
+                            selected: bgIdx == i,
+                            onSelected: disabled
+                                ? null
+                                : (_) {
+                                    setSheet(() => bgIdx = i);
+                                    refreshPreview();
+                                  },
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text('Passport Size',
+                      style: TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    children: List.generate(sizePresets.length, (i) {
+                      return ChoiceChip(
+                        label: Text(sizePresets[i].$1),
+                        selected: sizeIdx == i,
+                        onSelected: (_) {
+                          setSheet(() => sizeIdx = i);
+                          refreshPreview();
+                        },
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text('Copies on A4 Page',
+                      style: TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    children: copyOptions.map((c) {
+                      return ChoiceChip(
+                        label: Text(c == 1 ? '1 Photo' : '$c Photos'),
+                        selected: copies == c,
+                        onSelected: (_) => setSheet(() => copies = c),
+                      );
+                    }).toList(),
+                  ),
+                  Row(
+                    children: [
+                      const SizedBox(
+                          width: 64,
+                          child: Text('Zoom:', style: TextStyle(fontSize: 12))),
+                      Expanded(
+                        child: Slider(
+                          value: zoom,
+                          min: 1.0,
+                          max: 1.8,
+                          onChanged: (v) => setSheet(() => zoom = v),
+                          onChangeEnd: (_) => refreshPreview(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      const SizedBox(
+                          width: 64,
+                          child:
+                              Text('Framing:', style: TextStyle(fontSize: 12))),
+                      Expanded(
+                        child: Slider(
+                          value: vShift,
+                          min: -0.35,
+                          max: 0.35,
+                          onChanged: (v) => setSheet(() => vShift = v),
+                          onChangeEnd: (_) => refreshPreview(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: const Text('Cutting Border'),
+                    value: drawBorder,
+                    onChanged: (v) {
+                      setSheet(() => drawBorder = v);
+                      refreshPreview();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.download_rounded, size: 18),
+                          label: const Text('Save 1 Photo'),
+                          onPressed: isBusy
+                              ? null
+                              : () async {
+                                  setSheet(() => isBusy = true);
+                                  final preset = sizePresets[sizeIdx];
+                                  final singlePng =
+                                      await _renderPassportSinglePng(
+                                    srcImage: srcImage,
+                                    srcRgba: srcRgba,
+                                    mask: mask,
+                                    bgColor: bgOptions[bgIdx].$2,
+                                    aspectRatio: preset.$2,
+                                    zoom: zoom,
+                                    verticalShift: vShift,
+                                    drawBorder: drawBorder,
+                                    outHeight: 600,
+                                  );
+                                  final saved =
+                                      await _saveSinglePassportPhoto(singlePng);
+                                  if (ctx.mounted) {
+                                    setSheet(() => isBusy = false);
+                                    _showToast('Saved: ${saved.path}');
+                                  }
+                                },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.share_outlined, size: 18),
+                          label: const Text('Share 1 Photo'),
+                          onPressed: isBusy
+                              ? null
+                              : () async {
+                                  setSheet(() => isBusy = true);
+                                  final preset = sizePresets[sizeIdx];
+                                  final singlePng =
+                                      await _renderPassportSinglePng(
+                                    srcImage: srcImage,
+                                    srcRgba: srcRgba,
+                                    mask: mask,
+                                    bgColor: bgOptions[bgIdx].$2,
+                                    aspectRatio: preset.$2,
+                                    zoom: zoom,
+                                    verticalShift: vShift,
+                                    drawBorder: drawBorder,
+                                    outHeight: 600,
+                                  );
+                                  final saved =
+                                      await _saveSinglePassportPhoto(singlePng);
+                                  if (ctx.mounted) {
+                                    setSheet(() => isBusy = false);
+                                  }
+                                  await Share.shareXFiles([XFile(saved.path)]);
+                                },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.check),
+                      label: Text(copies == 1
+                          ? 'Insert 1 Photo in Word'
+                          : 'Insert $copies-Photo A4 Sheet'),
+                      onPressed: isBusy
+                          ? null
+                          : () async {
+                              setSheet(() => isBusy = true);
+                              final preset = sizePresets[sizeIdx];
+                              final singleHiRes =
+                                  await _renderPassportSinglePng(
+                                srcImage: srcImage,
+                                srcRgba: srcRgba,
+                                mask: mask,
+                                bgColor: bgOptions[bgIdx].$2,
+                                aspectRatio: preset.$2,
+                                zoom: zoom,
+                                verticalShift: vShift,
+                                drawBorder: drawBorder,
+                                outHeight: 540,
+                              );
+
+                              Uint8List finalBytes = singleHiRes;
+                              double insertW = preset.$3;
+                              double ratio = preset.$2;
+
+                              if (copies > 1) {
+                                finalBytes = await _renderPassportSheetPng(
+                                  singlePhotoPng: singleHiRes,
+                                  copies: copies,
+                                );
+                                final codec =
+                                    await ui.instantiateImageCodec(finalBytes);
+                                final f = await codec.getNextFrame();
+                                ratio = f.image.width / f.image.height;
+                                insertW = math.min(
+                                  460.0,
+                                  _doc.pageSettings.logicalWidth -
+                                      _doc.pageSettings.marginLeft -
+                                      _doc.pageSettings.marginRight,
+                                );
+                              }
+
+                              _recordUndoSnapshot();
+                              final imageBlock = ImageBlock(
+                                id: _generateId(),
+                                base64Data: base64Encode(finalBytes),
+                                width: insertW,
+                                height: insertW / ratio,
+                                aspectRatio: ratio,
+                                alignment: ImageAlignment.center,
+                              );
+                              final insertIdx = _indexOfBlock(_activeBlockId);
+                              final pos = insertIdx >= 0
+                                  ? insertIdx + 1
+                                  : _doc.blocks.length;
+                              _doc.blocks.insert(pos, imageBlock);
+                              if (pos + 1 >= _doc.blocks.length ||
+                                  _doc.blocks[pos + 1] is! ParagraphBlock) {
+                                _doc.blocks.insert(
+                                    pos + 1, ParagraphBlock(id: _generateId()));
+                              }
+                              _syncControllersWithDoc();
+                              _markDirty();
+                              if (ctx.mounted) Navigator.pop(ctx);
+                              if (mounted) {
+                                setState(() {
+                                  _selectedImageBlockId = imageBlock.id;
+                                  _activeBlockId = null;
+                                });
+                                _showToast(copies == 1
+                                    ? 'Passport photo inserted'
+                                    : '$copies-photo passport sheet inserted');
+                              }
+                            },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
