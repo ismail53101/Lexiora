@@ -7337,18 +7337,6 @@ class _WordEditorState extends State<WordEditor> {
         backgroundColor: uiBg,
         resizeToAvoidBottomInset: true,
         appBar: _buildModernAppBar(chromeBg, textPrimary),
-        floatingActionButton: (_isReadOnlyMode || widget.externalPersistence)
-            ? FloatingActionButton.extended(
-          heroTag: 'notebook-mode-toggle',
-          onPressed: () {
-            FocusManager.instance.primaryFocus?.unfocus();
-            setState(() => _isReadOnlyMode = !_isReadOnlyMode);
-          },
-          icon: Icon(_isReadOnlyMode ? Icons.edit_outlined : Icons.chrome_reader_mode_outlined),
-          label: Text(_isReadOnlyMode ? 'Edit' : 'Read'),
-        )
-            : null,
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         body: Column(
           children: [
             if (_showFindBar) _buildFindReplaceBar(chromeBg, textPrimary),
@@ -7388,20 +7376,7 @@ class _WordEditorState extends State<WordEditor> {
                           final pts = _activePointers.values.toList();
                           final dist = (pts[0] - pts[1]).distance;
                           final nextZoom = _pinchStartZoom * (dist / _pinchStartDistance);
-                          if (_isReadOnlyMode) {
-                            final box = _viewportKey.currentContext?.findRenderObject();
-                            final globalFocal = Offset(
-                              (pts[0].dx + pts[1].dx) / 2,
-                              (pts[0].dy + pts[1].dy) / 2,
-                            );
-                            final focal = box is RenderBox
-                                ? box.globalToLocal(globalFocal)
-                                : Offset.zero;
-                            _setReadModeZoom(nextZoom, focal);
-                          } else {
-                            _setZoomScale(nextZoom);
-                          }
-                        }
+                          _setZoomScale(nextZoom);
                       },
                       onPointerUp: (event) {
                         final tapMs = _selTapDownTime == null
@@ -7439,35 +7414,23 @@ class _WordEditorState extends State<WordEditor> {
                         },
                         child: ColoredBox(
                           // Dark band shown between pages, like the reference.
-                          color: _darkUi
-                              ? const Color(0xFF0E0F11)
-                              : const Color(0xFF3A3C40),
-                          child: _isReadOnlyMode
-                              ? InteractiveViewer(
-                                  transformationController: _readModeTransformController,
-                                  panEnabled: true,
-                                  scaleEnabled: false,
-                                  constrained: false,
-                                  minScale: 0.65,
-                                  maxScale: 4.0,
-                                  boundaryMargin: const EdgeInsets.all(900),
-                                  child: SizedBox(
-                                    width: MediaQuery.of(context).size.width,
-                                    child: _buildPagesColumn(),
-                                  ),
-                                )
-                              : SingleChildScrollView(
-                                  controller: _verticalScrollController,
-                                  physics: _activePointers.length >= 2
-                                      ? const NeverScrollableScrollPhysics()
-                                      : null,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: _kBottomBarClearance + 140.0,
-                                    ),
-                                    child: _buildPagesColumn(),
-                                  ),
-                                ),
+                          color: _isReadOnlyMode
+                              ? (_darkPaper ? const Color(0xFF1F232A) : Colors.white)
+                              : (_darkUi
+                                  ? const Color(0xFF0E0F11)
+                                  : const Color(0xFF3A3C40)),
+                          child: SingleChildScrollView(
+                            controller: _verticalScrollController,
+                            physics: _activePointers.length >= 2
+                                ? const NeverScrollableScrollPhysics()
+                                : null,
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: _isReadOnlyMode ? 24.0 : _kBottomBarClearance + 140.0,
+                              ),
+                              child: _buildPagesColumn(),
+                            ),
+                          )
                         ),
                       ),
                     ),
@@ -7629,6 +7592,23 @@ class _WordEditorState extends State<WordEditor> {
               ),
             ),
       actions: [
+        if (widget.externalPersistence)
+          TextButton.icon(
+            onPressed: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              if (!_isReadOnlyMode) _saveDocument(silent: true);
+              setState(() => _isReadOnlyMode = !_isReadOnlyMode);
+            },
+            icon: Icon(
+              _isReadOnlyMode ? Icons.edit_outlined : Icons.chrome_reader_mode_outlined,
+              size: 18,
+              color: textPrimary,
+            ),
+            label: Text(
+              _isReadOnlyMode ? 'Edit' : 'Read',
+              style: TextStyle(color: textPrimary, fontWeight: FontWeight.w600),
+            ),
+          ),
         if (!_isReadOnlyMode) ...[
           IconButton(
             tooltip: 'Undo',
@@ -8325,7 +8305,7 @@ class _WordEditorState extends State<WordEditor> {
   Widget _buildPrintLayoutColumn() {
     final ps = _doc.pageSettings;
     final screenW = MediaQuery.of(context).size.width;
-    final zoom = (_isReadOnlyMode ? 1.0 : _zoomScale).clamp(_minZoom, _maxZoom).toDouble();
+    final zoom = _zoomScale.clamp(_minZoom, _maxZoom).toDouble();
 
     // The page layout is the REAL A4/Letter page (595pt wide), so line breaks
     // and the page count match Word/WPS (a 6-page document stays 6 pages).
