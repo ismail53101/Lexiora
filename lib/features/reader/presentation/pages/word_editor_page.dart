@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:vector_math/vector_math_64.dart' show Matrix4;
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -4659,6 +4660,8 @@ class _WordEditorState extends State<WordEditor> {
   bool _textPanelExpanded = false;
   bool _darkPaper = false; // Crisp white A4 paper by default like mobile Word
   double _zoomScale = 1.0;
+  double _readModeZoom = 1.0;
+  final TransformationController _readModeTransformController = TransformationController();
   double _baseZoomScale = 1.0;
   static const double _minZoom = 0.5;
   static const double _maxZoom = 2.5;
@@ -7363,7 +7366,7 @@ class _WordEditorState extends State<WordEditor> {
                         if (_activePointers.length == 2) {
                           final pts = _activePointers.values.toList();
                           _pinchStartDistance = (pts[0] - pts[1]).distance;
-                          _pinchStartZoom = _zoomScale;
+                          _pinchStartZoom = _isReadOnlyMode ? _readModeZoom : _zoomScale;
                           setState(() {});
                         }
                       },
@@ -7378,7 +7381,20 @@ class _WordEditorState extends State<WordEditor> {
                         if (_activePointers.length == 2 && _pinchStartDistance > 10) {
                           final pts = _activePointers.values.toList();
                           final dist = (pts[0] - pts[1]).distance;
-                          _setZoomScale(_pinchStartZoom * (dist / _pinchStartDistance));
+                          final nextZoom = _pinchStartZoom * (dist / _pinchStartDistance);
+                          if (_isReadOnlyMode) {
+                            final box = _viewportKey.currentContext?.findRenderObject();
+                            final globalFocal = Offset(
+                              (pts[0].dx + pts[1].dx) / 2,
+                              (pts[0].dy + pts[1].dy) / 2,
+                            );
+                            final focal = box is RenderBox
+                                ? box.globalToLocal(globalFocal)
+                                : Offset.zero;
+                            _setReadModeZoom(nextZoom, focal);
+                          } else {
+                            _setZoomScale(nextZoom);
+                          }
                         }
                       },
                       onPointerUp: (event) {
@@ -7420,20 +7436,32 @@ class _WordEditorState extends State<WordEditor> {
                           color: _darkUi
                               ? const Color(0xFF0E0F11)
                               : const Color(0xFF3A3C40),
-                          child: SingleChildScrollView(
-                            controller: _verticalScrollController,
-                            physics: _activePointers.length >= 2
-                                ? const NeverScrollableScrollPhysics()
-                                : null,
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom: _isReadOnlyMode
-                                    ? 0.0
-                                    : _kBottomBarClearance + 140.0,
-                              ),
-                              child: _buildPagesColumn(),
-                            ),
-                          ),
+                          child: _isReadOnlyMode
+                              ? InteractiveViewer(
+                                  transformationController: _readModeTransformController,
+                                  panEnabled: true,
+                                  scaleEnabled: false,
+                                  constrained: false,
+                                  minScale: 0.65,
+                                  maxScale: 4.0,
+                                  boundaryMargin: const EdgeInsets.all(900),
+                                  child: SizedBox(
+                                    width: MediaQuery.of(context).size.width,
+                                    child: _buildPagesColumn(),
+                                  ),
+                                )
+                              : SingleChildScrollView(
+                                  controller: _verticalScrollController,
+                                  physics: _activePointers.length >= 2
+                                      ? const NeverScrollableScrollPhysics()
+                                      : null,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: _kBottomBarClearance + 140.0,
+                                    ),
+                                    child: _buildPagesColumn(),
+                                  ),
+                                ),
                         ),
                       ),
                     ),
@@ -7457,6 +7485,17 @@ class _WordEditorState extends State<WordEditor> {
       ),
     );
   }
+  void _setReadModeZoom(double value, Offset focalPoint) {
+    final double next = value.clamp(0.65, 4.0).toDouble();
+    _readModeZoom = next;
+    _readModeTransformController.value = Matrix4.identity()
+      ..translate(
+        focalPoint.dx * (1.0 - next),
+        focalPoint.dy * (1.0 - next),
+      )
+      ..scale(next);
+  }
+
   void _setZoomScale(double value) {
     final double next = value.clamp(_minZoom, _maxZoom).toDouble();
     final double prev = _zoomScale;
@@ -8190,7 +8229,7 @@ class _WordEditorState extends State<WordEditor> {
   // ---------------------------------------------------------------------------
 
   Widget _buildPagesColumn() =>
-      _printLayout ? _buildPrintLayoutColumn() : _buildContinuousColumn();
+      (_isReadOnlyMode || _printLayout) ? _buildPrintLayoutColumn() : _buildContinuousColumn();
 
   /// Word-style mobile view: the whole document is one continuous page that
   /// is reflowed to the screen width. Pinch zoom changes the text size and
