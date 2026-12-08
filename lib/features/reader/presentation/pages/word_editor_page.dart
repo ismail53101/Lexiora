@@ -4594,6 +4594,9 @@ class WordEditor extends StatefulWidget {
   /// When true, the host owns persistence; no internal .wdoc.json is written.
   final bool externalPersistence;
 
+  /// Allow applying text highlights while in read-only mode (Notebook only).
+  final bool allowReadModeHighlight;
+
   /// Initial UI dark mode state (defaults to system/theme brightness).
   final bool? initialDarkMode;
 
@@ -4611,6 +4614,7 @@ class WordEditor extends StatefulWidget {
     this.initialFileName,
     this.onDocumentSaved,
     this.externalPersistence = false,
+    this.allowReadModeHighlight = false,
     this.initialDarkMode,
     this.startInReadMode = false,
   });
@@ -4758,6 +4762,17 @@ class _WordEditorState extends State<WordEditor> {
     _horizontalScrollController.addListener(_queueOverlayRefresh);
     _isReadOnlyMode = widget.startInReadMode;
     _doc = widget.initialDocument?.deepCopy() ?? WordDocument();
+    if (_doc.pageSettings.header.text.trim().isEmpty) {
+      _doc.pageSettings = _doc.pageSettings.copyWith(
+        header: const HeaderFooterConfig(
+          text: 'DarsNexa',
+          italic: true,
+          fontSize: 9,
+          colorValue: 0xFF777777,
+          alignment: TextAlignOption.center,
+        ),
+      );
+    }
     _titleController.text = _doc.title;
     _stats = DocumentStats.compute(_doc);
     _syncControllersWithDoc();
@@ -6690,6 +6705,12 @@ class _WordEditorState extends State<WordEditor> {
           mainAxisSize: MainAxisSize.min,
           children: [
             btn('Copy', () => _copySelection()),
+            if (_isReadOnlyMode && widget.allowReadModeHighlight)
+              btn('Highlight', () => _applyInlineFormat(
+                    (style) => style.copyWith(
+                      highlightColorValue: 0xFFFFF176,
+                    ),
+                  )),
             if (!_isReadOnlyMode) btn('Cut', () => _cutSelection()),
             if (!_isReadOnlyMode) btn('Paste', () => _pasteAtCursor()),
             btn('Select all', () {
