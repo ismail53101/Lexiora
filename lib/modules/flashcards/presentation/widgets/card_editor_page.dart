@@ -436,6 +436,11 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
       if (!_speechReady) {
         final bool ready = await _speech.initialize(
           onStatus: (String status) {
+            // The recognizer sends "done" after its final result. Close the
+            // listening sheet as soon as speech capture finishes.
+            if (status == 'done') {
+              _requestCloseVoiceSheet();
+            }
             if (mounted) setState(() {});
           },
           onError: (SpeechRecognitionError error) {
@@ -465,7 +470,8 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
 
       await _speech.listen(
         listenFor: const Duration(seconds: 30),
-        pauseFor: const Duration(seconds: 5),
+        // Keep the listening overlay brief after the user stops speaking.
+        pauseFor: const Duration(seconds: 2),
         // Keep interim recognition visible in the listening sheet, but only
         // insert the final result once. This prevents the same phrase from
         // being inserted once as interim text and again as the final result.
