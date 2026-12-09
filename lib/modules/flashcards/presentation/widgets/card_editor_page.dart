@@ -322,6 +322,7 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
   bool _voiceSheetClosed = false;
   bool _voiceRecognitionEnded = false;
   bool _voiceResultCommitted = false;
+  bool _voiceHasRecognizedSpeech = false;
 
   void _commitFinalVoiceResult(
     FcRichTextController controller,
@@ -336,6 +337,7 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
     final String spoken = result.recognizedWords.trim();
     if (spoken.isEmpty) return;
 
+    _voiceHasRecognizedSpeech = true;
     controller.value = insertSpeechText(insertionBase, spoken);
     if (identical(controller, _front)) {
       _frontSelection = controller.selection;
@@ -434,13 +436,16 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
       _voiceSheetClosed = false;
       _voiceRecognitionEnded = false;
       _voiceResultCommitted = false;
+      _voiceHasRecognizedSpeech = false;
 
       if (!_speechReady) {
         final bool ready = await _speech.initialize(
           onStatus: (String status) {
             // A silence timeout must not dismiss the voice UI before the
             // user has spoken and a final transcript has been inserted.
-            if (status == 'done' && _voiceResultCommitted) {
+            // Keep the panel open through initial silence. Once speech has
+            // actually populated the field, close when recognition stops.
+            if (status == 'done' && _voiceHasRecognizedSpeech) {
               _requestCloseVoiceSheet();
             }
             if (mounted) setState(() {});
@@ -477,8 +482,9 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
 
       await _speech.listen(
         listenFor: const Duration(minutes: 2),
-        // Do not stop on a short pause or dismiss the sheet before speech.
-        pauseFor: const Duration(seconds: 30),
+        // Wait briefly after the spoken phrase; silence before any speech
+        // never closes the sheet because status handling checks the transcript.
+        pauseFor: const Duration(seconds: 2),
         partialResults: true,
         cancelOnError: false,
         onResult: (SpeechRecognitionResult result) {
