@@ -325,27 +325,29 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
 
   void _commitFinalVoiceResult(
     FcRichTextController controller,
-    TextSelection insertionSelection,
+    TextEditingValue insertionBase,
     SpeechRecognitionResult result,
   ) {
-    // speech_to_text can emit interim and final results. Interim text is shown
-    // only in the listening sheet; it must never be inserted into the field.
-    if (!result.finalResult || _voiceResultCommitted) return;
+    // Apply every interim update directly to the card field. Always rebuild
+    // from the original insertion point so successive partial results replace
+    // one another instead of duplicating the same spoken words.
+    if (_voiceResultCommitted) return;
 
     final String spoken = result.recognizedWords.trim();
     if (spoken.isEmpty) return;
-    _voiceResultCommitted = true;
 
-    controller.value = insertSpeechText(
-      TextEditingValue(text: controller.text, selection: insertionSelection),
-      spoken,
-    );
+    controller.value = insertSpeechText(insertionBase, spoken);
     if (identical(controller, _front)) {
       _frontSelection = controller.selection;
     } else {
       _backSelection = controller.selection;
     }
-    _requestCloseVoiceSheet();
+
+    // Only dismiss after actual speech has produced a final recognition.
+    if (result.finalResult) {
+      _voiceResultCommitted = true;
+      _requestCloseVoiceSheet();
+    }
     if (mounted) setState(() {});
   }
 
@@ -436,9 +438,9 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
       if (!_speechReady) {
         final bool ready = await _speech.initialize(
           onStatus: (String status) {
-            // The recognizer sends "done" after its final result. Close the
-            // listening sheet as soon as speech capture finishes.
-            if (status == 'done') {
+            // A silence timeout must not dismiss the voice UI before the
+            // user has spoken and a final transcript has been inserted.
+            if (status == 'done' && _voiceResultCommitted) {
               _requestCloseVoiceSheet();
             }
             if (mounted) setState(() {});
@@ -468,19 +470,20 @@ class _FcCardEditorPageState extends ConsumerState<FcCardEditorPage> {
         insertionSelection = TextSelection.collapsed(offset: c.text.length);
       }
 
+      final TextEditingValue insertionBase = TextEditingValue(
+        text: c.text,
+        selection: insertionSelection,
+      );
+
       await _speech.listen(
-        listenFor: const Duration(seconds: 30),
-        // Keep the listening overlay brief after the user stops speaking.
-        pauseFor: const Duration(seconds: 2),
-        // Keep interim recognition visible in the listening sheet, but only
-        // insert the final result once. This prevents the same phrase from
-        // being inserted once as interim text and again as the final result.
+        listenFor: const Duration(minutes: 2),
+        // Do not stop on a short pause or dismiss the sheet before speech.
+        pauseFor: const Duration(seconds: 30),
         partialResults: true,
         cancelOnError: false,
         onResult: (SpeechRecognitionResult result) {
           liveText.value = result.recognizedWords;
-          _commitFinalVoiceResult(c, insertionSelection, result);
-          if (mounted) setState(() {});
+          _commitFinalVoiceResult(c, insertionBase, result);
         },
       );
 
