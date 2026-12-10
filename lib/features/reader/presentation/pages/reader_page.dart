@@ -642,18 +642,20 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         orientations = const <DeviceOrientation>[
           DeviceOrientation.landscapeLeft,
         ];
+        break;
       case 2:
         orientations = const <DeviceOrientation>[
           DeviceOrientation.portraitDown,
         ];
+        break;
       case 3:
         orientations = const <DeviceOrientation>[
           DeviceOrientation.landscapeRight,
         ];
+        break;
       default:
-        orientations = const <DeviceOrientation>[
-          DeviceOrientation.portraitUp,
-        ];
+        // An empty list restores the platform's normal orientation policy.
+        orientations = const <DeviceOrientation>[];
     }
 
     // Rotate the actual device layout, not just the PDF canvas. Flutter then
