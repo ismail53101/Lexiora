@@ -9,12 +9,14 @@ class WordActionContext {
     required this.pageNumber,
     required this.word,
     this.selection,
+    this.selectionAnchorGlobal,
   });
 
   final String documentId;
   final int pageNumber;
   final String word;
   final PdfTextSelectionData? selection;
+  final Offset? selectionAnchorGlobal;
 }
 
 /// A contextual action attachable to a word in the reader's tap-on-word popup.
