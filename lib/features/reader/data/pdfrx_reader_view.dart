@@ -160,7 +160,7 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
       ],
       textSelectionParams: PdfTextSelectionParams(
         enableSelectionHandles: true,
-        showContextMenuAutomatically: true,
+        showContextMenuAutomatically: false,
         buildSelectionHandle: _buildSelectionHandle,
         calcSelectionHandleOffset: _selectionHandleOffset,
         onTextSelectionChange: _onSelectionChange,
@@ -214,18 +214,33 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
-    const double hitTargetCenter = 20;
+    const double halfHandle = 20;
     final bool start = anchor.type == PdfTextSelectionAnchorType.a;
     final bool rtl = anchor.direction == PdfTextDirection.rtl ||
         anchor.direction == PdfTextDirection.vrtl;
 
-    // pdfrx places the start anchor from the top-left and the end anchor
-    // from the bottom-right for LTR text (reversed for RTL). Center each
-    // circular grip on its text endpoint and align both grips on one line.
+    // pdfrx positions A from rectA.top and B from rectB.bottom. Convert the
+    // selected glyph's real document height through the viewer transform;
+    // this keeps the two circular grips on the same text baseline at every
+    // zoom level instead of relying on the old fixed 44px guess.
+    final Offset? globalTop = widget.controller.pdf.documentToGlobal(
+      anchor.rect.topLeft,
+    );
+    final Offset? globalBottom = widget.controller.pdf.documentToGlobal(
+      anchor.rect.bottomRight,
+    );
+    final double glyphHeight = globalTop != null && globalBottom != null
+        ? (globalBottom.dy - globalTop.dy).abs()
+        : 24.0;
+
+    // A: LTR (right edge/top), RTL (left edge/top).
+    // B: LTR (left edge/bottom), RTL (right edge/bottom).
     final double dx = rtl
-        ? (start ? -hitTargetCenter : hitTargetCenter)
-        : (start ? hitTargetCenter : -hitTargetCenter);
-    final double dy = start ? 44 : -hitTargetCenter;
+        ? (start ? -halfHandle : halfHandle)
+        : (start ? halfHandle : -halfHandle);
+    final double dy = start
+        ? glyphHeight + halfHandle
+        : -halfHandle;
     return Offset(dx, dy);
   }
 
