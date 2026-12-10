@@ -1008,18 +1008,30 @@ class _SaveButton extends ConsumerWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () async {
-        await ref.read(favoriteStoriesProvider.notifier).toggle(story);
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              duration: const Duration(seconds: 2),
-              content: Text(
-                saved ? 'Removed from saved articles' : 'Saved to study later',
+        try {
+          await ref.read(favoriteStoriesProvider.notifier).toggle(story);
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                duration: const Duration(seconds: 2),
+                content: Text(
+                  saved ? 'Removed from saved articles' : 'Saved to study later',
+                ),
               ),
-            ),
-          );
+            );
+        } on Object {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                duration: Duration(seconds: 2),
+                content: Text('Could not update saved articles. Please try again.'),
+              ),
+            );
+        }
       },
       child: Padding(
         padding: const EdgeInsets.all(6),
@@ -1116,9 +1128,24 @@ class SavedStoriesPage extends ConsumerWidget {
                               Icons.bookmark_rounded,
                               color: scheme.primary,
                             ),
-                            onPressed: () => ref
-                                .read(favoriteStoriesProvider.notifier)
-                                .toggle(story),
+                            onPressed: () async {
+                              try {
+                                await ref
+                                    .read(favoriteStoriesProvider.notifier)
+                                    .toggle(story);
+                              } on Object {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Could not update saved articles. Please try again.',
+                                      ),
+                                    ),
+                                  );
+                              }
+                            },
                           ),
                         ],
                       ),
