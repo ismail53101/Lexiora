@@ -786,12 +786,26 @@ FROM flashcards f JOIN fc_card_state s ON s.card_id = f.id''';
     ];
   }
 
-  Future<List<ImportCandidate>> importFromVocabulary(String query, int limit) async {
+  Future<List<ImportCandidate>> importFromVocabulary(
+    String query,
+    int limit, {
+    String? listId,
+  }) async {
     final String q = query.trim().toLowerCase();
+    final List<String> conditions = <String>[
+      if (listId != null) 'list_id = ?',
+      if (q.isNotEmpty) 'word_lower LIKE ?',
+    ];
+    final List<Object?> parameters = <Object?>[
+      if (listId != null) listId,
+      if (q.isNotEmpty) '$q%',
+      limit,
+    ];
     final List<Row> rows = await _q(
       'SELECT word, english_meaning, urdu_meaning FROM vocabulary_words '
-      '${q.isEmpty ? '' : 'WHERE word_lower LIKE ?'} ORDER BY word_lower LIMIT ?',
-      <Object?>[if (q.isNotEmpty) '$q%', limit],
+      '${conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}'} '
+      'ORDER BY word_lower LIMIT ?',
+      parameters,
     );
     return <ImportCandidate>[
       for (final Row r in rows)
