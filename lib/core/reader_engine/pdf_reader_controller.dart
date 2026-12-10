@@ -1,4 +1,7 @@
+import 'dart:ui' show Offset;
+
 import 'package:flutter/foundation.dart';
+import 'package:lexiora/core/reader_engine/reader_models.dart';
 
 /// Immutable snapshot of the in-document search state.
 @immutable
@@ -69,6 +72,9 @@ abstract class PdfReaderController {
   /// Text-selection helpers.
   Future<void> clearSelection();
   Future<void> copySelection();
+
+  /// Global screen position near the selected text, for anchoring reader popups.
+  Offset? selectionAnchorGlobal(PdfTextSelectionData selection);
 
   void dispose();
 }
