@@ -252,11 +252,18 @@ class _TranslationSheet extends ConsumerWidget {
                       _LanguageChip(language: language),
                       const Spacer(),
                       if (onReturnToPortrait != null)
-                        IconButton(
-                          tooltip: 'Return to portrait',
-                          visualDensity: VisualDensity.compact,
+                        TextButton.icon(
                           onPressed: onReturnToPortrait,
-                          icon: const Icon(Icons.stay_current_portrait),
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            minimumSize: const Size(0, 36),
+                          ),
+                          icon: const Icon(
+                            Icons.stay_current_portrait,
+                            size: 18,
+                          ),
+                          label: const Text('Portrait'),
                         ),
                       IconButton(
                         tooltip: 'Close translation',
@@ -271,23 +278,25 @@ class _TranslationSheet extends ConsumerWidget {
             else
               Row(
                 children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      word.isEmpty ? 'No word selected' : word,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                      maxLines: 2,
-                      softWrap: true,
-                      overflow: TextOverflow.visible,
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        word.isEmpty ? 'No word selected' : word,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: theme.textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ),
                   if (word.isNotEmpty) ...<Widget>[
                     const SizedBox(width: 4),
                     VocabPronunciationButton(text: word),
                   ],
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 4),
                   _LanguageChip(language: language),
-                  const Spacer(),
                   IconButton(
                     tooltip: 'Close translation',
                     visualDensity: VisualDensity.compact,
