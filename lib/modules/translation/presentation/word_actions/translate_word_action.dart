@@ -34,6 +34,5 @@ class TranslateWordAction implements WordAction {
         context,
         ctx.word,
         anchorGlobal: ctx.selectionAnchorGlobal,
-        onReturnToPortrait: ctx.onReturnToPortrait,
       );
 }
