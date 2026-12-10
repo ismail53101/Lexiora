@@ -24,9 +24,16 @@ Future<void> showTranslationPopup(
   String selectedWord, {
   Offset? anchorGlobal,
 }) {
-  // A modal bottom sheet keeps the translation anchored to the bottom edge.
-  // It does not depend on the selected word's screen coordinates, so the
-  // popup cannot jump over the selection or become a floating centre card.
+  // The compact side card is exclusive to the reader's 90-degree
+  // (landscape) mode. Portrait keeps the existing bottom-sheet experience.
+  if (MediaQuery.orientationOf(context) == Orientation.landscape) {
+    return _showLandscapeTranslationPopup(
+      context,
+      selectedWord,
+      anchorGlobal: anchorGlobal,
+    );
+  }
+
   return showModalBottomSheet<void>(
     context: context,
     useSafeArea: true,
@@ -50,6 +57,112 @@ Future<void> showTranslationPopup(
             selectedWord: selectedWord,
             onClose: () => Navigator.of(sheetContext).pop(),
           ),
+        ),
+      );
+    },
+  );
+}
+
+Future<void> _showLandscapeTranslationPopup(
+  BuildContext context,
+  String selectedWord, {
+  Offset? anchorGlobal,
+}) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close translation',
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 180),
+    pageBuilder: (
+      BuildContext dialogContext,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+    ) {
+      final Size screen = MediaQuery.sizeOf(dialogContext);
+      final EdgeInsets safe = MediaQuery.paddingOf(dialogContext);
+      final double panelWidth =
+          (screen.width * 0.42).clamp(240.0, 420.0).toDouble();
+      final double panelMaxHeight = screen.height * 0.74;
+      final Offset anchor = anchorGlobal ??
+          Offset(screen.width * 0.5, screen.height * 0.5);
+
+      // Place the card on the side with more free space. Keep a small gap
+      // from the selected word and clamp it inside the visible screen.
+      final bool placeRight = anchor.dx < screen.width * 0.56;
+      final double rawLeft = placeRight
+          ? anchor.dx + 22
+          : anchor.dx - panelWidth - 22;
+      final double left = rawLeft
+          .clamp(12.0, screen.width - panelWidth - 12)
+          .toDouble();
+      final double rawTop = anchor.dy - panelMaxHeight * 0.34;
+      final double top = rawTop
+          .clamp(
+            safe.top + 12,
+            screen.height - panelMaxHeight - safe.bottom - 12,
+          )
+          .toDouble();
+
+      return Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(dialogContext).pop(),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              left: left,
+              top: top,
+              width: panelWidth,
+              child: Material(
+                color: Theme.of(dialogContext).colorScheme.surface,
+                elevation: 14,
+                shadowColor: Colors.black.withValues(alpha: 0.22),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: BorderSide(
+                    color: Theme.of(dialogContext)
+                        .colorScheme
+                        .outlineVariant
+                        .withValues(alpha: 0.65),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: panelMaxHeight),
+                  child: SingleChildScrollView(
+                    child: _TranslationSheet(
+                      selectedWord: selectedWord,
+                      onClose: () => Navigator.of(dialogContext).pop(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+    transitionBuilder: (
+      BuildContext context,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+      Widget child,
+    ) {
+      final Animation<double> curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.97, end: 1).animate(curved),
+          child: child,
         ),
       );
     },
