@@ -214,18 +214,13 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
     return SizedBox(
-      // Keep a 40dp drag target while rendering the reference's 24dp dot.
+      // The full 40dp area is both the drag target and painter canvas.
+      // The visible teardrop stays slim inside this touch target.
       width: 40,
       height: 40,
-      child: Center(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CustomPaint(
-            painter: const _ReferenceSelectionHandlePainter(
-              color: Color(0xFF4285F4),
-            ),
-          ),
+      child: CustomPaint(
+        painter: const _ReferenceSelectionHandlePainter(
+          color: Color(0xFF4285F4),
         ),
       ),
     );
