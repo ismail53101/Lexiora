@@ -141,12 +141,6 @@ Future<void> _showLandscapeTranslationPopup(
                       selectedWord: selectedWord,
                       onClose: () => Navigator.of(dialogContext).pop(),
                       isLandscape: true,
-                      onReturnToPortrait: onReturnToPortrait == null
-                          ? null
-                          : () async {
-                              Navigator.of(dialogContext).pop();
-                              await onReturnToPortrait();
-                            },
                     ),
                   ),
                 ),
@@ -246,20 +240,6 @@ class _TranslationSheet extends ConsumerWidget {
                       if (word.isNotEmpty) const SizedBox(width: 8),
                       _LanguageChip(language: language),
                       const Spacer(),
-                      if (onReturnToPortrait != null)
-                        TextButton.icon(
-                          onPressed: onReturnToPortrait,
-                          style: TextButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            minimumSize: const Size(0, 36),
-                          ),
-                          icon: const Icon(
-                            Icons.stay_current_portrait,
-                            size: 18,
-                          ),
-                          label: const Text('Portrait'),
-                        ),
                       IconButton(
                         tooltip: 'Close translation',
                         visualDensity: VisualDensity.compact,
