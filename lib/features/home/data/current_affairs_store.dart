@@ -115,12 +115,14 @@ class CurrentAffairsStore {
   /// lost after the app restarts.
   Future<void> _writeFavorites(List<LatestUpdate> favorites) async {
     final File file = await _file(_favoritesFile);
-    final File temp = File('${file.path}.tmp');
-    await temp.writeAsString(
+    // Overwrite the existing favorites file directly. The previous temp-file
+    // rename path was failing on subsequent bookmark updates on some devices:
+    // first save worked (no destination file), later save/undo threw and the
+    // UI showed "Could not update saved articles".
+    await file.writeAsString(
       jsonEncode(favorites.map(storyToJson).toList()),
       flush: true,
     );
-    await temp.rename(file.path);
   }
 
   // Serialize favorite read-modify-write operations at the storage boundary,
