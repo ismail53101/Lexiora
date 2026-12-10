@@ -47,8 +47,8 @@ class _ModernSelectionHandlePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const double dotRadius = 5.5;
-    const double stemWidth = 2.4;
+    const double dotRadius = 4.0;
+    const double stemWidth = 1.6;
     final double centerX = size.width / 2;
 
     final Offset dotCenter = isStart
@@ -62,16 +62,16 @@ class _ModernSelectionHandlePainter extends CustomPainter {
     // Subtle tactile halo while dragging the handle
     if (isDragging) {
       final Paint haloPaint = Paint()
-        ..color = color.withValues(alpha: 0.22)
+        ..color = color.withValues(alpha: 0.12)
         ..style = PaintingStyle.fill
         ..isAntiAlias = true;
-      canvas.drawCircle(dotCenter, dotRadius + 5, haloPaint);
+      canvas.drawCircle(dotCenter, dotRadius + 3, haloPaint);
     }
 
     // Soft drop shadow for clear contrast on light & dark pages
     final Paint shadowPaint = Paint()
       ..color = Colors.black.withValues(alpha: 0.22)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5);
     canvas.drawCircle(dotCenter.translate(0, 1), dotRadius, shadowPaint);
 
     // Sleek vertical stem
@@ -100,7 +100,7 @@ class _ModernSelectionHandlePainter extends CustomPainter {
     final Paint ringPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
+      ..strokeWidth = 1.2
       ..isAntiAlias = true;
 
     canvas.drawCircle(dotCenter, dotRadius, dotPaint);
@@ -251,8 +251,9 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     final bool isDragging =
         state != PdfViewerTextSelectionAnchorHandleState.normal;
     return SizedBox(
-      width: 40,
-      height: 36,
+      // Preserve a generous drag hit target while shrinking the visible handle.
+      width: 36,
+      height: 30,
       child: CustomPaint(
         painter: _ModernSelectionHandlePainter(
           isStart: anchor.type == PdfTextSelectionAnchorType.a,
@@ -268,7 +269,7 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
-    const double halfWidth = 20;
+    const double halfWidth = 18;
     final bool start = anchor.type == PdfTextSelectionAnchorType.a;
     switch (anchor.direction) {
       case PdfTextDirection.rtl:
