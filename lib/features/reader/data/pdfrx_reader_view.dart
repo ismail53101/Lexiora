@@ -31,88 +31,31 @@ class PdfrxReaderView extends StatefulWidget {
   State<PdfrxReaderView> createState() => _PdfrxReaderViewState();
 }
 
-/// Sleek Apple Books / Notion style selection handle (thin vertical bar +
-/// bordered circular dot with soft shadow and active drag aura) replacing the
-/// old lollipop handle.
-class _ModernSelectionHandlePainter extends CustomPainter {
-  const _ModernSelectionHandlePainter({
-    required this.isStart,
-    required this.color,
-    required this.isDragging,
-  });
+/// Simple Android-style solid blue circular selection handle.
+/// Kept intentionally identical to the supplied reference: no stem, ring,
+/// shadow, halo, or decorative effects.
+class _ReferenceSelectionHandlePainter extends CustomPainter {
+  const _ReferenceSelectionHandlePainter({required this.color});
 
-  final bool isStart;
   final Color color;
-  final bool isDragging;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const double dotRadius = 4.0;
-    const double stemWidth = 1.6;
-    final double centerX = size.width / 2;
-
-    // Both handles place the round grip below the selected text. The
-    // start handle is shifted down by one handle-height in
-    // _selectionHandleOffset so its stem begins exactly at the selection edge.
-    final Offset dotCenter =
-        Offset(centerX, size.height - dotRadius - 3);
-
-    const double stemTop = 0;
-    final double stemBottom = dotCenter.dy - dotRadius + 1;
-
-    // Subtle tactile halo while dragging the handle
-    if (isDragging) {
-      final Paint haloPaint = Paint()
-        ..color = color.withValues(alpha: 0.12)
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true;
-      canvas.drawCircle(dotCenter, dotRadius + 3, haloPaint);
-    }
-
-    // Soft drop shadow for clear contrast on light & dark pages
-    final Paint shadowPaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.22)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5);
-    canvas.drawCircle(dotCenter.translate(0, 1), dotRadius, shadowPaint);
-
-    // Sleek vertical stem
-    final Paint stemPaint = Paint()
+    final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(
-          centerX - stemWidth / 2,
-          stemTop,
-          centerX + stemWidth / 2,
-          stemBottom,
-        ),
-        const Radius.circular(2),
-      ),
-      stemPaint,
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height / 2),
+      12,
+      paint,
     );
-
-    // Crisp circular knob with white border ring
-    final Paint dotPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-    final Paint ringPaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..isAntiAlias = true;
-
-    canvas.drawCircle(dotCenter, dotRadius, dotPaint);
-    canvas.drawCircle(dotCenter, dotRadius, ringPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _ModernSelectionHandlePainter oldDelegate) =>
-      oldDelegate.isStart != isStart ||
-      oldDelegate.color != color ||
-      oldDelegate.isDragging != isDragging;
+  bool shouldRepaint(
+    covariant _ReferenceSelectionHandlePainter oldDelegate,
+  ) => oldDelegate.color != color;
 }
 
 class _PdfrxReaderViewState extends State<PdfrxReaderView> {
@@ -248,18 +191,19 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
-    final Color primary = Theme.of(context).colorScheme.primary;
-    final bool isDragging =
-        state != PdfViewerTextSelectionAnchorHandleState.normal;
     return SizedBox(
-      // Preserve a generous drag hit target while shrinking the visible handle.
-      width: 36,
-      height: 30,
-      child: CustomPaint(
-        painter: _ModernSelectionHandlePainter(
-          isStart: anchor.type == PdfTextSelectionAnchorType.a,
-          color: primary,
-          isDragging: isDragging,
+      // Keep a 40dp drag target while rendering the reference's 24dp dot.
+      width: 40,
+      height: 40,
+      child: Center(
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CustomPaint(
+            painter: const _ReferenceSelectionHandlePainter(
+              color: Color(0xFF4285F4),
+            ),
+          ),
         ),
       ),
     );
@@ -270,18 +214,19 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
-    const double halfWidth = 18;
-    const double handleHeight = 30;
+    const double hitTargetCenter = 20;
     final bool start = anchor.type == PdfTextSelectionAnchorType.a;
-    final double dx = switch (anchor.direction) {
-      PdfTextDirection.rtl || PdfTextDirection.vrtl =>
-        start ? -halfWidth : halfWidth,
-      PdfTextDirection.ltr || PdfTextDirection.unknown =>
-        start ? halfWidth : -halfWidth,
-    };
-    // pdfrx anchors A above the selection and B below it. Move A's handle
-    // down by its own height so both round grips sit below their text edge.
-    return Offset(dx, start ? handleHeight : 0);
+    final bool rtl = anchor.direction == PdfTextDirection.rtl ||
+        anchor.direction == PdfTextDirection.vrtl;
+
+    // pdfrx places the start anchor from the top-left and the end anchor
+    // from the bottom-right for LTR text (reversed for RTL). Center each
+    // circular grip on its text endpoint and align both grips on one line.
+    final double dx = rtl
+        ? (start ? -hitTargetCenter : hitTargetCenter)
+        : (start ? hitTargetCenter : -hitTargetCenter);
+    final double dy = start ? 44 : -hitTargetCenter;
+    return Offset(dx, dy);
   }
 
   /// Lays pages out left-to-right for horizontal reading.
