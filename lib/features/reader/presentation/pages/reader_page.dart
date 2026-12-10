@@ -614,6 +614,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       pageNumber: sel?.primaryPage ?? _controller.currentPage.value,
       word: word,
       selection: sel,
+      selectionAnchorGlobal:
+          sel == null ? null : _controller.selectionAnchorGlobal(sel),
     );
     await action.invoke(context, ctx);
     await _clearSelection();
