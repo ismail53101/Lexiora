@@ -324,11 +324,19 @@ class FcRepositoryImpl implements FcRepository {
   // ── import & backup ────────────────────────────────────────────────────────
 
   @override
-  Future<List<ImportCandidate>> importCandidates(ImportSource source, String query,
-          {int limit = 200}) =>
+  Future<List<ImportCandidate>> importCandidates(
+    ImportSource source,
+    String query, {
+    int limit = 200,
+    String? sourceId,
+  }) =>
       switch (source) {
         ImportSource.dictionary => _store.importFromDictionary(query, limit),
-        ImportSource.vocabulary => _store.importFromVocabulary(query, limit),
+        ImportSource.vocabulary => _store.importFromVocabulary(
+            query,
+            limit,
+            listId: sourceId,
+          ),
         ImportSource.studyHub => _store.importFromStudyHub(query, limit),
       };
 
