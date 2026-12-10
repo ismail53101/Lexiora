@@ -43,19 +43,48 @@ class AiDictionaryCache {
     }
   }
 
+  /// Saves an AI result without discarding fields cached by another feature.
+  ///
+  /// Dictionary enrichment can cache a complete profile while PDF translation
+  /// may later cache only Urdu meanings for the same word. Merge inside a
+  /// database transaction so the partial write cannot replace the richer
+  /// profile (or race another cache write).
   Future<void> put(AiWordProfile profile) async {
     final String wordLower = profile.word.trim().toLowerCase();
     if (wordLower.isEmpty || !profile.hasContent) return;
 
-    final Map<String, dynamic> json = profile.toJson();
-    json['cacheVersion'] = 1;
+    await _db.transaction(() async {
+      final String key = _key(wordLower);
+      final SettingRow? existingRow = await (_db.select(_db.settings)
+            ..where((Settings table) => table.key.equals(key)))
+          .getSingleOrNull();
 
-    await _db.into(_db.settings).insert(
-          SettingsCompanion.insert(
-            key: _key(wordLower),
-            value: jsonEncode(json),
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
+      AiWordProfile toStore = profile;
+      if (existingRow != null && existingRow.value.trim().isNotEmpty) {
+        try {
+          final Object? decoded = jsonDecode(existingRow.value);
+          if (decoded is Map<String, dynamic>) {
+            final AiWordProfile existing = AiWordProfile.fromJson(decoded);
+            if (existing.word.trim().toLowerCase() == wordLower) {
+              toStore = existing.mergeMissing(profile);
+            }
+          }
+        } on Object {
+          // A corrupt old cache entry should not prevent a fresh valid result
+          // from being saved.
+        }
+      }
+
+      final Map<String, dynamic> json = toStore.toJson();
+      json['cacheVersion'] = 1;
+
+      await _db.into(_db.settings).insert(
+            SettingsCompanion.insert(
+              key: key,
+              value: jsonEncode(json),
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
+    });
   }
 }
