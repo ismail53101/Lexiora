@@ -51,13 +51,14 @@ class _ModernSelectionHandlePainter extends CustomPainter {
     const double stemWidth = 1.6;
     final double centerX = size.width / 2;
 
-    final Offset dotCenter = isStart
-        ? Offset(centerX, dotRadius + 3)
-        : Offset(centerX, size.height - dotRadius - 3);
+    // Both handles place the round grip below the selected text. The
+    // start handle is shifted down by one handle-height in
+    // _selectionHandleOffset so its stem begins exactly at the selection edge.
+    final Offset dotCenter =
+        Offset(centerX, size.height - dotRadius - 3);
 
-    final double stemTop = isStart ? dotCenter.dy + dotRadius - 1 : 0;
-    final double stemBottom =
-        isStart ? size.height : dotCenter.dy - dotRadius + 1;
+    const double stemTop = 0;
+    final double stemBottom = dotCenter.dy - dotRadius + 1;
 
     // Subtle tactile halo while dragging the handle
     if (isDragging) {
@@ -270,15 +271,17 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
     const double halfWidth = 18;
+    const double handleHeight = 30;
     final bool start = anchor.type == PdfTextSelectionAnchorType.a;
-    switch (anchor.direction) {
-      case PdfTextDirection.rtl:
-      case PdfTextDirection.vrtl:
-        return Offset(start ? -halfWidth : halfWidth, 0);
-      case PdfTextDirection.ltr:
-      case PdfTextDirection.unknown:
-        return Offset(start ? halfWidth : -halfWidth, 0);
-    }
+    final double dx = switch (anchor.direction) {
+      PdfTextDirection.rtl || PdfTextDirection.vrtl =>
+        start ? -halfWidth : halfWidth,
+      PdfTextDirection.ltr || PdfTextDirection.unknown =>
+        start ? halfWidth : -halfWidth,
+    };
+    // pdfrx anchors A above the selection and B below it. Move A's handle
+    // down by its own height so both round grips sit below their text edge.
+    return Offset(dx, start ? handleHeight : 0);
   }
 
   /// Lays pages out left-to-right for horizontal reading.
