@@ -34,6 +34,9 @@ class PdfrxReaderView extends StatefulWidget {
 /// Simple Android-style solid blue circular selection handle.
 /// Kept intentionally identical to the supplied reference: no stem, ring,
 /// shadow, halo, or decorative effects.
+/// Slim Android-style water-drop selection handle.
+/// A narrow stem flows into a small rounded bulb, matching the supplied
+/// Gboard reference instead of rendering an oversized solid circle.
 class _ReferenceSelectionHandlePainter extends CustomPainter {
   const _ReferenceSelectionHandlePainter({required this.color});
 
@@ -45,9 +48,28 @@ class _ReferenceSelectionHandlePainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
+
+    final double centerX = size.width / 2;
+    const double stemWidth = 3.2;
+    const double bulbRadius = 10.5;
+    const double bulbCenterY = 28;
+
+    // Draw the narrow stem first so it joins smoothly into the bulb.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          centerX - stemWidth / 2,
+          0,
+          stemWidth,
+          bulbCenterY,
+        ),
+        const Radius.circular(1.6),
+      ),
+      paint,
+    );
     canvas.drawCircle(
-      Offset(size.width / 2, size.height / 2),
-      12,
+      Offset(centerX, bulbCenterY),
+      bulbRadius,
       paint,
     );
   }
@@ -239,9 +261,10 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     final double dx = rtl
         ? (start ? -halfHandle : halfHandle)
         : (start ? halfHandle : -halfHandle);
-    final double dy = start
-        ? glyphHeight + halfHandle + 14
-        : 14 - halfHandle;
+    // A is positioned from rect.top and B from rect.bottom in pdfrx.
+    // Start the slim stem at the selected text's lower edge; the rounded
+    // bulb then hangs below it like the native Android/Gboard handle.
+    final double dy = start ? glyphHeight + 40 : 0;
     return Offset(dx, dy);
   }
 
