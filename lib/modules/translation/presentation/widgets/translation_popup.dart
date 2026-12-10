@@ -23,6 +23,7 @@ Future<void> showTranslationPopup(
   BuildContext context,
   String selectedWord, {
   Offset? anchorGlobal,
+  Future<void> Function()? onReturnToPortrait,
 }) {
   // The compact side card is exclusive to the reader's 90-degree
   // (landscape) mode. Portrait keeps the existing bottom-sheet experience.
@@ -31,6 +32,7 @@ Future<void> showTranslationPopup(
       context,
       selectedWord,
       anchorGlobal: anchorGlobal,
+      onReturnToPortrait: onReturnToPortrait,
     );
   }
 
@@ -67,6 +69,7 @@ Future<void> _showLandscapeTranslationPopup(
   BuildContext context,
   String selectedWord, {
   Offset? anchorGlobal,
+  Future<void> Function()? onReturnToPortrait,
 }) {
   return showGeneralDialog<void>(
     context: context,
@@ -89,16 +92,15 @@ Future<void> _showLandscapeTranslationPopup(
       final Offset anchor = anchorGlobal ??
           Offset(screen.width * 0.5, screen.height * 0.5);
 
-      // Place the card on the side with more free space. Keep a small gap
-      // from the selected word and clamp it inside the visible screen.
+      // Keep the selected text visible: dock the card at the far edge opposite
+      // the selection instead of placing it directly over the paragraph.
       final bool placeRight = anchor.dx < screen.width * 0.5;
-      final double rawLeft = placeRight
-          ? anchor.dx + 16
-          : anchor.dx - panelWidth - 16;
+      final double rawLeft =
+          placeRight ? screen.width - panelWidth - 16 : 16;
       final double left = rawLeft
           .clamp(12.0, screen.width - panelWidth - 12)
           .toDouble();
-      final double rawTop = anchor.dy - 84;
+      final double rawTop = anchor.dy - panelMaxHeight * 0.5;
       final double top = rawTop
           .clamp(
             safe.top + 12,
@@ -141,6 +143,13 @@ Future<void> _showLandscapeTranslationPopup(
                     child: _TranslationSheet(
                       selectedWord: selectedWord,
                       onClose: () => Navigator.of(dialogContext).pop(),
+                      isLandscape: true,
+                      onReturnToPortrait: onReturnToPortrait == null
+                          ? null
+                          : () async {
+                              Navigator.of(dialogContext).pop();
+                              await onReturnToPortrait();
+                            },
                     ),
                   ),
                 ),
@@ -187,10 +196,14 @@ class _TranslationSheet extends ConsumerWidget {
   const _TranslationSheet({
     required this.selectedWord,
     required this.onClose,
+    this.isLandscape = false,
+    this.onReturnToPortrait,
   });
 
   final String selectedWord;
   final VoidCallback onClose;
+  final bool isLandscape;
+  final Future<void> Function()? onReturnToPortrait;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -211,33 +224,78 @@ class _TranslationSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Flexible(
-                  child: Text(
-                    word.isEmpty ? 'No word selected' : word,
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                    maxLines: 2,
-                    softWrap: true,
-                    overflow: TextOverflow.visible,
+            if (isLandscape)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(
+                    width: double.infinity,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        word.isEmpty ? 'No word selected' : word,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: theme.textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
                   ),
-                ),
-                if (word.isNotEmpty) ...<Widget>[
-                  const SizedBox(width: 4),
-                  VocabPronunciationButton(text: word),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: <Widget>[
+                      if (word.isNotEmpty)
+                        VocabPronunciationButton(text: word),
+                      if (word.isNotEmpty) const SizedBox(width: 8),
+                      _LanguageChip(language: language),
+                      const Spacer(),
+                      if (onReturnToPortrait != null)
+                        IconButton(
+                          tooltip: 'Return to portrait',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: onReturnToPortrait,
+                          icon: const Icon(Icons.stay_current_portrait),
+                        ),
+                      IconButton(
+                        tooltip: 'Close translation',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onClose,
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
                 ],
-                const SizedBox(width: 10),
-                _LanguageChip(language: language),
-                const Spacer(),
-                IconButton(
-                  tooltip: 'Close translation',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onClose,
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
+              )
+            else
+              Row(
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      word.isEmpty ? 'No word selected' : word,
+                      style: theme.textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                      maxLines: 2,
+                      softWrap: true,
+                      overflow: TextOverflow.visible,
+                    ),
+                  ),
+                  if (word.isNotEmpty) ...<Widget>[
+                    const SizedBox(width: 4),
+                    VocabPronunciationButton(text: word),
+                  ],
+                  const SizedBox(width: 10),
+                  _LanguageChip(language: language),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Close translation',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClose,
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
             const SizedBox(height: 8),
             if (word.isEmpty)
               Text(
