@@ -168,22 +168,27 @@ class HybridTranslate
               );
             }
           } else {
-            final AiWordProfile? profile = cached ??
-                await _aiDictionary.define(
-                  word,
-                  missingFields: const <String>[
-                    'englishDefinition',
-                    'urduMeanings',
-                    'synonyms',
-                    'antonyms',
-                    'exampleSentence',
-                    'exampleSentenceUrdu',
-                  ],
-                );
+            // A partial cached profile is not enough for translation if it
+            // has no Urdu meaning. Ask AI only for the missing translation
+            // fields, then merge the result into the existing cache.
+            final AiWordProfile? profile =
+                cached != null && cached.urduMeanings.isNotEmpty
+                    ? cached
+                    : await _aiDictionary.define(
+                        word,
+                        missingFields: const <String>[
+                          'englishDefinition',
+                          'urduMeanings',
+                          'synonyms',
+                          'antonyms',
+                          'exampleSentence',
+                          'exampleSentenceUrdu',
+                        ],
+                      );
 
             if (profile != null &&
                 profile.urduMeanings.isNotEmpty) {
-              if (cached == null) await _aiCache.put(profile);
+              await _aiCache.put(profile);
               final String aiUrdu = profile.urduMeanings.join('، ');
               await _repo.cacheTranslation(
                 word: word,
@@ -256,7 +261,13 @@ class HybridTranslate
   /// normal pipeline.
   Future<WordMeaning?> _resolveMeaning(String word) async {
     try {
-      return await _meaningService.resolve(word.toLowerCase());
+      // The online dictionary tier only returns an English definition; it
+      // cannot provide the Urdu result needed here. Skip that network request
+      // so a saved AI cache hit is reached without unnecessary loading.
+      return await _meaningService.resolve(
+        word.toLowerCase(),
+        includeOnline: false,
+      );
     } on Object catch (e, s) {
       AppLogger.e('Meaning resolution failed', error: e, stackTrace: s);
       return null;
