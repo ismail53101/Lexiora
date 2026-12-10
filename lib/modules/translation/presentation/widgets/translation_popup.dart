@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,31 +21,74 @@ import 'package:lexiora/modules/vocabulary/presentation/widgets/vocab_pronunciat
 /// otherwise, if the device is online, it fetches an English→target translation
 /// from the configurable provider, saves it for offline reuse, and labels the
 /// source. When offline with no local result, it explains how to fetch it.
-Future<void> showTranslationPopup(BuildContext context, String selectedWord) {
-  final Size screenSize = MediaQuery.sizeOf(context);
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    // Keep the PDF fully visible: the translation is a compact, undimmed
-    // reading card rather than a full-screen modal.
-    barrierColor: Colors.transparent,
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    constraints: BoxConstraints(
-      maxHeight: screenSize.height * 0.46,
-      maxWidth: screenSize.width,
-    ),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (BuildContext context) => SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: _TranslationSheet(selectedWord: selectedWord),
-    ),
+Future<void> showTranslationPopup(
+  BuildContext context,
+  String selectedWord, {
+  Offset? anchorGlobal,
+}) {
+  final OverlayState overlay = Overlay.of(context, rootOverlay: true);
+  final Completer<void> dismissed = Completer<void>();
+  late final OverlayEntry entry;
+
+  void close() {
+    if (entry.mounted) entry.remove();
+    if (!dismissed.isCompleted) dismissed.complete();
+  }
+
+  entry = OverlayEntry(
+    builder: (BuildContext overlayContext) {
+      final Size screen = MediaQuery.sizeOf(overlayContext);
+      final double cardWidth = math.min(760, screen.width - 28);
+      final double maxHeight = screen.height * 0.44;
+      final Offset anchor = anchorGlobal ??
+          Offset(screen.width / 2, screen.height * 0.38);
+      final double left =
+          (anchor.dx - cardWidth / 2).clamp(14.0, screen.width - cardWidth - 14);
+      final double below = anchor.dy + 18;
+      final double top = below + maxHeight <= screen.height - 12
+          ? below.clamp(12.0, screen.height - maxHeight - 12)
+          : (anchor.dy - maxHeight - 18)
+              .clamp(12.0, screen.height - maxHeight - 12);
+
+      return Positioned(
+        left: left,
+        top: top,
+        width: cardWidth,
+        child: Material(
+          color: Colors.transparent,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: Material(
+              elevation: 16,
+              color: Theme.of(overlayContext).colorScheme.surface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: BorderSide(
+                  color: Theme.of(overlayContext)
+                      .colorScheme
+                      .outlineVariant
+                      .withValues(alpha: 0.7),
+                ),
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(overlayContext).bottom,
+                ),
+                child: _TranslationSheet(
+                  selectedWord: selectedWord,
+                  onClose: close,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
   );
+
+  overlay.insert(entry);
+  return dismissed.future;
 }
 
 /// Strips whitespace and stray leading/trailing punctuation from a reader
@@ -58,9 +104,13 @@ String cleanSelectedText(String raw) {
 }
 
 class _TranslationSheet extends ConsumerWidget {
-  const _TranslationSheet({required this.selectedWord});
+  const _TranslationSheet({
+    required this.selectedWord,
+    required this.onClose,
+  });
 
   final String selectedWord;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,6 +147,13 @@ class _TranslationSheet extends ConsumerWidget {
                 ],
                 const SizedBox(width: 10),
                 _LanguageChip(language: language),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'Close translation',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onClose,
+                  icon: const Icon(Icons.close),
+                ),
               ],
             ),
             const SizedBox(height: 14),
