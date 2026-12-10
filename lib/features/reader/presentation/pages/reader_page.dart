@@ -187,6 +187,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   // Reading Comfort & View States
   bool _searching = false;
   bool _isImmersive = false;
+  // In quarter-turned reading mode, a tap reveals/hides the page counter
+  // and the Portrait shortcut without changing the PDF orientation.
+  bool _landscapeChromeVisible = true;
   bool _keepScreenAwake = false;
   double _dimmerOpacity = 0.0;
   double _warmthOpacity = 0.0;
@@ -489,7 +492,12 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       _lastTapTime = now;
       _singleTapTimer?.cancel();
       _singleTapTimer = Timer(const Duration(milliseconds: 260), () {
-        if (mounted && _selection == null) {
+        if (!mounted || _selection != null || _searching) return;
+        if (_quarterTurns != 0) {
+          setState(() {
+            _landscapeChromeVisible = !_landscapeChromeVisible;
+          });
+        } else {
           _toggleImmersive();
         }
       });
@@ -646,6 +654,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     setState(() {
       _quarterTurns = 0;
       _isImmersive = false;
+      _landscapeChromeVisible = true;
       _searching = false;
     });
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -682,6 +691,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     setState(() {
       _quarterTurns = nextQuarterTurns;
       _isImmersive = nextQuarterTurns != 0;
+      // Start each landscape session with navigation controls visible.
+      _landscapeChromeVisible = true;
       if (nextQuarterTurns == 0) _searching = false;
     });
 
@@ -1065,7 +1076,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
             child: SafeArea(
               child: IgnorePointer(
                 child: AnimatedOpacity(
-                  opacity: _isImmersive ? 1.0 : 0.0,
+                  opacity:
+                      _isImmersive && _landscapeChromeVisible ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 200),
                   child: ValueListenableBuilder<int>(
                     valueListenable: _controller.currentPage,
@@ -1095,7 +1107,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
               ),
             ),
           ),
-          if (_isImmersive)
+          if (_isImmersive && _landscapeChromeVisible)
             Positioned(
               top: 12,
               right: 16,
