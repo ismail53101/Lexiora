@@ -616,6 +616,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       selection: sel,
       selectionAnchorGlobal:
           sel == null ? null : _controller.selectionAnchorGlobal(sel),
+      onReturnToPortrait: _returnToPortrait,
     );
     await action.invoke(context, ctx);
     await _clearSelection();
@@ -633,6 +634,21 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       _colorMode = ReaderColorMode
           .values[(_colorMode.index + 1) % ReaderColorMode.values.length];
     });
+  }
+
+  Future<void> _returnToPortrait() async {
+    // Explicitly restore portrait rather than cycling to the opposite
+    // landscape/portrait-down quarter turn.
+    await SystemChrome.setPreferredOrientations(
+      const <DeviceOrientation>[DeviceOrientation.portraitUp],
+    );
+    if (!mounted) return;
+    setState(() {
+      _quarterTurns = 0;
+      _isImmersive = false;
+      _searching = false;
+    });
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
 
   Future<void> _rotateView() async {
