@@ -1095,6 +1095,47 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
               ),
             ),
           ),
+          if (_isImmersive)
+            Positioned(
+              top: 12,
+              right: 16,
+              child: SafeArea(
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(24),
+                  elevation: 5,
+                  child: InkWell(
+                    onTap: _returnToPortrait,
+                    borderRadius: BorderRadius.circular(24),
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            Icons.stay_current_portrait,
+                            color: Colors.white,
+                            size: 19,
+                          ),
+                          SizedBox(width: 7),
+                          Text(
+                            'Portrait',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (_selection != null)
             Positioned(
               left: 12,
