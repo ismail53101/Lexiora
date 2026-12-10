@@ -38,8 +38,14 @@ Future<void> showTranslationPopup(
   entry = OverlayEntry(
     builder: (BuildContext overlayContext) {
       final Size screen = MediaQuery.sizeOf(overlayContext);
-      final double cardWidth = math.min(760.0, screen.width - 28);
-      final double maxHeight = screen.height * 0.44;
+      // MediaQuery uses logical pixels. A 760px cap nearly fills a landscape
+      // tablet (e.g. 768 logical px), producing the oversized sheet seen in
+      // the reader. Keep landscape cards compact like the reference design.
+      final bool landscape = screen.width > screen.height;
+      final double cardWidth = landscape
+          ? math.min(360.0, screen.width * 0.42)
+          : math.min(440.0, screen.width - 28);
+      final double desiredMaxHeight = screen.height * 0.44;
       final Offset anchor = anchorGlobal ??
           Offset(screen.width / 2, screen.height * 0.38);
       final double left =
@@ -47,7 +53,16 @@ Future<void> showTranslationPopup(
               .clamp(14.0, screen.width - cardWidth - 14)
               .toDouble();
       final double below = anchor.dy + 18;
-      final double top = below + maxHeight <= screen.height - 12
+      final double availableBelow = screen.height - below - 12;
+      final bool placeBelow = availableBelow >= 90;
+      final double available = placeBelow
+          ? availableBelow
+          : anchor.dy - 30;
+      final double maxHeight = math.min(
+        desiredMaxHeight,
+        math.max(90.0, available),
+      );
+      final double top = placeBelow
           ? below.clamp(12.0, screen.height - maxHeight - 12).toDouble()
           : (anchor.dy - maxHeight - 18)
               .clamp(12.0, screen.height - maxHeight - 12)
@@ -391,7 +406,7 @@ class _Available extends ConsumerWidget {
       children: <Widget>[
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            if (_isSingleWord && constraints.maxWidth >= 560) {
+            if (_isSingleWord && constraints.maxWidth >= 300) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
