@@ -1,9 +1,10 @@
 import 'dart:math' as math;
-import 'dart:ui' show Offset, Size;
+import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:lexiora/core/reader_engine/pdf_reader_controller.dart';
 import 'package:lexiora/core/reader_engine/reader_models.dart';
+import 'package:lexiora/core/models/normalized_rect.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 /// pdfrx-backed implementation of the engine-agnostic [PdfReaderController].
