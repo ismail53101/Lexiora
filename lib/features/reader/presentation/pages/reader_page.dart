@@ -521,9 +521,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     if (!mounted) return;
     _singleTapTimer?.cancel();
     final PdfTextSelectionData? nextSelection = sel.isEmpty ? null : sel;
-    if (nextSelection != null && _isImmersive) {
-      _setImmersive(false);
-    }
+    // Selecting text must never exit rotated immersive reading mode. Keep the
+    // device orientation, viewport dimensions and system navigation strip as-is.
     setState(() => _selection = nextSelection);
   }
 
@@ -1082,7 +1081,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
             Positioned(
               left: 12,
               right: 12,
-              bottom: 16,
+              top: _quarterTurns != 0 ? 12 : null,
+              bottom: _quarterTurns == 0 ? 16 : null,
               child: Center(
                 child: Builder(
                   builder: (BuildContext context) {
@@ -1101,6 +1101,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                             )
                             .toList(growable: false);
                     return ReaderSelectionToolbar(
+                      compact: _quarterTurns != 0,
                       colors: _highlightColors,
                       onHighlight: (int c) =>
                           _addHighlight(c, AnnotationType.highlight),
