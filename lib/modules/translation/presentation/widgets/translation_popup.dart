@@ -23,7 +23,6 @@ Future<void> showTranslationPopup(
   BuildContext context,
   String selectedWord, {
   Offset? anchorGlobal,
-  Future<void> Function()? onReturnToPortrait,
 }) {
   // The compact side card is exclusive to the reader's 90-degree
   // (landscape) mode. Portrait keeps the existing bottom-sheet experience.
@@ -32,7 +31,6 @@ Future<void> showTranslationPopup(
       context,
       selectedWord,
       anchorGlobal: anchorGlobal,
-      onReturnToPortrait: onReturnToPortrait,
     );
   }
 
@@ -69,7 +67,6 @@ Future<void> _showLandscapeTranslationPopup(
   BuildContext context,
   String selectedWord, {
   Offset? anchorGlobal,
-  Future<void> Function()? onReturnToPortrait,
 }) {
   return showGeneralDialog<void>(
     context: context,
@@ -197,13 +194,11 @@ class _TranslationSheet extends ConsumerWidget {
     required this.selectedWord,
     required this.onClose,
     this.isLandscape = false,
-    this.onReturnToPortrait,
   });
 
   final String selectedWord;
   final VoidCallback onClose;
   final bool isLandscape;
-  final Future<void> Function()? onReturnToPortrait;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
