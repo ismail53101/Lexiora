@@ -66,7 +66,10 @@ class WordMeaningService {
 
   static final RegExp _urduScript = RegExp(r'[\u0600-\u06FF\u0750-\u077F]');
 
-  Future<WordMeaning?> resolve(String wordLower) async {
+  Future<WordMeaning?> resolve(
+    String wordLower, {
+    bool includeOnline = true,
+  }) async {
     final String wl = wordLower.trim().toLowerCase();
     if (wl.isEmpty) return null;
 
@@ -140,18 +143,22 @@ class WordMeaningService {
       // Ignore — continue.
     }
 
-    // 5) Free online dictionary — best sense.
-    try {
-      final OnlineDefinition? online = await _online.define(wl);
-      if (online != null) {
-        return WordMeaning(
-          meaning: online.meaning,
-          partOfSpeech: online.partOfSpeech,
-          fromOnline: true,
-        );
+    // 5) Free online dictionary — best sense. Translation can skip this
+    // tier because it supplies no Urdu translation and the remote translation
+    // fallback already handles a genuine local/AI cache miss.
+    if (includeOnline) {
+      try {
+        final OnlineDefinition? online = await _online.define(wl);
+        if (online != null) {
+          return WordMeaning(
+            meaning: online.meaning,
+            partOfSpeech: online.partOfSpeech,
+            fromOnline: true,
+          );
+        }
+      } on Object {
+        // Ignore — the word simply has no resolvable meaning right now.
       }
-    } on Object {
-      // Ignore — the word simply has no resolvable meaning right now.
     }
 
     return null;
