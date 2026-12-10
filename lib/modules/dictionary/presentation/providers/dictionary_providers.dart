@@ -199,26 +199,14 @@ final wordAiEnrichmentProvider =
     final String query = wordLower.trim().toLowerCase();
     if (query.isEmpty) return null;
 
-    // Register both dependencies before awaiting either future.
-    final Future<WordProfile> profileFuture =
-        ref.watch(wordProfileProvider(wordLower).future);
-    final Future<FreeDictionaryProfile?> freeProfileFuture =
-        ref.watch(freeDictionaryEnrichmentProvider(query).future);
-    final WordProfile profile = await profileFuture;
-
+    // Resolve local/curated data and the persistent AI cache before starting
+    // any optional online dictionary lookup. A complete cache hit must remain
+    // fast and must not trigger a fresh network request just to show the word.
+    final WordProfile profile =
+        await ref.watch(wordProfileProvider(wordLower).future);
     final AiDictionaryCache cache = sl<AiDictionaryCache>();
-    final FreeDictionaryProfile? freeProfile = await freeProfileFuture;
-    AiWordProfile? merged;
-
-    // First reuse any previously generated profile, but only as an enrichment
-    // source. Existing offline/curated fields always remain authoritative.
-    final AiWordProfile? cached = await cache.get(query);
-    if (cached != null) {
-      // Reuse the complete previously enriched profile. Cache v2 contains
-      // only fields that were missing and successfully supplied by online
-      // dictionary providers or AI; local curated data still wins on merge.
-      merged = cached;
-    }
+    AiWordProfile? merged = await cache.get(query);
+    FreeDictionaryProfile? freeProfile;
 
     // Build the exact gaps that still exist after local data + cache.
     Future<List<String>> missingFields(AiWordProfile? extra) async {
@@ -280,10 +268,26 @@ final wordAiEnrichmentProvider =
       return missing;
     }
 
+    // Only consult the online dictionary when the local profile + persistent
+    // AI cache still lack a field it can actually provide. This prevents
+    // repeated online lookups after an AI result has already been cached.
+    List<String> missing = await missingFields(merged);
+    const Set<String> freeDictionarySupportedFields = <String>{
+      'englishDefinition',
+      'partOfSpeech',
+      'synonyms',
+      'antonyms',
+      'exampleSentence',
+    };
+    if (missing.any(freeDictionarySupportedFields.contains)) {
+      freeProfile =
+          await ref.watch(freeDictionaryEnrichmentProvider(query).future);
+      missing = await missingFields(merged);
+    }
+
     // STANDS4 is deliberately checked before AI. In particular, if local
     // synonyms or antonyms are absent, STANDS4 gets the first chance to fill
     // them. Existing STANDS4 credentials remain behind the Cloudflare Worker.
-    List<String> missing = await missingFields(merged);
     const Set<String> stands4SupportedFields = <String>{
       'englishDefinition',
       'partOfSpeech',
