@@ -219,10 +219,8 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     final bool rtl = anchor.direction == PdfTextDirection.rtl ||
         anchor.direction == PdfTextDirection.vrtl;
 
-    // pdfrx positions A from rectA.top and B from rectB.bottom. Convert the
-    // selected glyph's real document height through the viewer transform;
-    // this keeps the two circular grips on the same text baseline at every
-    // zoom level instead of relying on the old fixed 44px guess.
+    // Convert the selected character's document rectangle through the
+    // viewer transform so the lower grip position follows PDF zoom.
     final Offset? globalTop = widget.controller.pdf.documentToGlobal(
       anchor.rect.topLeft,
     );
@@ -233,14 +231,17 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
         ? (globalBottom.dy - globalTop.dy).abs()
         : 24.0;
 
-    // A: LTR (right edge/top), RTL (left edge/top).
-    // B: LTR (left edge/bottom), RTL (right edge/bottom).
+    // pdfrx positions A using rect.top and B using rect.bottom. The 40dp
+    // handle widget has its 24dp blue circle centred at +20dp.
+    // Put BOTH circle centres 14dp below the glyph's lower edge:
+    // A centre = rect.top + dy - 20; B centre = rect.bottom + dy + 20.
+    // This avoids placing the grips over the selected letters.
     final double dx = rtl
         ? (start ? -halfHandle : halfHandle)
         : (start ? halfHandle : -halfHandle);
     final double dy = start
-        ? glyphHeight + halfHandle
-        : -halfHandle;
+        ? glyphHeight + halfHandle + 14
+        : 14 - halfHandle;
     return Offset(dx, dy);
   }
 
