@@ -314,14 +314,12 @@ class _Available extends ConsumerWidget {
         : translation.text;
     final bool sourceIsAi = aiResult || useAiUrdu;
 
-    return Column(
+    final Widget englishBlock =
+        _isSingleWord ? _EnglishMeaning(word: word) : const SizedBox.shrink();
+    final Widget translatedBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (_isSingleWord) ...<Widget>[
-          _EnglishMeaning(word: word),
-          const SizedBox(height: 16),
-        ],
         Text(
           language.englishName.toUpperCase(),
           style: theme.textTheme.labelSmall?.copyWith(
@@ -339,7 +337,7 @@ class _Available extends ConsumerWidget {
                 textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
                 child: Text(
                   displayedText,
-                  style: theme.textTheme.titleLarge?.copyWith(height: 1.35),
+                  style: theme.textTheme.titleLarge?.copyWith(height: 1.3),
                 ),
               ),
             ),
@@ -350,8 +348,11 @@ class _Available extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        _SourceBadge(online: !sourceIsAi && translation.source == TranslationSource.online, ai: sourceIsAi),
+        const SizedBox(height: 8),
+        _SourceBadge(
+          online: !sourceIsAi && translation.source == TranslationSource.online,
+          ai: sourceIsAi,
+        ),
         if (sourceIsAi) ...<Widget>[
           const SizedBox(height: 6),
           Row(
@@ -381,6 +382,47 @@ class _Available extends ConsumerWidget {
             ],
           ),
         ],
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            if (_isSingleWord && constraints.maxWidth >= 560) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(child: englishBlock),
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    height: 96,
+                    child: VerticalDivider(
+                      width: 1,
+                      thickness: 1,
+                      color: theme.colorScheme.outlineVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(child: translatedBlock),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (_isSingleWord) ...<Widget>[
+                  englishBlock,
+                  const SizedBox(height: 12),
+                ],
+                translatedBlock,
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 20),
         Row(
           children: <Widget>[
