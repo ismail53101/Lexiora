@@ -42,10 +42,12 @@ Future<void> showTranslationPopup(
       // tablet (e.g. 768 logical px), producing the oversized sheet seen in
       // the reader. Keep landscape cards compact like the reference design.
       final bool landscape = screen.width > screen.height;
+      // A translation card should never become a near-full-width sheet.
+      // Keep it compact on phones and even narrower on landscape tablets.
       final double cardWidth = landscape
-          ? math.min(360.0, screen.width * 0.42)
-          : math.min(440.0, screen.width - 28);
-      final double desiredMaxHeight = screen.height * 0.44;
+          ? math.min(360.0, screen.width * 0.34)
+          : math.min(320.0, screen.width - 40);
+      final double desiredMaxHeight = screen.height * 0.34;
       final Offset anchor = anchorGlobal ??
           Offset(screen.width / 2, screen.height * 0.38);
       final double left =
