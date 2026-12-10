@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,89 +24,36 @@ Future<void> showTranslationPopup(
   String selectedWord, {
   Offset? anchorGlobal,
 }) {
-  final OverlayState overlay = Overlay.of(context, rootOverlay: true);
-  final Completer<void> dismissed = Completer<void>();
-  late final OverlayEntry entry;
-
-  void close() {
-    if (entry.mounted) entry.remove();
-    if (!dismissed.isCompleted) dismissed.complete();
-  }
-
-  entry = OverlayEntry(
-    builder: (BuildContext overlayContext) {
-      final Size screen = MediaQuery.sizeOf(overlayContext);
-      // MediaQuery uses logical pixels. A 760px cap nearly fills a landscape
-      // tablet (e.g. 768 logical px), producing the oversized sheet seen in
-      // the reader. Keep landscape cards compact like the reference design.
-      final bool landscape = screen.width > screen.height;
-      // A translation card should never become a near-full-width sheet.
-      // Keep it compact on phones and even narrower on landscape tablets.
-      final double cardWidth = landscape
-          ? math.min(360.0, screen.width * 0.34)
-          : math.min(320.0, screen.width - 40);
-      final double desiredMaxHeight = screen.height * 0.34;
-      final Offset anchor = anchorGlobal ??
-          Offset(screen.width / 2, screen.height * 0.38);
-      final double left =
-          (anchor.dx - cardWidth / 2)
-              .clamp(14.0, screen.width - cardWidth - 14)
-              .toDouble();
-      final double below = anchor.dy + 18;
-      final double availableBelow = screen.height - below - 12;
-      final bool placeBelow = availableBelow >= 90;
-      final double available = placeBelow
-          ? availableBelow
-          : anchor.dy - 30;
-      final double maxHeight = math.min(
-        desiredMaxHeight,
-        math.max(90.0, available),
-      );
-      final double top = placeBelow
-          ? below.clamp(12.0, screen.height - maxHeight - 12).toDouble()
-          : (anchor.dy - maxHeight - 18)
-              .clamp(12.0, screen.height - maxHeight - 12)
-              .toDouble();
-
-      return Positioned(
-        left: left,
-        top: top,
-        width: cardWidth,
-        child: Material(
-          color: Colors.transparent,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
-            child: Material(
-              elevation: 16,
-              color: Theme.of(overlayContext).colorScheme.surface,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-                side: BorderSide(
-                  color: Theme.of(overlayContext)
-                      .colorScheme
-                      .outlineVariant
-                      .withValues(alpha: 0.7),
-                ),
-              ),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.viewInsetsOf(overlayContext).bottom,
-                ),
-                child: _TranslationSheet(
-                  selectedWord: selectedWord,
-                  onClose: close,
-                ),
-              ),
-            ),
+  // A modal bottom sheet keeps the translation anchored to the bottom edge.
+  // It does not depend on the selected word's screen coordinates, so the
+  // popup cannot jump over the selection or become a floating centre card.
+  return showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    barrierColor: Colors.black.withValues(alpha: 0.32),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    clipBehavior: Clip.antiAlias,
+    builder: (BuildContext sheetContext) {
+      final double maxHeight = MediaQuery.sizeOf(sheetContext).height * 0.72;
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
+          child: _TranslationSheet(
+            selectedWord: selectedWord,
+            onClose: () => Navigator.of(sheetContext).pop(),
           ),
         ),
       );
     },
   );
-
-  overlay.insert(entry);
-  return dismissed.future;
 }
 
 /// Strips whitespace and stray leading/trailing punctuation from a reader
@@ -406,43 +351,11 @@ class _Available extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final Size viewport = MediaQuery.sizeOf(context);
-            if (_isSingleWord &&
-                viewport.width > viewport.height &&
-                constraints.maxWidth >= 300) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(child: englishBlock),
-                  const SizedBox(width: 14),
-                  SizedBox(
-                    height: 96,
-                    child: VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      color: theme.colorScheme.outlineVariant,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(child: translatedBlock),
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (_isSingleWord) ...<Widget>[
-                  englishBlock,
-                  const SizedBox(height: 12),
-                ],
-                translatedBlock,
-              ],
-            );
-          },
-        ),
+        if (_isSingleWord) ...<Widget>[
+          englishBlock,
+          const SizedBox(height: 12),
+        ],
+        translatedBlock,
         const SizedBox(height: 20),
         Row(
           children: <Widget>[
