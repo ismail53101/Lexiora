@@ -347,7 +347,7 @@ class _AppTabState extends ConsumerState<_AppTab> {
                       icon: const Icon(Icons.arrow_back),
                     ),
                     title: Text(selected.title),
-                    subtitle: Text('\${selected.wordCount} words'),
+                    subtitle: Text('${selected.wordCount} words'),
                     trailing: const Icon(Icons.folder_open_outlined),
                   );
                 }),
@@ -398,8 +398,8 @@ class _AppTabState extends ConsumerState<_AppTab> {
                                 ),
                                 title: Text(list.title),
                                 subtitle: Text(
-                                  '\${list.wordCount} words'
-                                  '\${list.subtitle == null ? '' : ' · \${list.subtitle}'}',
+                                  '${list.wordCount} words'
+                                  '${list.subtitle == null ? '' : ' · ${list.subtitle}'}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -420,7 +420,7 @@ class _AppTabState extends ConsumerState<_AppTab> {
                   : _items.isEmpty
                       ? Center(
                           child: Text(
-                            'Nothing to import from \${_source.label} yet.',
+                            'Nothing to import from ${_source.label} yet.',
                             style: theme.textTheme.bodyMedium,
                           ),
                         )
@@ -471,7 +471,7 @@ class _AppTabState extends ConsumerState<_AppTab> {
                     onPressed:
                         _busy || _picked.isEmpty ? null : _import,
                     icon: const Icon(Icons.download_done),
-                    label: Text('Import \${_picked.length}'),
+                    label: Text('Import ${_picked.length}'),
                   ),
                 ],
               ),
