@@ -396,8 +396,9 @@ class _Available extends ConsumerWidget {
         : translation.text;
     final bool sourceIsAi = aiResult || useAiUrdu;
 
-    final Widget englishBlock =
-        _isSingleWord ? _EnglishMeaning(word: word) : const SizedBox.shrink();
+    final Widget englishBlock = _isSingleWord
+        ? _EnglishMeaning(word: word, compact: compact)
+        : const SizedBox.shrink();
     final Widget translatedBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -420,9 +421,9 @@ class _Available extends ConsumerWidget {
                 child: Text(
                   displayedText,
                   style: (compact
-                  ? theme.textTheme.bodyLarge
-                  : theme.textTheme.titleLarge)
-              ?.copyWith(height: 1.25),
+                          ? theme.textTheme.bodyLarge
+                          : theme.textTheme.titleLarge)
+                      ?.copyWith(height: 1.25),
                 ),
               ),
             ),
@@ -476,7 +477,7 @@ class _Available extends ConsumerWidget {
       children: <Widget>[
         if (_isSingleWord) ...<Widget>[
           englishBlock,
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 7 : 12),
         ],
         translatedBlock,
         SizedBox(height: compact ? 10 : 20),
@@ -521,9 +522,10 @@ class _Available extends ConsumerWidget {
 /// "Look up" reader action uses. Renders nothing when the word isn't in the
 /// dictionary, rather than showing an empty/misleading section.
 class _EnglishMeaning extends ConsumerWidget {
-  const _EnglishMeaning({required this.word});
+  const _EnglishMeaning({required this.word, this.compact = false});
 
   final String word;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -595,7 +597,10 @@ class _EnglishMeaning extends ConsumerWidget {
         const SizedBox(height: 4),
         Text(
           meaning,
-          style: theme.textTheme.titleMedium?.copyWith(height: 1.3),
+          style: (compact
+                  ? theme.textTheme.bodyMedium
+                  : theme.textTheme.titleMedium)
+              ?.copyWith(height: 1.25),
         ),
         if (pos != null && pos.trim().isNotEmpty) ...<Widget>[
           const SizedBox(height: 4),
