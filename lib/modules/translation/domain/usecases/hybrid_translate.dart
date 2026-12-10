@@ -140,17 +140,26 @@ class HybridTranslate
               );
             }
 
+            // Save a reusable dictionary profile, not just the Urdu string.
+            // PDF lookups must enrich the same persistent cache used by the
+            // Dictionary screen, even when the headword already exists offline.
             final AiWordProfile? profile = await _aiDictionary.define(
               word,
-              missingFields: const <String>['urduMeanings'],
+              missingFields: const <String>[
+                'englishDefinition',
+                'urduMeanings',
+                'partOfSpeech',
+                'synonyms',
+                'antonyms',
+                'exampleSentence',
+                'exampleSentenceUrdu',
+                'collocations',
+                'wordForms',
+                'examNote',
+              ],
             );
             if (profile != null && profile.urduMeanings.isNotEmpty) {
-              final AiWordProfile urduOnly = AiWordProfile(
-                word: profile.word,
-                source: 'ai',
-                urduMeanings: profile.urduMeanings,
-              );
-              await _aiCache.put(urduOnly);
+              await _aiCache.put(profile);
               final String aiUrdu = profile.urduMeanings.join('، ');
               await _repo.cacheTranslation(
                 word: word,
