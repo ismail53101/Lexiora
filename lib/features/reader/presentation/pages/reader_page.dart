@@ -308,6 +308,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   @override
   void dispose() {
     _singleTapTimer?.cancel();
+    unawaited(SystemChrome.setPreferredOrientations(const <DeviceOrientation>[]));
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     unawaited(sl<ScreenWakeService>().setKeepScreenOn(false));
     if (_isTemporary) {
@@ -420,6 +421,18 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       .toList();
 
   void _setImmersive(bool immersive) {
+    // Rotated reading mode always keeps the app chrome hidden and leaves only
+    // Android's bottom navigation gesture strip visible.
+    if (_quarterTurns != 0) {
+      if (!_isImmersive && mounted) setState(() => _isImmersive = true);
+      unawaited(
+        SystemChrome.setEnabledSystemUIMode(
+          SystemUiMode.manual,
+          overlays: const <SystemUiOverlay>[SystemUiOverlay.bottom],
+        ),
+      );
+      return;
+    }
     if (_isImmersive == immersive) return;
     setState(() => _isImmersive = immersive);
     unawaited(
@@ -430,6 +443,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   }
 
   void _toggleImmersive() {
+    if (_quarterTurns != 0) return;
     if (_selection != null || _searching) {
       if (_isImmersive) _setImmersive(false);
       return;
@@ -620,10 +634,48 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     });
   }
 
-  void _rotateView() {
+  Future<void> _rotateView() async {
+    final int nextQuarterTurns = (_quarterTurns + 1) % 4;
+    final List<DeviceOrientation> orientations;
+    switch (nextQuarterTurns) {
+      case 1:
+        orientations = const <DeviceOrientation>[
+          DeviceOrientation.landscapeLeft,
+        ];
+      case 2:
+        orientations = const <DeviceOrientation>[
+          DeviceOrientation.portraitDown,
+        ];
+      case 3:
+        orientations = const <DeviceOrientation>[
+          DeviceOrientation.landscapeRight,
+        ];
+      default:
+        orientations = const <DeviceOrientation>[
+          DeviceOrientation.portraitUp,
+        ];
+    }
+
+    // Rotate the actual device layout, not just the PDF canvas. Flutter then
+    // reflows the reader and all controls into the new available dimensions.
+    await SystemChrome.setPreferredOrientations(orientations);
+    if (!mounted) return;
     setState(() {
-      _quarterTurns = (_quarterTurns + 1) % 4;
+      _quarterTurns = nextQuarterTurns;
+      _isImmersive = nextQuarterTurns != 0;
+      if (nextQuarterTurns == 0) _searching = false;
     });
+
+    if (nextQuarterTurns == 0) {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    } else {
+      // Keep only the small bottom system navigation strip; hide the top
+      // status bar and all reader app bars while rotated.
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: const <SystemUiOverlay>[SystemUiOverlay.bottom],
+      );
+    }
   }
 
   void _toggleSearch() {
@@ -680,9 +732,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                           ),
                         ),
                         FilledButton.tonalIcon(
-                          onPressed: () {
-                            _rotateView();
-                            setSheetState(() {});
+                          onPressed: () async {
+                            await _rotateView();
+                            if (sheetContext.mounted) {
+                              Navigator.of(sheetContext).pop();
+                            }
                           },
                           icon: const Icon(Icons.rotate_right, size: 18),
                           label: Text('Rotate (${_quarterTurns * 90}°)'),
@@ -963,12 +1017,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                     selectionHandleColor: theme.colorScheme.primary,
                   ),
                 ),
-                child: RotatedBox(
-                  quarterTurns: _quarterTurns,
-                  child: sl<PdfEngine>().buildViewer(
-                    controller: _controller,
-                    config: config,
-                  ),
+                child: sl<PdfEngine>().buildViewer(
+                  controller: _controller,
+                  config: config,
                 ),
               ),
             ),
