@@ -31,68 +31,6 @@ class PdfrxReaderView extends StatefulWidget {
   State<PdfrxReaderView> createState() => _PdfrxReaderViewState();
 }
 
-/// Simple Android-style solid blue circular selection handle.
-/// Kept intentionally identical to the supplied reference: no stem, ring,
-/// shadow, halo, or decorative effects.
-/// Slim Android-style water-drop selection handle.
-/// A narrow stem flows into a small rounded bulb, matching the supplied
-/// Gboard reference instead of rendering an oversized solid circle.
-class _ReferenceSelectionHandlePainter extends CustomPainter {
-  const _ReferenceSelectionHandlePainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    final double centerX = size.width / 2;
-    const double stemWidth = 2.4;
-    const double bulbRadius = 8;
-    const double bulbCenterY = 27;
-
-    // One continuous water-drop silhouette: a slim stem flows into a
-    // smaller rounded bulb. Keep it centred in the existing 40dp hit target.
-    final Path drop = Path()
-      ..moveTo(centerX - stemWidth / 2, 0)
-      ..lineTo(centerX + stemWidth / 2, 0)
-      ..lineTo(centerX + stemWidth / 2, bulbCenterY - 2)
-      ..cubicTo(
-        centerX + stemWidth / 2,
-        bulbCenterY + 1,
-        centerX + bulbRadius,
-        bulbCenterY + 2,
-        centerX + bulbRadius,
-        bulbCenterY + bulbRadius,
-      )
-      ..cubicTo(
-        centerX + bulbRadius,
-        bulbCenterY + bulbRadius * 1.55,
-        centerX - bulbRadius,
-        bulbCenterY + bulbRadius * 1.55,
-        centerX - bulbRadius,
-        bulbCenterY + bulbRadius,
-      )
-      ..cubicTo(
-        centerX - bulbRadius,
-        bulbCenterY + 2,
-        centerX - stemWidth / 2,
-        bulbCenterY + 1,
-        centerX - stemWidth / 2,
-        bulbCenterY - 2,
-      )
-      ..close();
-    canvas.drawPath(drop, paint);
-  }
-
-  @override
-  bool shouldRepaint(
-    covariant _ReferenceSelectionHandlePainter oldDelegate,
-  ) => oldDelegate.color != color;
-}
 
 class _PdfrxReaderViewState extends State<PdfrxReaderView> {
   late PdfDocumentRefFile _docRef;
@@ -227,14 +165,43 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
+    // Match WordEditor's own cross-paragraph selection handle exactly:
+    // 56x52dp gesture target, 22dp visible grip, same asymmetric corners.
+    final bool isStart = anchor.type == PdfTextSelectionAnchorType.a;
+    const double diameter = 22;
+    const Radius radius = Radius.circular(diameter / 2);
+    final bool rtl = anchor.direction == PdfTextDirection.rtl ||
+        anchor.direction == PdfTextDirection.vrtl;
+    final bool roundTopLeft = rtl ? !isStart : isStart;
+
     return SizedBox(
-      // The full 40dp area is both the drag target and painter canvas.
-      // The visible teardrop stays slim inside this touch target.
-      width: 40,
-      height: 40,
-      child: CustomPaint(
-        painter: const _ReferenceSelectionHandlePainter(
-          color: Color(0xFF4285F4),
+      width: 56,
+      height: 52,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Transform.translate(
+            offset: Offset(
+              rtl
+                  ? (isStart ? diameter / 2 : -diameter / 2)
+                  : (isStart ? -diameter / 2 : diameter / 2),
+              2,
+            ),
+            child: Container(
+              width: diameter,
+              height: diameter,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.only(
+                  topLeft: roundTopLeft ? radius : Radius.zero,
+                  topRight: roundTopLeft ? Radius.zero : radius,
+                  bottomLeft: radius,
+                  bottomRight: radius,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -245,7 +212,7 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     PdfTextSelectionAnchor anchor,
     PdfViewerTextSelectionAnchorHandleState state,
   ) {
-    const double halfHandle = 20;
+    const double handleHalfWidth = 28;
     final bool start = anchor.type == PdfTextSelectionAnchorType.a;
     final bool rtl = anchor.direction == PdfTextDirection.rtl ||
         anchor.direction == PdfTextDirection.vrtl;
@@ -262,18 +229,16 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
         ? (globalBottom.dy - globalTop.dy).abs()
         : 24.0;
 
-    // pdfrx positions A using rect.top and B using rect.bottom. The 40dp
-    // handle widget has its 24dp blue circle centred at +20dp.
-    // Put BOTH circle centres 14dp below the glyph's lower edge:
-    // A centre = rect.top + dy - 20; B centre = rect.bottom + dy + 20.
-    // This avoids placing the grips over the selected letters.
+    // pdfrx positions A using rect.top and B using rect.bottom.
+    // Preserve the existing glyph-relative placement while matching the
+    // WordEditor handle's 56x52dp layout and 22dp visible grip.
+    // WordEditor places its 22dp visual grip 11dp off the centre of
+    // a 56dp hit target. Keep the PDF anchor aligned to that same geometry.
     final double dx = rtl
-        ? (start ? -halfHandle : halfHandle)
-        : (start ? halfHandle : -halfHandle);
-    // A is positioned from rect.top and B from rect.bottom in pdfrx.
-    // Start the slim stem at the selected text's lower edge; the rounded
-    // bulb then hangs below it like the native Android/Gboard handle.
-    final double dy = start ? glyphHeight + 40 : 0;
+        ? (start ? -handleHalfWidth + 11 : handleHalfWidth - 11)
+        : (start ? handleHalfWidth - 11 : -handleHalfWidth + 11);
+    // Keep the visual grip just below the selected glyphs.
+    final double dy = start ? glyphHeight + 32 : 0;
     return Offset(dx, dy);
   }
 
