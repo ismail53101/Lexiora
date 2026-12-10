@@ -19,12 +19,29 @@ import 'package:lexiora/modules/vocabulary/presentation/widgets/vocab_pronunciat
 /// from the configurable provider, saves it for offline reuse, and labels the
 /// source. When offline with no local result, it explains how to fetch it.
 Future<void> showTranslationPopup(BuildContext context, String selectedWord) {
+  final Size screenSize = MediaQuery.sizeOf(context);
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (BuildContext context) =>
-        _TranslationSheet(selectedWord: selectedWord),
+    useSafeArea: true,
+    // Keep the PDF fully visible: the translation is a compact, undimmed
+    // reading card rather than a full-screen modal.
+    barrierColor: Colors.transparent,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    constraints: BoxConstraints(
+      maxHeight: screenSize.height * 0.46,
+      maxWidth: screenSize.width,
+    ),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (BuildContext context) => SingleChildScrollView(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: _TranslationSheet(selectedWord: selectedWord),
+    ),
   );
 }
 
