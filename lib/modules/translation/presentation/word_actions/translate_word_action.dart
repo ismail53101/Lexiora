@@ -30,5 +30,9 @@ class TranslateWordAction implements WordAction {
 
   @override
   Future<void> invoke(BuildContext context, WordActionContext ctx) =>
-      showTranslationPopup(context, ctx.word);
+      showTranslationPopup(
+        context,
+        ctx.word,
+        anchorGlobal: ctx.selectionAnchorGlobal,
+      );
 }
