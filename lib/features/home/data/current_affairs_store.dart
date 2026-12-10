@@ -21,14 +21,12 @@ class CurrentAffairsStore {
 
   // ---- identity ----------------------------------------------------------
 
-  /// Stable identity so the same article is never stored twice.
+  /// Stable identity for one article.
+  ///
+  /// Prefer the article URL over provider IDs: some feeds reuse or omit IDs,
+  /// which would make unrelated articles overwrite/remove one another.
+  /// Tracking query parameters and fragments are ignored.
   static String identityOf(LatestUpdate story) {
-    // Prefer the feed's stable id when available. Some news providers can
-    // return different stories whose URLs normalize to the same host/path;
-    // using the id first prevents one bookmark from replacing another.
-    final String id = story.id.trim();
-    if (id.isNotEmpty) return 'id:$id';
-
     final String url = (story.articleUrl ?? '').trim();
     if (url.isNotEmpty) {
       final Uri? uri = Uri.tryParse(url);
@@ -40,7 +38,13 @@ class CurrentAffairsStore {
       }
       return 'url:${url.toLowerCase()}';
     }
-    return 'title:${story.headline.trim().toLowerCase()}';
+
+    final String id = story.id.trim();
+    if (id.isNotEmpty) {
+      // Include headline/source as a guard against providers that recycle IDs.
+      return 'id:$id|${story.source.trim().toLowerCase()}|${story.headline.trim().toLowerCase()}';
+    }
+    return 'story:${story.source.trim().toLowerCase()}|${story.category.trim().toLowerCase()}|${story.headline.trim().toLowerCase()}';
   }
 
   static String _section(LatestUpdate story) =>
