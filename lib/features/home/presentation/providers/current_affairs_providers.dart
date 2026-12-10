@@ -41,15 +41,27 @@ final currentAffairsStoreProvider = Provider<CurrentAffairsStore>(
 
 /// Articles the user bookmarked to study later. Stored on the device.
 class FavoriteStoriesNotifier extends AsyncNotifier<List<LatestUpdate>> {
+  // File-backed read/modify/write operations must run one at a time. Without
+  // this queue, two quick taps can both read the same old favorites list and
+  // the last write can overwrite the other article's bookmark.
+  Future<void> _toggleQueue = Future<void>.value();
+
   @override
   Future<List<LatestUpdate>> build() {
     return ref.read(currentAffairsStoreProvider).loadFavorites();
   }
 
-  Future<void> toggle(LatestUpdate story) async {
-    final List<LatestUpdate> next =
-        await ref.read(currentAffairsStoreProvider).toggleFavorite(story);
-    state = AsyncData<List<LatestUpdate>>(next);
+  Future<void> toggle(LatestUpdate story) {
+    final Future<void> operation = _toggleQueue.then((_) async {
+      final List<LatestUpdate> next =
+          await ref.read(currentAffairsStoreProvider).toggleFavorite(story);
+      state = AsyncData<List<LatestUpdate>>(next);
+    });
+
+    // Keep the queue usable after an individual storage failure, while still
+    // returning that failure to the caller.
+    _toggleQueue = operation.catchError((Object _) {});
+    return operation;
   }
 }
 
