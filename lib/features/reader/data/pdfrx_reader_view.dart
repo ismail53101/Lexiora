@@ -50,28 +50,42 @@ class _ReferenceSelectionHandlePainter extends CustomPainter {
       ..isAntiAlias = true;
 
     final double centerX = size.width / 2;
-    const double stemWidth = 3.2;
-    const double bulbRadius = 10.5;
-    const double bulbCenterY = 28;
+    const double stemWidth = 2.4;
+    const double bulbRadius = 8;
+    const double bulbCenterY = 27;
 
-    // Draw the narrow stem first so it joins smoothly into the bulb.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          centerX - stemWidth / 2,
-          0,
-          stemWidth,
-          bulbCenterY,
-        ),
-        const Radius.circular(1.6),
-      ),
-      paint,
-    );
-    canvas.drawCircle(
-      Offset(centerX, bulbCenterY),
-      bulbRadius,
-      paint,
-    );
+    // One continuous water-drop silhouette: a slim stem flows into a
+    // smaller rounded bulb. Keep it centred in the existing 40dp hit target.
+    final Path drop = Path()
+      ..moveTo(centerX - stemWidth / 2, 0)
+      ..lineTo(centerX + stemWidth / 2, 0)
+      ..lineTo(centerX + stemWidth / 2, bulbCenterY - 2)
+      ..cubicTo(
+        centerX + stemWidth / 2,
+        bulbCenterY + 1,
+        centerX + bulbRadius,
+        bulbCenterY + 2,
+        centerX + bulbRadius,
+        bulbCenterY + bulbRadius,
+      )
+      ..cubicTo(
+        centerX + bulbRadius,
+        bulbCenterY + bulbRadius * 1.55,
+        centerX - bulbRadius,
+        bulbCenterY + bulbRadius * 1.55,
+        centerX - bulbRadius,
+        bulbCenterY + bulbRadius,
+      )
+      ..cubicTo(
+        centerX - bulbRadius,
+        bulbCenterY + 2,
+        centerX - stemWidth / 2,
+        bulbCenterY + 1,
+        centerX - stemWidth / 2,
+        bulbCenterY - 2,
+      )
+      ..close();
+    canvas.drawPath(drop, paint);
   }
 
   @override
