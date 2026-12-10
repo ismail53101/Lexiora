@@ -10,6 +10,7 @@ class WordActionContext {
     required this.word,
     this.selection,
     this.selectionAnchorGlobal,
+    this.onReturnToPortrait,
   });
 
   final String documentId;
@@ -17,6 +18,9 @@ class WordActionContext {
   final String word;
   final PdfTextSelectionData? selection;
   final Offset? selectionAnchorGlobal;
+
+  /// Returns the reader from a forced landscape view to portrait.
+  final Future<void> Function()? onReturnToPortrait;
 }
 
 /// A contextual action attachable to a word in the reader's tap-on-word popup.
