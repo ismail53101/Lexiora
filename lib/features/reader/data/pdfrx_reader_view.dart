@@ -177,28 +177,25 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
     return SizedBox(
       width: 56,
       height: 52,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Transform.translate(
-            offset: Offset(
-              rtl
-                  ? (isStart ? diameter / 2 : -diameter / 2)
-                  : (isStart ? -diameter / 2 : diameter / 2),
-              2,
-            ),
-            child: Container(
-              width: diameter,
-              height: diameter,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.only(
-                  topLeft: roundTopLeft ? radius : Radius.zero,
-                  topRight: roundTopLeft ? Radius.zero : radius,
-                  bottomLeft: radius,
-                  bottomRight: radius,
-                ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Transform.translate(
+          offset: Offset(
+            rtl
+                ? (isStart ? diameter / 2 : -diameter / 2)
+                : (isStart ? -diameter / 2 : diameter / 2),
+            2,
+          ),
+          child: Container(
+            width: diameter,
+            height: diameter,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              borderRadius: BorderRadius.only(
+                topLeft: roundTopLeft ? radius : Radius.zero,
+                topRight: roundTopLeft ? Radius.zero : radius,
+                bottomLeft: radius,
+                bottomRight: radius,
               ),
             ),
           ),
