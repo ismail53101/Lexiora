@@ -9,6 +9,7 @@ import 'package:lexiora/modules/flashcards/domain/repositories/fc_repository.dar
 import 'package:lexiora/modules/flashcards/presentation/providers/fc_providers.dart';
 import 'package:lexiora/modules/flashcards/presentation/widgets/deck_sheets.dart';
 import 'package:lexiora/modules/flashcards/presentation/widgets/fc_widgets.dart';
+import 'package:lexiora/modules/vocabulary/domain/entities/vocabulary_list.dart';
 import 'package:lexiora/modules/vocabulary/presentation/providers/vocabulary_providers.dart';
 
 /// Bring cards in: paste a table / Anki text, or pull from other parts of the app.
@@ -190,6 +191,8 @@ class _AppTabState extends ConsumerState<_AppTab> {
   String _query = '';
   Timer? _debounce;
   List<ImportCandidate> _items = <ImportCandidate>[];
+  List<VocabularyListSummary> _vocabularyLists = <VocabularyListSummary>[];
+  String? _selectedVocabularyListId;
   final Set<int> _picked = <int>{};
   bool _loading = true;
   bool _busy = false;
@@ -213,8 +216,27 @@ class _AppTabState extends ConsumerState<_AppTab> {
       // vocabulary packs are loaded before querying the shared database.
       if (_source == ImportSource.vocabulary) {
         await ref.read(vocabularySeederProvider).ensureSeeded();
+        final List<VocabularyListSummary> lists =
+            await ref.read(vocabularyRepositoryProvider).watchLists().first;
+        if (!mounted) return;
+        setState(() => _vocabularyLists = lists);
+        if (_selectedVocabularyListId == null) {
+          setState(() {
+            _items = <ImportCandidate>[];
+            _picked.clear();
+            _loading = false;
+          });
+          return;
+        }
       }
-      final List<ImportCandidate> r = await ref.read(fcRepositoryProvider).importCandidates(_source, _query);
+      final List<ImportCandidate> r =
+          await ref.read(fcRepositoryProvider).importCandidates(
+                _source,
+                _query,
+                sourceId: _source == ImportSource.vocabulary
+                    ? _selectedVocabularyListId
+                    : null,
+              );
       if (!mounted) return;
       setState(() {
         _items = r;
@@ -275,66 +297,186 @@ class _AppTabState extends ConsumerState<_AppTab> {
                 ],
                 selected: <ImportSource>{_source},
                 onSelectionChanged: (Set<ImportSource> s) {
-                  _source = s.first;
+                  setState(() {
+                    _source = s.first;
+                    _selectedVocabularyListId = null;
+                    _query = '';
+                    _picked.clear();
+                  });
                   _load();
                 },
               ),
               const SizedBox(height: 6),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text(_source.description, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                child: Text(
+                  _source == ImportSource.vocabulary &&
+                          _selectedVocabularyListId == null
+                      ? 'Choose a vocabulary folder to import its cards separately'
+                      : _source.description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
-              SearchBar(
-                hintText: 'Filter',
-                leading: const Icon(Icons.search),
-                elevation: const WidgetStatePropertyAll<double>(0),
-                onChanged: (String v) {
-                  _debounce?.cancel();
-                  _debounce = Timer(const Duration(milliseconds: 250), () {
-                    _query = v;
-                    _load();
-                  });
-                },
-              ),
+              if (_source == ImportSource.vocabulary &&
+                  _selectedVocabularyListId != null)
+                Builder(builder: (BuildContext context) {
+                  final VocabularyListSummary selected =
+                      _vocabularyLists.firstWhere(
+                    (VocabularyListSummary item) =>
+                        item.id == _selectedVocabularyListId,
+                    orElse: () => const VocabularyListSummary(
+                      id: '',
+                      title: 'Vocabulary',
+                      wordCount: 0,
+                    ),
+                  );
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: IconButton(
+                      tooltip: 'Back to vocabulary folders',
+                      onPressed: () {
+                        setState(() {
+                          _selectedVocabularyListId = null;
+                          _query = '';
+                          _picked.clear();
+                        });
+                        _load();
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                    title: Text(selected.title),
+                    subtitle: Text('\${selected.wordCount} words'),
+                    trailing: const Icon(Icons.folder_open_outlined),
+                  );
+                }),
+              if (_source != ImportSource.vocabulary ||
+                  _selectedVocabularyListId != null) ...<Widget>[
+                const SizedBox(height: 8),
+                SearchBar(
+                  hintText: 'Filter',
+                  leading: const Icon(Icons.search),
+                  elevation: const WidgetStatePropertyAll<double>(0),
+                  onChanged: (String v) {
+                    _debounce?.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 250), () {
+                      _query = v;
+                      _load();
+                    });
+                  },
+                ),
+              ],
             ],
           ),
         ),
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
-              : _items.isEmpty
-                  ? Center(child: Text('Nothing to import from ${_source.label} yet.', style: theme.textTheme.bodyMedium))
-                  : ListView.builder(
-                      itemCount: _items.length,
-                      itemBuilder: (BuildContext c, int i) => CheckboxListTile(
-                        value: _picked.contains(i),
-                        onChanged: (bool? v) => setState(() => v == true ? _picked.add(i) : _picked.remove(i)),
-                        title: Text(_items[i].front, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(_items[i].back, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      ),
-                    ),
+              : _source == ImportSource.vocabulary &&
+                      _selectedVocabularyListId == null
+                  ? _vocabularyLists.isEmpty
+                      ? Center(
+                          child: Text(
+                            'No vocabulary folders are available yet.',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                          itemCount: _vocabularyLists.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (BuildContext context, int index) {
+                            final VocabularyListSummary list =
+                                _vocabularyLists[index];
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: ListTile(
+                                leading: const CircleAvatar(
+                                  child: Icon(Icons.folder_outlined),
+                                ),
+                                title: Text(list.title),
+                                subtitle: Text(
+                                  '\${list.wordCount} words'
+                                  '\${list.subtitle == null ? '' : ' · \${list.subtitle}'}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing:
+                                    const Icon(Icons.chevron_right_rounded),
+                                onTap: () {
+                                  setState(() {
+                                    _selectedVocabularyListId = list.id;
+                                    _query = '';
+                                    _picked.clear();
+                                  });
+                                  _load();
+                                },
+                              ),
+                            );
+                          },
+                        )
+                  : _items.isEmpty
+                      ? Center(
+                          child: Text(
+                            'Nothing to import from \${_source.label} yet.',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: _items.length,
+                          itemBuilder: (BuildContext c, int i) =>
+                              CheckboxListTile(
+                            value: _picked.contains(i),
+                            onChanged: (bool? v) => setState(() =>
+                                v == true ? _picked.add(i) : _picked.remove(i)),
+                            title: Text(
+                              _items[i].front,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              _items[i].back,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Row(
-              children: <Widget>[
-                TextButton(
-                  onPressed: _items.isEmpty ? null : () => setState(() => _picked.length == _items.length ? _picked.clear() : _picked.addAll(List<int>.generate(_items.length, (int i) => i))),
-                  child: Text(_picked.length == _items.length && _items.isNotEmpty ? 'Clear' : 'Select all'),
-                ),
-                const Spacer(),
-                FilledButton.icon(
-                  onPressed: _busy || _picked.isEmpty ? null : _import,
-                  icon: const Icon(Icons.download_done),
-                  label: Text('Import ${_picked.length}'),
-                ),
-              ],
+        if (_source != ImportSource.vocabulary ||
+            _selectedVocabularyListId != null)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Row(
+                children: <Widget>[
+                  TextButton(
+                    onPressed: _items.isEmpty
+                        ? null
+                        : () => setState(() =>
+                            _picked.length == _items.length
+                                ? _picked.clear()
+                                : _picked.addAll(List<int>.generate(
+                                    _items.length, (int i) => i))),
+                    child: Text(
+                      _picked.length == _items.length && _items.isNotEmpty
+                          ? 'Clear'
+                          : 'Select all',
+                    ),
+                  ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    onPressed:
+                        _busy || _picked.isEmpty ? null : _import,
+                    icon: const Icon(Icons.download_done),
+                    label: Text('Import \${_picked.length}'),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
