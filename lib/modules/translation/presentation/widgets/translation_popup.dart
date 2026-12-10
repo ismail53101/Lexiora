@@ -406,7 +406,10 @@ class _Available extends ConsumerWidget {
       children: <Widget>[
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            if (_isSingleWord && constraints.maxWidth >= 300) {
+            final Size viewport = MediaQuery.sizeOf(context);
+            if (_isSingleWord &&
+                viewport.width > viewport.height &&
+                constraints.maxWidth >= 300) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
