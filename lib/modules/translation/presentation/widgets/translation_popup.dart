@@ -38,17 +38,20 @@ Future<void> showTranslationPopup(
   entry = OverlayEntry(
     builder: (BuildContext overlayContext) {
       final Size screen = MediaQuery.sizeOf(overlayContext);
-      final double cardWidth = math.min(760, screen.width - 28);
+      final double cardWidth = math.min(760.0, screen.width - 28);
       final double maxHeight = screen.height * 0.44;
       final Offset anchor = anchorGlobal ??
           Offset(screen.width / 2, screen.height * 0.38);
       final double left =
-          (anchor.dx - cardWidth / 2).clamp(14.0, screen.width - cardWidth - 14);
+          (anchor.dx - cardWidth / 2)
+              .clamp(14.0, screen.width - cardWidth - 14)
+              .toDouble();
       final double below = anchor.dy + 18;
       final double top = below + maxHeight <= screen.height - 12
-          ? below.clamp(12.0, screen.height - maxHeight - 12)
+          ? below.clamp(12.0, screen.height - maxHeight - 12).toDouble()
           : (anchor.dy - maxHeight - 18)
-              .clamp(12.0, screen.height - maxHeight - 12);
+              .clamp(12.0, screen.height - maxHeight - 12)
+              .toDouble();
 
       return Positioned(
         left: left,
