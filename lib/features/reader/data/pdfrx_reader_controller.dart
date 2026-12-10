@@ -3,6 +3,7 @@ import 'dart:ui' show Offset, Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:lexiora/core/reader_engine/pdf_reader_controller.dart';
+import 'package:lexiora/core/reader_engine/reader_models.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 /// pdfrx-backed implementation of the engine-agnostic [PdfReaderController].
@@ -204,6 +205,25 @@ class PdfrxReaderController implements PdfReaderController {
   @override
   Future<void> clearSelection() async {
     if (pdf.isReady) await pdf.textSelectionDelegate.clearTextSelection();
+  }
+
+  @override
+  Offset? selectionAnchorGlobal(PdfTextSelectionData selection) {
+    if (!pdf.isReady || selection.pages.isEmpty) return null;
+    final PdfPageSelection pageSelection = selection.pages.first;
+    if (pageSelection.rects.isEmpty ||
+        pageSelection.pageNumber < 1 ||
+        pageSelection.pageNumber > pdf.layout.pageLayouts.length) {
+      return null;
+    }
+
+    final Rect pageRect = pdf.layout.pageLayouts[pageSelection.pageNumber - 1];
+    final NormalizedRect selectedRect = pageSelection.rects.first;
+    final Offset documentPoint = Offset(
+      pageRect.left + (selectedRect.left + selectedRect.width / 2) * pageRect.width,
+      pageRect.top + (selectedRect.top + selectedRect.height) * pageRect.height,
+    );
+    return pdf.documentToGlobal(documentPoint);
   }
 
   @override
