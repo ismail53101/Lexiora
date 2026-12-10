@@ -18,6 +18,7 @@ class ReaderSelectionToolbar extends StatelessWidget {
     this.selectedWord,
     this.wordActions = const <WordAction>[],
     this.onWordAction,
+    this.compact = false,
   });
 
   final List<int> colors;
@@ -35,6 +36,7 @@ class ReaderSelectionToolbar extends StatelessWidget {
   /// Registered word actions to offer for [selectedWord] (empty when none apply).
   final List<WordAction> wordActions;
   final ValueChanged<WordAction>? onWordAction;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,84 @@ class ReaderSelectionToolbar extends StatelessWidget {
         selectedWord!.isNotEmpty &&
         wordActions.isNotEmpty &&
         onWordAction != null;
+    if (compact) {
+      return Material(
+        elevation: 8,
+        borderRadius: BorderRadius.circular(16),
+        color: theme.colorScheme.surface.withValues(alpha: 0.97),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showWordActions)
+                  for (final WordAction action in wordActions)
+                    IconButton(
+                      tooltip: action.label,
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
+                      icon: Icon(action.icon, size: 21),
+                      onPressed: () => onWordAction!(action),
+                    ),
+                if (showWordActions)
+                  const SizedBox(width: 4),
+                for (final int color in colors)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: InkWell(
+                      onTap: () => onHighlight(color),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: Color(color),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 5),
+                _CompactAction(
+                  icon: Icons.format_underlined,
+                  label: 'Underline',
+                  onTap: () => onUnderline(primaryColor),
+                ),
+                _CompactAction(
+                  icon: Icons.note_add_outlined,
+                  label: 'Note',
+                  onTap: onNote,
+                ),
+                _CompactAction(
+                  icon: Icons.bookmark_add_outlined,
+                  label: 'Bookmark',
+                  onTap: onBookmark,
+                ),
+                _CompactAction(
+                  icon: Icons.copy_outlined,
+                  label: 'Copy',
+                  onTap: onCopy,
+                ),
+                _CompactAction(
+                  icon: Icons.close,
+                  label: 'Dismiss',
+                  onTap: onDismiss,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Material(
       elevation: 6,
       borderRadius: BorderRadius.circular(18),
@@ -147,4 +227,26 @@ class _Action extends StatelessWidget {
       child: IconButton(icon: Icon(icon), onPressed: onTap),
     );
   }
+}
+
+
+class _CompactAction extends StatelessWidget {
+  const _CompactAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: label,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        icon: Icon(icon, size: 21),
+        onPressed: onTap,
+      );
 }
