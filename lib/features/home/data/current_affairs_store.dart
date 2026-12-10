@@ -105,9 +105,28 @@ class CurrentAffairsStore {
       await temp.writeAsString(jsonEncode(value), flush: true);
       await temp.rename(file.path);
     } on Object {
-      // Cache is best effort: a failed write must never break the screen.
+      // Feed cache is best effort. Favorites use _writeFavorites below and
+      // must report failures rather than pretending a bookmark was persisted.
     }
   }
+
+  /// Favorites are user data, not a disposable feed cache. Let write failures
+  /// reach the caller so the UI cannot report a successful save that will be
+  /// lost after the app restarts.
+  Future<void> _writeFavorites(List<LatestUpdate> favorites) async {
+    final File file = await _file(_favoritesFile);
+    final File temp = File('${file.path}.tmp');
+    await temp.writeAsString(
+      jsonEncode(favorites.map(storyToJson).toList()),
+      flush: true,
+    );
+    await temp.rename(file.path);
+  }
+
+  // Serialize favorite read-modify-write operations at the storage boundary,
+  // not only in the UI notifier. This also protects any other caller of this
+  // store from racing another bookmark tap.
+  static Future<void> _favoriteWriteQueue = Future<void>.value();
 
   // ---- cache -------------------------------------------------------------
 
@@ -248,46 +267,58 @@ class CurrentAffairsStore {
   }
 
   /// Saves or removes [story] and returns the updated favourites list.
-  Future<List<LatestUpdate>> toggleFavorite(LatestUpdate story) async {
-    final List<LatestUpdate> favorites = await loadFavorites();
-    final String id = identityOf(story);
-    final int before = favorites.length;
-    favorites.removeWhere((LatestUpdate e) => identityOf(e) == id);
-    if (favorites.length == before) {
-      LatestUpdate toSave = story;
+  ///
+  /// The queue lives here as well as in the notifier so every caller gets an
+  /// atomic read -> toggle -> write, even if two screens tap at nearly once.
+  Future<List<LatestUpdate>> toggleFavorite(LatestUpdate story) {
+    final Future<List<LatestUpdate>> operation =
+        _favoriteWriteQueue.then((_) async {
+      final List<LatestUpdate> favorites = await loadFavorites();
+      final String id = identityOf(story);
+      final int before = favorites.length;
+      favorites.removeWhere((LatestUpdate e) => identityOf(e) == id);
 
-      // If the live item has no image, prefer the cached copy so a newly
-      // saved favorite still has the same thumbnail as the news list.
-      if (toSave.imageUrl == null) {
-        final Map<String, List<LatestUpdate>> buckets = await _readBuckets();
-        for (final List<LatestUpdate> list in buckets.values) {
-          for (final LatestUpdate cached in list) {
-            if (identityOf(cached) == id && cached.imageUrl != null) {
-              toSave = LatestUpdate(
-                id: toSave.id.isNotEmpty ? toSave.id : cached.id,
-                headline: toSave.headline,
-                source: toSave.source,
-                category: toSave.category,
-                relativeTime: toSave.relativeTime,
-                feedType: toSave.feedType,
-                excerpt: toSave.excerpt,
-                imageUrl: cached.imageUrl,
-                articleUrl: toSave.articleUrl ?? cached.articleUrl,
-                publishedAt: toSave.publishedAt ?? cached.publishedAt,
-                aiSummaryAvailable:
-                    toSave.aiSummaryAvailable || cached.aiSummaryAvailable,
-              );
-              break;
+      if (favorites.length == before) {
+        LatestUpdate toSave = story;
+
+        // Keep the cached thumbnail when the live feed temporarily omits it.
+        if (toSave.imageUrl == null) {
+          final Map<String, List<LatestUpdate>> buckets = await _readBuckets();
+          for (final List<LatestUpdate> list in buckets.values) {
+            for (final LatestUpdate cached in list) {
+              if (identityOf(cached) == id && cached.imageUrl != null) {
+                toSave = LatestUpdate(
+                  id: toSave.id.isNotEmpty ? toSave.id : cached.id,
+                  headline: toSave.headline,
+                  source: toSave.source,
+                  category: toSave.category,
+                  relativeTime: toSave.relativeTime,
+                  feedType: toSave.feedType,
+                  excerpt: toSave.excerpt,
+                  imageUrl: cached.imageUrl,
+                  articleUrl: toSave.articleUrl ?? cached.articleUrl,
+                  publishedAt: toSave.publishedAt ?? cached.publishedAt,
+                  aiSummaryAvailable:
+                      toSave.aiSummaryAvailable || cached.aiSummaryAvailable,
+                );
+                break;
+              }
             }
           }
         }
+        favorites.insert(0, toSave);
       }
-      favorites.insert(0, toSave);
-    }
-    await _writeJson(
-      _favoritesFile,
-      favorites.map(storyToJson).toList(),
+
+      await _writeFavorites(favorites);
+      return favorites;
+    });
+
+    // A failed operation must not poison the queue; the caller still receives
+    // its own error and can show an error state.
+    _favoriteWriteQueue = operation.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
     );
-    return favorites;
+    return operation;
   }
 }
