@@ -74,7 +74,12 @@ abstract interface class FcRepository {
   Stream<Map<String, int>> watchSubjectColors();
 
   // Import from other modules (read-only) and backup
-  Future<List<ImportCandidate>> importCandidates(ImportSource source, String query, {int limit = 200});
+  Future<List<ImportCandidate>> importCandidates(
+    ImportSource source,
+    String query, {
+    int limit = 200,
+    String? sourceId,
+  });
   Future<Map<String, dynamic>> exportBackup();
   Future<void> importBackup(Map<String, dynamic> data);
 }
