@@ -46,7 +46,7 @@ Future<void> showTranslationPopup(
     ),
     clipBehavior: Clip.antiAlias,
     builder: (BuildContext sheetContext) {
-      final double maxHeight = MediaQuery.sizeOf(sheetContext).height * 0.72;
+      final double maxHeight = MediaQuery.sizeOf(sheetContext).height * 0.58;
       return ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: SingleChildScrollView(
@@ -81,22 +81,24 @@ Future<void> _showLandscapeTranslationPopup(
     ) {
       final Size screen = MediaQuery.sizeOf(dialogContext);
       final EdgeInsets safe = MediaQuery.paddingOf(dialogContext);
-      final double panelWidth =
-          (screen.width * 0.42).clamp(240.0, 420.0).toDouble();
-      final double panelMaxHeight = screen.height * 0.74;
+      final double panelWidth = (screen.width * 0.34)
+          .clamp(280.0, 360.0)
+          .clamp(0.0, screen.width - 24)
+          .toDouble();
+      final double panelMaxHeight = screen.height * 0.62;
       final Offset anchor = anchorGlobal ??
           Offset(screen.width * 0.5, screen.height * 0.5);
 
       // Place the card on the side with more free space. Keep a small gap
       // from the selected word and clamp it inside the visible screen.
-      final bool placeRight = anchor.dx < screen.width * 0.56;
+      final bool placeRight = anchor.dx < screen.width * 0.5;
       final double rawLeft = placeRight
-          ? anchor.dx + 22
-          : anchor.dx - panelWidth - 22;
+          ? anchor.dx + 16
+          : anchor.dx - panelWidth - 16;
       final double left = rawLeft
           .clamp(12.0, screen.width - panelWidth - 12)
           .toDouble();
-      final double rawTop = anchor.dy - panelMaxHeight * 0.34;
+      final double rawTop = anchor.dy - 84;
       final double top = rawTop
           .clamp(
             safe.top + 12,
@@ -204,7 +206,7 @@ class _TranslationSheet extends ConsumerWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,9 +216,11 @@ class _TranslationSheet extends ConsumerWidget {
                 Flexible(
                   child: Text(
                     word.isEmpty ? 'No word selected' : word,
-                    style: theme.textTheme.headlineSmall
+                    style: theme.textTheme.titleLarge
                         ?.copyWith(fontWeight: FontWeight.w800),
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
                   ),
                 ),
                 if (word.isNotEmpty) ...<Widget>[
@@ -234,7 +238,7 @@ class _TranslationSheet extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
             if (word.isEmpty)
               Text(
                 'Select a word, phrase, or sentence in the reader to translate it.',
@@ -315,6 +319,7 @@ class _Outcome extends StatelessWidget {
           language: language,
           translation: outcome.translation!,
           aiResult: outcome.status == TranslationOutcomeStatus.ai,
+          compact: true,
         );
       case TranslationOutcomeStatus.unavailableOffline:
         return _NeedsInternet(language: language, onRetry: onRetry);
@@ -349,12 +354,14 @@ class _Available extends ConsumerWidget {
     required this.language,
     required this.translation,
     this.aiResult = false,
+    this.compact = false,
   });
 
   final String word;
   final TranslationLanguage language;
   final Translation translation;
   final bool aiResult;
+  final bool compact;
 
   bool get _isRtl => language.code == 'ur' || language.code == 'ar';
 
@@ -412,7 +419,10 @@ class _Available extends ConsumerWidget {
                 textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
                 child: Text(
                   displayedText,
-                  style: theme.textTheme.titleLarge?.copyWith(height: 1.3),
+                  style: (compact
+                  ? theme.textTheme.bodyLarge
+                  : theme.textTheme.titleLarge)
+              ?.copyWith(height: 1.25),
                 ),
               ),
             ),
@@ -423,7 +433,7 @@ class _Available extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: compact ? 5 : 8),
         _SourceBadge(
           online: !sourceIsAi && translation.source == TranslationSource.online,
           ai: sourceIsAi,
@@ -469,17 +479,25 @@ class _Available extends ConsumerWidget {
           const SizedBox(height: 12),
         ],
         translatedBlock,
-        const SizedBox(height: 20),
+        SizedBox(height: compact ? 10 : 20),
         Row(
           children: <Widget>[
             OutlinedButton.icon(
+              style: compact
+                  ? OutlinedButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    )
+                  : null,
               icon: const Icon(Icons.copy_outlined, size: 18),
               label: const Text('Copy'),
               onPressed: () => _copy(context, displayedText),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Expanded(
               child: _SaveToVocabularyButton(
+                compact: compact,
                 word: word,
                 meaning: displayedText,
               ),
@@ -764,10 +782,15 @@ class _LanguageChip extends StatelessWidget {
 /// favorites store) via its public repository — the Dictionary module is used,
 /// not modified. Toggles, reflecting the current saved state.
 class _SaveToVocabularyButton extends StatefulWidget {
-  const _SaveToVocabularyButton({required this.word, required this.meaning});
+  const _SaveToVocabularyButton({
+    required this.word,
+    required this.meaning,
+    this.compact = false,
+  });
 
   final String word;
   final String meaning;
+  final bool compact;
 
   @override
   State<_SaveToVocabularyButton> createState() =>
@@ -827,8 +850,16 @@ class _SaveToVocabularyButtonState extends State<_SaveToVocabularyButton> {
   @override
   Widget build(BuildContext context) {
     return FilledButton.icon(
+      style: widget.compact
+          ? FilledButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              minimumSize: const Size(0, 38),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              textStyle: Theme.of(context).textTheme.labelLarge,
+            )
+          : null,
       icon: Icon(_saved ? Icons.star : Icons.star_border, size: 18),
-      label: Text(_saved ? 'Saved to Vocabulary' : 'Save to Vocabulary'),
+      label: Text(_saved ? 'Saved' : 'Save'),
       onPressed: _busy ? null : _toggle,
     );
   }
