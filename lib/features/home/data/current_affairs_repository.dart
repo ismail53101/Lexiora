@@ -59,8 +59,7 @@ class CurrentAffairsRepositoryImpl implements CurrentAffairsRepository {
     if (worker != null) {
       incoming
         ..addAll(worker.national)
-        ..addAll(worker.international)
-        ..addAll(worker.opinions);
+        ..addAll(worker.international);
     }
 
     if (incoming.isEmpty) {

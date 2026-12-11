@@ -164,10 +164,6 @@ class CurrentAffairsStore {
     return CurrentAffairsFeed(
       national: national,
       international: international,
-      opinions: <LatestUpdate>[
-        ...national.where((LatestUpdate s) => s.isOpinion),
-        ...international.where((LatestUpdate s) => s.isOpinion),
-      ],
       fetchedAt: DateTime.now(),
     );
   }
