@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lexiora/app/router/app_routes.dart';
@@ -468,8 +467,7 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
   }
 }
 
-/// One "label  [-] 40 min [+]" row with a slider. Tap the number to type an
-/// exact value.
+/// A duration row that opens the native circular clock picker.
 class _MinutesRow extends StatelessWidget {
   const _MinutesRow({
     required this.label,
@@ -487,90 +485,66 @@ class _MinutesRow extends StatelessWidget {
   final int step;
   final ValueChanged<int> onChanged;
 
-  Future<void> _type(BuildContext context) async {
-    // Not disposed on purpose: disposing right after the dialog closes can
-    // throw while the closing animation still shows the text field.
-    final TextEditingController controller = TextEditingController(text: '$value');
-    final int? typed = await showDialog<int>(
+  String _formatDuration(int minutes) {
+    final int hours = minutes ~/ 60;
+    final int remainder = minutes % 60;
+    return '${hours.toString().padLeft(2, '0')}:${remainder.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _pick(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(label),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            suffixText: 'min',
-            helperText: 'Between $min and $max minutes',
-          ),
-          onSubmitted: (String v) => Navigator.of(dialogContext).pop(int.tryParse(v)),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(int.tryParse(controller.text)),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+      initialTime: TimeOfDay(hour: value ~/ 60, minute: value % 60),
+      helpText: label.toUpperCase(),
+      builder: (BuildContext context, Widget? child) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: child!,
+        );
+      },
     );
-    if (typed != null) onChanged(typed.clamp(min, max));
+    if (picked == null) return;
+
+    final int rawMinutes = picked.hour * 60 + picked.minute;
+    final int steppedMinutes = ((rawMinutes / step).round() * step).clamp(min, max);
+    onChanged(steppedMinutes);
   }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
-    return Column(
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-            ),
-            IconButton.filledTonal(
-              tooltip: 'Less',
-              visualDensity: VisualDensity.compact,
-              onPressed: value > min ? () => onChanged((value - step).clamp(min, max)) : null,
-              icon: const Icon(Icons.remove, size: 18),
-            ),
-            InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => _type(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                child: Text(
-                  '$value min',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: cs.primary,
-                    decoration: TextDecoration.underline,
-                    decorationStyle: TextDecorationStyle.dotted,
-                  ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                Text(
+                  'Hours : minutes',
+                  style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
+              ],
+            ),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => _pick(context),
+            icon: const Icon(Icons.access_time, size: 18),
+            label: Text(
+              _formatDuration(value),
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: cs.primary,
+                fontWeight: FontWeight.w800,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
-            IconButton.filledTonal(
-              tooltip: 'More',
-              visualDensity: VisualDensity.compact,
-              onPressed: value < max ? () => onChanged((value + step).clamp(min, max)) : null,
-              icon: const Icon(Icons.add, size: 18),
-            ),
-          ],
-        ),
-        Slider(
-          value: value.clamp(min, max).toDouble(),
-          min: min.toDouble(),
-          max: max.toDouble(),
-          divisions: (max - min) ~/ step,
-          label: '$value min',
-          onChanged: (double d) => onChanged(((d / step).round() * step).clamp(min, max)),
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
