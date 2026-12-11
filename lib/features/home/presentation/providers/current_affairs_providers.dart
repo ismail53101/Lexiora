@@ -56,6 +56,17 @@ class FavoriteStoriesNotifier extends AsyncNotifier<List<LatestUpdate>> {
       final List<LatestUpdate> next =
           await ref.read(currentAffairsStoreProvider).toggleFavorite(story);
       state = AsyncData<List<LatestUpdate>>(next);
+
+      // Remember when it was saved (shown on the Saved screen). Never let a
+      // problem here turn a successful bookmark into an error.
+      try {
+        final String id = CurrentAffairsStore.identityOf(story);
+        final bool nowSaved =
+            next.any((LatestUpdate e) => CurrentAffairsStore.identityOf(e) == id);
+        await ref.read(storyMetaProvider.notifier).noteSaved(story, nowSaved);
+      } on Object {
+        // ignore
+      }
     });
 
     // Keep the queue usable after an individual storage failure, while still
@@ -69,3 +80,30 @@ final favoriteStoriesProvider =
     AsyncNotifierProvider<FavoriteStoriesNotifier, List<LatestUpdate>>(
   FavoriteStoriesNotifier.new,
 );
+
+
+/// Read marks + "saved at" times. Stored on the device.
+class StoryMetaNotifier extends AsyncNotifier<StoryMeta> {
+  @override
+  Future<StoryMeta> build() => ref.read(currentAffairsStoreProvider).loadMeta();
+
+  Future<void> markRead(LatestUpdate story) async {
+    final StoryMeta current = state.value ??
+        await ref.read(currentAffairsStoreProvider).loadMeta();
+    final String id = CurrentAffairsStore.identityOf(story);
+    if (current.isRead(id)) return;
+    state = AsyncData<StoryMeta>(current.markRead(id));
+    await ref.read(currentAffairsStoreProvider).saveMeta(state.value!);
+  }
+
+  Future<void> noteSaved(LatestUpdate story, bool saved) async {
+    final StoryMeta current = state.value ??
+        await ref.read(currentAffairsStoreProvider).loadMeta();
+    final String id = CurrentAffairsStore.identityOf(story);
+    state = AsyncData<StoryMeta>(current.withSaved(id, saved));
+    await ref.read(currentAffairsStoreProvider).saveMeta(state.value!);
+  }
+}
+
+final storyMetaProvider =
+    AsyncNotifierProvider<StoryMetaNotifier, StoryMeta>(StoryMetaNotifier.new);
