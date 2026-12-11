@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lexiora/features/home/data/current_affairs_store.dart';
 import 'package:lexiora/features/home/data/latest_update_mock_data.dart';
@@ -566,10 +567,10 @@ class _FeaturedStoryCard extends StatelessWidget {
                         letterSpacing: -0.4,
                       ),
                     ),
-                    if (story.excerpt.trim().isNotEmpty) ...[
+                    if (_plainText(story.excerpt).isNotEmpty) ...[
                       const SizedBox(height: 9),
                       Text(
-                        story.excerpt.trim(),
+                        _plainText(story.excerpt),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -990,7 +991,24 @@ Future<void> _showArticleUnavailable(
 }
 
 
-/// Bookmark toggle used on every story card.
+/// RSS descriptions often contain raw HTML (<p>, <a href=...>) and entities.
+/// Strip them so excerpts read as clean text.
+String _plainText(String html) {
+  String strip(String v) => v.replaceAll(RegExp(r'<[^>]*>'), ' ');
+  final String out = strip(
+    strip(html)
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll('&#8217;', '\u2019')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&amp;', '&'),
+  );
+  return out.replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+/// Bookmark toggle used on every story card (feed and Saved screen).
 class _SaveButton extends ConsumerWidget {
   const _SaveButton({required this.story});
 
@@ -1008,22 +1026,32 @@ class _SaveButton extends ConsumerWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () async {
+        // Capture everything before the await: on the Saved screen this card
+        // disappears as soon as it is removed, and its context goes away.
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        final FavoriteStoriesNotifier notifier =
+            ref.read(favoriteStoriesProvider.notifier);
+        HapticFeedback.selectionClick();
         try {
-          await ref.read(favoriteStoriesProvider.notifier).toggle(story);
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context)
+          await notifier.toggle(story);
+          messenger
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                duration: const Duration(seconds: 2),
+                duration: const Duration(seconds: 3),
                 content: Text(
                   saved ? 'Removed from saved articles' : 'Saved to study later',
                 ),
+                action: saved
+                    ? SnackBarAction(
+                        label: 'Undo',
+                        onPressed: () => notifier.toggle(story).ignore(),
+                      )
+                    : null,
               ),
             );
         } on Object {
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context)
+          messenger
             ..hideCurrentSnackBar()
             ..showSnackBar(
               const SnackBar(
@@ -1035,18 +1063,25 @@ class _SaveButton extends ConsumerWidget {
       },
       child: Padding(
         padding: const EdgeInsets.all(6),
-        child: Icon(
-          saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-          size: 22,
-          color: scheme.primary,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          transitionBuilder: (Widget child, Animation<double> animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(
+            saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            key: ValueKey<bool>(saved),
+            size: 22,
+            color: scheme.primary,
+          ),
         ),
       ),
     );
   }
 }
 
-/// Everything the user bookmarked. Headlines and summaries are stored on the
-/// device, so they can be read offline; the full article opens in the browser.
+/// Everything the user bookmarked. Cards are identical to the feed cards
+/// (image, source, RSS tag, time, bookmark). Stories are stored on the device,
+/// so they can be read offline; the full article opens in the browser.
 class SavedStoriesPage extends ConsumerWidget {
   const SavedStoriesPage({super.key});
 
@@ -1058,99 +1093,73 @@ class SavedStoriesPage extends ConsumerWidget {
         ref.watch(favoriteStoriesProvider);
     final List<LatestUpdate> stories = saved.value ?? const <LatestUpdate>[];
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved articles')),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text('Saved articles'),
+            if (stories.isNotEmpty)
+              Text(
+                '${stories.length} ${stories.length == 1 ? 'article' : 'articles'} to read later',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+          ],
+        ),
+      ),
       body: stories.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
-                child: Text(
-                  saved.isLoading
-                      ? 'Loading...'
-                      : 'Nothing saved yet.\nTap the bookmark on any story to keep it here for later.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(color: scheme.onSurfaceVariant),
-                ),
+                child: saved.isLoading
+                    ? const CircularProgressIndicator()
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.bookmark_border_rounded,
+                              size: 36,
+                              color: scheme.onPrimaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Text(
+                            'Nothing saved yet',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Tap the bookmark on any story to keep it here for later.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
               ),
             )
           : ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               itemCount: stories.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (BuildContext context, int index) {
                 final LatestUpdate story = stories[index];
-                return Material(
-                  color: scheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(18),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => _openArticle(context, story),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  '${story.source} \u00b7 ${story.category} \u00b7 ${story.feedType}',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  story.headline,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w900,
-                                    height: 1.2,
-                                  ),
-                                ),
-                                if (story.excerpt.trim().isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    story.excerpt.trim(),
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Remove',
-                            icon: Icon(
-                              Icons.bookmark_rounded,
-                              color: scheme.primary,
-                            ),
-                            onPressed: () async {
-                              try {
-                                await ref
-                                    .read(favoriteStoriesProvider.notifier)
-                                    .toggle(story);
-                              } on Object {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context)
-                                  ..hideCurrentSnackBar()
-                                  ..showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Could not update saved articles. Please try again.',
-                                      ),
-                                    ),
-                                  );
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                return KeyedSubtree(
+                  key: ValueKey<String>(CurrentAffairsStore.identityOf(story)),
+                  child: _EditorialStoryCard(story: story),
                 );
               },
             ),
