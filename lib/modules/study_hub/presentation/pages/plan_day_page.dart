@@ -494,18 +494,21 @@ class _MinutesRow extends StatelessWidget {
   Future<void> _pick(BuildContext context) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: value ~/ 60, minute: value % 60),
+      initialTime: TimeOfDay(hour: (value ~/ 60) % 12, minute: value % 60),
       helpText: label.toUpperCase(),
       builder: (BuildContext context, Widget? child) {
+        // A 12-hour dial shows one ring (1–12), instead of the
+        // overlapping inner/outer 24-hour rings. AM/PM is ignored
+        // because this picker represents a duration, not a time of day.
         return MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
           child: child!,
         );
       },
     );
     if (picked == null) return;
 
-    final int rawMinutes = picked.hour * 60 + picked.minute;
+    final int rawMinutes = picked.hourOfPeriod * 60 + picked.minute;
     final int steppedMinutes = ((rawMinutes / step).round() * step).clamp(min, max);
     onChanged(steppedMinutes);
   }
