@@ -496,10 +496,6 @@ class _MinutesRow extends StatelessWidget {
       context: context,
       initialTime: TimeOfDay(hour: value ~/ 60, minute: value % 60),
       helpText: label.toUpperCase(),
-      selectableTimePredicate: (TimeOfDay time) {
-        final int minutes = time.hour * 60 + time.minute;
-        return minutes >= min && minutes <= max;
-      },
       builder: (BuildContext context, Widget? child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
