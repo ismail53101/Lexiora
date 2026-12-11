@@ -103,7 +103,7 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
         total + (value / _styles[_style].$1).ceil());
     final int estimatedRequired = requestedFocus + (chunks > 1 ? (chunks - 1) * _styles[_style].$2 : 0);
     if (estimatedRequired > freeGaps(MinuteRange(_start, _end), _busy(tasks))
-        .fold(0, (int total, MinuteRange gap) => total + gap.length)) {
+        .fold<int>(0, (int total, MinuteRange gap) => total + gap.length)) {
       setState(() => _error =
           'Your requested study time plus breaks is more than the available free time. Reduce a subject duration or extend your free hours.');
       return;
