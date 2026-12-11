@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:lexiora/features/home/domain/entities/current_affairs_feed.dart'
 import 'package:lexiora/features/home/domain/entities/latest_update.dart';
 import 'package:lexiora/features/home/presentation/providers/current_affairs_providers.dart';
 import 'package:lexiora/features/home/presentation/pages/current_affairs_summary_page.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Future feature flag. Keep the implementation, but hide it and block all AI requests until launch.
@@ -158,9 +160,16 @@ class _CurrentAffairsPageState extends ConsumerState<CurrentAffairsPage>
               ),
             ),
             if (isRefreshing)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(child: CircularProgressIndicator()),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 30),
+                sliver: SliverList.builder(
+                  itemCount: 6,
+                  itemBuilder: (BuildContext context, int index) =>
+                      const Padding(
+                    padding: EdgeInsets.only(bottom: 10),
+                    child: _Pulse(child: _SkeletonCard()),
+                  ),
+                ),
               )
             else if (stories.isEmpty)
               SliverToBoxAdapter(
@@ -631,64 +640,116 @@ class _FeaturedStoryCard extends StatelessWidget {
   }
 }
 
-class _EditorialStoryCard extends StatelessWidget {
-  const _EditorialStoryCard({required this.story});
+class _EditorialStoryCard extends ConsumerWidget {
+  const _EditorialStoryCard({required this.story, this.savedLabel});
 
   final LatestUpdate story;
 
+  /// e.g. "Saved 2h ago" (only used on the Saved screen).
+  final String? savedLabel;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
+    final String id = CurrentAffairsStore.identityOf(story);
+    final bool isRead = ref.watch(
+      storyMetaProvider.select(
+        (AsyncValue<StoryMeta> meta) => meta.value?.isRead(id) ?? false,
+      ),
+    );
     return Material(
       color: scheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openArticle(context, story),
+        onLongPress: () => _showStoryActions(context, story),
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(
             children: <Widget>[
-              _StoryImage(story: story, height: 76, width: 88, radius: 13),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            story.source,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
+                child: Opacity(
+                  opacity: isRead ? 0.6 : 1,
+                  child: Row(
+                    children: <Widget>[
+                      _StoryImage(story: story, height: 76, width: 88, radius: 13),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Flexible(
+                                  child: Text(
+                                    story.source,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                _FeedOriginTag(feedType: story.feedType),
+                                Text(
+                                  ' · ${story.relativeTime}',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                if (isRead)
+                                  Text(
+                                    ' · Read',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                              ],
                             ),
-                          ),
+                            if (_isAlJazeera(story.source)) ...[
+                              const SizedBox(height: 7),
+                              const _AlJazeeraNotice(),
+                            ],
+                            const SizedBox(height: 7),
+                            Text(
+                              story.headline,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w900,
+                                height: 1.15,
+                              ),
+                            ),
+                            if (savedLabel != null) ...[
+                              const SizedBox(height: 6),
+                              Row(
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.bookmark_added_outlined,
+                                    size: 13,
+                                    color: scheme.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    savedLabel!,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
                         ),
-                        const SizedBox(width: 7),
-                        _FeedOriginTag(feedType: story.feedType),
-                        Text(' · ${story.relativeTime}', style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
-                      ],
-                    ),
-                    if (_isAlJazeera(story.source)) ...[
-                      const SizedBox(height: 7),
-                      const _AlJazeeraNotice(),
-                    ],
-                    const SizedBox(height: 7),
-                    Text(
-                      story.headline,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        height: 1.15,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -697,9 +758,9 @@ class _EditorialStoryCard extends StatelessWidget {
                 const SizedBox(width: 7),
                 InkWell(
                   onTap: () => _openAiSummary(context, story),
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
                     child: Icon(Icons.auto_awesome_rounded, size: 19, color: scheme.primary),
                   ),
                 ),
@@ -710,6 +771,160 @@ class _EditorialStoryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Loading placeholder shaped like [_EditorialStoryCard].
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    Widget bar(double height, {double? width, double radius = 6}) => Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: scheme.onSurface.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(radius),
+          ),
+        );
+    return Material(
+      color: scheme.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: <Widget>[
+            bar(76, width: 88, radius: 13),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  bar(10, width: 110),
+                  const SizedBox(height: 10),
+                  bar(14),
+                  const SizedBox(height: 7),
+                  bar(14, width: 150),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Soft pulsing fade used by the skeleton cards.
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.45, end: 1).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+/// Long-press menu on a story: share, copy link, open.
+Future<void> _showStoryActions(BuildContext context, LatestUpdate story) async {
+  HapticFeedback.selectionClick();
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final String url = story.articleUrl?.trim() ?? '';
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (BuildContext sheetContext) {
+      final ThemeData theme = Theme.of(sheetContext);
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  story.headline,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.ios_share_rounded),
+              title: const Text('Share'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                SharePlus.instance
+                    .share(
+                      ShareParams(
+                        text: url.isEmpty
+                            ? story.headline
+                            : '${story.headline}\n$url',
+                      ),
+                    )
+                    .ignore();
+              },
+            ),
+            if (url.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.link_rounded),
+                title: const Text('Copy link'),
+                onTap: () async {
+                  Navigator.of(sheetContext).pop();
+                  await Clipboard.setData(ClipboardData(text: url));
+                  messenger
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      const SnackBar(
+                        duration: Duration(seconds: 2),
+                        content: Text('Link copied'),
+                      ),
+                    );
+                },
+              ),
+            if (url.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.open_in_new_rounded),
+                title: const Text('Open article'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  if (context.mounted) _openArticle(context, story);
+                },
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 bool _isAlJazeera(String source) =>
@@ -779,10 +994,12 @@ class _StoryImage extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         child: story.imageUrl == null
             ? fallback
-            : Image.network(
-                story.imageUrl!,
+            : CachedNetworkImage(
+                imageUrl: story.imageUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => fallback,
+                fadeInDuration: const Duration(milliseconds: 180),
+                placeholder: (_, _) => fallback,
+                errorWidget: (_, _, _) => fallback,
               ),
       ),
     );
@@ -901,12 +1118,16 @@ Future<void> _openArticle(BuildContext context, LatestUpdate story) async {
     return;
   }
 
+  final ProviderContainer container =
+      ProviderScope.containerOf(context, listen: false);
   try {
     final bool opened = await launchUrl(
       uri,
       mode: LaunchMode.externalApplication,
     );
-    if (!opened && context.mounted) {
+    if (opened) {
+      container.read(storyMetaProvider.notifier).markRead(story).ignore();
+    } else if (context.mounted) {
       await _showArticleUnavailable(context, story);
     }
   } on Object {
@@ -1082,16 +1303,106 @@ class _SaveButton extends ConsumerWidget {
 /// Everything the user bookmarked. Cards are identical to the feed cards
 /// (image, source, RSS tag, time, bookmark). Stories are stored on the device,
 /// so they can be read offline; the full article opens in the browser.
-class SavedStoriesPage extends ConsumerWidget {
+class SavedStoriesPage extends ConsumerStatefulWidget {
   const SavedStoriesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SavedStoriesPage> createState() => _SavedStoriesPageState();
+}
+
+class _SavedStoriesPageState extends ConsumerState<SavedStoriesPage> {
+  static const List<String> _filters = <String>[
+    'All',
+    'National',
+    'International',
+    'Opinions',
+  ];
+
+  String _query = '';
+  int _filter = 0;
+
+  /// Ids swiped away but not yet confirmed removed by storage, so the
+  /// Dismissible leaves the tree immediately.
+  final Set<String> _hidden = <String>{};
+
+  bool _matches(LatestUpdate story) {
+    final bool international = story.category.toLowerCase().contains('inter');
+    final bool filterOk = switch (_filter) {
+      1 => !international,
+      2 => international,
+      3 => story.isOpinion,
+      _ => true,
+    };
+    if (!filterOk) return false;
+    final String q = _query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return story.headline.toLowerCase().contains(q) ||
+        story.source.toLowerCase().contains(q);
+  }
+
+  String? _savedLabel(DateTime? savedAt) {
+    if (savedAt == null) return null;
+    final Duration age = DateTime.now().difference(savedAt);
+    if (age.inMinutes < 1) return 'Saved just now';
+    if (age.inMinutes < 60) return 'Saved ${age.inMinutes}m ago';
+    if (age.inHours < 24) return 'Saved ${age.inHours}h ago';
+    if (age.inDays == 1) return 'Saved yesterday';
+    return 'Saved ${age.inDays}d ago';
+  }
+
+  Future<void> _remove(LatestUpdate story) async {
+    final String id = CurrentAffairsStore.identityOf(story);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final FavoriteStoriesNotifier notifier =
+        ref.read(favoriteStoriesProvider.notifier);
+    setState(() => _hidden.add(id));
+    try {
+      await notifier.toggle(story);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 3),
+            content: const Text('Removed from saved articles'),
+            action: SnackBarAction(
+              label: 'Undo',
+              onPressed: () => notifier.toggle(story).ignore(),
+            ),
+          ),
+        );
+    } on Object {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 2),
+            content: Text('Could not update saved articles. Please try again.'),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _hidden.remove(id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     final AsyncValue<List<LatestUpdate>> saved =
         ref.watch(favoriteStoriesProvider);
+    final StoryMeta meta =
+        ref.watch(storyMetaProvider).value ?? const StoryMeta();
     final List<LatestUpdate> stories = saved.value ?? const <LatestUpdate>[];
+    final List<LatestUpdate> visible = stories
+        .where(
+          (LatestUpdate s) =>
+              !_hidden.contains(CurrentAffairsStore.identityOf(s)) &&
+              _matches(s),
+        )
+        .toList(growable: false);
+    final bool showSearch = stories.length >= 3 || _query.isNotEmpty;
+    final bool showChips = stories.length >= 2;
+
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -1151,17 +1462,88 @@ class SavedStoriesPage extends ConsumerWidget {
                       ),
               ),
             )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: stories.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (BuildContext context, int index) {
-                final LatestUpdate story = stories[index];
-                return KeyedSubtree(
-                  key: ValueKey<String>(CurrentAffairsStore.identityOf(story)),
-                  child: _EditorialStoryCard(story: story),
-                );
-              },
+          : Column(
+              children: <Widget>[
+                if (showSearch)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: TextField(
+                      onChanged: (String v) => setState(() => _query = v),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: 'Search saved articles',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        isDense: true,
+                        filled: true,
+                        fillColor: scheme.surfaceContainerHigh,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (showChips)
+                  SizedBox(
+                    height: 44,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: _filters.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (BuildContext context, int index) {
+                        return ChoiceChip(
+                          label: Text(_filters[index]),
+                          selected: _filter == index,
+                          onSelected: (_) => setState(() => _filter = index),
+                        );
+                      },
+                    ),
+                  ),
+                Expanded(
+                  child: visible.isEmpty
+                      ? Center(
+                          child: Text(
+                            'No matching articles',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          itemCount: visible.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          itemBuilder: (BuildContext context, int index) {
+                            final LatestUpdate story = visible[index];
+                            final String id =
+                                CurrentAffairsStore.identityOf(story);
+                            return Dismissible(
+                              key: ValueKey<String>(id),
+                              direction: DismissDirection.endToStart,
+                              onDismissed: (_) => _remove(story),
+                              background: Container(
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 22),
+                                decoration: BoxDecoration(
+                                  color: scheme.errorContainer,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: Icon(
+                                  Icons.bookmark_remove_rounded,
+                                  color: scheme.onErrorContainer,
+                                ),
+                              ),
+                              child: _EditorialStoryCard(
+                                story: story,
+                                savedLabel: _savedLabel(meta.savedTime(id)),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
     );
   }
