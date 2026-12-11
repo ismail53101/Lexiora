@@ -31,6 +31,7 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
   late int _start;
   late int _end;
   int _style = 1;
+  bool _manualMode = false;
   Set<String>? _selected; // lower-cased subject names
   final Map<String, int> _minutesBySubject = <String, int>{};
   DayPlan? _plan;
@@ -90,38 +91,58 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
       for (final PlanCandidate c in cands)
         if ((_selected ?? <String>{}).contains(c.subject.name.toLowerCase())) c.subject,
     ];
-    final Map<String, int> requested = <String, int>{
-      for (final PlanSubject subject in subjects)
-        subject.name: _minutesBySubject[subject.name.toLowerCase()] ?? _styles[_style].$1,
-    };
-    if (requested.values.any((int value) => value <= 0)) {
-      setState(() => _error = 'Enter at least 1 minute for every selected subject.');
-      return;
+    final DayPlan? generated;
+    if (_manualMode) {
+      final Map<String, int> requested = <String, int>{
+        for (final PlanSubject subject in subjects)
+          subject.name: _minutesBySubject[subject.name.toLowerCase()] ?? 0,
+      };
+      if (requested.values.any((int value) => value <= 0)) {
+        setState(() => _error = 'Enter at least 1 minute for every selected subject.');
+        return;
+      }
+      final int requestedFocus =
+          requested.values.fold<int>(0, (int total, int value) => total + value);
+      final int chunks = requested.values.fold<int>(
+        0,
+        (int total, int value) => total + (value / _styles[_style].$1).ceil(),
+      );
+      final int estimatedRequired = requestedFocus +
+          (chunks > 1 ? (chunks - 1) * _styles[_style].$2 : 0);
+      final int availableMinutes = freeGaps(
+        MinuteRange(_start, _end),
+        _busy(tasks),
+      ).fold<int>(0, (int total, MinuteRange gap) => total + gap.length);
+      if (estimatedRequired > availableMinutes) {
+        setState(() => _error =
+            'Your requested study time plus breaks is more than the available free time. Reduce a subject duration or extend your free hours.');
+        return;
+      }
+      generated = _buildManualPlan(
+        window: MinuteRange(_start, _end),
+        busy: _busy(tasks),
+        subjects: subjects,
+        minutesBySubject: requested,
+        focusMinutes: _styles[_style].$1,
+        breakMinutes: _styles[_style].$2,
+      );
+      if (generated == null) {
+        setState(() => _error =
+            'The requested durations do not fit around your existing sessions. Reduce the time or choose a larger free window.');
+        return;
+      }
+    } else {
+      generated = planDay(
+        window: MinuteRange(_start, _end),
+        busy: _busy(tasks),
+        subjects: subjects,
+        settings: PlanSettings(
+          focusMinutes: _styles[_style].$1,
+          breakMinutes: _styles[_style].$2,
+        ),
+      );
     }
-    final int requestedFocus = requested.values.fold(0, (int total, int value) => total + value);
-    final int chunks = requested.values.fold(0, (int total, int value) =>
-        total + (value / _styles[_style].$1).ceil());
-    final int estimatedRequired = requestedFocus + (chunks > 1 ? (chunks - 1) * _styles[_style].$2 : 0);
-    if (estimatedRequired > freeGaps(MinuteRange(_start, _end), _busy(tasks))
-        .fold<int>(0, (int total, MinuteRange gap) => total + gap.length)) {
-      setState(() => _error =
-          'Your requested study time plus breaks is more than the available free time. Reduce a subject duration or extend your free hours.');
-      return;
-    }
-    final DayPlan? manualPlan = _buildManualPlan(
-      window: MinuteRange(_start, _end),
-      busy: _busy(tasks),
-      subjects: subjects,
-      minutesBySubject: requested,
-      focusMinutes: _styles[_style].$1,
-      breakMinutes: _styles[_style].$2,
-    );
-    if (manualPlan == null) {
-      setState(() => _error =
-          'The requested durations do not fit around your existing sessions. Reduce the time or choose a larger free window.');
-      return;
-    }
-    final DayPlan plan = manualPlan;
+    final DayPlan plan = generated;
     setState(() {
       _plan = plan;
       _ids = <String>[for (int i = 0; i < plan.items.length; i++) _uuid.v4()];
@@ -338,12 +359,23 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
               for (int i = 0; i < _styles.length; i++)
                 ChoiceChip(
                   label: Text('${_styles[i].$1} min + ${_styles[i].$2} break'),
-                  selected: _style == i,
+                  selected: !_manualMode && _style == i,
                   onSelected: (_) => setState(() {
                     _style = i;
+                    _manualMode = false;
                     _plan = null;
+                    _error = null;
                   }),
                 ),
+              ChoiceChip(
+                label: const Text('Manual'),
+                selected: _manualMode,
+                onSelected: (_) => setState(() {
+                  _manualMode = true;
+                  _plan = null;
+                  _error = null;
+                }),
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -382,11 +414,11 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
                 ),
             ],
           ),
-          if (cands.isNotEmpty)
+          if (_manualMode && cands.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
-                'Choose how many minutes you want to study each selected subject.',
+                'Set your own study time for each selected subject.',
                 style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ),
@@ -436,26 +468,27 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
                           ],
                         ),
                       ),
-                      SizedBox(
-                        width: 86,
-                        child: TextFormField(
-                          key: ValueKey<String>('minutes-$key'),
-                          initialValue: _minutesBySubject[key].toString(),
-                          enabled: selected,
-                          keyboardType: TextInputType.number,
-                          textAlign: TextAlign.center,
-                          decoration: const InputDecoration(
-                            labelText: 'Minutes',
-                            suffixText: 'min',
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                      if (_manualMode)
+                        SizedBox(
+                          width: 86,
+                          child: TextFormField(
+                            key: ValueKey<String>('minutes-$key'),
+                            initialValue: (_minutesBySubject[key] ?? _styles[_style].$1).toString(),
+                            enabled: selected,
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            decoration: const InputDecoration(
+                              labelText: 'Minutes',
+                              suffixText: 'min',
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                            ),
+                            onChanged: (String value) => setState(() {
+                              _minutesBySubject[key] = int.tryParse(value) ?? 0;
+                              _plan = null;
+                            }),
                           ),
-                          onChanged: (String value) => setState(() {
-                            _minutesBySubject[key] = int.tryParse(value) ?? 0;
-                            _plan = null;
-                          }),
                         ),
-                      ),
                     ],
                   ),
                 );
