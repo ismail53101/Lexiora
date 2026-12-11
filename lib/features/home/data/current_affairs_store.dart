@@ -85,6 +85,10 @@ class CurrentAffairsStore {
 
   Future<File> _file(String name) async {
     final Directory dir = await getApplicationSupportDirectory();
+    // Some Android installs return the application-support path before the
+    // directory has been materialized. Reads may still appear to work for an
+    // older file, while the first write fails with a path/permission error.
+    await dir.create(recursive: true);
     return File('${dir.path}${Platform.pathSeparator}$name');
   }
 
