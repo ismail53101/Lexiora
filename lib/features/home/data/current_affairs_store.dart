@@ -126,43 +126,89 @@ class CurrentAffairsStore {
     return File('${dir.path}${Platform.pathSeparator}$_favoritesFile');
   }
 
-  /// Writes favourites trying several strategies, because overwriting an
+  /// Writes [payload] trying several strategies, because overwriting an
   /// existing file fails on some Android devices (the first save works, every
   /// later save/undo throws):
   ///   1. overwrite the file in place,
   ///   2. delete it and create it again,
   ///   3. write to the documents directory instead.
   /// Returns true when at least one strategy persisted the data.
-  Future<bool> _writeFavorites(List<LatestUpdate> favorites) async {
-    final String payload = jsonEncode(favorites.map(storyToJson).toList());
-
+  Future<bool> _writeRobust(String name, String payload) async {
     try {
-      final File file = await _file(_favoritesFile);
+      final File file = await _file(name);
       try {
         await file.writeAsString(payload, flush: true);
         return true;
       } on Object catch (e) {
-        debugPrint('[favorites] overwrite failed: $e');
+        debugPrint('[store] overwrite failed ($name): $e');
       }
       try {
         if (await file.exists()) await file.delete();
         await file.writeAsString(payload, flush: true);
         return true;
       } on Object catch (e) {
-        debugPrint('[favorites] delete+create failed: $e');
+        debugPrint('[store] delete+create failed ($name): $e');
       }
     } on Object catch (e) {
-      debugPrint('[favorites] support dir unavailable: $e');
+      debugPrint('[store] support dir unavailable: $e');
     }
 
     try {
-      final File alt = await _fallbackFile();
+      final Directory dir = await getApplicationDocumentsDirectory();
+      await dir.create(recursive: true);
+      final File alt = File('${dir.path}${Platform.pathSeparator}$name');
       await alt.writeAsString(payload, flush: true);
       return true;
     } on Object catch (e) {
-      debugPrint('[favorites] fallback write failed: $e');
+      debugPrint('[store] fallback write failed ($name): $e');
     }
     return false;
+  }
+
+  Future<bool> _writeFavorites(List<LatestUpdate> favorites) => _writeRobust(
+        _favoritesFile,
+        jsonEncode(favorites.map(storyToJson).toList()),
+      );
+
+  // ---- reading state + saved time ---------------------------------------
+
+  static const String _metaFile = 'current_affairs_meta_v1.json';
+  static const int _maxReadIds = 600;
+  static StoryMeta? _memoryMeta;
+
+  Future<StoryMeta> loadMeta() async {
+    final StoryMeta? inMemory = _memoryMeta;
+    if (inMemory != null) return inMemory;
+    StoryMeta meta = const StoryMeta();
+    final Object? raw = await _readJson(_metaFile);
+    if (raw is Map<String, dynamic>) {
+      meta = StoryMeta.fromJson(raw);
+    } else {
+      try {
+        final Directory dir = await getApplicationDocumentsDirectory();
+        final File alt = File('${dir.path}${Platform.pathSeparator}$_metaFile');
+        if (await alt.exists()) {
+          final Object? decoded = jsonDecode(await alt.readAsString());
+          if (decoded is Map<String, dynamic>) meta = StoryMeta.fromJson(decoded);
+        }
+      } on Object {
+        // nothing stored in the fallback location
+      }
+    }
+    _memoryMeta = meta;
+    return meta;
+  }
+
+  Future<StoryMeta> saveMeta(StoryMeta meta) async {
+    StoryMeta trimmed = meta;
+    if (meta.read.length > _maxReadIds) {
+      final List<String> keep =
+          meta.read.toList().sublist(meta.read.length - _maxReadIds);
+      trimmed = StoryMeta(read: keep.toSet(), savedAt: meta.savedAt);
+    }
+    _memoryMeta = trimmed;
+    await _writeRobust(_metaFile, jsonEncode(trimmed.toJson()));
+    return trimmed;
   }
 
   // Serialize favorite read-modify-write operations at the storage boundary,
@@ -388,5 +434,64 @@ class CurrentAffairsStore {
       onError: (Object _, StackTrace __) {},
     );
     return operation;
+  }
+}
+
+
+/// Which stories the user opened, and when each favourite was saved.
+/// Keys are [CurrentAffairsStore.identityOf] values.
+class StoryMeta {
+  const StoryMeta({
+    this.read = const <String>{},
+    this.savedAt = const <String, int>{},
+  });
+
+  /// Insertion-ordered (oldest first) so the oldest ids can be trimmed.
+  final Set<String> read;
+
+  /// identity -> milliseconds since epoch.
+  final Map<String, int> savedAt;
+
+  bool isRead(String id) => read.contains(id);
+
+  DateTime? savedTime(String id) {
+    final int? ms = savedAt[id];
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  StoryMeta markRead(String id) => StoryMeta(
+        read: <String>{...read.where((String e) => e != id), id},
+        savedAt: savedAt,
+      );
+
+  StoryMeta withSaved(String id, bool saved) {
+    final Map<String, int> next = Map<String, int>.of(savedAt);
+    if (saved) {
+      next[id] = DateTime.now().millisecondsSinceEpoch;
+    } else {
+      next.remove(id);
+    }
+    return StoryMeta(read: read, savedAt: next);
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'read': read.toList(),
+        'savedAt': savedAt,
+      };
+
+  factory StoryMeta.fromJson(Map<String, dynamic> json) {
+    final Object? r = json['read'];
+    final Object? s = json['savedAt'];
+    return StoryMeta(
+      read: r is List
+          ? <String>{for (final Object? e in r) e.toString()}
+          : <String>{},
+      savedAt: s is Map
+          ? <String, int>{
+              for (final MapEntry<dynamic, dynamic> e in s.entries)
+                if (e.value is num) e.key.toString(): (e.value as num).toInt(),
+            }
+          : <String, int>{},
+    );
   }
 }
