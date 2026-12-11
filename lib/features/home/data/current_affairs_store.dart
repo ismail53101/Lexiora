@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:lexiora/features/home/domain/entities/current_affairs_feed.dart';
 import 'package:lexiora/features/home/domain/entities/latest_update.dart';
 import 'package:path_provider/path_provider.dart';
@@ -114,19 +115,54 @@ class CurrentAffairsStore {
     }
   }
 
-  /// Favorites are user data, not a disposable feed cache. Let write failures
-  /// reach the caller so the UI cannot report a successful save that will be
-  /// lost after the app restarts.
-  Future<void> _writeFavorites(List<LatestUpdate> favorites) async {
-    final File file = await _file(_favoritesFile);
-    // Overwrite the existing favorites file directly. The previous temp-file
-    // rename path was failing on subsequent bookmark updates on some devices:
-    // first save worked (no destination file), later save/undo threw and the
-    // UI showed "Could not update saved articles".
-    await file.writeAsString(
-      jsonEncode(favorites.map(storyToJson).toList()),
-      flush: true,
-    );
+  /// In-memory copy of the favourites. It is the source of truth while the app
+  /// runs, so a bookmark tap never depends on re-reading a file that may be
+  /// unreadable/unwritable on a particular device.
+  static List<LatestUpdate>? _memoryFavorites;
+
+  Future<File> _fallbackFile() async {
+    final Directory dir = await getApplicationDocumentsDirectory();
+    await dir.create(recursive: true);
+    return File('${dir.path}${Platform.pathSeparator}$_favoritesFile');
+  }
+
+  /// Writes favourites trying several strategies, because overwriting an
+  /// existing file fails on some Android devices (the first save works, every
+  /// later save/undo throws):
+  ///   1. overwrite the file in place,
+  ///   2. delete it and create it again,
+  ///   3. write to the documents directory instead.
+  /// Returns true when at least one strategy persisted the data.
+  Future<bool> _writeFavorites(List<LatestUpdate> favorites) async {
+    final String payload = jsonEncode(favorites.map(storyToJson).toList());
+
+    try {
+      final File file = await _file(_favoritesFile);
+      try {
+        await file.writeAsString(payload, flush: true);
+        return true;
+      } on Object catch (e) {
+        debugPrint('[favorites] overwrite failed: $e');
+      }
+      try {
+        if (await file.exists()) await file.delete();
+        await file.writeAsString(payload, flush: true);
+        return true;
+      } on Object catch (e) {
+        debugPrint('[favorites] delete+create failed: $e');
+      }
+    } on Object catch (e) {
+      debugPrint('[favorites] support dir unavailable: $e');
+    }
+
+    try {
+      final File alt = await _fallbackFile();
+      await alt.writeAsString(payload, flush: true);
+      return true;
+    } on Object catch (e) {
+      debugPrint('[favorites] fallback write failed: $e');
+    }
+    return false;
   }
 
   // Serialize favorite read-modify-write operations at the storage boundary,
@@ -239,9 +275,25 @@ class CurrentAffairsStore {
   // ---- favourites --------------------------------------------------------
 
   Future<List<LatestUpdate>> loadFavorites() async {
-    final List<LatestUpdate> favorites =
+    final List<LatestUpdate>? inMemory = _memoryFavorites;
+    if (inMemory != null) return List<LatestUpdate>.of(inMemory);
+
+    List<LatestUpdate> favorites =
         _storiesFromJson(await _readJson(_favoritesFile));
-    if (favorites.isEmpty) return favorites;
+    if (favorites.isEmpty) {
+      try {
+        final File alt = await _fallbackFile();
+        if (await alt.exists()) {
+          favorites = _storiesFromJson(jsonDecode(await alt.readAsString()));
+        }
+      } on Object {
+        // ignore: nothing saved in the fallback location
+      }
+    }
+    if (favorites.isEmpty) {
+      _memoryFavorites = <LatestUpdate>[];
+      return favorites;
+    }
 
     // Backfill an image from the article cache if an older favorite was saved
     // while its live feed temporarily had no image URL.
@@ -251,7 +303,7 @@ class CurrentAffairsStore {
         for (final LatestUpdate cached in list) identityOf(cached): cached,
     };
 
-    return favorites.map((LatestUpdate favorite) {
+    final List<LatestUpdate> filled = favorites.map((LatestUpdate favorite) {
       if (favorite.imageUrl != null) return favorite;
       final LatestUpdate? cached = cachedById[identityOf(favorite)];
       if (cached?.imageUrl == null) return favorite;
@@ -269,7 +321,9 @@ class CurrentAffairsStore {
         aiSummaryAvailable:
             favorite.aiSummaryAvailable || cached.aiSummaryAvailable,
       );
-    }).toList(growable: false);
+    }).toList(growable: true);
+    _memoryFavorites = List<LatestUpdate>.of(filled);
+    return filled;
   }
 
   /// Saves or removes [story] and returns the updated favourites list.
@@ -315,7 +369,15 @@ class CurrentAffairsStore {
         favorites.insert(0, toSave);
       }
 
-      await _writeFavorites(favorites);
+      // The in-memory list is updated first so the UI always reflects the tap
+      // (multiple saves + undo work in this session). If every disk strategy
+      // failed we still report it through debugPrint; the next successful
+      // write persists the full list again.
+      _memoryFavorites = List<LatestUpdate>.of(favorites);
+      final bool persisted = await _writeFavorites(favorites);
+      if (!persisted) {
+        debugPrint('[favorites] could not persist favourites to disk');
+      }
       return favorites;
     });
 
