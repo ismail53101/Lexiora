@@ -32,6 +32,7 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
   late int _end;
   int _style = 1;
   Set<String>? _selected; // lower-cased subject names
+  final Map<String, int> _minutesBySubject = <String, int>{};
   DayPlan? _plan;
   List<String> _ids = <String>[];
   final Set<int> _removed = <int>{};
@@ -89,12 +90,38 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
       for (final PlanCandidate c in cands)
         if ((_selected ?? <String>{}).contains(c.subject.name.toLowerCase())) c.subject,
     ];
-    final DayPlan plan = planDay(
+    final Map<String, int> requested = <String, int>{
+      for (final PlanSubject subject in subjects)
+        subject.name: _minutesBySubject[subject.name.toLowerCase()] ?? _styles[_style].$1,
+    };
+    if (requested.values.any((int value) => value <= 0)) {
+      setState(() => _error = 'Enter at least 1 minute for every selected subject.');
+      return;
+    }
+    final int requestedFocus = requested.values.fold(0, (int total, int value) => total + value);
+    final int chunks = requested.values.fold(0, (int total, int value) =>
+        total + (value / _styles[_style].$1).ceil());
+    final int estimatedRequired = requestedFocus + (chunks > 1 ? (chunks - 1) * _styles[_style].$2 : 0);
+    if (estimatedRequired > freeGaps(MinuteRange(_start, _end), _busy(tasks))
+        .fold(0, (int total, MinuteRange gap) => total + gap.length)) {
+      setState(() => _error =
+          'Your requested study time plus breaks is more than the available free time. Reduce a subject duration or extend your free hours.');
+      return;
+    }
+    final DayPlan? manualPlan = _buildManualPlan(
       window: MinuteRange(_start, _end),
       busy: _busy(tasks),
       subjects: subjects,
-      settings: PlanSettings(focusMinutes: _styles[_style].$1, breakMinutes: _styles[_style].$2),
+      minutesBySubject: requested,
+      focusMinutes: _styles[_style].$1,
+      breakMinutes: _styles[_style].$2,
     );
+    if (manualPlan == null) {
+      setState(() => _error =
+          'The requested durations do not fit around your existing sessions. Reduce the time or choose a larger free window.');
+      return;
+    }
+    final DayPlan plan = manualPlan;
     setState(() {
       _plan = plan;
       _ids = <String>[for (int i = 0; i < plan.items.length; i++) _uuid.v4()];
@@ -160,6 +187,72 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  DayPlan? _buildManualPlan({
+    required MinuteRange window,
+    required List<MinuteRange> busy,
+    required List<PlanSubject> subjects,
+    required Map<String, int> minutesBySubject,
+    required int focusMinutes,
+    required int breakMinutes,
+  }) {
+    final List<MinuteRange> gaps = freeGaps(window, busy);
+    final Map<String, int> remaining = <String, int>{
+      for (final PlanSubject subject in subjects)
+        subject.name: minutesBySubject[subject.name] ?? 0,
+    };
+    final List<PlannedItem> items = <PlannedItem>[];
+    int subjectIndex = 0;
+    bool hasRemaining() => remaining.values.any((int value) => value > 0);
+
+    for (final MinuteRange gap in gaps) {
+      int cursor = gap.start;
+      while (cursor < gap.end && hasRemaining()) {
+        int checked = 0;
+        while (checked < subjects.length &&
+            remaining[subjects[subjectIndex % subjects.length].name] == 0) {
+          subjectIndex++;
+          checked++;
+        }
+        if (checked == subjects.length) break;
+        final PlanSubject subject = subjects[subjectIndex % subjects.length];
+        final int available = gap.end - cursor;
+        final int duration = remaining[subject.name]! < focusMinutes
+            ? remaining[subject.name]!
+            : focusMinutes;
+        final int actual = duration < available ? duration : available;
+        if (actual <= 0) break;
+        items.add(PlannedItem(
+          kind: PlanItemKind.focus,
+          start: cursor,
+          end: cursor + actual,
+          subject: subject.name,
+          topic: items.where((PlannedItem item) =>
+              item.isFocus && item.subject == subject.name).length < subject.topics.length
+              ? subject.topics[items.where((PlannedItem item) =>
+                  item.isFocus && item.subject == subject.name).length]
+              : null,
+          reason: subject.reason,
+        ));
+        remaining[subject.name] = remaining[subject.name]! - actual;
+        cursor += actual;
+        subjectIndex++;
+        if (hasRemaining() && breakMinutes > 0 &&
+            gap.end - cursor >= breakMinutes + 1) {
+          items.add(PlannedItem(
+            kind: PlanItemKind.rest,
+            start: cursor,
+            end: cursor + breakMinutes,
+          ));
+          cursor += breakMinutes;
+        }
+      }
+    }
+    if (hasRemaining()) return null;
+    final int free = gaps.fold(0, (int total, MinuteRange gap) => total + gap.length);
+    final int used = items.fold(0, (int total, PlannedItem item) => total + item.minutes);
+    return DayPlan(items, free - used);
   }
 
   String _dur(int m) => m % 60 == 0 ? '${m ~/ 60} h' : (m < 60 ? '$m min' : '${m ~/ 60} h ${m % 60} min');
@@ -299,28 +392,69 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
             )
           else
             for (final PlanCandidate c in cands)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                value: (_selected ?? <String>{}).contains(c.subject.name.toLowerCase()),
-                onChanged: (bool? v) => setState(() {
-                  final Set<String> s = _selected ?? <String>{};
-                  final String k = c.subject.name.toLowerCase();
-                  if (v ?? false) {
-                    s.add(k);
-                  } else {
-                    s.remove(k);
-                  }
-                  _selected = s;
-                  _plan = null;
-                }),
-                secondary: CircleAvatar(
-                  radius: 6,
-                  backgroundColor: colors[c.subject.name.toLowerCase()] == null ? cs.primary : Color(colors[c.subject.name.toLowerCase()]!),
-                ),
-                title: Text(c.subject.name),
-                subtitle: c.subject.reason.isEmpty ? null : Text(c.subject.reason),
-              ),
+              Builder(builder: (BuildContext context) {
+                final String key = c.subject.name.toLowerCase();
+                _minutesBySubject.putIfAbsent(key, () => _styles[_style].$1);
+                final bool selected = (_selected ?? <String>{}).contains(key);
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    children: <Widget>[
+                      Checkbox(
+                        value: selected,
+                        onChanged: (bool? value) => setState(() {
+                          final Set<String> chosen = _selected ?? <String>{};
+                          if (value ?? false) {
+                            chosen.add(key);
+                          } else {
+                            chosen.remove(key);
+                          }
+                          _selected = chosen;
+                          _plan = null;
+                        }),
+                      ),
+                      CircleAvatar(
+                        radius: 5,
+                        backgroundColor: colors[key] == null ? cs.primary : Color(colors[key]!),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(c.subject.name, style: theme.textTheme.bodyLarge),
+                            if (c.subject.reason.isNotEmpty)
+                              Text(c.subject.reason, style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        width: 86,
+                        child: TextFormField(
+                          key: ValueKey<String>('minutes-$key'),
+                          initialValue: _minutesBySubject[key].toString(),
+                          enabled: selected,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          decoration: const InputDecoration(
+                            labelText: 'Minutes',
+                            suffixText: 'min',
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                          ),
+                          onChanged: (String value) {
+                            final int? minutes = int.tryParse(value);
+                            if (minutes != null && minutes > 0) {
+                              _minutesBySubject[key] = minutes;
+                            }
+                            _plan = null;
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: cands.isEmpty || (_selected ?? <String>{}).isEmpty ? null : () => _generate(tasks, cands),
