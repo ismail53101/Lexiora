@@ -238,8 +238,8 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
         remaining[subject.name] = remaining[subject.name]! - actual;
         cursor += actual;
         subjectIndex++;
-        if (hasRemaining() && breakMinutes > 0 &&
-            gap.end - cursor >= breakMinutes + 1) {
+        if (hasRemaining() && breakMinutes > 0) {
+          if (gap.end - cursor < breakMinutes + 1) break;
           items.add(PlannedItem(
             kind: PlanItemKind.rest,
             start: cursor,
@@ -382,6 +382,14 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
                 ),
             ],
           ),
+          if (cands.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                'Choose how many minutes you want to study each selected subject.',
+                style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ),
           if (cands.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -442,13 +450,10 @@ class _PlanDayPageState extends ConsumerState<PlanDayPage> {
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                           ),
-                          onChanged: (String value) {
-                            final int? minutes = int.tryParse(value);
-                            if (minutes != null && minutes > 0) {
-                              _minutesBySubject[key] = minutes;
-                            }
+                          onChanged: (String value) => setState(() {
+                            _minutesBySubject[key] = int.tryParse(value) ?? 0;
                             _plan = null;
-                          },
+                          }),
                         ),
                       ),
                     ],
