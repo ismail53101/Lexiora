@@ -112376,5 +112376,80 @@
       "urdu": "ڈرامے سے نامناسب حصے حذف کرنے کے عمل نے اس کے پیغام سے متعلق کئی اہم مناظر نکال دیے۔"
     },
     "familyOf": "bowdlerise"
+  },
+  {
+    "word": "bespeak",
+    "urduMeanings": [
+      "پیشگی ظاہر کرنا",
+      "نشاندہی کرنا",
+      "طلب کرنا"
+    ],
+    "englishDefinition": "to indicate or show something; to order or reserve something in advance",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "indicate",
+      "signify",
+      "foreshadow",
+      "order"
+    ],
+    "antonyms": [
+      "conceal",
+      "contradict"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The careful wording of the report bespeaks the author's concern about public accountability.",
+      "urdu": "رپورٹ کے محتاط الفاظ مصنف کی عوامی جواب دہی کے بارے میں تشویش ظاہر کرتے ہیں۔"
+    },
+    "familyOf": "bespoke"
+  },
+  {
+    "word": "bespeaking",
+    "urduMeanings": [
+      "ظاہر کرنا",
+      "نشاندہی کرنا",
+      "پیشگی طلب کرنا"
+    ],
+    "englishDefinition": "indicating or showing something; ordering or reserving in advance",
+    "partOfSpeech": "verb (present participle) / noun",
+    "synonyms": [
+      "indicating",
+      "signalling",
+      "foreshadowing"
+    ],
+    "antonyms": [
+      "concealing",
+      "hiding"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her consistent conduct is bespeaking a strong commitment to public service.",
+      "urdu": "اس کا مستقل طرزِ عمل عوامی خدمت کے لیے مضبوط عزم ظاہر کر رہا ہے۔"
+    },
+    "familyOf": "bespoke"
+  },
+  {
+    "word": "bespoken",
+    "urduMeanings": [
+      "پیشگی طلب کیا ہوا",
+      "نشاندہی کیا ہوا"
+    ],
+    "englishDefinition": "ordered or reserved in advance; indicated or shown",
+    "partOfSpeech": "verb (past participle) / adjective",
+    "synonyms": [
+      "commissioned",
+      "reserved",
+      "indicated"
+    ],
+    "antonyms": [
+      "unreserved",
+      "unassigned"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The tailor displayed the bespoken designs prepared for the visiting delegation.",
+      "urdu": "درزی نے آنے والے وفد کے لیے تیار کیے گئے پیشگی آرڈر کے ڈیزائن دکھائے۔"
+    },
+    "familyOf": "bespoke"
   }
 ]
