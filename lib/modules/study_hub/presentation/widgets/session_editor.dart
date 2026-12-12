@@ -482,6 +482,9 @@ class _SessionEditorState extends ConsumerState<_SessionEditor> {
       RepeatTopicMode.same => topic.isEmpty
           ? 'Every session gets the same topic (type one above). Good for revision.'
           : 'Every session gets “$topic”. Good for revision.',
+      RepeatTopicMode.progress => topic.isEmpty
+          ? 'Every upcoming session keeps the first unfinished syllabus topic until you mark it done.'
+          : 'Every upcoming session keeps “$topic” until you mark it done, then moves to the next unfinished topic.',
     };
     return <Widget>[
       const SizedBox(height: 12),
