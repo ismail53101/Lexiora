@@ -108344,5 +108344,350 @@
       "urdu": "پالیسی کے ابہام نے اس پر عمل درآمد مشکل بنا دیا۔"
     },
     "familyOf": "nebulous"
+  },
+  {
+    "word": "obscenely",
+    "urduMeanings": [
+      "فحش انداز میں",
+      "انتہائی غیر مناسب طریقے سے"
+    ],
+    "englishDefinition": "in an offensive, indecent, or morally repulsive manner; also, to an excessive degree",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "indecently",
+      "vulgarly"
+    ],
+    "antonyms": [
+      "decently",
+      "modestly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The company was accused of obscenely exploiting vulnerable workers.",
+      "urdu": "کمپنی پر کمزور مزدوروں کا انتہائی ظالمانہ انداز میں استحصال کرنے کا الزام عائد کیا گیا۔"
+    },
+    "familyOf": "obscene"
+  },
+  {
+    "word": "obscurely",
+    "urduMeanings": [
+      "غیر واضح انداز میں",
+      "مبہم طور پر"
+    ],
+    "englishDefinition": "in a way that is unclear, difficult to understand, or not readily noticeable",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "vaguely",
+      "ambiguously"
+    ],
+    "antonyms": [
+      "clearly",
+      "plainly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The author obscurely referred to the event without naming the people involved.",
+      "urdu": "مصنف نے ملوث افراد کے نام لیے بغیر واقعے کا مبہم انداز میں ذکر کیا۔"
+    },
+    "familyOf": "obscure"
+  },
+  {
+    "word": "obtusely",
+    "urduMeanings": [
+      "کند ذہنی سے",
+      "سست فہمی کے ساتھ"
+    ],
+    "englishDefinition": "in a slow-to-understand, insensitive, or blunt manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "dully",
+      "insensitively"
+    ],
+    "antonyms": [
+      "intelligently",
+      "perceptively"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "He obtusely ignored the clear warning signs.",
+      "urdu": "اس نے سست فہمی کا مظاہرہ کرتے ہوئے واضح انتباہی علامات کو نظر انداز کیا۔"
+    },
+    "familyOf": "obtuse"
+  },
+  {
+    "word": "parochially",
+    "urduMeanings": [
+      "تنگ نظری سے",
+      "مقامی محدود سوچ کے ساتھ"
+    ],
+    "englishDefinition": "in a narrow-minded way, especially with concern limited to one's local area or group",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "provincially",
+      "narrow-mindedly"
+    ],
+    "antonyms": [
+      "broad-mindedly",
+      "cosmopolitanly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Public policy should not be framed parochially around one community's interests.",
+      "urdu": "عوامی پالیسی کو کسی ایک برادری کے مفادات تک محدود تنگ نظری کے ساتھ نہیں بنانا چاہیے۔"
+    },
+    "familyOf": "parochial"
+  },
+  {
+    "word": "pertinaciously",
+    "urduMeanings": [
+      "ضد کے ساتھ",
+      "مستقل مزاجی سے"
+    ],
+    "englishDefinition": "in a persistent, determined, or stubborn manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "tenaciously",
+      "stubbornly"
+    ],
+    "antonyms": [
+      "yieldingly",
+      "waveringly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The lawyer pertinaciously pursued the case despite repeated setbacks.",
+      "urdu": "وکیل نے بار بار ناکامیوں کے باوجود مقدمے کی پیروی مستقل مزاجی سے جاری رکھی۔"
+    },
+    "familyOf": "pertinacious"
+  },
+  {
+    "word": "pertinacity",
+    "urduMeanings": [
+      "ثابت قدمی",
+      "ضدی مستقل مزاجی"
+    ],
+    "englishDefinition": "the quality of being persistent or stubbornly determined",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "tenacity",
+      "perseverance"
+    ],
+    "antonyms": [
+      " irresolution",
+      "inconstancy"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her pertinacity helped her complete the research despite limited resources.",
+      "urdu": "اس کی ثابت قدمی نے محدود وسائل کے باوجود تحقیق مکمل کرنے میں مدد دی۔"
+    },
+    "familyOf": "pertinacious"
+  },
+  {
+    "word": "pilferer",
+    "urduMeanings": [
+      "چوری چھپے چھوٹی چیزیں چرانے والا",
+      "چھوٹا چور"
+    ],
+    "englishDefinition": "a person who steals small items, especially repeatedly or secretly",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "thief",
+      "petty thief"
+    ],
+    "antonyms": [
+      "owner",
+      "honest person"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The pilferer was caught taking office supplies from the storeroom.",
+      "urdu": "چھوٹا چور گودام سے دفتری سامان چراتے ہوئے پکڑا گیا۔"
+    },
+    "familyOf": "pilfer"
+  },
+  {
+    "word": "pilferage",
+    "urduMeanings": [
+      "چھوٹی موٹی چوری",
+      "سامان کی چوری"
+    ],
+    "englishDefinition": "the repeated or systematic stealing of small quantities of goods",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "petty theft",
+      "stealing"
+    ],
+    "antonyms": [
+      "safekeeping",
+      "restitution"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The warehouse introduced stricter controls to prevent pilferage.",
+      "urdu": "گودام نے سامان کی چھوٹی موٹی چوری روکنے کے لیے سخت نگرانی متعارف کرائی۔"
+    },
+    "familyOf": "pilfer"
+  },
+  {
+    "word": "placatory",
+    "urduMeanings": [
+      "صلح کرانے والا",
+      "غصہ ٹھنڈا کرنے والا"
+    ],
+    "englishDefinition": "intended to calm anger or restore friendly relations",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "appeasing",
+      "conciliatory"
+    ],
+    "antonyms": [
+      "provocative",
+      "inflammatory"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The minister issued a placatory statement after the public criticism.",
+      "urdu": "عوامی تنقید کے بعد وزیر نے غصہ ٹھنڈا کرنے والا بیان جاری کیا۔"
+    },
+    "familyOf": "placate"
+  },
+  {
+    "word": "placidly",
+    "urduMeanings": [
+      "پرسکون انداز میں",
+      "اطمینان سے"
+    ],
+    "englishDefinition": "in a calm, peaceful, and undisturbed manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "calmly",
+      "peacefully"
+    ],
+    "antonyms": [
+      "agitatedly",
+      "restlessly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The old man placidly watched the river flow.",
+      "urdu": "بوڑھا شخص اطمینان سے دریا کے بہاؤ کو دیکھتا رہا۔"
+    },
+    "familyOf": "placid"
+  },
+  {
+    "word": "portrayal",
+    "urduMeanings": [
+      "تصویر کشی",
+      "عکاسی",
+      "کردار نگاری"
+    ],
+    "englishDefinition": "the act or result of representing someone or something in words, art, or performance",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "depiction",
+      "representation"
+    ],
+    "antonyms": [
+      "misrepresentation",
+      "distortion"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The novel's portrayal of rural poverty drew critical attention.",
+      "urdu": "ناول میں دیہی غربت کی عکاسی نے ناقدین کی توجہ حاصل کی۔"
+    },
+    "familyOf": "portray"
+  },
+  {
+    "word": "predictable",
+    "urduMeanings": [
+      "قابلِ پیش گوئی",
+      "جس کا اندازہ لگایا جا سکے"
+    ],
+    "englishDefinition": "able to be anticipated or expected",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "foreseeable",
+      "expected"
+    ],
+    "antonyms": [
+      "unpredictable",
+      "unexpected"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The outcome was predictable because the evidence was overwhelming.",
+      "urdu": "نتیجہ قابلِ پیش گوئی تھا کیونکہ شواہد بہت مضبوط تھے۔"
+    },
+    "familyOf": "predict"
+  },
+  {
+    "word": "predictability",
+    "urduMeanings": [
+      "قابلِ پیش گوئی ہونے کی کیفیت",
+      "متوقع ہونے کی صلاحیت"
+    ],
+    "englishDefinition": "the quality of being able to be anticipated or forecast",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "foreseeability",
+      "certainty"
+    ],
+    "antonyms": [
+      "unpredictability",
+      "uncertainty"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The predictability of the seasonal rains helps farmers plan their crops.",
+      "urdu": "موسمی بارشوں کی قابلِ پیش گوئی کیفیت کسانوں کو فصلوں کی منصوبہ بندی میں مدد دیتی ہے۔"
+    },
+    "familyOf": "predict"
+  },
+  {
+    "word": "predictive",
+    "urduMeanings": [
+      "پیش گوئی سے متعلق",
+      "پیش گوئی کرنے والا"
+    ],
+    "englishDefinition": "relating to or having the power to predict what will happen",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "forecasting",
+      "prognostic"
+    ],
+    "antonyms": [
+      "retrospective",
+      "descriptive"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Predictive models can help governments anticipate economic risks.",
+      "urdu": "پیش گوئی کرنے والے ماڈل حکومتوں کو معاشی خطرات کا پہلے سے اندازہ لگانے میں مدد دے سکتے ہیں۔"
+    },
+    "familyOf": "predict"
+  },
+  {
+    "word": "predictor",
+    "urduMeanings": [
+      "پیش گوئی کرنے والا عامل",
+      "پیش گوئی کرنے والا شخص یا آلہ"
+    ],
+    "englishDefinition": "a factor, person, or device that indicates what is likely to happen",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "indicator",
+      "forecaster"
+    ],
+    "antonyms": [
+      "non-indicator"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Education is often a strong predictor of future income.",
+      "urdu": "تعلیم اکثر مستقبل کی آمدنی کا ایک مضبوط پیش گو عامل ہوتی ہے۔"
+    },
+    "familyOf": "predict"
   }
 ]
