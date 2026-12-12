@@ -30562,7 +30562,8 @@
       "context": "GRE / competitive examinations",
       "english": "The study compared two disparate economic models to determine which was more resilient.",
       "urdu": ""
-    }
+    },
+    "familyOf": "disparity"
   },
   {
     "word": "disparity",
@@ -34941,7 +34942,8 @@
       "context": "GRE / competitive examinations",
       "english": "His honest apology helped endear him to the offended neighbors.",
       "urdu": ""
-    }
+    },
+    "familyOf": "dear"
   },
   {
     "word": "endearment",
@@ -49548,7 +49550,8 @@
       "context": "GRE / competitive examinations",
       "english": "The diagram helped illuminate the complex steps of the chemical reaction.",
       "urdu": ""
-    }
+    },
+    "familyOf": "luminary"
   },
   {
     "word": "illusion",
@@ -56594,7 +56597,8 @@
       "context": "GRE / competitive examinations",
       "english": "Revealing the source could jeopardize the entire investigation.",
       "urdu": ""
-    }
+    },
+    "familyOf": "jeopardy"
   },
   {
     "word": "jest",
@@ -60027,7 +60031,8 @@
       "context": "GRE / competitive examinations",
       "english": "The luminous markers along the trail made night navigation easy.",
       "urdu": ""
-    }
+    },
+    "familyOf": "luminary"
   },
   {
     "word": "lunar",
@@ -83082,7 +83087,8 @@
       "context": "GRE / competitive examinations",
       "english": "The concept of restitution is essential in competitive exams.",
       "urdu": ""
-    }
+    },
+    "familyOf": "restitute"
   },
   {
     "word": "restive",
@@ -94392,7 +94398,8 @@
       "context": "GRE / competitive examinations",
       "english": "Students should understand the significance of terminal.",
       "urdu": ""
-    }
+    },
+    "familyOf": "terminate"
   },
   {
     "word": "termination",
@@ -94412,7 +94419,8 @@
       "context": "GRE / competitive examinations",
       "english": "The committee considered the termination before making a decision.",
       "urdu": ""
-    }
+    },
+    "familyOf": "terminate"
   },
   {
     "word": "terminology",
@@ -103457,7 +103465,7 @@
       "english": "The principal gave the students an admonitory look.",
       "urdu": "پرنسپل نے طلبہ کو تنبیہی نظر سے دیکھا۔"
     },
-    "familyOf": "admonish"
+    "familyOf": "admonition"
   },
   {
     "word": "adversely",
@@ -111542,5 +111550,711 @@
       "urdu": "عوامی شخصیت نے اپنی کردار کشی پر مقدمہ دائر کیا۔"
     },
     "familyOf": "traduce"
+  },
+  {
+    "word": "admonishing",
+    "urduMeanings": [
+      "تنبیہ کرنے والا",
+      "سرزنش کرنے والا"
+    ],
+    "englishDefinition": "giving a warning or expressing mild criticism",
+    "partOfSpeech": "adjective / present participle",
+    "synonyms": [
+      "warning",
+      "reproving",
+      "admonitory"
+    ],
+    "antonyms": [
+      "approving",
+      "praising"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The committee issued an admonishing statement about the misuse of public funds.",
+      "urdu": "کمیٹی نے سرکاری فنڈز کے غلط استعمال پر تنبیہی بیان جاری کیا۔"
+    },
+    "familyOf": "admonition"
+  },
+  {
+    "word": "baulked",
+    "urduMeanings": [
+      "ہچکچایا",
+      "باز رہا",
+      "رکاوٹ ڈالی"
+    ],
+    "englishDefinition": "hesitated or refused to proceed; prevented or obstructed",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "hesitated",
+      "recoiled",
+      "obstructed"
+    ],
+    "antonyms": [
+      "proceeded",
+      "accepted"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Several investors baulked at the proposed increase in taxes.",
+      "urdu": "کئی سرمایہ کار مجوزہ ٹیکس اضافے پر ہچکچا گئے۔"
+    },
+    "familyOf": "baulk"
+  },
+  {
+    "word": "baulking",
+    "urduMeanings": [
+      "ہچکچانا",
+      "باز رہنا",
+      "رکاوٹ ڈالنا"
+    ],
+    "englishDefinition": "hesitating or refusing to proceed; obstructing",
+    "partOfSpeech": "verb (present participle) / noun",
+    "synonyms": [
+      "hesitating",
+      "resisting",
+      "obstructing"
+    ],
+    "antonyms": [
+      "proceeding",
+      "complying"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Baulking at difficult reforms can prolong an economic crisis.",
+      "urdu": "مشکل اصلاحات سے ہچکچانا معاشی بحران کو طول دے سکتا ہے۔"
+    },
+    "familyOf": "baulk"
+  },
+  {
+    "word": "bashed",
+    "urduMeanings": [
+      "زور سے مارا",
+      "شدید تنقید کی"
+    ],
+    "englishDefinition": "struck forcefully or criticised harshly",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "struck",
+      "smashed",
+      "criticised"
+    ],
+    "antonyms": [
+      "praised",
+      "caressed"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The opposition bashed the government for its failure to control inflation.",
+      "urdu": "اپوزیشن نے مہنگائی پر قابو پانے میں ناکامی پر حکومت کو سخت تنقید کا نشانہ بنایا۔"
+    },
+    "familyOf": "bash"
+  },
+  {
+    "word": "bashing",
+    "urduMeanings": [
+      "زور سے مارنے کا عمل",
+      "سخت تنقید"
+    ],
+    "englishDefinition": "a forceful physical attack or severe verbal criticism",
+    "partOfSpeech": "noun / verb (present participle)",
+    "synonyms": [
+      "pounding",
+      "thrashing",
+      "criticism"
+    ],
+    "antonyms": [
+      "praise",
+      "commendation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The minister faced a public bashing after the controversial decision.",
+      "urdu": "متنازع فیصلے کے بعد وزیر کو عوامی سطح پر سخت تنقید کا سامنا کرنا پڑا۔"
+    },
+    "familyOf": "bash"
+  },
+  {
+    "word": "buffed",
+    "urduMeanings": [
+      "چمکایا",
+      "پالش کیا"
+    ],
+    "englishDefinition": "polished or rubbed to make a surface shine",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "polished",
+      "shined",
+      "smoothed"
+    ],
+    "antonyms": [
+      "dulled",
+      "roughened"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The workers buffed the marble floor before the official ceremony.",
+      "urdu": "سرکاری تقریب سے پہلے کارکنوں نے سنگِ مرمر کے فرش کو چمکایا۔"
+    },
+    "familyOf": "buff"
+  },
+  {
+    "word": "buffing",
+    "urduMeanings": [
+      "پالش کرنا",
+      "چمکانے کا عمل"
+    ],
+    "englishDefinition": "the act of polishing or rubbing a surface to make it smooth or shiny",
+    "partOfSpeech": "noun / verb (present participle)",
+    "synonyms": [
+      "polishing",
+      "smoothing",
+      "shining"
+    ],
+    "antonyms": [
+      "dulling",
+      "roughening"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Regular buffing helps preserve the shine of wooden furniture.",
+      "urdu": "باقاعدہ پالش لکڑی کے فرنیچر کی چمک برقرار رکھنے میں مدد دیتی ہے۔"
+    },
+    "familyOf": "buff"
+  },
+  {
+    "word": "cached",
+    "urduMeanings": [
+      "عارضی ذخیرے میں محفوظ کیا",
+      "کیش میں رکھا"
+    ],
+    "englishDefinition": "stored data in a cache for quick future access",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "stored",
+      "saved",
+      "temporarily retained"
+    ],
+    "antonyms": [
+      "deleted",
+      "cleared"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The browser cached the webpage to make it load faster next time.",
+      "urdu": "براؤزر نے ویب صفحہ عارضی ذخیرے میں محفوظ کر لیا تاکہ اگلی بار تیزی سے کھلے۔"
+    },
+    "familyOf": "cache"
+  },
+  {
+    "word": "caching",
+    "urduMeanings": [
+      "عارضی ذخیرہ کرنا",
+      "کیش میں محفوظ کرنے کا عمل"
+    ],
+    "englishDefinition": "storing data temporarily so it can be accessed more quickly",
+    "partOfSpeech": "noun / verb (present participle)",
+    "synonyms": [
+      "buffering",
+      "temporary storage",
+      "retaining"
+    ],
+    "antonyms": [
+      "purging",
+      "clearing"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Caching reduces the time required to retrieve frequently used information.",
+      "urdu": "کیشنگ بار بار استعمال ہونے والی معلومات حاصل کرنے کا وقت کم کرتی ہے۔"
+    },
+    "familyOf": "cache"
+  },
+  {
+    "word": "dearly",
+    "urduMeanings": [
+      "بہت زیادہ",
+      "شدید محبت سے",
+      "مہنگے داموں"
+    ],
+    "englishDefinition": "with deep affection; at a very high cost or price",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "affectionately",
+      "devotedly",
+      "expensively"
+    ],
+    "antonyms": [
+      "cheaply",
+      "indifferently"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The nation dearly values the sacrifices made by its citizens.",
+      "urdu": "قوم اپنے شہریوں کی قربانیوں کو بہت قدر کی نگاہ سے دیکھتی ہے۔"
+    },
+    "familyOf": "dear"
+  },
+  {
+    "word": "dearness",
+    "urduMeanings": [
+      "مہنگائی",
+      "عزیزی",
+      "محبوبیت"
+    ],
+    "englishDefinition": "the quality of being expensive or greatly loved",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "high cost",
+      "affection",
+      "belovedness"
+    ],
+    "antonyms": [
+      "cheapness",
+      "dislike"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Rising dearness has reduced the purchasing power of low-income households.",
+      "urdu": "بڑھتی ہوئی مہنگائی نے کم آمدنی والے گھرانوں کی قوتِ خرید کم کر دی ہے۔"
+    },
+    "familyOf": "dear"
+  },
+  {
+    "word": "endearing",
+    "urduMeanings": [
+      "دل میں جگہ بنانے والا",
+      "پیارا",
+      "محبوب بنانے والا"
+    ],
+    "englishDefinition": "inspiring affection or liking",
+    "partOfSpeech": "adjective / verb (present participle)",
+    "synonyms": [
+      "charming",
+      "lovable",
+      "appealing"
+    ],
+    "antonyms": [
+      "off-putting",
+      "repellent"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her endearing honesty earned the trust of the entire community.",
+      "urdu": "اس کی دل نشین دیانت داری نے پوری برادری کا اعتماد حاصل کیا۔"
+    },
+    "familyOf": "dear"
+  },
+  {
+    "word": "disparately",
+    "urduMeanings": [
+      "مختلف انداز سے",
+      "غیر یکساں طور پر"
+    ],
+    "englishDefinition": "in a markedly different or unequal manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "differently",
+      "unequally",
+      "incongruously"
+    ],
+    "antonyms": [
+      "similarly",
+      "equally"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The new policy affected rural and urban communities disparately.",
+      "urdu": "نئی پالیسی نے دیہی اور شہری آبادیوں کو غیر یکساں طور پر متاثر کیا۔"
+    },
+    "familyOf": "disparity"
+  },
+  {
+    "word": "dissolutely",
+    "urduMeanings": [
+      "عیاشی سے",
+      "اخلاقی بے قیدی کے ساتھ"
+    ],
+    "englishDefinition": "in a morally unrestrained or self-indulgent manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "debauchedly",
+      "licentiously",
+      "profligately"
+    ],
+    "antonyms": [
+      "virtuously",
+      "temperately"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The ruler lived dissolutely while the population struggled with poverty.",
+      "urdu": "حکمران عیاشی کی زندگی گزارتا رہا جبکہ عوام غربت سے نبرد آزما تھے۔"
+    },
+    "familyOf": "dissolute"
+  },
+  {
+    "word": "dissoluteness",
+    "urduMeanings": [
+      "عیاشی",
+      "اخلاقی بے راہ روی",
+      "بے قیدی"
+    ],
+    "englishDefinition": "the quality or state of being morally unrestrained or self-indulgent",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "debauchery",
+      "licentiousness",
+      "profligacy"
+    ],
+    "antonyms": [
+      "virtue",
+      "temperance",
+      "self-restraint"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The novel portrays the dissoluteness of the aristocracy before the revolution.",
+      "urdu": "ناول انقلاب سے پہلے اشرافیہ کی اخلاقی بے راہ روی کو پیش کرتا ہے۔"
+    },
+    "familyOf": "dissolute"
+  },
+  {
+    "word": "deracinate",
+    "urduMeanings": [
+      "جڑ سے اکھاڑنا",
+      "اپنی ثقافت یا ماحول سے کاٹ دینا"
+    ],
+    "englishDefinition": "to uproot a person or group from their natural, cultural, or social environment",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "uproot",
+      "displace",
+      "dislocate"
+    ],
+    "antonyms": [
+      "root",
+      "settle",
+      "integrate"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Rapid displacement can deracinate communities from their ancestral lands.",
+      "urdu": "تیز رفتار بے دخلی برادریوں کو ان کی آبائی زمینوں اور ثقافتی جڑوں سے کاٹ سکتی ہے۔"
+    },
+    "familyOf": "deracinated"
+  },
+  {
+    "word": "deracination",
+    "urduMeanings": [
+      "جڑوں سے محرومی",
+      "ثقافتی یا سماجی بے دخلی"
+    ],
+    "englishDefinition": "the process of uprooting people from their established cultural or social environment",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "uprooting",
+      "displacement",
+      "dislocation"
+    ],
+    "antonyms": [
+      "rooting",
+      "integration",
+      "settlement"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The deracination of indigenous communities often causes lasting cultural loss.",
+      "urdu": "مقامی برادریوں کی جڑوں سے محرومی اکثر دیرپا ثقافتی نقصان کا سبب بنتی ہے۔"
+    },
+    "familyOf": "deracinated"
+  },
+  {
+    "word": "divvied",
+    "urduMeanings": [
+      "حصے بانٹے",
+      "تقسیم کیا"
+    ],
+    "englishDefinition": "divided or shared something among a group",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "divided",
+      "distributed",
+      "shared"
+    ],
+    "antonyms": [
+      "united",
+      "combined",
+      "withheld"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The relief supplies were divvied among the affected families.",
+      "urdu": "امدادی سامان متاثرہ خاندانوں میں تقسیم کر دیا گیا۔"
+    },
+    "familyOf": "divvy"
+  },
+  {
+    "word": "divvying",
+    "urduMeanings": [
+      "حصے بانٹنا",
+      "تقسیم کرنا"
+    ],
+    "englishDefinition": "dividing or sharing something among a group",
+    "partOfSpeech": "verb (present participle)",
+    "synonyms": [
+      "sharing",
+      "distributing",
+      "apportioning"
+    ],
+    "antonyms": [
+      "withholding",
+      "collecting"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The committee is divvying up the available funds among several projects.",
+      "urdu": "کمیٹی دستیاب فنڈز کو کئی منصوبوں میں تقسیم کر رہی ہے۔"
+    },
+    "familyOf": "divvy"
+  },
+  {
+    "word": "jeopardized",
+    "urduMeanings": [
+      "خطرے میں ڈالا",
+      "داؤ پر لگایا"
+    ],
+    "englishDefinition": "put at risk or exposed to danger",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "endangered",
+      "imperilled",
+      "threatened"
+    ],
+    "antonyms": [
+      "protected",
+      "safeguarded"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The leak jeopardized the security of the confidential negotiations.",
+      "urdu": "معلومات افشا ہونے سے خفیہ مذاکرات کی سلامتی خطرے میں پڑ گئی۔"
+    },
+    "familyOf": "jeopardy"
+  },
+  {
+    "word": "jeopardizing",
+    "urduMeanings": [
+      "خطرے میں ڈالنا",
+      "داؤ پر لگانا"
+    ],
+    "englishDefinition": "putting something or someone at risk",
+    "partOfSpeech": "verb (present participle)",
+    "synonyms": [
+      "endangering",
+      "threatening",
+      "imperilling"
+    ],
+    "antonyms": [
+      "protecting",
+      "safeguarding"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Ignoring the warning signs is jeopardizing the project's success.",
+      "urdu": "انتباہی علامات کو نظر انداز کرنا منصوبے کی کامیابی کو خطرے میں ڈال رہا ہے۔"
+    },
+    "familyOf": "jeopardy"
+  },
+  {
+    "word": "luminosity",
+    "urduMeanings": [
+      "روشنی",
+      "تابانی",
+      "درخشندگی"
+    ],
+    "englishDefinition": "the quality or condition of emitting or reflecting light; brightness",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "brightness",
+      "radiance",
+      "brilliance"
+    ],
+    "antonyms": [
+      "darkness",
+      "dimness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The luminosity of distant stars helps astronomers study the universe.",
+      "urdu": "دور دراز ستاروں کی روشنی ماہرینِ فلکیات کو کائنات کا مطالعہ کرنے میں مدد دیتی ہے۔"
+    },
+    "familyOf": "luminary"
+  },
+  {
+    "word": "ranged",
+    "urduMeanings": [
+      "حدود میں رہا",
+      "ترتیب دیا",
+      "مختلف مقامات پر پھیلا"
+    ],
+    "englishDefinition": "extended between limits, varied, or arranged in a particular order",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "varied",
+      "extended",
+      "spanned"
+    ],
+    "antonyms": [
+      "converged",
+      "contracted"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The survey results ranged from moderate approval to strong opposition.",
+      "urdu": "سروے کے نتائج معتدل حمایت سے لے کر شدید مخالفت تک پھیلے ہوئے تھے۔"
+    },
+    "familyOf": "range"
+  },
+  {
+    "word": "ranging",
+    "urduMeanings": [
+      "حدود میں ہونا",
+      "پھیلنا",
+      "مختلف اقسام پر مشتمل ہونا"
+    ],
+    "englishDefinition": "extending between limits or varying across a series",
+    "partOfSpeech": "verb (present participle)",
+    "synonyms": [
+      "varying",
+      "spanning",
+      "extending"
+    ],
+    "antonyms": [
+      "narrowing",
+      "converging"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The programme offers courses ranging from basic literacy to advanced research.",
+      "urdu": "یہ پروگرام بنیادی خواندگی سے لے کر اعلیٰ تحقیق تک کے کورسز پیش کرتا ہے۔"
+    },
+    "familyOf": "range"
+  },
+  {
+    "word": "ranger",
+    "urduMeanings": [
+      "جنگلات کا محافظ",
+      "قدرتی وسائل کا نگران"
+    ],
+    "englishDefinition": "a person employed to protect forests, parks, or wildlife reserves",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "park warden",
+      "forester",
+      "warden"
+    ],
+    "antonyms": [],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "A forest ranger reported illegal logging inside the protected area.",
+      "urdu": "ایک جنگلاتی محافظ نے محفوظ علاقے میں غیر قانونی درختوں کی کٹائی کی اطلاع دی۔"
+    },
+    "familyOf": "range"
+  },
+  {
+    "word": "terminable",
+    "urduMeanings": [
+      "قابلِ اختتام",
+      "جسے ختم کیا جا سکے"
+    ],
+    "englishDefinition": "capable of being ended or brought to a conclusion",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "endable",
+      "concludable",
+      "finite"
+    ],
+    "antonyms": [
+      "permanent",
+      "endless"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The agreement is terminable by either party with written notice.",
+      "urdu": "تحریری نوٹس کے ذریعے دونوں میں سے کوئی بھی فریق معاہدہ ختم کر سکتا ہے۔"
+    },
+    "familyOf": "terminate"
+  },
+  {
+    "word": "terminator",
+    "urduMeanings": [
+      "ختم کرنے والا",
+      "اختتام لانے والا"
+    ],
+    "englishDefinition": "a person or thing that brings something to an end",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "ender",
+      "concluder",
+      "closer"
+    ],
+    "antonyms": [
+      "initiator",
+      "originator"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "In the process, the chemical acts as a terminator of the reaction.",
+      "urdu": "اس عمل میں کیمیکل ردِعمل کو ختم کرنے والے مادے کے طور پر کام کرتا ہے۔"
+    },
+    "familyOf": "terminate"
+  },
+  {
+    "word": "teem",
+    "urduMeanings": [
+      "لبریز ہونا",
+      "کثرت سے موجود ہونا"
+    ],
+    "englishDefinition": "to be full of or swarming with people, animals, or things",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "swarm",
+      "abound",
+      "overflow"
+    ],
+    "antonyms": [
+      "lack",
+      "be devoid of"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The coastal waters teem with diverse marine life.",
+      "urdu": "ساحلی پانی متنوع سمندری حیات سے بھرے ہوئے ہیں۔"
+    },
+    "familyOf": "teeming"
+  },
+  {
+    "word": "teemed",
+    "urduMeanings": [
+      "لبریز تھا",
+      "کثرت سے موجود تھا"
+    ],
+    "englishDefinition": "was full of or swarmed with people, animals, or things",
+    "partOfSpeech": "verb (past tense)",
+    "synonyms": [
+      "swarmed",
+      "abounded",
+      "overflowed"
+    ],
+    "antonyms": [
+      "lacked",
+      "was devoid of"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The market teemed with visitors during the festival.",
+      "urdu": "میلے کے دوران بازار لوگوں سے بھرا ہوا تھا۔"
+    },
+    "familyOf": "teeming"
   }
 ]
