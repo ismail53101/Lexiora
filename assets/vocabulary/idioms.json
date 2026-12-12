@@ -44,8 +44,8 @@
     },
     {
       "word": "A fish out of water.",
-      "urdu": "ایسا شخص جو اجنبی ماحول یا صورتِ حال میں خود کو بے آرام، غیر مانوس یا بے محل محسوس کرے۔",
-      "meaning": "A person who feels uncomfortable, awkward, or out of place in an unfamiliar situation or environment.",
+      "urdu": "ارد گرد کے ماحول میں بے چینی",
+      "meaning": "Someone uncomfortable in unfamiliar surroundings.",
       "pos": "Idiom"
     },
     {
@@ -62,8 +62,8 @@
     },
     {
       "word": "A fool's errand.",
-      "urdu": "لاحاصل یا بے فائدہ کام، جس کے کامیاب ہونے کا کوئی امکان نہ ہو۔",
-      "meaning": "A futile or pointless task or undertaking, especially one that has little or no chance of success.",
+      "urdu": "بے مقصد سفر",
+      "meaning": "A pointless mission.",
       "pos": "Idiom"
     },
     {
@@ -176,14 +176,14 @@
     },
     {
       "word": "His bark is worse than his bite.",
-      "urdu": "وہ شخص باتوں میں زیادہ سخت یا دھمکی آمیز ہوتا ہے، مگر حقیقت میں اتنا نقصان دہ یا سخت گیر نہیں ہوتا۔",
-      "meaning": "Someone seems more threatening or aggressive in what they say than they are in their actual behaviour.",
+      "urdu": "اس کا بھونکنا کاٹنے سے بھی برا ہے",
+      "meaning": "He sounds more frightening than he really is.",
       "pos": "Idiom"
     },
     {
       "word": "Hit the nail on the head.",
-      "urdu": "بالکل درست بات کہنا، مسئلے کی صحیح نشاندہی کرنا یا عین درست نکتہ بیان کرنا۔",
-      "meaning": "To describe, identify, or explain something exactly correctly; to make precisely the right point.",
+      "urdu": "مطلوبہ مقصد حاصل کرنا",
+      "meaning": "To say or do exactly the right thing.",
       "pos": "Idiom"
     },
     {
@@ -248,8 +248,8 @@
     },
     {
       "word": "To breathe one's last.",
-      "urdu": "وفات پا جانا؛ زندگی کی آخری سانس لینا۔",
-      "meaning": "To die; to take one's final breath.",
+      "urdu": "مر جانا",
+      "meaning": "To die.",
       "pos": "Idiom"
     },
     {
@@ -746,8 +746,8 @@
     },
     {
       "word": "In hot water.",
-      "urdu": "مصیبت یا مشکل میں پھنس جانا، خصوصاً اپنے کسی عمل یا غلطی کی وجہ سے۔",
-      "meaning": "To be in trouble or in a difficult situation, especially because of something one has done.",
+      "urdu": "مصیبت میں پڑ جانا",
+      "meaning": "in trouble",
       "pos": "Idiom"
     },
     {
@@ -1310,8 +1310,8 @@
     },
     {
       "word": "The primrose path.",
-      "urdu": "آسانیوں اور عیش و عشرت کا پُرکشش راستہ جو بالآخر نقصان، اخلاقی زوال یا تباہی کی طرف لے جا سکتا ہے۔",
-      "meaning": "An attractive, easy, or pleasure-seeking way of life that may lead to trouble, moral decline, or ruin.",
+      "urdu": "لذت بھرا، خوشگوار طریقۂ زندگی",
+      "meaning": "A pleasurable way of life",
       "pos": "Idiom"
     },
     {
