@@ -82,7 +82,13 @@ enum RepeatTopicMode {
   syllabus('Next from syllabus'),
 
   /// Only the first session gets the topic; the rest stay blank.
-  firstOnly('First session only');
+  firstOnly('First session only'),
+
+  /// Self-paced: every session shows the topic you are on right now (the
+  /// first unfinished topic). It moves to the next topic only when that topic
+  /// is ticked done, so a hard topic can take as many days as it needs.
+  /// Appended last so the stored indexes of the other modes do not change.
+  progress('Follow my progress');
 
   const RepeatTopicMode(this.label);
   final String label;
@@ -130,5 +136,11 @@ List<String?> assignRepeatTopics({
         out.add(next < pool.length ? pool[next++] : null);
       }
       return out;
+    case RepeatTopicMode.progress:
+      // Every session shows the current topic; it advances when the topic is
+      // ticked done (see ExamRepository.setTopicDone).
+      final String? current =
+          typed ?? (syllabusTopics.isEmpty ? null : syllabusTopics.first);
+      return List<String?>.filled(count, current);
   }
 }
