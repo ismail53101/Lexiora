@@ -108473,7 +108473,7 @@
       "perseverance"
     ],
     "antonyms": [
-      " irresolution",
+      "irresolution",
       "inconstancy"
     ],
     "usage": {
@@ -108689,5 +108689,262 @@
       "urdu": "تعلیم اکثر مستقبل کی آمدنی کا ایک مضبوط پیش گو عامل ہوتی ہے۔"
     },
     "familyOf": "predict"
+  },
+  {
+    "word": "recollection",
+    "urduMeanings": [
+      "یاد",
+      "یادداشت",
+      "یاد کرنے کا عمل"
+    ],
+    "englishDefinition": "the act or ability of remembering something; a memory",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "remembrance",
+      "memory"
+    ],
+    "antonyms": [
+      "forgetfulness",
+      "oblivion"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her recollection of the events helped the investigators establish the facts.",
+      "urdu": "واقعات کے بارے میں اس کی یادداشت نے تفتیش کاروں کو حقائق معلوم کرنے میں مدد دی۔"
+    },
+    "familyOf": "recollect"
+  },
+  {
+    "word": "recoverable",
+    "urduMeanings": [
+      "قابلِ بازیافت",
+      "جسے دوبارہ حاصل کیا جا سکے"
+    ],
+    "englishDefinition": "able to be regained, restored, or returned to a former condition",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "retrievable",
+      "restorable"
+    ],
+    "antonyms": [
+      "irrecoverable",
+      "irretrievable"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Most of the deleted data was recoverable from the backup.",
+      "urdu": "حذف شدہ زیادہ تر ڈیٹا بیک اَپ سے دوبارہ حاصل کیا جا سکتا تھا۔"
+    },
+    "familyOf": "recover"
+  },
+  {
+    "word": "recovery",
+    "urduMeanings": [
+      "بحالی",
+      "صحت یابی",
+      "واپسی"
+    ],
+    "englishDefinition": "the process of returning to a normal state or regaining something lost",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "restoration",
+      "recuperation"
+    ],
+    "antonyms": [
+      "deterioration",
+      "decline"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The economy showed signs of recovery after the reforms.",
+      "urdu": "اصلاحات کے بعد معیشت نے بحالی کے آثار دکھائے۔"
+    },
+    "familyOf": "recover"
+  },
+  {
+    "word": "rectification",
+    "urduMeanings": [
+      "اصلاح",
+      "درستی",
+      "غلطی کی تصحیح"
+    ],
+    "englishDefinition": "the act of correcting an error or making something right",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "correction",
+      "remediation"
+    ],
+    "antonyms": [
+      "corruption",
+      "distortion"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The rectification of the electoral rolls reduced administrative errors.",
+      "urdu": "انتخابی فہرستوں کی درستی سے انتظامی غلطیوں میں کمی آئی۔"
+    },
+    "familyOf": "rectify"
+  },
+  {
+    "word": "rectifiable",
+    "urduMeanings": [
+      "قابلِ اصلاح",
+      "جسے درست کیا جا سکے"
+    ],
+    "englishDefinition": "capable of being corrected or put right",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "correctable",
+      "remediable"
+    ],
+    "antonyms": [
+      "irremediable",
+      "incorrigible"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The minor accounting errors were rectifiable before the final audit.",
+      "urdu": "معمولی حسابی غلطیاں حتمی آڈٹ سے پہلے درست کی جا سکتی تھیں۔"
+    },
+    "familyOf": "rectify"
+  },
+  {
+    "word": "reticently",
+    "urduMeanings": [
+      "کم گوئی سے",
+      "خاموشی اختیار کرتے ہوئے"
+    ],
+    "englishDefinition": "in a reserved manner, without revealing much",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "reservedly",
+      "silently"
+    ],
+    "antonyms": [
+      "openly",
+      "forthcomingly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "She reticently declined to comment on the allegation.",
+      "urdu": "اس نے الزام پر تبصرہ کرنے سے خاموشی سے گریز کیا۔"
+    },
+    "familyOf": "reticence"
+  },
+  {
+    "word": "retributively",
+    "urduMeanings": [
+      "سزائی انداز میں",
+      "بدلے کے طور پر"
+    ],
+    "englishDefinition": "in a manner involving punishment or retaliation for wrongdoing",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "punitively",
+      "vindictively"
+    ],
+    "antonyms": [
+      "leniently",
+      "forgivingly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The policy was criticised for responding retributively rather than seeking rehabilitation.",
+      "urdu": "اس پالیسی پر بحالی کے بجائے سزائی انداز میں ردِعمل دینے پر تنقید کی گئی۔"
+    },
+    "familyOf": "retribution"
+  },
+  {
+    "word": "revision",
+    "urduMeanings": [
+      "نظرِ ثانی",
+      "ترمیم",
+      "دوبارہ مطالعہ"
+    ],
+    "englishDefinition": "the act of reviewing or changing something, especially to improve it",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "review",
+      "amendment"
+    ],
+    "antonyms": [
+      "neglect",
+      "retention"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The committee recommended a revision of the outdated policy.",
+      "urdu": "کمیٹی نے فرسودہ پالیسی پر نظرِ ثانی کی سفارش کی۔"
+    },
+    "familyOf": "revise"
+  },
+  {
+    "word": "revisable",
+    "urduMeanings": [
+      "قابلِ نظرِ ثانی",
+      "جس میں ترمیم ہو سکے"
+    ],
+    "englishDefinition": "capable of being reviewed, altered, or amended",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "amendable",
+      "alterable"
+    ],
+    "antonyms": [
+      "unalterable",
+      "fixed"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The draft remains revisable until the final approval.",
+      "urdu": "حتمی منظوری تک مسودے میں ترمیم کی جا سکتی ہے۔"
+    },
+    "familyOf": "revise"
+  },
+  {
+    "word": "ribaldly",
+    "urduMeanings": [
+      "فحش انداز میں",
+      "بھونڈے مذاق کے ساتھ"
+    ],
+    "englishDefinition": "in a coarse, vulgar, or indecently humorous manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "vulgarly",
+      "coarsely"
+    ],
+    "antonyms": [
+      "decently",
+      "respectfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The comedian ribaldly joked about the incident, offending several guests.",
+      "urdu": "مزاحیہ فنکار نے واقعے پر فحش انداز میں مذاق کیا، جس سے کئی مہمان ناراض ہوئے۔"
+    },
+    "familyOf": "ribald"
+  },
+  {
+    "word": "ribaldness",
+    "urduMeanings": [
+      "فحش پن",
+      "بھونڈا مزاح"
+    ],
+    "englishDefinition": "the quality of being coarse, vulgar, or indecently humorous",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "vulgarity",
+      "coarseness"
+    ],
+    "antonyms": [
+      "propriety",
+      "refinement"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The ribaldness of the remarks made the formal gathering uncomfortable.",
+      "urdu": "تبصروں کے فحش پن نے رسمی تقریب میں لوگوں کو بے آرام کر دیا۔"
+    },
+    "familyOf": "ribald"
   }
 ]
