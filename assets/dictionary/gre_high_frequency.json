@@ -109317,5 +109317,329 @@
       "urdu": "عدالت نے معاہدے کی شرائط کے غیر منصفانہ ہونے کا جائزہ لیا۔"
     },
     "familyOf": "unconscionable"
+  },
+  {
+    "word": "uniformly",
+    "urduMeanings": [
+      "یکساں طور پر",
+      "بلا امتیاز"
+    ],
+    "englishDefinition": "in the same way or to the same degree throughout",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "consistently",
+      "evenly"
+    ],
+    "antonyms": [
+      "unevenly",
+      "inconsistently"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The rules must be applied uniformly to all applicants.",
+      "urdu": "قواعد کا اطلاق تمام درخواست گزاروں پر یکساں طور پر ہونا چاہیے۔"
+    },
+    "familyOf": "uniformity"
+  },
+  {
+    "word": "venturesome",
+    "urduMeanings": [
+      "خطرہ مول لینے والا",
+      "جری",
+      "مہم جو"
+    ],
+    "englishDefinition": "willing to take risks or undertake difficult and adventurous activities",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "daring",
+      "adventurous"
+    ],
+    "antonyms": [
+      "cautious",
+      "timid"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The venturesome researcher explored an unfamiliar field of study.",
+      "urdu": "خطرہ مول لینے والے محقق نے مطالعے کے ایک غیر مانوس شعبے کی کھوج کی۔"
+    },
+    "familyOf": "venture"
+  },
+  {
+    "word": "venturesomely",
+    "urduMeanings": [
+      "جرأت مندانہ انداز میں",
+      "خطرہ مول لیتے ہوئے"
+    ],
+    "englishDefinition": "in a daring or adventurous manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "boldly",
+      "adventurously"
+    ],
+    "antonyms": [
+      "cautiously",
+      "timidly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The climbers venturesomely attempted the difficult route.",
+      "urdu": "کوہ پیماؤں نے جرأت مندانہ انداز میں مشکل راستے پر جانے کی کوشش کی۔"
+    },
+    "familyOf": "venture"
+  },
+  {
+    "word": "vestigial",
+    "urduMeanings": [
+      "باقی ماندہ",
+      "ارتقائی طور پر سکڑ جانے والا"
+    ],
+    "englishDefinition": "remaining as a small or reduced trace of something that once existed or was functional",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "rudimentary",
+      "残nant"
+    ],
+    "antonyms": [
+      "fully developed",
+      "functional"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The human appendix is often described as a vestigial structure.",
+      "urdu": "انسانی اپینڈکس کو اکثر ایک باقی ماندہ ارتقائی ساخت قرار دیا جاتا ہے۔"
+    },
+    "familyOf": "vestige"
+  },
+  {
+    "word": "vestigially",
+    "urduMeanings": [
+      "باقی ماندہ صورت میں",
+      "ارتقائی طور پر سکڑی ہوئی حالت میں"
+    ],
+    "englishDefinition": "in a reduced or residual form",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "rudimentarily",
+      "residually"
+    ],
+    "antonyms": [
+      "fully",
+      "completely"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The feature survives vestigially in some related species.",
+      "urdu": "یہ خصوصیت بعض متعلقہ انواع میں باقی ماندہ صورت میں موجود ہے۔"
+    },
+    "familyOf": "vestige"
+  },
+  {
+    "word": "viscerality",
+    "urduMeanings": [
+      "گہرے جذباتی اثر کی کیفیت",
+      "باطنی شدت"
+    ],
+    "englishDefinition": "the quality of producing or expressing deep, instinctive, bodily, or emotional responses",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "intensity",
+      "instinctiveness"
+    ],
+    "antonyms": [
+      "detachment",
+      "rationality"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The viscerality of the novel's imagery made a lasting impression on readers.",
+      "urdu": "ناول کی منظر نگاری کی جذباتی شدت نے قارئین پر دیرپا اثر چھوڑا۔"
+    },
+    "familyOf": "visceral"
+  },
+  {
+    "word": "vulgarly",
+    "urduMeanings": [
+      "فحش انداز میں",
+      "بھونڈے طریقے سے"
+    ],
+    "englishDefinition": "in a coarse, crude, or lacking-refinement manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "coarsely",
+      "crudely"
+    ],
+    "antonyms": [
+      "refinedly",
+      "tastefully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The debate deteriorated when the participants began speaking vulgarly.",
+      "urdu": "جب شرکاء نے بھونڈے انداز میں بات کرنا شروع کی تو بحث کا معیار گر گیا۔"
+    },
+    "familyOf": "vulgar"
+  },
+  {
+    "word": "vulgarian",
+    "urduMeanings": [
+      "بدذوق شخص",
+      "بھونڈے اطوار رکھنے والا"
+    ],
+    "englishDefinition": "a person regarded as lacking taste, refinement, or good manners",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "boor",
+      "Philistine"
+    ],
+    "antonyms": [
+      "gentleperson",
+      "connoisseur"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The critic dismissed the arrogant collector as a vulgarian.",
+      "urdu": "ناقد نے مغرور کلیکٹر کو بدذوق شخص قرار دے کر مسترد کر دیا۔"
+    },
+    "familyOf": "vulgar"
+  },
+  {
+    "word": "vulgarize",
+    "urduMeanings": [
+      "عامیانہ بنا دینا",
+      "ابتذال پیدا کرنا"
+    ],
+    "englishDefinition": "to make something coarse, crude, or less refined; to make accessible to ordinary people",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "debase",
+      "coarsen"
+    ],
+    "antonyms": [
+      "refine",
+      "elevate"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Commercial pressure can vulgarize an otherwise serious cultural tradition.",
+      "urdu": "تجارتی دباؤ ایک سنجیدہ ثقافتی روایت کو بھی عامیانہ بنا سکتا ہے۔"
+    },
+    "familyOf": "vulgar"
+  },
+  {
+    "word": "vulgarization",
+    "urduMeanings": [
+      "عامیانہ پن پیدا کرنا",
+      "ابتذال",
+      "عام فہم بنانے کا عمل"
+    ],
+    "englishDefinition": "the act or process of making something vulgar or, in another sense, simplifying it for general understanding",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "debasement",
+      "popularization"
+    ],
+    "antonyms": [
+      "refinement",
+      "sophistication"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The vulgarization of public debate weakens serious political discussion.",
+      "urdu": "عوامی بحث میں ابتذال سنجیدہ سیاسی مکالمے کو کمزور کرتا ہے۔"
+    },
+    "familyOf": "vulgar"
+  },
+  {
+    "word": "whimperer",
+    "urduMeanings": [
+      "سسکیاں لینے والا",
+      "دبی آواز میں رونے والا"
+    ],
+    "englishDefinition": "a person who makes low, weak, or complaining cries",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "whiner",
+      "sniveller"
+    ],
+    "antonyms": [
+      "cheerful person",
+      "stoic"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The whimperer sought comfort after the frightening experience.",
+      "urdu": "خوفناک تجربے کے بعد سسکیاں لینے والے شخص نے تسلی چاہی۔"
+    },
+    "familyOf": "whimper"
+  },
+  {
+    "word": "wrathfully",
+    "urduMeanings": [
+      "غضب ناک انداز میں",
+      "شدید غصے کے ساتھ"
+    ],
+    "englishDefinition": "in a manner expressing intense anger or fury",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "furiously",
+      "angrily"
+    ],
+    "antonyms": [
+      "calmly",
+      "peacefully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The citizens wrathfully condemned the misuse of public funds.",
+      "urdu": "شہریوں نے عوامی فنڈز کے غلط استعمال کی شدید غصے کے ساتھ مذمت کی۔"
+    },
+    "familyOf": "wrath"
+  },
+  {
+    "word": "yobbo",
+    "urduMeanings": [
+      "غنڈا",
+      "بدتمیز اور جارحانہ نوجوان"
+    ],
+    "englishDefinition": "a rude, aggressive, or uncouth young man; British informal",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "lout",
+      "thug"
+    ],
+    "antonyms": [
+      "gentleman",
+      "well-mannered person"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The yobbo was removed from the stadium for abusive behaviour.",
+      "urdu": "بدتمیز نوجوان کو بدزبانی کے باعث اسٹیڈیم سے باہر نکال دیا گیا۔"
+    },
+    "familyOf": "yob"
+  },
+  {
+    "word": "yobbery",
+    "urduMeanings": [
+      "غنڈہ گردی",
+      "بدتمیزی اور جارحانہ رویہ"
+    ],
+    "englishDefinition": "rowdy, aggressive, or uncouth behaviour, especially by young men; British informal",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "hooliganism",
+      "thuggery"
+    ],
+    "antonyms": [
+      "civility",
+      "good behaviour"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The authorities promised to take action against yobbery around the stadium.",
+      "urdu": "حکام نے اسٹیڈیم کے اطراف غنڈہ گردی کے خلاف کارروائی کا وعدہ کیا۔"
+    },
+    "familyOf": "yob"
   }
 ]
