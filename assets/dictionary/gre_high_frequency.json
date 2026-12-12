@@ -105529,5 +105529,832 @@
       "urdu": "پیدا ہونے والی بحث کئی ہفتوں تک جاری رہی۔"
     },
     "familyOf": "engender"
+  },
+  {
+    "word": "enigmatic",
+    "urduMeanings": [
+      "پراسرار",
+      "معمہ نما"
+    ],
+    "englishDefinition": "mysterious and difficult to understand",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "mysterious",
+      "puzzling"
+    ],
+    "antonyms": [
+      "clear",
+      "obvious"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The writer gave an enigmatic answer to the question.",
+      "urdu": "مصنف نے سوال کا ایک پراسرار جواب دیا۔"
+    },
+    "familyOf": "enigma"
+  },
+  {
+    "word": "enigmatically",
+    "urduMeanings": [
+      "پراسرار انداز میں"
+    ],
+    "englishDefinition": "in a mysterious or puzzling manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "mysteriously",
+      "cryptically"
+    ],
+    "antonyms": [
+      "plainly",
+      "clearly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "She smiled enigmatically and left the room.",
+      "urdu": "وہ پراسرار انداز میں مسکرائی اور کمرے سے چلی گئی۔"
+    },
+    "familyOf": "enigma"
+  },
+  {
+    "word": "entanglement",
+    "urduMeanings": [
+      "الجھن",
+      "پھنساؤ",
+      "الجھاؤ"
+    ],
+    "englishDefinition": "a complicated or difficult situation, or the state of being caught in something",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "complication",
+      "snare"
+    ],
+    "antonyms": [
+      "解脱",
+      "disentanglement"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The legal entanglement delayed the project.",
+      "urdu": "قانونی الجھاؤ نے منصوبے میں تاخیر کر دی۔"
+    },
+    "familyOf": "entangle"
+  },
+  {
+    "word": "entangled",
+    "urduMeanings": [
+      "الجھا ہوا",
+      "پھنسا ہوا"
+    ],
+    "englishDefinition": "caught or twisted together; involved in a complicated situation",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "ensnared",
+      "involved"
+    ],
+    "antonyms": [
+      "free",
+      "disentangled"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The fishing net became entangled in the rocks.",
+      "urdu": "ماہی گیری کا جال چٹانوں میں الجھ گیا۔"
+    },
+    "familyOf": "entangle"
+  },
+  {
+    "word": "ephemerality",
+    "urduMeanings": [
+      "عارضی ہونا",
+      "ناپائیداری"
+    ],
+    "englishDefinition": "the quality of lasting for only a short time",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "transience",
+      "impermanence"
+    ],
+    "antonyms": [
+      "permanence",
+      "durability"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The ephemerality of fame is a common theme in literature.",
+      "urdu": "شہرت کی ناپائیداری ادب کا ایک عام موضوع ہے۔"
+    },
+    "familyOf": "ephemeral"
+  },
+  {
+    "word": "ephemerally",
+    "urduMeanings": [
+      "عارضی طور پر",
+      "مختصر مدت کے لیے"
+    ],
+    "englishDefinition": "for a very short period of time",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "temporarily",
+      "briefly"
+    ],
+    "antonyms": [
+      "permanently",
+      "enduringly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The flowers bloomed ephemerally after the rain.",
+      "urdu": "بارش کے بعد پھول مختصر مدت کے لیے کھلے۔"
+    },
+    "familyOf": "ephemeral"
+  },
+  {
+    "word": "equivocally",
+    "urduMeanings": [
+      "مبہم انداز میں",
+      "دو معنی انداز میں"
+    ],
+    "englishDefinition": "in a deliberately ambiguous manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "ambiguously",
+      "vaguely"
+    ],
+    "antonyms": [
+      "clearly",
+      "unequivocally"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The witness answered equivocally during questioning.",
+      "urdu": "گواہ نے پوچھ گچھ کے دوران مبہم انداز میں جواب دیا۔"
+    },
+    "familyOf": "equivocal"
+  },
+  {
+    "word": "equivocalness",
+    "urduMeanings": [
+      "ابہام",
+      "دو معنویت"
+    ],
+    "englishDefinition": "the quality of being ambiguous or open to more than one interpretation",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "ambiguity",
+      "vagueness"
+    ],
+    "antonyms": [
+      "clarity",
+      "precision"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The equivocalness of the statement caused confusion.",
+      "urdu": "بیان کے ابہام نے الجھن پیدا کی۔"
+    },
+    "familyOf": "equivocal"
+  },
+  {
+    "word": "estrangement",
+    "urduMeanings": [
+      "دوری",
+      "بیگانگی",
+      "تعلقات میں خرابی"
+    ],
+    "englishDefinition": "the state of being distant or alienated from someone",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "alienation",
+      "disaffection"
+    ],
+    "antonyms": [
+      "reconciliation",
+      "closeness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The disagreement led to estrangement between the friends.",
+      "urdu": "اختلاف نے دوستوں کے درمیان دوری پیدا کر دی۔"
+    },
+    "familyOf": "estrange"
+  },
+  {
+    "word": "estranging",
+    "urduMeanings": [
+      "دور کرنا",
+      "بیگانہ بنانا"
+    ],
+    "englishDefinition": "causing someone to become distant or unfriendly",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "alienating",
+      "separating"
+    ],
+    "antonyms": [
+      "reconciling",
+      "uniting"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Harsh criticism was estranging the two colleagues.",
+      "urdu": "سخت تنقید دونوں ساتھیوں کو ایک دوسرے سے دور کر رہی تھی۔"
+    },
+    "familyOf": "estrange"
+  },
+  {
+    "word": "excruciating",
+    "urduMeanings": [
+      "شدید اذیت ناک",
+      "انتہائی تکلیف دہ"
+    ],
+    "englishDefinition": "causing intense physical or mental pain",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "agonising",
+      "tormenting"
+    ],
+    "antonyms": [
+      "mild",
+      "soothing"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The patient experienced excruciating pain.",
+      "urdu": "مریض کو شدید اذیت ناک درد محسوس ہوا۔"
+    },
+    "familyOf": "excruciate"
+  },
+  {
+    "word": "excruciatingly",
+    "urduMeanings": [
+      "انتہائی تکلیف دہ حد تک"
+    ],
+    "englishDefinition": "to an extremely painful or intense degree",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "agonisingly",
+      "intensely"
+    ],
+    "antonyms": [
+      "mildly",
+      "comfortably"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The wait was excruciatingly long.",
+      "urdu": "انتظار انتہائی اذیت ناک حد تک طویل تھا۔"
+    },
+    "familyOf": "excruciate"
+  },
+  {
+    "word": "exorbitance",
+    "urduMeanings": [
+      "حد سے بڑھی ہوئی قیمت",
+      "بے اعتدالی"
+    ],
+    "englishDefinition": "the quality of being unreasonably high or excessive",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "excessiveness",
+      "immoderation"
+    ],
+    "antonyms": [
+      "moderation",
+      "reasonableness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The exorbitance of the rent forced tenants to move.",
+      "urdu": "کرائے کی حد سے بڑھی ہوئی قیمت نے کرایہ داروں کو منتقل ہونے پر مجبور کیا۔"
+    },
+    "familyOf": "exorbitant"
+  },
+  {
+    "word": "exorbitantly",
+    "urduMeanings": [
+      "حد سے زیادہ",
+      "غیر معمولی طور پر مہنگا"
+    ],
+    "englishDefinition": "to an unreasonably high or excessive degree",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "excessively",
+      "unreasonably"
+    ],
+    "antonyms": [
+      "moderately",
+      "reasonably"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The shop charged exorbitantly for basic supplies.",
+      "urdu": "دکان نے بنیادی اشیا کے لیے حد سے زیادہ قیمت وصول کی۔"
+    },
+    "familyOf": "exorbitant"
+  },
+  {
+    "word": "exotically",
+    "urduMeanings": [
+      "غیر ملکی انداز میں",
+      "انوکھے انداز میں"
+    ],
+    "englishDefinition": "in a strikingly unusual or foreign manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "unusually",
+      "unfamiliarly"
+    ],
+    "antonyms": [
+      "ordinarily",
+      "commonly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The garden was exotically decorated.",
+      "urdu": "باغ کو انوکھے اور غیر ملکی انداز میں سجایا گیا تھا۔"
+    },
+    "familyOf": "exotic"
+  },
+  {
+    "word": "exoticism",
+    "urduMeanings": [
+      "غیر ملکی پن",
+      "انوکھا پن"
+    ],
+    "englishDefinition": "the quality or style of being strikingly foreign or unusual",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "unusualness",
+      "foreignness"
+    ],
+    "antonyms": [
+      "ordinariness",
+      "familiarity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The novel uses exoticism to create an unfamiliar atmosphere.",
+      "urdu": "ناول ایک اجنبی ماحول پیدا کرنے کے لیے غیر ملکی پن استعمال کرتا ہے۔"
+    },
+    "familyOf": "exotic"
+  },
+  {
+    "word": "exposer",
+    "urduMeanings": [
+      "پردہ فاش کرنے والا"
+    ],
+    "englishDefinition": "a person who reveals hidden facts or wrongdoing",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "revealer",
+      "discloser"
+    ],
+    "antonyms": [
+      "concealer",
+      "cover-up artist"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The exposer provided documents to the investigators.",
+      "urdu": "پردہ فاش کرنے والے نے تفتیش کاروں کو دستاویزات فراہم کیں۔"
+    },
+    "familyOf": "expose"
+  },
+  {
+    "word": "fad-like",
+    "urduMeanings": [
+      "عارضی فیشن جیسا",
+      "چند روزہ رجحان نما"
+    ],
+    "englishDefinition": "resembling a short-lived fashion or craze",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "trendy",
+      "passing"
+    ],
+    "antonyms": [
+      "timeless",
+      "enduring"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The fad-like product quickly lost public interest.",
+      "urdu": "چند روزہ رجحان جیسی اس مصنوعات میں لوگوں کی دلچسپی جلد ختم ہو گئی۔"
+    },
+    "familyOf": "fad"
+  },
+  {
+    "word": "faddish",
+    "urduMeanings": [
+      "وقتی فیشن کا",
+      "چند روزہ رجحان والا"
+    ],
+    "englishDefinition": "following short-lived fashions or crazes",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "trendy",
+      "fashionable"
+    ],
+    "antonyms": [
+      "timeless",
+      "classic"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The magazine often promotes faddish diets.",
+      "urdu": "یہ رسالہ اکثر وقتی رجحان والی غذاؤں کی تشہیر کرتا ہے۔"
+    },
+    "familyOf": "fad"
+  },
+  {
+    "word": "faddishness",
+    "urduMeanings": [
+      "وقتی فیشن پسندی",
+      "عارضی رجحانات کی پیروی"
+    ],
+    "englishDefinition": "the quality of following short-lived fashions",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "trendiness",
+      "fashion-consciousness"
+    ],
+    "antonyms": [
+      "timelessness",
+      "classic taste"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The faddishness of the design made it quickly outdated.",
+      "urdu": "ڈیزائن کی وقتی فیشن پسندی نے اسے جلد پرانا کر دیا۔"
+    },
+    "familyOf": "fad"
+  },
+  {
+    "word": "fading",
+    "urduMeanings": [
+      "مدھم ہونا",
+      "مرجھاتا ہوا"
+    ],
+    "englishDefinition": "the process of becoming less bright, strong, or fresh",
+    "partOfSpeech": "noun / adjective",
+    "synonyms": [
+      "dimming",
+      "waning"
+    ],
+    "antonyms": [
+      "brightening",
+      "intensifying"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The fading of the old photograph was noticeable.",
+      "urdu": "پرانی تصویر کا مدھم ہونا نمایاں تھا۔"
+    },
+    "familyOf": "fade"
+  },
+  {
+    "word": "faded",
+    "urduMeanings": [
+      "مدھم",
+      "پھیکا",
+      "مرجھایا ہوا"
+    ],
+    "englishDefinition": "having lost brightness, colour, or strength",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "pale",
+      "dimmed"
+    ],
+    "antonyms": [
+      "bright",
+      "vivid"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The faded sign was difficult to read.",
+      "urdu": "مدھم ہو چکا بورڈ پڑھنا مشکل تھا۔"
+    },
+    "familyOf": "fade"
+  },
+  {
+    "word": "faithful",
+    "urduMeanings": [
+      "وفادار",
+      "مخلص",
+      "قابلِ اعتماد"
+    ],
+    "englishDefinition": "remaining loyal and true to a person, belief, or duty",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "loyal",
+      "devoted"
+    ],
+    "antonyms": [
+      "disloyal",
+      "unfaithful"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "A faithful friend supports you in difficult times.",
+      "urdu": "ایک وفادار دوست مشکل وقت میں آپ کا ساتھ دیتا ہے۔"
+    },
+    "familyOf": "faith"
+  },
+  {
+    "word": "faithfully",
+    "urduMeanings": [
+      "وفاداری سے",
+      "ایمانداری سے"
+    ],
+    "englishDefinition": "in a loyal, trustworthy, or accurate manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "loyally",
+      "sincerely"
+    ],
+    "antonyms": [
+      "disloyally",
+      "unfaithfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "She faithfully carried out her responsibilities.",
+      "urdu": "اس نے وفاداری سے اپنی ذمہ داریاں پوری کیں۔"
+    },
+    "familyOf": "faith"
+  },
+  {
+    "word": "faithfulness",
+    "urduMeanings": [
+      "وفاداری",
+      "اخلاص"
+    ],
+    "englishDefinition": "the quality of being loyal or true",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "loyalty",
+      "devotion"
+    ],
+    "antonyms": [
+      "disloyalty",
+      "betrayal"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Faithfulness is essential in lasting relationships.",
+      "urdu": "دیرپا تعلقات میں وفاداری ضروری ہے۔"
+    },
+    "familyOf": "faith"
+  },
+  {
+    "word": "falsely",
+    "urduMeanings": [
+      "غلط طور پر",
+      "جھوٹ موٹ"
+    ],
+    "englishDefinition": "in a way that is untrue or deceptive",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "untruthfully",
+      "incorrectly"
+    ],
+    "antonyms": [
+      "truthfully",
+      "accurately"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The witness was falsely accused of theft.",
+      "urdu": "گواہ پر چوری کا جھوٹا الزام لگایا گیا۔"
+    },
+    "familyOf": "false"
+  },
+  {
+    "word": "falseness",
+    "urduMeanings": [
+      "جھوٹ",
+      "غلطی",
+      "غیر حقیقی پن"
+    ],
+    "englishDefinition": "the quality or state of being untrue or deceptive",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "untruth",
+      "deceit"
+    ],
+    "antonyms": [
+      "truth",
+      "genuineness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The falseness of the claim was exposed by evidence.",
+      "urdu": "ثبوت نے دعوے کا جھوٹ ظاہر کر دیا۔"
+    },
+    "familyOf": "false"
+  },
+  {
+    "word": "falsification",
+    "urduMeanings": [
+      "جعل سازی",
+      "حقائق میں ردوبدل"
+    ],
+    "englishDefinition": "the act of altering information to make it false",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "forgery",
+      "fabrication"
+    ],
+    "antonyms": [
+      "verification",
+      "authentication"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The falsification of accounts resulted in prosecution.",
+      "urdu": "حسابات میں جعل سازی کے نتیجے میں مقدمہ چلایا گیا۔"
+    },
+    "familyOf": "false"
+  },
+  {
+    "word": "fatigued",
+    "urduMeanings": [
+      "تھکا ہوا",
+      "نڈھال"
+    ],
+    "englishDefinition": "extremely tired or exhausted",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "weary",
+      "exhausted"
+    ],
+    "antonyms": [
+      "energetic",
+      "refreshed"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The fatigued workers rested after the long shift.",
+      "urdu": "تھکے ہوئے کارکن طویل شفٹ کے بعد آرام کرنے لگے۔"
+    },
+    "familyOf": "fatigue"
+  },
+  {
+    "word": "fatiguing",
+    "urduMeanings": [
+      "تھکا دینے والا",
+      "مشقت طلب"
+    ],
+    "englishDefinition": "causing tiredness or exhaustion",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "exhausting",
+      "wearisome"
+    ],
+    "antonyms": [
+      "refreshing",
+      "invigorating"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The fatiguing journey took the entire day.",
+      "urdu": "تھکا دینے والے سفر میں پورا دن لگ گیا۔"
+    },
+    "familyOf": "fatigue"
+  },
+  {
+    "word": "fatiguingly",
+    "urduMeanings": [
+      "تھکا دینے والے انداز میں"
+    ],
+    "englishDefinition": "in a manner that causes tiredness",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "wearisomely",
+      "exhaustingly"
+    ],
+    "antonyms": [
+      "refreshingly",
+      "invigoratingly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The task was fatiguingly repetitive.",
+      "urdu": "یہ کام تھکا دینے والی حد تک بار بار دہرایا جانے والا تھا۔"
+    },
+    "familyOf": "fatigue"
+  },
+  {
+    "word": "ferryman",
+    "urduMeanings": [
+      "کشتی بان",
+      "دریا پار لے جانے والا"
+    ],
+    "englishDefinition": "a person who operates a ferry",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "boatman",
+      "ferry operator"
+    ],
+    "antonyms": [
+      "passenger"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The ferryman carried villagers across the river.",
+      "urdu": "کشتی بان نے دیہاتیوں کو دریا پار پہنچایا۔"
+    },
+    "familyOf": "ferry"
+  },
+  {
+    "word": "ferrying",
+    "urduMeanings": [
+      "کشتی کے ذریعے لے جانا",
+      "آمدورفت کرانا"
+    ],
+    "englishDefinition": "the act of transporting people or goods by boat or shuttle",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "transporting",
+      "shuttling"
+    ],
+    "antonyms": [
+      "retaining",
+      "keeping"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Ferrying supplies across the river took several hours.",
+      "urdu": "دریا کے پار سامان پہنچانے میں کئی گھنٹے لگے۔"
+    },
+    "familyOf": "ferry"
+  },
+  {
+    "word": "festively",
+    "urduMeanings": [
+      "جشن کے انداز میں",
+      "خوشی سے"
+    ],
+    "englishDefinition": "in a festive or celebratory manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "celebratorily",
+      "joyfully"
+    ],
+    "antonyms": [
+      "somberly",
+      "mournfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The hall was festively decorated for the ceremony.",
+      "urdu": "تقریب کے لیے ہال کو جشن کے انداز میں سجایا گیا۔"
+    },
+    "familyOf": "festal"
+  },
+  {
+    "word": "festivity",
+    "urduMeanings": [
+      "جشن",
+      "خوشی کی تقریب"
+    ],
+    "englishDefinition": "a celebration or joyful occasion",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "celebration",
+      "revelry"
+    ],
+    "antonyms": [
+      "mourning",
+      "solemnity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The annual festivity brought the whole community together.",
+      "urdu": "سالانہ جشن نے پوری برادری کو اکٹھا کر دیا۔"
+    },
+    "familyOf": "festal"
+  },
+  {
+    "word": "gadflying",
+    "urduMeanings": [
+      "مسلسل چبھتے سوال اٹھانے کا عمل"
+    ],
+    "englishDefinition": "the practice of persistently challenging or provoking people",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "provocation",
+      "criticism"
+    ],
+    "antonyms": [
+      "acquiescence",
+      "compliance"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His gadflying kept public officials accountable.",
+      "urdu": "اس کی مسلسل تنقید نے سرکاری اہلکاروں کو جواب دہ رکھا۔"
+    },
+    "familyOf": "gadfly"
   }
 ]
