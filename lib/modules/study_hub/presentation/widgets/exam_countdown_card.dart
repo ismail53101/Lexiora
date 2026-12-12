@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lexiora/app/router/app_routes.dart';
 import 'package:lexiora/modules/study_hub/domain/exams/exam_models.dart';
+import 'package:lexiora/modules/study_hub/domain/repositories/exam_repository.dart';
 import 'package:lexiora/modules/study_hub/presentation/providers/study_hub_providers.dart';
 import 'package:lexiora/modules/study_hub/presentation/widgets/exam_dialogs.dart';
 
@@ -18,8 +19,8 @@ class ExamCountdownCard extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme cs = theme.colorScheme;
     final List<ExamCountdown> next = all
-        .where((ExamCountdown c) => c.isUpcoming && c.daysLeft <= 120)
-        .take(2)
+        .where((ExamCountdown c) => c.isUpcoming && (c.isSelfPaced || c.daysLeft <= 120))
+        .take(3)
         .toList();
 
     if (all.isEmpty) {
@@ -31,7 +32,7 @@ class ExamCountdownCard extends ConsumerWidget {
         child: ListTile(
           leading: Icon(Icons.event_available_outlined, color: cs.primary),
           title: const Text('Add your exam dates'),
-          subtitle: const Text('Get a countdown and a syllabus tracker'),
+          subtitle: const Text('No date yet? Start a self-paced syllabus instead'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.studyHubExams),
         ),
@@ -77,51 +78,153 @@ class ExamCountdownCard extends ConsumerWidget {
   }
 }
 
-class _Row extends StatelessWidget {
+class _Row extends ConsumerWidget {
   const _Row({required this.c});
   final ExamCountdown c;
 
+  Future<void> _markDone(
+    BuildContext context,
+    WidgetRef ref,
+    SyllabusTopic topic,
+    SyllabusTopic? next,
+  ) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ExamRepository repo = ref.read(examRepositoryProvider);
+    try {
+      await repo.setTopicDone(topic.id, true);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 4),
+            content: Text(
+              next == null ? 'Syllabus complete' : 'Done. Next: ${next.title}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            action: SnackBarAction(
+              label: 'Undo',
+              onPressed: () => repo.setTopicDone(topic.id, false).ignore(),
+            ),
+          ),
+        );
+    } on Object {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not update the topic. Please try again.')),
+        );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
-    final Color color = examUrgencyColor(theme.colorScheme, c.urgency);
-    final SubjectSyllabus? s = c.syllabus;
-    return Row(
+    final ColorScheme cs = theme.colorScheme;
+    final bool selfPaced = c.isSelfPaced;
+    final Color color = selfPaced ? cs.primary : examUrgencyColor(cs, c.urgency);
+    // Only a syllabus that actually has topics is used below.
+    final SubjectSyllabus? s = (c.syllabus != null && c.syllabus!.total > 0) ? c.syllabus : null;
+    final SyllabusTopic? current = selfPaced && s != null ? s.current : null;
+
+    final String subtitle;
+    if (s == null) {
+      subtitle = selfPaced ? 'Self-paced · add your topics to start' : c.label;
+    } else {
+      subtitle = '${s.done}/${s.total} topics${c.paceText == null ? '' : ' · ${c.paceText}'}';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Container(
-          width: 52,
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(12)),
-          child: Column(
-            children: <Widget>[
-              Text('${c.daysLeft}', style: theme.textTheme.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w900, height: 1)),
-              Text(c.daysLeft == 1 ? 'day' : 'days', style: theme.textTheme.labelSmall?.copyWith(color: color)),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text('${c.exam.subject} · ${c.exam.title}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-              Text(
-                s == null || s.total == 0
-                    ? c.label
-                    : '${s.done}/${s.total} topics${c.paceText == null ? '' : ' · ${c.paceText}'}',
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        Row(
+          children: <Widget>[
+            Container(
+              width: 52,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(12)),
+              child: selfPaced
+                  ? Column(
+                      children: <Widget>[
+                        Icon(Icons.all_inclusive, size: 20, color: color),
+                        const SizedBox(height: 2),
+                        Text('no date', style: theme.textTheme.labelSmall?.copyWith(color: color)),
+                      ],
+                    )
+                  : Column(
+                      children: <Widget>[
+                        Text('${c.daysLeft}', style: theme.textTheme.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w900, height: 1)),
+                        Text(c.daysLeft == 1 ? 'day' : 'days', style: theme.textTheme.labelSmall?.copyWith(color: color)),
+                      ],
+                    ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('${c.exam.subject} · ${selfPaced ? 'Self-paced' : c.exam.title}',
+                      maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    subtitle,
+                    maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                  if (s != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: LinearProgressIndicator(value: s.fraction, minHeight: 5, borderRadius: BorderRadius.circular(5)),
+                    ),
+                ],
               ),
-              if (s != null && s.total > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: LinearProgressIndicator(value: s.fraction, minHeight: 5, borderRadius: BorderRadius.circular(5)),
-                ),
-            ],
-          ),
+            ),
+          ],
         ),
+        if (current != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+              decoration: BoxDecoration(
+                color: cs.primaryContainer.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Studying now',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: cs.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          current.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: cs.onPrimaryContainer,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _markDone(context, ref, current, s?.upNext),
+                    icon: const Icon(Icons.check, size: 18),
+                    label: const Text('Done'),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
