@@ -51,6 +51,9 @@ class _ExamEditorState extends ConsumerState<_ExamEditor> {
   late final TextEditingController _notes =
       TextEditingController(text: widget.exam?.notes ?? '');
   late DateTime? _date = widget.exam?.date;
+
+  /// No exam date yet: the syllabus is followed at the student's own pace.
+  late bool _selfPaced = widget.exam?.isSelfPaced ?? false;
   bool _saving = false;
   String? _error;
 
@@ -80,8 +83,8 @@ class _ExamEditorState extends ConsumerState<_ExamEditor> {
       setState(() => _error = 'Enter a subject.');
       return;
     }
-    if (_date == null) {
-      setState(() => _error = 'Choose the exam date.');
+    if (!_selfPaced && _date == null) {
+      setState(() => _error = 'Choose the exam date, or turn on “No exam date yet”.');
       return;
     }
     setState(() {
@@ -93,7 +96,7 @@ class _ExamEditorState extends ConsumerState<_ExamEditor> {
             id: widget.exam?.id,
             subject: _subject.text,
             title: _title.text,
-            day: examDayKey(_date!),
+            day: _selfPaced ? '' : examDayKey(_date!),
             notes: _notes.text,
           );
       if (mounted) Navigator.of(context).pop();
@@ -145,11 +148,24 @@ class _ExamEditorState extends ConsumerState<_ExamEditor> {
               ),
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.event),
-              label: Text(_date == null ? 'Choose exam date' : formatExamDate(_date!)),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('No exam date yet'),
+              subtitle: const Text(
+                'Self-paced: no deadline. Your syllabus moves at your own speed.',
+              ),
+              value: _selfPaced,
+              onChanged: (bool v) => setState(() {
+                _selfPaced = v;
+                _error = null;
+              }),
             ),
+            if (!_selfPaced)
+              OutlinedButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.event),
+                label: Text(_date == null ? 'Choose exam date' : formatExamDate(_date!)),
+              ),
             const SizedBox(height: 12),
             TextField(
               controller: _notes,
