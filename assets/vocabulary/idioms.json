@@ -44,8 +44,8 @@
     },
     {
       "word": "A fish out of water.",
-      "urdu": "ارد گرد کے ماحول میں بے چینی",
-      "meaning": "Someone uncomfortable in unfamiliar surroundings.",
+      "urdu": "ایسا شخص جو اجنبی ماحول یا صورتِ حال میں خود کو بے آرام، غیر مانوس یا بے محل محسوس کرے۔",
+      "meaning": "A person who feels uncomfortable, awkward, or out of place in an unfamiliar situation or environment.",
       "pos": "Idiom"
     },
     {
@@ -62,8 +62,8 @@
     },
     {
       "word": "A fool's errand.",
-      "urdu": "بے مقصد سفر",
-      "meaning": "A pointless mission.",
+      "urdu": "لاحاصل یا بے فائدہ کام، جس کے کامیاب ہونے کا کوئی امکان نہ ہو۔",
+      "meaning": "A futile or pointless task or undertaking, especially one that has little or no chance of success.",
       "pos": "Idiom"
     },
     {
@@ -176,14 +176,14 @@
     },
     {
       "word": "His bark is worse than his bite.",
-      "urdu": "اس کا بھونکنا کاٹنے سے بھی برا ہے",
-      "meaning": "He sounds more frightening than he really is.",
+      "urdu": "وہ شخص باتوں میں زیادہ سخت یا دھمکی آمیز ہوتا ہے، مگر حقیقت میں اتنا نقصان دہ یا سخت گیر نہیں ہوتا۔",
+      "meaning": "Someone seems more threatening or aggressive in what they say than they are in their actual behaviour.",
       "pos": "Idiom"
     },
     {
       "word": "Hit the nail on the head.",
-      "urdu": "مطلوبہ مقصد حاصل کرنا",
-      "meaning": "To say or do exactly the right thing.",
+      "urdu": "بالکل درست بات کہنا، مسئلے کی صحیح نشاندہی کرنا یا عین درست نکتہ بیان کرنا۔",
+      "meaning": "To describe, identify, or explain something exactly correctly; to make precisely the right point.",
       "pos": "Idiom"
     },
     {
@@ -248,8 +248,8 @@
     },
     {
       "word": "To breathe one's last.",
-      "urdu": "مر جانا",
-      "meaning": "To die.",
+      "urdu": "وفات پا جانا؛ زندگی کی آخری سانس لینا۔",
+      "meaning": "To die; to take one's final breath.",
       "pos": "Idiom"
     },
     {
@@ -746,8 +746,8 @@
     },
     {
       "word": "In hot water.",
-      "urdu": "مصیبت میں پڑ جانا",
-      "meaning": "in trouble",
+      "urdu": "مصیبت یا مشکل میں پھنس جانا، خصوصاً اپنے کسی عمل یا غلطی کی وجہ سے۔",
+      "meaning": "To be in trouble or in a difficult situation, especially because of something one has done.",
       "pos": "Idiom"
     },
     {
@@ -1310,8 +1310,8 @@
     },
     {
       "word": "The primrose path.",
-      "urdu": "لذت بھرا، خوشگوار طریقۂ زندگی",
-      "meaning": "A pleasurable way of life",
+      "urdu": "آسانیوں اور عیش و عشرت کا پُرکشش راستہ جو بالآخر نقصان، اخلاقی زوال یا تباہی کی طرف لے جا سکتا ہے۔",
+      "meaning": "An attractive, easy, or pleasure-seeking way of life that may lead to trouble, moral decline, or ruin.",
       "pos": "Idiom"
     },
     {
@@ -2251,12 +2251,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "At someone's beck and call",
-      "urdu": "ہر وقت کسی کے حکم پر حاضر رہنا",
-      "meaning": "Always ready to obey or serve someone.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Back to the salt mines",
       "urdu": "ناپسندیدہ یا معمول کے کام پر واپس جانا",
       "meaning": "Return to an unpleasant or routine task.",
@@ -2566,12 +2560,6 @@
       "word": "Follow your nose",
       "urdu": "سیدھا آگے جانا؛ اپنی سمجھ کے مطابق چلنا",
       "meaning": "Go straight ahead; follow one's instincts.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Fool's paradise",
-      "urdu": "خوش فہمی کی جنت، جھوٹی خوشی",
-      "meaning": "A false or unrealistic sense of happiness or success.",
       "pos": "Idiom"
     },
     {
@@ -3289,12 +3277,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Pieces of the same cake",
-      "urdu": "ایک جیسی خصوصیات رکھنے والی چیزیں",
-      "meaning": "Things or people that are very similar in nature.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Play fast and loose",
       "urdu": "غیر ذمہ داری سے پیش آنا اور اصولوں کو نظر انداز کرنا",
       "meaning": "Behave irresponsibly and disregard rules or commitments.",
@@ -3412,12 +3394,6 @@
       "word": "Snake in the grass",
       "urdu": "چھپا ہوا غدار یا دھوکے باز شخص",
       "meaning": "A treacherous or deceitful person who hides their intentions.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Snake in the shoes",
-      "urdu": "ماخذ میں خوف کی حالت کے معنی میں درج فقرہ",
-      "meaning": "A phrase in the source meaning to be in a state of fear.",
       "pos": "Idiom"
     },
     {
@@ -3625,12 +3601,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Wait for a raindrop in the drought",
-      "urdu": "انتہائی ناممکن چیز کی امید لگانا",
-      "meaning": "Hope for something extremely unlikely.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Walking on broken glass",
       "urdu": "تکلیف دہ یا مشکل صورتِ حال سے گزرنا",
       "meaning": "Being in a painful or difficult situation.",
@@ -3763,12 +3733,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "You can't have cake and the topping, too",
-      "urdu": "متضاد خواہشات کے ساتھ ہر فائدہ حاصل نہیں کیا جا سکتا",
-      "meaning": "You cannot have every advantage when your wishes conflict.",
-      "pos": "Idiom"
-    },
-    {
       "word": "You can't have your cake and eat it",
       "urdu": "ایک ہی وقت میں دو متضاد فائدے نہیں لیے جا سکتے",
       "meaning": "You cannot enjoy two incompatible advantages at once.",
@@ -3877,12 +3841,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Your belly button is bigger than your stomach",
-      "urdu": "اپنی استطاعت سے زیادہ ذمہ داری لینا",
-      "meaning": "You take on more responsibility than you can handle.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Your call",
       "urdu": "فیصلہ تمہارے ہاتھ میں ہے",
       "meaning": "It is your decision to make.",
@@ -3910,12 +3868,6 @@
       "word": "Zero tolerance",
       "urdu": "کسی خلاف ورزی کو برداشت نہ کرنے کی پالیسی",
       "meaning": "A policy of not accepting any violation, however small.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Zigged before you zagged",
-      "urdu": "کام غلط ترتیب سے کرنا",
-      "meaning": "Did things in the wrong order.",
       "pos": "Idiom"
     },
     {
@@ -4054,12 +4006,6 @@
       "word": "A stick in the mud",
       "urdu": "روایتی اور تبدیلی سے گریز کرنے والا شخص",
       "meaning": "A person who is old-fashioned and unwilling to try new ideas or activities.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "The salt of the earth",
-      "urdu": "نہایت نیک، قابلِ اعتماد اور شریف لوگ",
-      "meaning": "A person or group regarded as honest, decent, and dependable.",
       "pos": "Idiom"
     },
     {
@@ -4375,12 +4321,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "A feather in one's cap",
-      "urdu": "اعزاز یا فخر کا باعث کامیابی",
-      "meaning": "An achievement that brings credit or distinction.",
-      "pos": "Idiom"
-    },
-    {
       "word": "A thorn in the flesh",
       "urdu": "مسلسل پریشانی یا تکلیف کا سبب",
       "meaning": "A persistent source of annoyance or difficulty.",
@@ -4396,12 +4336,6 @@
       "word": "A tall order",
       "urdu": "مشکل مطالبہ یا بڑا کام",
       "meaning": "A task or demand that is difficult to accomplish.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "A wet blanket",
-      "urdu": "خوشی یا جوش ختم کرنے والا شخص",
-      "meaning": "A person who discourages enjoyment or enthusiasm.",
       "pos": "Idiom"
     },
     {
@@ -4633,12 +4567,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Apple of one's eye",
-      "urdu": "آنکھ کا تارا؛ نہایت عزیز شخص",
-      "meaning": "A person who is loved and cherished more than others.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Brains and brawn",
       "urdu": "ذہانت اور جسمانی طاقت",
       "meaning": "A combination of intelligence and physical strength.",
@@ -4738,12 +4666,6 @@
       "word": "Throw down the gauntlet",
       "urdu": "کھلا چیلنج دینا",
       "meaning": "To issue a challenge to someone.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Red-letter day",
-      "urdu": "یادگار اور خوشی کا دن",
-      "meaning": "A day that is especially important or memorable.",
       "pos": "Idiom"
     },
     {
@@ -5056,12 +4978,6 @@
       "word": "A dead ringer",
       "urdu": "بالکل ہم شکل یا ہو بہو مشابہ شخص",
       "meaning": "Someone or something that looks almost exactly like another.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "A flash in the pan",
-      "urdu": "عارضی کامیابی جو برقرار نہ رہ سکے",
-      "meaning": "A brief or impressive success that does not last.",
       "pos": "Idiom"
     },
     {
@@ -6217,12 +6133,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Blurt out",
-      "urdu": "بے ساختہ یا اچانک بول دینا",
-      "meaning": "To say something suddenly and without thinking.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Ring true",
       "urdu": "درست یا قابلِ اعتبار محسوس ہونا",
       "meaning": "To sound genuine or convincing.",
@@ -6256,54 +6166,6 @@
       "word": "Strike a balance",
       "urdu": "توازن قائم کرنا",
       "meaning": "To achieve a fair or sensible balance.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Rich in natural resources",
-      "urdu": "قدرتی وسائل سے مالا مال",
-      "meaning": "Having abundant natural resources.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Put capabilities and resources to use",
-      "urdu": "صلاحیتوں اور وسائل کو بروئے کار لانا",
-      "meaning": "To utilize available abilities and resources.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Cannot stand against",
-      "urdu": "کے مقابلے میں نہ ٹھہر سکنا",
-      "meaning": "To be no match for someone or something.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Unity and solidarity",
-      "urdu": "اتحاد و یکجہتی",
-      "meaning": "The state of being united and mutually supportive.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Break their unity",
-      "urdu": "ان کا اتحاد توڑنا",
-      "meaning": "To destroy or weaken their unity.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Plunge into disunity",
-      "urdu": "انتشار میں دھکیل دینا",
-      "meaning": "To cause a group to fall into division or discord.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Entangled with one another",
-      "urdu": "ایک دوسرے کے ساتھ الجھے ہوئے",
-      "meaning": "Involved or caught up in one another's affairs or disputes.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Locked in conflict",
-      "urdu": "برسرِ پیکار؛ لڑائی میں مصروف",
-      "meaning": "Engaged in serious disagreement or fighting.",
       "pos": "Idiom"
     },
     {
@@ -6385,12 +6247,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "A cock-and-bull story",
-      "urdu": "من گھڑت اور ناقابلِ یقین کہانی",
-      "meaning": "A ridiculous or fabricated story.",
-      "pos": "Idiom"
-    },
-    {
       "word": "By and by",
       "urdu": "تھوڑی دیر بعد؛ آخرکار",
       "meaning": "Before long; eventually.",
@@ -6400,12 +6256,6 @@
       "word": "To have an axe to grind",
       "urdu": "ذاتی مفاد یا پوشیدہ غرض ہونا",
       "meaning": "To have a private or selfish motive.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Acid test",
-      "urdu": "فیصلہ کن امتحان",
-      "meaning": "A decisive test of quality or effectiveness.",
       "pos": "Idiom"
     },
     {
@@ -6433,12 +6283,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "The loaves and fishes",
-      "urdu": "مادی فوائد یا ذاتی مفادات",
-      "meaning": "Material benefits or rewards.",
-      "pos": "Idiom"
-    },
-    {
       "word": "On the sly",
       "urdu": "چپکے سے؛ خفیہ طور پر",
       "meaning": "Secretly or stealthily.",
@@ -6448,12 +6292,6 @@
       "word": "Suit one's book",
       "urdu": "کسی کے مقصد یا مفاد کے مطابق ہونا",
       "meaning": "To suit someone's purpose.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Nine days' wonder",
-      "urdu": "عارضی شہرت؛ جلد بھلا دی جانے والی چیز",
-      "meaning": "Something that attracts attention briefly and is soon forgotten.",
       "pos": "Idiom"
     },
     {
@@ -6565,12 +6403,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "A dog in the manger",
-      "urdu": "خود فائدہ نہ اٹھانا اور دوسروں کو بھی نہ اٹھانے دینا",
-      "meaning": "Someone who prevents others from using what they do not need themselves.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Dribs and drabs",
       "urdu": "تھوڑی تھوڑی مقدار میں",
       "meaning": "In small amounts or irregular portions.",
@@ -6637,12 +6469,6 @@
       "pos": "Expression"
     },
     {
-      "word": "Show somebody the door",
-      "urdu": "کسی کو باہر نکال دینا",
-      "meaning": "To ask or force someone to leave.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Send somebody packing",
       "urdu": "کسی کو واپس بھیج دینا",
       "meaning": "To dismiss or send someone away.",
@@ -6679,52 +6505,16 @@
       "pos": "Expression"
     },
     {
-      "word": "Look down on somebody",
-      "urdu": "کسی کو حقیر سمجھنا",
-      "meaning": "To regard someone as inferior.",
-      "pos": "Phrasal Verb"
-    },
-    {
-      "word": "Strike the iron while it is hot",
-      "urdu": "لوہا گرم ہو تو چوٹ لگاؤ؛ موقع سے فائدہ اٹھاؤ",
-      "meaning": "To act at the most favourable moment.",
-      "pos": "Proverb"
-    },
-    {
-      "word": "A bird in hand is worth two in the bush",
-      "urdu": "موجودہ یقینی فائدہ غیر یقینی بڑے فائدے سے بہتر ہے",
-      "meaning": "It is better to keep what you have than risk it for something uncertain.",
-      "pos": "Proverb"
-    },
-    {
       "word": "A leap in the dark",
       "urdu": "بغیر سوچے سمجھے خطرہ مول لینا",
       "meaning": "An action taken without knowing its likely consequences.",
       "pos": "Idiom"
     },
     {
-      "word": "Slow and steady wins the race",
-      "urdu": "مستقل مزاجی سے کامیابی ملتی ہے",
-      "meaning": "Consistent and patient effort leads to success.",
-      "pos": "Proverb"
-    },
-    {
-      "word": "Hit-and-run",
-      "urdu": "اچانک حملہ کرکے فرار ہونا؛ ٹکر مار کر بھاگنا",
-      "meaning": "An act of striking or attacking and then quickly escaping.",
-      "pos": "Expression"
-    },
-    {
       "word": "Have too many irons in the fire",
       "urdu": "ایک وقت میں بہت سے کام ہاتھ میں لینا",
       "meaning": "To be involved in too many activities at the same time.",
       "pos": "Idiom"
-    },
-    {
-      "word": "The world is too much with us",
-      "urdu": "دنیاوی مصروفیات میں حد سے زیادہ الجھ جانا",
-      "meaning": "To be excessively occupied with material concerns.",
-      "pos": "Expression"
     },
     {
       "word": "See which way the wind blows",
@@ -6743,18 +6533,6 @@
       "urdu": "خیالی پلاؤ پکانا",
       "meaning": "To make unrealistic plans or daydream.",
       "pos": "Idiom"
-    },
-    {
-      "word": "Leave someone in the lurch",
-      "urdu": "کسی کو مشکل میں اکیلا چھوڑ دینا",
-      "meaning": "To abandon someone in a difficult situation.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Hell hath no fury like a woman scorned",
-      "urdu": "ٹھکرائی ہوئی عورت سے بڑھ کر کوئی غضب ناک نہیں ہوتا",
-      "meaning": "A person who has been rejected or deeply hurt, especially through betrayal, may become extremely angry and vengeful.",
-      "pos": "Proverb"
     },
     {
       "word": "Make a clean breast of",
@@ -6820,12 +6598,6 @@
       "word": "Hook, line and sinker",
       "urdu": "مکمل طور پر اور بغیر شک کیے",
       "meaning": "Completely, especially when believing or being deceived by something.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Dead ringer",
-      "urdu": "بالکل ہم شکل شخص",
-      "meaning": "Someone who looks almost exactly like another person.",
       "pos": "Idiom"
     },
     {
@@ -6982,12 +6754,6 @@
       "word": "Straight from the horse's mouth",
       "urdu": "براہِ راست مستند ذریعے سے",
       "meaning": "Information obtained directly from the person or source with firsthand knowledge.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "The lion's share",
-      "urdu": "سب سے بڑا حصہ",
-      "meaning": "The largest portion of something.",
       "pos": "Idiom"
     },
     {
