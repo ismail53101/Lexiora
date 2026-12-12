@@ -108946,5 +108946,376 @@
       "urdu": "تبصروں کے فحش پن نے رسمی تقریب میں لوگوں کو بے آرام کر دیا۔"
     },
     "familyOf": "ribald"
+  },
+  {
+    "word": "sapience",
+    "urduMeanings": [
+      "دانائی",
+      "حکمت",
+      "عقل مندی"
+    ],
+    "englishDefinition": "the quality of being wise or possessing sound judgement",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "wisdom",
+      "sagacity"
+    ],
+    "antonyms": [
+      "folly",
+      "foolishness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The elder's sapience guided the community through a difficult dispute.",
+      "urdu": "بزرگ کی دانائی نے برادری کو ایک مشکل تنازعے سے نکلنے میں رہنمائی دی۔"
+    },
+    "familyOf": "sapient"
+  },
+  {
+    "word": "sapiently",
+    "urduMeanings": [
+      "دانائی سے",
+      "حکمت کے ساتھ"
+    ],
+    "englishDefinition": "in a wise or judicious manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "wisely",
+      "sagaciously"
+    ],
+    "antonyms": [
+      "foolishly",
+      "rashly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The judge sapiently considered the long-term consequences of the decision.",
+      "urdu": "جج نے فیصلے کے طویل مدتی نتائج پر دانش مندی سے غور کیا۔"
+    },
+    "familyOf": "sapient"
+  },
+  {
+    "word": "sartorially",
+    "urduMeanings": [
+      "لباس کے انداز کے لحاظ سے",
+      "پوشاک کے معاملے میں"
+    ],
+    "englishDefinition": "in a manner relating to clothes, tailoring, or personal dress",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "stylistically",
+      "fashionably"
+    ],
+    "antonyms": [
+      "carelessly",
+      "untidily"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The diplomat was sartorially elegant at the official ceremony.",
+      "urdu": "سرکاری تقریب میں سفارت کار لباس کے انداز کے لحاظ سے نہایت نفیس تھا۔"
+    },
+    "familyOf": "sartorial"
+  },
+  {
+    "word": "spiteful",
+    "urduMeanings": [
+      "کینہ پرور",
+      "بدخواہ",
+      "دشمنی سے بھرا ہوا"
+    ],
+    "englishDefinition": "showing a desire to hurt, offend, or upset someone",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "malicious",
+      "vindictive"
+    ],
+    "antonyms": [
+      "kind",
+      "benevolent"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Spiteful remarks can damage trust among colleagues.",
+      "urdu": "کینہ پرورانہ تبصرے ساتھیوں کے درمیان اعتماد کو نقصان پہنچا سکتے ہیں۔"
+    },
+    "familyOf": "spite"
+  },
+  {
+    "word": "spitefully",
+    "urduMeanings": [
+      "کینہ پروری سے",
+      "بدخواہی کے ساتھ"
+    ],
+    "englishDefinition": "in a malicious or deliberately hurtful manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "maliciously",
+      "vindictively"
+    ],
+    "antonyms": [
+      "kindly",
+      "benevolently"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "He spoke spitefully about a colleague who had been promoted.",
+      "urdu": "اس نے ترقی پانے والے ساتھی کے بارے میں کینہ پروری سے بات کی۔"
+    },
+    "familyOf": "spite"
+  },
+  {
+    "word": "spitefulness",
+    "urduMeanings": [
+      "کینہ پروری",
+      "بدخواہی"
+    ],
+    "englishDefinition": "the quality of being malicious or deliberately hurtful",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "malice",
+      "vindictiveness"
+    ],
+    "antonyms": [
+      "kindness",
+      "benevolence"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The spitefulness of the campaign weakened public confidence.",
+      "urdu": "مہم کی بدخواہی نے عوامی اعتماد کو کمزور کیا۔"
+    },
+    "familyOf": "spite"
+  },
+  {
+    "word": "supervenience",
+    "urduMeanings": [
+      "بعد ازاں پیدا ہونے کا تعلق",
+      "ایک کیفیت کا دوسری پر منحصر ہو کر ظاہر ہونا"
+    ],
+    "englishDefinition": "the relation in which one set of properties arises from or depends on another",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "dependence",
+      "emergence"
+    ],
+    "antonyms": [
+      "independence",
+      "separateness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The philosopher discussed the supervenience of mental states on physical processes.",
+      "urdu": "فلسفی نے جسمانی عمل پر ذہنی حالتوں کے انحصار پر بحث کی۔"
+    },
+    "familyOf": "supervene"
+  },
+  {
+    "word": "stringently",
+    "urduMeanings": [
+      "سختی سے",
+      "کڑی پابندی کے ساتھ"
+    ],
+    "englishDefinition": "in a strict, severe, or rigorously controlled manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "strictly",
+      "rigorously"
+    ],
+    "antonyms": [
+      "leniently",
+      "flexibly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The new safety standards are stringently enforced.",
+      "urdu": "نئے حفاظتی معیار سختی سے نافذ کیے جاتے ہیں۔"
+    },
+    "familyOf": "stringent"
+  },
+  {
+    "word": "tediously",
+    "urduMeanings": [
+      "اکتا دینے والے انداز میں",
+      "بیزار کن طریقے سے"
+    ],
+    "englishDefinition": "in a boring, monotonous, or tiresome manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "wearisomely",
+      "monotonously"
+    ],
+    "antonyms": [
+      "interestingly",
+      "engagingly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The report tediously repeated facts already known to the committee.",
+      "urdu": "رپورٹ نے کمیٹی کے پہلے سے معلوم حقائق کو اکتاہٹ کے ساتھ دہرایا۔"
+    },
+    "familyOf": "tedious"
+  },
+  {
+    "word": "tediousness",
+    "urduMeanings": [
+      "اکتاہٹ",
+      "بیزاری",
+      "یکسانیت"
+    ],
+    "englishDefinition": "the quality of being boring, monotonous, or tiresome",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "tedium",
+      "monotony"
+    ],
+    "antonyms": [
+      "interest",
+      "excitement"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The tediousness of the procedure discouraged many applicants.",
+      "urdu": "طریقۂ کار کی اکتاہٹ نے بہت سے درخواست گزاروں کی حوصلہ شکنی کی۔"
+    },
+    "familyOf": "tedious"
+  },
+  {
+    "word": "tentativeness",
+    "urduMeanings": [
+      "غیر یقینی کیفیت",
+      "عارضی یا محتاط ہونے کی حالت"
+    ],
+    "englishDefinition": "the quality of being provisional, hesitant, or uncertain",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "uncertainty",
+      "hesitation"
+    ],
+    "antonyms": [
+      "certainty",
+      "decisiveness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The tentativeness of the proposal reflected the lack of reliable data.",
+      "urdu": "تجویز کی غیر یقینی کیفیت قابلِ اعتماد اعداد و شمار کی کمی کو ظاہر کرتی تھی۔"
+    },
+    "familyOf": "tentative"
+  },
+  {
+    "word": "triumphal",
+    "urduMeanings": [
+      "فاتحانہ",
+      "فتح سے متعلق"
+    ],
+    "englishDefinition": "relating to or celebrating a great victory or achievement",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "victorious",
+      "triumphant"
+    ],
+    "antonyms": [
+      "defeated",
+      "unsuccessful"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The leader made a triumphal return after the successful negotiations.",
+      "urdu": "کامیاب مذاکرات کے بعد رہنما کی فاتحانہ واپسی ہوئی۔"
+    },
+    "familyOf": "triumph"
+  },
+  {
+    "word": "triumphantly",
+    "urduMeanings": [
+      "فاتحانہ انداز میں",
+      "کامیابی کے ساتھ"
+    ],
+    "englishDefinition": "in a manner expressing or celebrating great victory or success",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "victoriously",
+      "successfully"
+    ],
+    "antonyms": [
+      "defeatedly",
+      "unsuccessfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The team triumphantly lifted the trophy before the cheering crowd.",
+      "urdu": "ٹیم نے خوشی سے نعرے لگاتے مجمعے کے سامنے فاتحانہ انداز میں ٹرافی اٹھائی۔"
+    },
+    "familyOf": "triumph"
+  },
+  {
+    "word": "triumphalism",
+    "urduMeanings": [
+      "فتح پر حد سے زیادہ فخر",
+      "فتح کے بعد برتری جتانے کا رویہ"
+    ],
+    "englishDefinition": "an attitude of excessive pride in or celebration of victory, often dismissing opponents",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "boastfulness",
+      "self-congratulation"
+    ],
+    "antonyms": [
+      "humility",
+      "modesty"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The government was warned against triumphalism after its electoral victory.",
+      "urdu": "حکومت کو انتخابی کامیابی کے بعد فتح پر حد سے زیادہ فخر کرنے سے خبردار کیا گیا۔"
+    },
+    "familyOf": "triumph"
+  },
+  {
+    "word": "tyrannically",
+    "urduMeanings": [
+      "آمرانہ انداز میں",
+      "ظالمانہ طریقے سے"
+    ],
+    "englishDefinition": "in a cruel, oppressive, or despotic manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "despotically",
+      "oppressively"
+    ],
+    "antonyms": [
+      "democratically",
+      "justly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The ruler governed tyrannically and suppressed all dissent.",
+      "urdu": "حکمران نے آمرانہ انداز میں حکومت کی اور ہر اختلافی آواز کو دبا دیا۔"
+    },
+    "familyOf": "tyranny"
+  },
+  {
+    "word": "unconscionability",
+    "urduMeanings": [
+      "غیر معقول یا غیر منصفانہ ہونے کی کیفیت",
+      "ضمیر کے خلاف ہونے کا وصف"
+    ],
+    "englishDefinition": "the quality of being so unfair, unreasonable, or oppressive as to be unacceptable",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "unfairness",
+      "unreasonableness"
+    ],
+    "antonyms": [
+      "fairness",
+      "reasonableness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The court examined the unconscionability of the contract's terms.",
+      "urdu": "عدالت نے معاہدے کی شرائط کے غیر منصفانہ ہونے کا جائزہ لیا۔"
+    },
+    "familyOf": "unconscionable"
   }
 ]
