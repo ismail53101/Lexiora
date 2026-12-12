@@ -104436,5 +104436,824 @@
       "urdu": "صبح کے وقت گاؤں دیہی سکون سے بھرپور تھا۔"
     },
     "familyOf": "bucolic"
+  },
+  {
+    "word": "candidly",
+    "urduMeanings": [
+      "صاف گوئی سے",
+      "کھل کر"
+    ],
+    "englishDefinition": "in an honest, direct, and frank manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "frankly",
+      "openly"
+    ],
+    "antonyms": [
+      "evasively",
+      "dishonestly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "She spoke candidly about the challenges facing the department.",
+      "urdu": "اس نے محکمے کو درپیش مسائل کے بارے میں صاف گوئی سے بات کی۔"
+    },
+    "familyOf": "candid"
+  },
+  {
+    "word": "candidness",
+    "urduMeanings": [
+      "صاف گوئی",
+      "بے لاگ پن"
+    ],
+    "englishDefinition": "the quality of being open, honest, and direct",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "frankness",
+      "openness"
+    ],
+    "antonyms": [
+      "deceit",
+      "evasiveness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His candidness helped the committee reach a decision.",
+      "urdu": "اس کی صاف گوئی نے کمیٹی کو فیصلہ کرنے میں مدد دی۔"
+    },
+    "familyOf": "candid"
+  },
+  {
+    "word": "candour",
+    "urduMeanings": [
+      "صاف گوئی",
+      "کھرا پن"
+    ],
+    "englishDefinition": "the quality of being honest and straightforward",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "frankness",
+      "sincerity"
+    ],
+    "antonyms": [
+      "deception",
+      "duplicity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The report was valued for its candour.",
+      "urdu": "رپورٹ کو اس کی صاف گوئی کی وجہ سے قدر کی نگاہ سے دیکھا گیا۔"
+    },
+    "familyOf": "candid"
+  },
+  {
+    "word": "caviller",
+    "urduMeanings": [
+      "نکتہ چیں",
+      "معمولی اعتراض کرنے والا"
+    ],
+    "englishDefinition": "a person who raises trivial or unnecessary objections",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "quibbler",
+      "nitpicker"
+    ],
+    "antonyms": [
+      "agreeable person",
+      "conciliator"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The caviller delayed the meeting with minor objections.",
+      "urdu": "نکتہ چیں شخص نے معمولی اعتراضات سے اجلاس میں تاخیر کر دی۔"
+    },
+    "familyOf": "cavil"
+  },
+  {
+    "word": "cavilling",
+    "urduMeanings": [
+      "معمولی اعتراض کرنا",
+      "نکتہ چینی"
+    ],
+    "englishDefinition": "the act of raising petty or unnecessary objections",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "quibbling",
+      "nitpicking"
+    ],
+    "antonyms": [
+      "agreement",
+      "acceptance"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Constant cavilling prevented the team from making progress.",
+      "urdu": "مسلسل نکتہ چینی نے ٹیم کو پیش رفت سے روک دیا۔"
+    },
+    "familyOf": "cavil"
+  },
+  {
+    "word": "celibacy",
+    "urduMeanings": [
+      "تجرد",
+      "غیر شادی شدہ رہنے کی حالت"
+    ],
+    "englishDefinition": "the state of abstaining from marriage or sexual relations",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "abstinence",
+      "singlehood"
+    ],
+    "antonyms": [
+      "marriage",
+      "wedlock"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Celibacy is a personal choice in many traditions.",
+      "urdu": "بہت سی روایات میں تجرد ایک ذاتی انتخاب ہے۔"
+    },
+    "familyOf": "celibate"
+  },
+  {
+    "word": "churlishly",
+    "urduMeanings": [
+      "بدتمیزی سے",
+      "ترش روئی سے"
+    ],
+    "englishDefinition": "in a rude, surly, or ill-mannered way",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "rudely",
+      "surly"
+    ],
+    "antonyms": [
+      "politely",
+      "courteously"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "He churlishly refused to answer the visitor.",
+      "urdu": "اس نے بدتمیزی سے مہمان کو جواب دینے سے انکار کیا۔"
+    },
+    "familyOf": "churlish"
+  },
+  {
+    "word": "churlishness",
+    "urduMeanings": [
+      "بدتمیزی",
+      "ترش مزاجی"
+    ],
+    "englishDefinition": "the quality of being rude or surly",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "rudeness",
+      "surliness"
+    ],
+    "antonyms": [
+      "courtesy",
+      "politeness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The manager apologised for his churlishness.",
+      "urdu": "مینیجر نے اپنی بدتمیزی پر معذرت کی۔"
+    },
+    "familyOf": "churlish"
+  },
+  {
+    "word": "commemoration",
+    "urduMeanings": [
+      "یادگاری تقریب",
+      "یاد منانا"
+    ],
+    "englishDefinition": "the act of honouring the memory of a person or event",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "memorial",
+      "remembrance"
+    ],
+    "antonyms": [
+      "forgetting",
+      "neglect"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The commemoration honoured the sacrifices of national heroes.",
+      "urdu": "یادگاری تقریب میں قومی ہیروز کی قربانیوں کو خراجِ تحسین پیش کیا گیا۔"
+    },
+    "familyOf": "commemorate"
+  },
+  {
+    "word": "commemorator",
+    "urduMeanings": [
+      "یاد منانے والا",
+      "یادگاری تقریب منعقد کرنے والا"
+    ],
+    "englishDefinition": "a person who honours or preserves the memory of an event",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "organiser",
+      "memorialist"
+    ],
+    "antonyms": [
+      "forgetter"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The commemorator arranged a ceremony for the victims.",
+      "urdu": "یادگاری تقریب منعقد کرنے والے نے متاثرین کے لیے ایک تقریب کا اہتمام کیا۔"
+    },
+    "familyOf": "commemorate"
+  },
+  {
+    "word": "connoisseurship",
+    "urduMeanings": [
+      "فن شناسی",
+      "ذوقِ لطیف"
+    ],
+    "englishDefinition": "expert knowledge and judgement in matters of taste",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "discernment",
+      "expertise"
+    ],
+    "antonyms": [
+      "inexperience",
+      "ignorance"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her connoisseurship was evident in the art collection.",
+      "urdu": "فن پاروں کے مجموعے میں اس کی فن شناسی نمایاں تھی۔"
+    },
+    "familyOf": "connoisseur"
+  },
+  {
+    "word": "concealment",
+    "urduMeanings": [
+      "پوشیدگی",
+      "چھپانے کا عمل"
+    ],
+    "englishDefinition": "the act of keeping something hidden",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "hiding",
+      "secrecy"
+    ],
+    "antonyms": [
+      "disclosure",
+      "revelation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The concealment of evidence is a serious offence.",
+      "urdu": "ثبوت چھپانا ایک سنگین جرم ہے۔"
+    },
+    "familyOf": "conceal"
+  },
+  {
+    "word": "concealer",
+    "urduMeanings": [
+      "چھپانے والا",
+      "پردہ ڈالنے والی چیز"
+    ],
+    "englishDefinition": "a person or thing that hides or covers something",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "hider",
+      "cover"
+    ],
+    "antonyms": [
+      "revealer",
+      "exposer"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The concealer covered the mark on the document.",
+      "urdu": "چھپانے والے مادے نے دستاویز پر موجود نشان کو ڈھانپ دیا۔"
+    },
+    "familyOf": "conceal"
+  },
+  {
+    "word": "concealed",
+    "urduMeanings": [
+      "پوشیدہ",
+      "چھپا ہوا"
+    ],
+    "englishDefinition": "kept out of sight or hidden",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "hidden",
+      "obscured"
+    ],
+    "antonyms": [
+      "visible",
+      "exposed"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The documents were concealed in a locked cabinet.",
+      "urdu": "دستاویزات ایک بند الماری میں چھپائی گئی تھیں۔"
+    },
+    "familyOf": "conceal"
+  },
+  {
+    "word": "concision",
+    "urduMeanings": [
+      "اختصار",
+      "جامعیت"
+    ],
+    "englishDefinition": "the quality of expressing much in few words",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "brevity",
+      "succinctness"
+    ],
+    "antonyms": [
+      "verbosity",
+      "wordiness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The concision of the summary made it easy to revise.",
+      "urdu": "خلاصے کے اختصار نے اسے دہرانا آسان بنا دیا۔"
+    },
+    "familyOf": "concise"
+  },
+  {
+    "word": "concisely",
+    "urduMeanings": [
+      "مختصر طور پر",
+      "جامع انداز میں"
+    ],
+    "englishDefinition": "in a brief but clear manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "briefly",
+      "succinctly"
+    ],
+    "antonyms": [
+      "verbosely",
+      "lengthily"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The candidate answered the question concisely.",
+      "urdu": "امیدوار نے سوال کا مختصر اور جامع جواب دیا۔"
+    },
+    "familyOf": "concise"
+  },
+  {
+    "word": "dawdler",
+    "urduMeanings": [
+      "سست رفتار شخص",
+      "وقت ضائع کرنے والا"
+    ],
+    "englishDefinition": "a person who wastes time or moves slowly",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "loiterer",
+      "laggard"
+    ],
+    "antonyms": [
+      "hustler",
+      "hurrying person"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The dawdler arrived after the examination had begun.",
+      "urdu": "وقت ضائع کرنے والا شخص امتحان شروع ہونے کے بعد پہنچا۔"
+    },
+    "familyOf": "dawdle"
+  },
+  {
+    "word": "dawdling",
+    "urduMeanings": [
+      "سستی کرنا",
+      "وقت ضائع کرنا"
+    ],
+    "englishDefinition": "the act of wasting time or moving slowly",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "loitering",
+      "lingering"
+    ],
+    "antonyms": [
+      "hurrying",
+      "hastening"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Dawdling on simple tasks can delay important work.",
+      "urdu": "آسان کاموں میں سستی اہم کاموں میں تاخیر کر سکتی ہے۔"
+    },
+    "familyOf": "dawdle"
+  },
+  {
+    "word": "debilitation",
+    "urduMeanings": [
+      "کمزوری",
+      "ناتوانی"
+    ],
+    "englishDefinition": "the process or state of making someone weak",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "weakening",
+      "enfeeblement"
+    ],
+    "antonyms": [
+      "strengthening",
+      "invigoration"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Prolonged illness can cause physical debilitation.",
+      "urdu": "طویل بیماری جسمانی کمزوری کا سبب بن سکتی ہے۔"
+    },
+    "familyOf": "debilitate"
+  },
+  {
+    "word": "debilitating",
+    "urduMeanings": [
+      "کمزور کر دینے والا",
+      "ناتواں بنانے والا"
+    ],
+    "englishDefinition": "causing serious weakness or loss of strength",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "weakening",
+      "enervating"
+    ],
+    "antonyms": [
+      "strengthening",
+      "invigorating"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The debilitating condition limited his daily activities.",
+      "urdu": "کمزور کر دینے والی بیماری نے اس کی روزمرہ سرگرمیاں محدود کر دیں۔"
+    },
+    "familyOf": "debilitate"
+  },
+  {
+    "word": "debilitated",
+    "urduMeanings": [
+      "کمزور",
+      "ناتواں"
+    ],
+    "englishDefinition": "made weak or feeble",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "enfeebled",
+      "weakened"
+    ],
+    "antonyms": [
+      "strengthened",
+      "invigorated"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The debilitated patient needed assistance to walk.",
+      "urdu": "کمزور مریض کو چلنے کے لیے مدد درکار تھی۔"
+    },
+    "familyOf": "debilitate"
+  },
+  {
+    "word": "defenestrate",
+    "urduMeanings": [
+      "کھڑکی سے باہر پھینکنا"
+    ],
+    "englishDefinition": "to throw a person or thing out of a window",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "eject",
+      "throw out"
+    ],
+    "antonyms": [
+      "admit",
+      "bring in"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The story describes an attempt to defenestrate the corrupt official.",
+      "urdu": "کہانی میں بدعنوان اہلکار کو کھڑکی سے باہر پھینکنے کی کوشش بیان کی گئی ہے۔"
+    },
+    "familyOf": "defenestration"
+  },
+  {
+    "word": "defenestrator",
+    "urduMeanings": [
+      "کھڑکی سے باہر پھینکنے والا"
+    ],
+    "englishDefinition": "a person who throws someone or something out of a window",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "ejector"
+    ],
+    "antonyms": [
+      "rescuer"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The defenestrator was arrested by the authorities.",
+      "urdu": "کھڑکی سے باہر پھینکنے والے شخص کو حکام نے گرفتار کر لیا۔"
+    },
+    "familyOf": "defenestrate"
+  },
+  {
+    "word": "deflection",
+    "urduMeanings": [
+      "رخ موڑنا",
+      "انحراف"
+    ],
+    "englishDefinition": "the act of turning something aside from its course",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "diversion",
+      "deviation"
+    ],
+    "antonyms": [
+      "directing",
+      "alignment"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The deflection of the ball changed the result of the match.",
+      "urdu": "گیند کا رخ بدلنے سے میچ کا نتیجہ تبدیل ہو گیا۔"
+    },
+    "familyOf": "deflect"
+  },
+  {
+    "word": "deflector",
+    "urduMeanings": [
+      "رخ موڑنے والا آلہ",
+      "منحرف کرنے والا"
+    ],
+    "englishDefinition": "a device or person that turns something aside",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "diverter",
+      "shield"
+    ],
+    "antonyms": [
+      "directing device"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "A metal deflector protected the machine from flying debris.",
+      "urdu": "دھاتی رخ موڑنے والے آلے نے مشین کو اڑتے ہوئے ملبے سے محفوظ رکھا۔"
+    },
+    "familyOf": "deflect"
+  },
+  {
+    "word": "deflective",
+    "urduMeanings": [
+      "رخ موڑنے والا",
+      "منحرف کرنے والا"
+    ],
+    "englishDefinition": "serving to turn something away from its direction",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "diverting",
+      "redirecting"
+    ],
+    "antonyms": [
+      "direct",
+      "straight"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The surface had a deflective design.",
+      "urdu": "سطح کا ڈیزائن رخ موڑنے والا تھا۔"
+    },
+    "familyOf": "deflect"
+  },
+  {
+    "word": "deification",
+    "urduMeanings": [
+      "خدائی درجہ دینا",
+      "دیوتا بنانا"
+    ],
+    "englishDefinition": "the act of treating someone or something as a god",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "apotheosis",
+      "exaltation"
+    ],
+    "antonyms": [
+      "degradation",
+      "vilification"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The deification of rulers can encourage absolute power.",
+      "urdu": "حکمرانوں کو خدائی درجہ دینا مطلق اختیار کو فروغ دے سکتا ہے۔"
+    },
+    "familyOf": "deify"
+  },
+  {
+    "word": "deifier",
+    "urduMeanings": [
+      "کسی کو خدا کا درجہ دینے والا"
+    ],
+    "englishDefinition": "a person who treats someone or something as divine",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "idolater",
+      "worshipper"
+    ],
+    "antonyms": [
+      "critic",
+      "detractor"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "A deifier may overlook the faults of a celebrated leader.",
+      "urdu": "کسی کو خدائی درجہ دینے والا مشہور رہنما کی خامیوں کو نظر انداز کر سکتا ہے۔"
+    },
+    "familyOf": "deify"
+  },
+  {
+    "word": "deified",
+    "urduMeanings": [
+      "خدائی درجہ دیا گیا"
+    ],
+    "englishDefinition": "treated or worshipped as a god",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "exalted",
+      "divinised"
+    ],
+    "antonyms": [
+      "humanised",
+      "discredited"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The deified hero became a symbol in local legends.",
+      "urdu": "خدائی درجہ دیا گیا ہیرو مقامی داستانوں میں ایک علامت بن گیا۔"
+    },
+    "familyOf": "deify"
+  },
+  {
+    "word": "deleteriously",
+    "urduMeanings": [
+      "نقصان دہ انداز میں"
+    ],
+    "englishDefinition": "in a harmful or damaging manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "harmfully",
+      "detrimentally"
+    ],
+    "antonyms": [
+      "beneficially",
+      "harmlessly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The chemical affected the soil deleteriously.",
+      "urdu": "کیمیکل نے مٹی کو نقصان دہ انداز میں متاثر کیا۔"
+    },
+    "familyOf": "deleterious"
+  },
+  {
+    "word": "deleteriousness",
+    "urduMeanings": [
+      "نقصان دہ ہونا",
+      "مضر اثر"
+    ],
+    "englishDefinition": "the quality of being harmful or damaging",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "harmfulness",
+      "detriment"
+    ],
+    "antonyms": [
+      "beneficialness",
+      "harmlessness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Researchers measured the deleteriousness of the substance.",
+      "urdu": "محققین نے مادے کے مضر اثرات کی پیمائش کی۔"
+    },
+    "familyOf": "deleterious"
+  },
+  {
+    "word": "diligently",
+    "urduMeanings": [
+      "محنت سے",
+      "لگن کے ساتھ"
+    ],
+    "englishDefinition": "in a careful and persistent manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "assiduously",
+      "industriously"
+    ],
+    "antonyms": [
+      "negligently",
+      "carelessly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "She worked diligently to complete the assignment.",
+      "urdu": "اس نے اسائنمنٹ مکمل کرنے کے لیے محنت سے کام کیا۔"
+    },
+    "familyOf": "diligent"
+  },
+  {
+    "word": "docilely",
+    "urduMeanings": [
+      "فرماں برداری سے",
+      "تابعداری سے"
+    ],
+    "englishDefinition": "in a submissive or easily managed manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "obediently",
+      "meekly"
+    ],
+    "antonyms": [
+      "rebelliously",
+      "stubbornly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The animal followed the trainer docilely.",
+      "urdu": "جانور نے تابعداری سے تربیت دینے والے کی پیروی کی۔"
+    },
+    "familyOf": "docile"
+  },
+  {
+    "word": "docility",
+    "urduMeanings": [
+      "فرماں برداری",
+      "تابعداری"
+    ],
+    "englishDefinition": "the quality of being easily taught or managed",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "obedience",
+      "meekness"
+    ],
+    "antonyms": [
+      "defiance",
+      "stubbornness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The docility of the trained horse impressed the visitors.",
+      "urdu": "تربیت یافتہ گھوڑے کی فرمانبرداری نے مہمانوں کو متاثر کیا۔"
+    },
+    "familyOf": "docile"
+  },
+  {
+    "word": "dolefully",
+    "urduMeanings": [
+      "اداس انداز میں",
+      "غمگین ہو کر"
+    ],
+    "englishDefinition": "in a sorrowful or mournful manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "mournfully",
+      "sadly"
+    ],
+    "antonyms": [
+      "cheerfully",
+      "joyfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "He spoke dolefully about the loss of his friend.",
+      "urdu": "اس نے اپنے دوست کے نقصان کے بارے میں غمگین ہو کر بات کی۔"
+    },
+    "familyOf": "doleful"
+  },
+  {
+    "word": "dolefulness",
+    "urduMeanings": [
+      "اداسی",
+      "غمگینی"
+    ],
+    "englishDefinition": "the state or quality of being sorrowful",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "sorrowfulness",
+      "mournfulness"
+    ],
+    "antonyms": [
+      "happiness",
+      "cheerfulness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The dolefulness of the poem reflects the speaker's grief.",
+      "urdu": "نظم کی اداسی شاعر کے غم کی عکاسی کرتی ہے۔"
+    },
+    "familyOf": "doleful"
   }
 ]
