@@ -5387,6 +5387,312 @@
       "urdu": "بغیر الفاظ کے بہت کچھ ظاہر کرنا",
       "meaning": "To reveal a great deal through actions, appearance, or limited words.",
       "pos": "Idiom"
+    },
+    {
+      "word": "Have a bee in one's bonnet",
+      "urdu": "کسی خیال یا معاملے میں حد سے زیادہ الجھا رہنا",
+      "meaning": "To be preoccupied or obsessed with an idea.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bandy words",
+      "urdu": "تلخ کلامی یا بحث و تکرار کرنا",
+      "meaning": "To argue or exchange angry words.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Light-fingered",
+      "urdu": "چور؛ چوری کرنے کا عادی",
+      "meaning": "Having a tendency to steal, especially small objects.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "All thumbs",
+      "urdu": "اناڑی؛ ہاتھ کے کام میں بھدا",
+      "meaning": "Clumsy or awkward, especially when using one's hands.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As hard as nails",
+      "urdu": "بہت سخت مزاج یا بے رحم",
+      "meaning": "Very tough, emotionally or physically; showing little sympathy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Be in two minds",
+      "urdu": "تذبذب میں ہونا؛ فیصلہ نہ کر پانا",
+      "meaning": "To be unable to decide between two alternatives.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Behind the eight ball",
+      "urdu": "مشکل یا نقصان دہ صورتِ حال میں ہونا",
+      "meaning": "In a difficult or disadvantageous position.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bite someone's head off",
+      "urdu": "کسی سے سخت اور غصے میں بات کرنا",
+      "meaning": "To respond to someone angrily and sharply.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bring someone to their knees",
+      "urdu": "کسی کو مکمل طور پر بے بس یا شکستہ کر دینا",
+      "meaning": "To defeat or weaken someone so severely that they can no longer resist.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "By a whisker",
+      "urdu": "بالکل معمولی فرق سے؛ بال بال",
+      "meaning": "By a very small margin.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Can't make head or tail of",
+      "urdu": "کسی بات کو بالکل نہ سمجھ پانا",
+      "meaning": "To be unable to understand something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Change of heart",
+      "urdu": "رائے یا ارادے میں تبدیلی",
+      "meaning": "A change in one's opinion, attitude, or feelings.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come to grips with",
+      "urdu": "کسی مشکل حقیقت یا مسئلے کا سامنا کرنا اور سمجھنا",
+      "meaning": "To begin to understand, accept, or deal with a difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Do the trick",
+      "urdu": "مطلوبہ نتیجہ حاصل کر دینا",
+      "meaning": "To achieve the desired result.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Down at heel",
+      "urdu": "بوسیدہ یا خستہ حال؛ مالی طور پر کمزور",
+      "meaning": "Shabby, neglected, or in poor financial condition.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Drive someone up the wall",
+      "urdu": "کسی کو سخت تنگ یا پریشان کرنا",
+      "meaning": "To annoy or irritate someone greatly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go to pot",
+      "urdu": "خراب یا تباہ ہو جانا",
+      "meaning": "To deteriorate or fall into a bad condition.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In a tight corner",
+      "urdu": "مشکل اور محدود راستوں والی صورتِ حال میں",
+      "meaning": "In a difficult situation with few options.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In someone's shoes",
+      "urdu": "کسی کی جگہ یا حالت میں ہونا",
+      "meaning": "In another person's situation or circumstances.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Leave a bad taste in one's mouth",
+      "urdu": "ناگوار تاثر یا احساس چھوڑ جانا",
+      "meaning": "To leave someone with an unpleasant feeling or impression.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make waves",
+      "urdu": "تنازع یا ہلچل پیدا کرنا",
+      "meaning": "To cause trouble or disturb an established situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the tip of one's tongue",
+      "urdu": "زبان پر آتے آتے رہ جانا؛ یاد ہوتے ہوئے بھی فوراً نہ کہنا",
+      "meaning": "Almost remembered or ready to be said but temporarily inaccessible.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put one's money where one's mouth is",
+      "urdu": "باتوں کے بجائے عمل سے ثبوت دینا",
+      "meaning": "To support one's claims or opinions with action or money.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put the cat among the pigeons",
+      "urdu": "ہنگامہ یا پریشانی پیدا کر دینا",
+      "meaning": "To cause trouble or controversy by doing or saying something unexpected.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take someone for a ride",
+      "urdu": "کسی کو دھوکا دینا یا بے وقوف بنانا",
+      "meaning": "To deceive or cheat someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The gloves are off",
+      "urdu": "اب کھلی اور سخت لڑائی یا مقابلہ شروع ہونا",
+      "meaning": "A conflict or competition has become openly aggressive.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Throw someone under the bus",
+      "urdu": "اپنے فائدے کے لیے کسی کو قربانی کا بکرا بنانا",
+      "meaning": "To betray or sacrifice someone for personal advantage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Turn one's nose up at",
+      "urdu": "کسی چیز کو حقیر سمجھ کر رد کرنا",
+      "meaning": "To reject or show disdain for something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At face value",
+      "urdu": "ظاہری شکل یا الفاظ کے مطابق؛ بغیر گہرائی میں دیکھے",
+      "meaning": "According to the apparent meaning, without looking for hidden implications.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the helm",
+      "urdu": "قیادت یا اختیار کی جگہ پر",
+      "meaning": "In a position of leadership or control.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bury one's head in the sand",
+      "urdu": "حقیقت یا مسئلے سے جان بوجھ کر نظریں چرانا",
+      "meaning": "To ignore an unpleasant situation instead of dealing with it.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cast one's mind back",
+      "urdu": "ماضی کو یاد کرنے کی کوشش کرنا",
+      "meaning": "To try to remember something from the past.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come to terms with",
+      "urdu": "ناپسندیدہ حقیقت کو قبول کر لینا",
+      "meaning": "To accept and learn to deal with an unpleasant situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cry one's eyes out",
+      "urdu": "بہت زیادہ رونا",
+      "meaning": "To cry intensely for a long time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get off scot-free",
+      "urdu": "بغیر سزا یا نقصان کے بچ نکلنا",
+      "meaning": "To escape punishment or consequences.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go down memory lane",
+      "urdu": "ماضی کی یادوں میں کھو جانا",
+      "meaning": "To recall or talk about pleasant memories from the past.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a lot on one's plate",
+      "urdu": "بہت سی ذمہ داریاں یا کام ہونا",
+      "meaning": "To have many tasks, problems, or responsibilities to deal with.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the same vein",
+      "urdu": "اسی انداز یا موضوع کے تسلسل میں",
+      "meaning": "In a similar style, manner, or line of thought.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "No strings attached",
+      "urdu": "بغیر کسی شرط یا پوشیدہ تقاضے کے",
+      "meaning": "Without conditions, obligations, or hidden requirements.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the warpath",
+      "urdu": "شدید غصے میں اور لڑائی کے لیے تیار",
+      "meaning": "Very angry and ready to argue or fight.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The coast is clear",
+      "urdu": "خطرہ یا رکاوٹ موجود نہ ہونا",
+      "meaning": "There is no danger or obstacle; it is safe to proceed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Up in smoke",
+      "urdu": "ناکام یا ضائع ہو جانا",
+      "meaning": "To fail or be completely wasted.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Walk the talk",
+      "urdu": "اپنی باتوں کے مطابق عمل کرنا",
+      "meaning": "To do what one says one will do.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bad hair day",
+      "urdu": "ایسا دن جب ہر کام خراب یا پریشان کن محسوس ہو",
+      "meaning": "A day when everything seems to go wrong or one feels unattractive or irritable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A baptism of fire",
+      "urdu": "ابتدائی مرحلے میں سخت آزمائش یا مشکل تجربہ",
+      "meaning": "A difficult first experience that tests someone's abilities.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A blast from the past",
+      "urdu": "ماضی کی اچانک یاد دلانے والی چیز یا شخص",
+      "meaning": "Something or someone that unexpectedly reminds one of the past.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A breath of fresh air",
+      "urdu": "تازگی بخش یا خوشگوار تبدیلی",
+      "meaning": "A refreshing change or a person who brings new energy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A pain in the neck",
+      "urdu": "انتہائی پریشان کن شخص یا چیز",
+      "meaning": "A person or thing that is very annoying.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Catch someone's eye",
+      "urdu": "کسی کی توجہ حاصل کرنا",
+      "meaning": "To attract someone's attention.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come up trumps",
+      "urdu": "مشکل وقت میں کامیاب یا توقع سے بہتر ثابت ہونا",
+      "meaning": "To succeed or perform well, especially when success was uncertain.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go with the flow",
+      "urdu": "حالات کے ساتھ چلنا؛ مخالفت نہ کرنا",
+      "meaning": "To accept a situation and adapt rather than try to control it.",
+      "pos": "Idiom"
     }
   ]
 }
