@@ -34,6 +34,77 @@ class PdfrxReaderView extends StatefulWidget {
 
 class _PdfrxReaderViewState extends State<PdfrxReaderView> {
   late PdfDocumentRefFile _docRef;
+  int _loadAttempt = 0;
+  int _passwordPromptCount = 0;
+
+  PdfDocumentRefFile _createDocumentRef() => PdfDocumentRefFile(
+        widget.config.filePath,
+        passwordProvider: _requestPdfPassword,
+        key: PdfDocumentRefKey(
+          widget.config.filePath,
+          <Object?>[_loadAttempt],
+        ),
+      );
+
+  Future<String?> _requestPdfPassword() async {
+    if (!mounted) return null;
+    final bool previousAttemptFailed = _passwordPromptCount > 0;
+    _passwordPromptCount++;
+    final TextEditingController passwordController = TextEditingController();
+    try {
+      return await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          title: const Text('Password-protected PDF'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(previousAttemptFailed
+                  ? 'That password was incorrect. Please try again.'
+                  : 'Enter the password to open this PDF.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: passwordController,
+                autofocus: true,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (String value) {
+                  if (value.isNotEmpty) {
+                    Navigator.of(dialogContext).pop(value);
+                  }
+                },
+                decoration: const InputDecoration(
+                  labelText: 'PDF password',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final String password = passwordController.text;
+                if (password.isNotEmpty) {
+                  Navigator.of(dialogContext).pop(password);
+                }
+              },
+              child: const Text('Unlock PDF'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      passwordController.dispose();
+    }
+  }
 
   static const ColorFilter _nightFilter = ColorFilter.matrix(<double>[
     -1, 0, 0, 0, 255, //
@@ -52,7 +123,7 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
   @override
   void initState() {
     super.initState();
-    _docRef = PdfDocumentRefFile(widget.config.filePath);
+    _docRef = _createDocumentRef();
     AppLogger.i('Reader opening file: ${widget.config.filePath}');
   }
 
@@ -60,7 +131,9 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
   void didUpdateWidget(covariant PdfrxReaderView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.config.filePath != widget.config.filePath) {
-      _docRef = PdfDocumentRefFile(widget.config.filePath);
+      _loadAttempt = 0;
+      _passwordPromptCount = 0;
+      _docRef = _createDocumentRef();
     }
   }
 
@@ -123,9 +196,11 @@ class _PdfrxReaderViewState extends State<PdfrxReaderView> {
           message: 'The document failed to load. It may be corrupted, '
               'password-protected, or in an unsupported format.',
           details: error.toString(),
-          onRetry: () => setState(
-            () => _docRef = PdfDocumentRefFile(widget.config.filePath),
-          ),
+          onRetry: () => setState(() {
+            _loadAttempt++;
+            _passwordPromptCount = 0;
+            _docRef = _createDocumentRef();
+          }),
         );
       },
       pagePaintCallbacks: <PdfViewerPagePaintCallback>[
