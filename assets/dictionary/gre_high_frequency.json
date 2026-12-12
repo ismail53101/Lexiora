@@ -109398,7 +109398,7 @@
     "partOfSpeech": "adjective",
     "synonyms": [
       "rudimentary",
-      "残nant"
+      "residual"
     ],
     "antonyms": [
       "fully developed",
@@ -109641,5 +109641,213 @@
       "urdu": "حکام نے اسٹیڈیم کے اطراف غنڈہ گردی کے خلاف کارروائی کا وعدہ کیا۔"
     },
     "familyOf": "yob"
+  },
+  {
+    "word": "minimal",
+    "urduMeanings": [
+      "کم سے کم",
+      "نہایت مختصر"
+    ],
+    "englishDefinition": "of the smallest possible amount, degree, or size",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "least",
+      "slightest"
+    ],
+    "antonyms": [
+      "maximum",
+      "substantial"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The project was completed with minimal financial support.",
+      "urdu": "یہ منصوبہ کم سے کم مالی معاونت کے ساتھ مکمل کیا گیا۔"
+    },
+    "familyOf": "minimum"
+  },
+  {
+    "word": "minimally",
+    "urduMeanings": [
+      "کم سے کم حد تک",
+      "نہایت معمولی طور پر"
+    ],
+    "englishDefinition": "to the smallest possible degree or amount",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "slightly",
+      "marginally"
+    ],
+    "antonyms": [
+      "substantially",
+      "considerably"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The proposal was minimally revised before publication.",
+      "urdu": "اشاعت سے پہلے تجویز میں نہایت معمولی ترمیم کی گئی۔"
+    },
+    "familyOf": "minimum"
+  },
+  {
+    "word": "minimize",
+    "urduMeanings": [
+      "کم سے کم کرنا",
+      "گھٹانا"
+    ],
+    "englishDefinition": "to reduce something to the smallest possible amount or degree",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "reduce",
+      "lessen"
+    ],
+    "antonyms": [
+      "maximize",
+      "increase"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Governments should minimize unnecessary public expenditure.",
+      "urdu": "حکومتوں کو غیر ضروری عوامی اخراجات کم سے کم کرنے چاہییں۔"
+    },
+    "familyOf": "minimum"
+  },
+  {
+    "word": "minimization",
+    "urduMeanings": [
+      "کم سے کم کرنے کا عمل",
+      "کمی"
+    ],
+    "englishDefinition": "the act or process of reducing something to the smallest possible amount or degree",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "reduction",
+      "decrease"
+    ],
+    "antonyms": [
+      "maximization",
+      "expansion"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The minimization of risk is essential in public administration.",
+      "urdu": "عوامی انتظامیہ میں خطرات کو کم سے کم کرنا ضروری ہے۔"
+    },
+    "familyOf": "minimum"
+  },
+  {
+    "word": "minimalism",
+    "urduMeanings": [
+      "سادگی پسندی",
+      "کم سے کم چیزوں پر انحصار کا نظریہ"
+    ],
+    "englishDefinition": "a style or principle that uses the fewest elements and avoids excess",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "simplicity",
+      "austerity"
+    ],
+    "antonyms": [
+      "extravagance",
+      "ornamentation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Minimalism in public spending can improve fiscal discipline.",
+      "urdu": "سرکاری اخراجات میں سادگی پسندی مالیاتی نظم و ضبط بہتر بنا سکتی ہے۔"
+    },
+    "familyOf": "minimum"
+  },
+  {
+    "word": "minimalist",
+    "urduMeanings": [
+      "سادگی پسند",
+      "کم سے کم چیزیں استعمال کرنے والا"
+    ],
+    "englishDefinition": "a person who follows minimalism, or something characterised by simplicity and few elements",
+    "partOfSpeech": "noun / adjective",
+    "synonyms": [
+      "simplifier",
+      "austere"
+    ],
+    "antonyms": [
+      "maximalist",
+      "extravagant"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The minimalist design reduced distractions and improved clarity.",
+      "urdu": "سادہ طرزِ ڈیزائن نے غیر ضروری توجہ بٹنے سے روکا اور وضاحت بہتر بنائی۔"
+    },
+    "familyOf": "minimum"
+  },
+  {
+    "word": "thriftiness",
+    "urduMeanings": [
+      "کفایت شعاری",
+      "بچت کی عادت"
+    ],
+    "englishDefinition": "the quality of being economical and careful in the use of money or resources",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "frugality",
+      "economy"
+    ],
+    "antonyms": [
+      "extravagance",
+      "wastefulness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her thriftiness enabled the family to build an emergency fund.",
+      "urdu": "اس کی کفایت شعاری نے خاندان کو ہنگامی بچت جمع کرنے کے قابل بنایا۔"
+    },
+    "familyOf": "thrift"
+  },
+  {
+    "word": "thriftily",
+    "urduMeanings": [
+      "کفایت شعاری سے",
+      "کم خرچ انداز میں"
+    ],
+    "englishDefinition": "in an economical manner that avoids waste",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "frugally",
+      "economically"
+    ],
+    "antonyms": [
+      "wastefully",
+      "extravagantly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The organisation used its limited funds thriftily.",
+      "urdu": "ادارے نے اپنے محدود فنڈز کفایت شعاری سے استعمال کیے۔"
+    },
+    "familyOf": "thrift"
+  },
+  {
+    "word": "tarnishment",
+    "urduMeanings": [
+      "دھندلاہٹ",
+      "داغ دار ہونے کا عمل",
+      "ساکھ کو نقصان"
+    ],
+    "englishDefinition": "the process or result of becoming dull, stained, or damaged in reputation",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "discoloration",
+      "staining"
+    ],
+    "antonyms": [
+      "polishing",
+      "restoration"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The scandal caused the tarnishment of the institution's reputation.",
+      "urdu": "اس اسکینڈل سے ادارے کی ساکھ کو نقصان پہنچا۔"
+    },
+    "familyOf": "tarnish"
   }
 ]
