@@ -6617,6 +6617,138 @@
       "urdu": "کسی چیز کے بڑے پیمانے پر آغاز یا پھیلاؤ کا راستہ کھولنا",
       "meaning": "To allow something to happen or spread on a large scale.",
       "pos": "Idiom"
+    },
+    {
+      "word": "Kill two birds with one stone",
+      "urdu": "ایک تیر سے دو شکار",
+      "meaning": "To achieve two things with one action.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beat somebody hollow",
+      "urdu": "کسی کو بری طرح شکست دینا",
+      "meaning": "To defeat someone decisively.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Kill somebody in cold blood",
+      "urdu": "بے رحمی سے قتل کرنا",
+      "meaning": "To kill someone deliberately and without pity.",
+      "pos": "Expression"
+    },
+    {
+      "word": "Show somebody the door",
+      "urdu": "کسی کو باہر نکال دینا",
+      "meaning": "To ask or force someone to leave.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Send somebody packing",
+      "urdu": "کسی کو واپس بھیج دینا",
+      "meaning": "To dismiss or send someone away.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Lead somebody by the nose",
+      "urdu": "کسی کو اپنے قابو میں رکھنا",
+      "meaning": "To control or influence someone completely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Lock the stable door after the horse has been stolen",
+      "urdu": "نقصان ہو جانے کے بعد احتیاط کرنا",
+      "meaning": "To take precautions too late, after the damage has already happened.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make hay while the sun shines",
+      "urdu": "موقع سے فائدہ اٹھانا",
+      "meaning": "To make good use of an opportunity while it lasts.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the horns of a dilemma",
+      "urdu": "دو مشکل انتخابوں میں پھنسنا",
+      "meaning": "Facing a choice between two equally difficult alternatives.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A Catch-22 situation",
+      "urdu": "ایسی مشکل جس کا کوئی آسان حل نہ ہو",
+      "meaning": "A difficult situation in which the solution is prevented by a rule or condition.",
+      "pos": "Expression"
+    },
+    {
+      "word": "Look down on somebody",
+      "urdu": "کسی کو حقیر سمجھنا",
+      "meaning": "To regard someone as inferior.",
+      "pos": "Phrasal Verb"
+    },
+    {
+      "word": "Strike the iron while it is hot",
+      "urdu": "لوہا گرم ہو تو چوٹ لگاؤ؛ موقع سے فائدہ اٹھاؤ",
+      "meaning": "To act at the most favourable moment.",
+      "pos": "Proverb"
+    },
+    {
+      "word": "A bird in hand is worth two in the bush",
+      "urdu": "موجودہ یقینی فائدہ غیر یقینی بڑے فائدے سے بہتر ہے",
+      "meaning": "It is better to keep what you have than risk it for something uncertain.",
+      "pos": "Proverb"
+    },
+    {
+      "word": "A leap in the dark",
+      "urdu": "بغیر سوچے سمجھے خطرہ مول لینا",
+      "meaning": "An action taken without knowing its likely consequences.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Slow and steady wins the race",
+      "urdu": "مستقل مزاجی سے کامیابی ملتی ہے",
+      "meaning": "Consistent and patient effort leads to success.",
+      "pos": "Proverb"
+    },
+    {
+      "word": "Hit-and-run",
+      "urdu": "اچانک حملہ کرکے فرار ہونا؛ ٹکر مار کر بھاگنا",
+      "meaning": "An act of striking or attacking and then quickly escaping.",
+      "pos": "Expression"
+    },
+    {
+      "word": "Have too many irons in the fire",
+      "urdu": "ایک وقت میں بہت سے کام ہاتھ میں لینا",
+      "meaning": "To be involved in too many activities at the same time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The world is too much with us",
+      "urdu": "دنیاوی مصروفیات میں حد سے زیادہ الجھ جانا",
+      "meaning": "To be excessively occupied with material concerns.",
+      "pos": "Expression"
+    },
+    {
+      "word": "See which way the wind blows",
+      "urdu": "حالات کا رخ دیکھ کر فیصلہ کرنا",
+      "meaning": "To wait and observe how a situation develops before acting.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Caught unawares",
+      "urdu": "اچانک اور غیر تیار حالت میں پکڑا جانا",
+      "meaning": "Surprised or caught without being prepared.",
+      "pos": "Expression"
+    },
+    {
+      "word": "Build castles in the air",
+      "urdu": "خیالی پلاؤ پکانا",
+      "meaning": "To make unrealistic plans or daydream.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Leave someone in the lurch",
+      "urdu": "کسی کو مشکل میں اکیلا چھوڑ دینا",
+      "meaning": "To abandon someone in a difficult situation.",
+      "pos": "Idiom"
     }
   ]
 }
