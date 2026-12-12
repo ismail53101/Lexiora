@@ -3931,12 +3931,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Turn down",
-      "urdu": "ٹھکرا دینا؛ مسترد کرنا",
-      "meaning": "To reject or refuse an offer, request, or proposal.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Under the weather",
       "urdu": "طبیعت ناساز ہونا؛ بیمار محسوس کرنا",
       "meaning": "To feel ill or slightly unwell.",
@@ -3946,12 +3940,6 @@
       "word": "Bury the hatchet",
       "urdu": "صلح کر لینا؛ دشمنی ختم کرنا",
       "meaning": "To make peace and end a disagreement or hostility.",
-      "pos": "Idiom"
-    },
-    {
-      "word": "Call names",
-      "urdu": "برا بھلا کہنا؛ توہین آمیز ناموں سے پکارنا",
-      "meaning": "To insult someone by using offensive names.",
       "pos": "Idiom"
     },
     {
@@ -3967,12 +3955,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Catch up",
-      "urdu": "پیچھے رہ جانے کی تلافی کرنا؛ برابر آ جانا",
-      "meaning": "To reach the same level or position as someone or something after falling behind.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Get into hot water",
       "urdu": "مصیبت میں پڑ جانا",
       "meaning": "To get into trouble or a difficult situation.",
@@ -3985,12 +3967,6 @@
       "pos": "Idiom"
     },
     {
-      "word": "Die down",
-      "urdu": "شدت کم ہو جانا؛ آہستہ آہستہ تھم جانا",
-      "meaning": "To become gradually less strong, intense, noisy, or active.",
-      "pos": "Idiom"
-    },
-    {
       "word": "Apple of discord",
       "urdu": "جھگڑے یا اختلاف کی جڑ",
       "meaning": "A person or thing that causes disagreement or conflict.",
@@ -4000,6 +3976,312 @@
       "word": "Hornet's nest",
       "urdu": "مصیبت یا تنازعے کا گڑھ؛ ایسا معاملہ جو ہنگامہ کھڑا کرے",
       "meaning": "A troublesome or volatile situation that is likely to provoke anger or conflict.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Blow one's top",
+      "urdu": "آپے سے باہر ہو جانا؛ شدید غصے میں آنا",
+      "meaning": "To become extremely angry.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Find one's feet",
+      "urdu": "اپنے آپ کو حالات کے مطابق ڈھال لینا",
+      "meaning": "To become confident and comfortable in a new situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Call it a night",
+      "urdu": "رات کے لیے کام ختم کرنا؛ سونے چلے جانا",
+      "meaning": "To stop an activity for the evening and go to bed or rest.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Below par",
+      "urdu": "معمول سے کم؛ غیر تسلی بخش",
+      "meaning": "Worse than the usual or expected standard.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "From pillar to post",
+      "urdu": "در بدر؛ ایک جگہ سے دوسری جگہ بھٹکنا",
+      "meaning": "From one place or person to another, usually without finding help or a solution.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bear the brunt",
+      "urdu": "سب سے زیادہ نقصان یا دباؤ برداشت کرنا",
+      "meaning": "To suffer the worst part of something unpleasant.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bring grist to the mill",
+      "urdu": "کسی کے فائدے یا مقصد میں مددگار ہونا",
+      "meaning": "To provide something useful or advantageous to a person or cause.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Taken aback",
+      "urdu": "حیران یا ششدر رہ جانا",
+      "meaning": "Surprised or shocked by something unexpected.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Wash one's dirty linen in public",
+      "urdu": "اپنے گھریلو یا نجی جھگڑے سرِعام بیان کرنا",
+      "meaning": "To discuss private problems or disagreements publicly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take to one's heels",
+      "urdu": "جان بچا کر بھاگنا",
+      "meaning": "To run away, especially to escape danger or trouble.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take with a grain of salt",
+      "urdu": "کسی بات پر مکمل یقین نہ کرنا",
+      "meaning": "To regard a statement with skepticism rather than accept it completely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Kick the bucket",
+      "urdu": "مر جانا",
+      "meaning": "To die; an informal expression.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A stick in the mud",
+      "urdu": "روایتی اور تبدیلی سے گریز کرنے والا شخص",
+      "meaning": "A person who is old-fashioned and unwilling to try new ideas or activities.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The salt of the earth",
+      "urdu": "نہایت نیک، قابلِ اعتماد اور شریف لوگ",
+      "meaning": "A person or group regarded as honest, decent, and dependable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Labour the point",
+      "urdu": "ایک ہی بات پر غیر ضروری زور دیتے رہنا",
+      "meaning": "To keep explaining or emphasizing something after it is already understood.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "An armchair critic",
+      "urdu": "عملی تجربے کے بغیر تنقید کرنے والا",
+      "meaning": "A person who criticizes something without having practical experience of it.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Draw a blank",
+      "urdu": "کچھ یاد نہ آنا؛ کوئی نتیجہ نہ ملنا",
+      "meaning": "To fail to remember or find something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A piece of cake",
+      "urdu": "بہت آسان کام",
+      "meaning": "Something that is very easy to do.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cost an arm and a leg",
+      "urdu": "بہت مہنگا ہونا",
+      "meaning": "To be extremely expensive.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hit the books",
+      "urdu": "دل لگا کر پڑھائی شروع کرنا",
+      "meaning": "To study hard, especially in preparation for an examination.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Full of beans",
+      "urdu": "توانائی اور جوش سے بھرپور",
+      "meaning": "Very energetic and lively.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Call the shots",
+      "urdu": "اختیار رکھنا؛ فیصلے کرنا",
+      "meaning": "To be in a position of authority and make the important decisions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take a rain check",
+      "urdu": "کسی دعوت یا پیشکش کو بعد کے لیے مؤخر کرنا",
+      "meaning": "To decline an invitation now while suggesting that it may be accepted another time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bolt from the blue",
+      "urdu": "اچانک اور غیر متوقع صدمہ یا واقعہ",
+      "meaning": "A sudden and completely unexpected event.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At stake",
+      "urdu": "خطرے یا داؤ پر لگا ہوا",
+      "meaning": "At risk of being lost or harmed; dependent on the outcome.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the red",
+      "urdu": "قرض یا مالی خسارے میں ہونا",
+      "meaning": "In debt or operating at a financial loss.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep one's nose to the grindstone",
+      "urdu": "مسلسل محنت کرتے رہنا",
+      "meaning": "To work hard and continuously.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hit the jackpot",
+      "urdu": "بڑی کامیابی یا غیر متوقع فائدہ حاصل کرنا",
+      "meaning": "To achieve a great success or gain, often unexpectedly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cut a sorry figure",
+      "urdu": "شرمندگی یا بری حالت میں دکھائی دینا",
+      "meaning": "To make a poor or unimpressive appearance.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Feel blue",
+      "urdu": "اداس یا افسردہ محسوس کرنا",
+      "meaning": "To feel sad or depressed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The green-eyed monster",
+      "urdu": "حسد یا جلن",
+      "meaning": "Jealousy or envy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hit below the belt",
+      "urdu": "ناجائز یا غیر منصفانہ وار کرنا",
+      "meaning": "To act unfairly or use an improper tactic against someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A jaundiced eye",
+      "urdu": "تعصب یا بدگمانی سے دیکھنا",
+      "meaning": "A prejudiced or cynical way of looking at something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bag of bones",
+      "urdu": "انتہائی دبلا پتلا شخص",
+      "meaning": "A person who is extremely thin.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Against one's grain",
+      "urdu": "اپنی طبیعت یا اصولوں کے خلاف",
+      "meaning": "Contrary to one's natural feelings, preferences, or principles.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At one's wits' end",
+      "urdu": "بالکل لاچار اور پریشان ہو جانا",
+      "meaning": "So worried or confused that one does not know what to do.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In high spirits",
+      "urdu": "بہت خوش اور پُرجوش ہونا",
+      "meaning": "In a cheerful and enthusiastic mood.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hit the roof",
+      "urdu": "شدید غصے میں آ جانا",
+      "meaning": "To become extremely angry.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At loose ends",
+      "urdu": "فارغ اور بے مقصد محسوس کرنا",
+      "meaning": "Having nothing definite to do; feeling unsettled or without purpose.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "By leaps and bounds",
+      "urdu": "تیزی سے؛ غیر معمولی رفتار سے",
+      "meaning": "Very quickly and by a large amount.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Donkey's years",
+      "urdu": "بہت طویل عرصہ",
+      "meaning": "A very long time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hot on the heels of",
+      "urdu": "کسی واقعے کے فوراً بعد؛ قریب قریب پیچھے",
+      "meaning": "Following very closely after someone or something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cut no ice",
+      "urdu": "کوئی اثر نہ کرنا؛ قائل نہ کر پانا",
+      "meaning": "To have no influence or fail to persuade.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump to conclusions",
+      "urdu": "بغیر کافی ثبوت کے نتیجہ اخذ کرنا",
+      "meaning": "To form an opinion or judgment too quickly without enough evidence.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pick holes in",
+      "urdu": "خامیاں نکالنا؛ نقص تلاش کرنا",
+      "meaning": "To criticize by finding faults or weaknesses.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Without rhyme or reason",
+      "urdu": "بے وجہ؛ بلا جواز",
+      "meaning": "Without any clear reason, logic, or explanation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "All and sundry",
+      "urdu": "ہر شخص؛ سب کے سب",
+      "meaning": "Everyone, without distinction.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "By hook or by crook",
+      "urdu": "ہر جائز یا ناجائز طریقے سے؛ کسی نہ کسی طرح",
+      "meaning": "By any possible means, fair or unfair.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Lock, stock and barrel",
+      "urdu": "مکمل طور پر؛ سب کچھ",
+      "meaning": "Entirely; including every part or detail.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cry wolf",
+      "urdu": "بلا وجہ خطرے کی گھنٹی بجانا؛ جھوٹا الارم دینا",
+      "meaning": "To give a false alarm about danger.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Eat like a horse",
+      "urdu": "بہت زیادہ کھانا",
+      "meaning": "To eat a very large amount of food.",
       "pos": "Idiom"
     }
   ]
