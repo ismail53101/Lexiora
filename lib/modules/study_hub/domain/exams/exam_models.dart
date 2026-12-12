@@ -24,6 +24,10 @@ class StudyExam {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// A syllabus without an exam date: no deadline, the app follows the
+  /// student's own speed. Stored as an empty [day].
+  bool get isSelfPaced => day.trim().isEmpty;
+
   /// The calendar date, or null when [day] is malformed.
   DateTime? get date {
     final List<String> p = day.split('-');
@@ -84,6 +88,52 @@ class SubjectSyllabus {
   int get remaining => total - done;
   double get fraction => total == 0 ? 0 : done / total;
   int get percent => (fraction * 100).round();
+
+  /// The first unfinished topic (what the student is on now).
+  SyllabusTopic? get current {
+    for (final SyllabusTopic t in topics) {
+      if (!t.done) return t;
+    }
+    return null;
+  }
+
+  /// The unfinished topic after [current].
+  SyllabusTopic? get upNext {
+    bool seenCurrent = false;
+    for (final SyllabusTopic t in topics) {
+      if (t.done) continue;
+      if (seenCurrent) return t;
+      seenCurrent = true;
+    }
+    return null;
+  }
+
+  /// Topics finished per day over the last [windowDays], or null when none.
+  double? recentTopicsPerDay(DateTime now, {int windowDays = 14}) {
+    final DateTime since = now.subtract(Duration(days: windowDays));
+    final List<DateTime> times = <DateTime>[
+      for (final SyllabusTopic t in topics)
+        if (t.done && t.completedAt != null && t.completedAt!.isAfter(since))
+          t.completedAt!,
+    ];
+    if (times.isEmpty) return null;
+    times.sort();
+    final int span = now.difference(times.first).inDays + 1;
+    final int days = span < 3 ? 3 : (span > windowDays ? windowDays : span);
+    return times.length / days;
+  }
+
+  /// Honest projection for a student without an exam date, e.g.
+  /// "≈ 9 weeks left at your pace".
+  String? selfPacedPace(DateTime now) {
+    if (total == 0) return null;
+    if (remaining == 0) return 'Syllabus complete';
+    final double? rate = recentTopicsPerDay(now);
+    if (rate == null || rate <= 0) return 'Tick a topic done to see your pace';
+    final int days = (remaining / rate).ceil();
+    if (days < 14) return '≈ $days ${days == 1 ? 'day' : 'days'} left at your pace';
+    return '≈ ${(days / 7).round()} weeks left at your pace';
+  }
 }
 
 /// How close an exam is.
@@ -118,6 +168,7 @@ class ExamCountdown {
     required this.daysLeft,
     required this.urgency,
     this.syllabus,
+    this.selfPacedText,
   });
 
   final StudyExam exam;
@@ -127,12 +178,18 @@ class ExamCountdown {
   final ExamUrgency urgency;
   final SubjectSyllabus? syllabus;
 
-  bool get isUpcoming => daysLeft >= 0;
+  /// Pace projection shown instead of a deadline pace (self-paced only).
+  final String? selfPacedText;
+
+  bool get isSelfPaced => exam.isSelfPaced;
+
+  bool get isUpcoming => isSelfPaced || daysLeft >= 0;
 
   /// Topics per day needed to finish the syllabus before the exam; null when
   /// there is no syllabus or the exam has passed.
   double? get topicsPerDay {
     final SubjectSyllabus? s = syllabus;
+    if (isSelfPaced) return null;
     if (s == null || s.total == 0 || !isUpcoming) return null;
     if (s.remaining == 0) return 0;
     return s.remaining / (daysLeft <= 0 ? 1 : daysLeft);
@@ -140,6 +197,7 @@ class ExamCountdown {
 
   /// "3 days left", "Tomorrow", "Today", "Passed 2 days ago".
   String get label {
+    if (isSelfPaced) return 'Self-paced · no deadline';
     if (daysLeft < -1) return 'Passed ${-daysLeft} days ago';
     if (daysLeft == -1) return 'Passed yesterday';
     if (daysLeft == 0) return 'Today';
@@ -149,6 +207,7 @@ class ExamCountdown {
 
   /// A short pace hint such as "≈ 2 topics/day".
   String? get paceText {
+    if (isSelfPaced) return selfPacedText;
     final double? p = topicsPerDay;
     if (p == null) return null;
     if (p == 0) return 'Syllabus complete';
@@ -180,15 +239,18 @@ List<ExamCountdown> buildCountdowns(
   Map<String, SubjectSyllabus> syllabusBySubjectLower,
   DateTime now,
 ) {
-  final List<ExamCountdown> all = <ExamCountdown>[
-    for (final StudyExam e in exams)
-      ExamCountdown(
-        exam: e,
-        daysLeft: daysUntil(now, e.day),
-        urgency: ExamUrgency.forDaysLeft(daysUntil(now, e.day)),
-        syllabus: syllabusBySubjectLower[e.subject.trim().toLowerCase()],
-      ),
-  ];
+  final List<ExamCountdown> all = <ExamCountdown>[];
+  for (final StudyExam e in exams) {
+    final SubjectSyllabus? syl = syllabusBySubjectLower[e.subject.trim().toLowerCase()];
+    final int days = e.isSelfPaced ? (1 << 20) : daysUntil(now, e.day);
+    all.add(ExamCountdown(
+      exam: e,
+      daysLeft: days,
+      urgency: ExamUrgency.forDaysLeft(days),
+      syllabus: syl,
+      selfPacedText: e.isSelfPaced ? syl?.selfPacedPace(now) : null,
+    ));
+  }
   final List<ExamCountdown> upcoming =
       all.where((ExamCountdown c) => c.isUpcoming).toList()
         ..sort((ExamCountdown a, ExamCountdown b) => a.daysLeft.compareTo(b.daysLeft));
