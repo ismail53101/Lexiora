@@ -112256,5 +112256,125 @@
       "urdu": "میلے کے دوران بازار لوگوں سے بھرا ہوا تھا۔"
     },
     "familyOf": "teeming"
+  },
+  {
+    "word": "apparelled",
+    "urduMeanings": [
+      "لباس پہنایا",
+      "آراستہ کیا"
+    ],
+    "englishDefinition": "dressed or clothed someone; supplied with clothing",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "dressed",
+      "clothed",
+      "attired"
+    ],
+    "antonyms": [
+      "undressed",
+      "stripped"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The performers were apparelled in traditional costumes for the cultural event.",
+      "urdu": "ثقافتی تقریب کے لیے فنکاروں کو روایتی لباس پہنایا گیا۔"
+    },
+    "familyOf": "apparel"
+  },
+  {
+    "word": "apparelling",
+    "urduMeanings": [
+      "لباس پہنانا",
+      "لباس سے آراستہ کرنا"
+    ],
+    "englishDefinition": "dressing or clothing someone; supplying with garments",
+    "partOfSpeech": "verb (present participle) / noun",
+    "synonyms": [
+      "dressing",
+      "clothing",
+      "attiring"
+    ],
+    "antonyms": [
+      "undressing",
+      "stripping"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The process of apparelling the volunteers took longer than expected.",
+      "urdu": "رضاکاروں کو لباس پہنانے کے عمل میں توقع سے زیادہ وقت لگا۔"
+    },
+    "familyOf": "apparel"
+  },
+  {
+    "word": "bowdlerised",
+    "urduMeanings": [
+      "غیر مناسب حصے حذف کیے",
+      "متن کو سنسر کیا"
+    ],
+    "englishDefinition": "edited a literary work by removing material considered offensive or improper",
+    "partOfSpeech": "verb (past tense / past participle)",
+    "synonyms": [
+      "censored",
+      "expurgated",
+      "abridged"
+    ],
+    "antonyms": [
+      "restored",
+      "uncensored"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The publisher bowdlerised the novel before issuing the school edition.",
+      "urdu": "ناشر نے اسکول کے ایڈیشن کی اشاعت سے پہلے ناول کے نامناسب حصے حذف کر دیے۔"
+    },
+    "familyOf": "bowdlerise"
+  },
+  {
+    "word": "bowdlerising",
+    "urduMeanings": [
+      "غیر مناسب حصے حذف کرنا",
+      "متن کو سنسر کرنا"
+    ],
+    "englishDefinition": "editing a literary work by removing material considered offensive or improper",
+    "partOfSpeech": "verb (present participle) / noun",
+    "synonyms": [
+      "censoring",
+      "expurgating",
+      "sanitising"
+    ],
+    "antonyms": [
+      "restoring",
+      "uncensoring"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Bowdlerising historical texts can distort the author's original meaning.",
+      "urdu": "تاریخی متون سے حصے حذف کرنا مصنف کے اصل مفہوم کو مسخ کر سکتا ہے۔"
+    },
+    "familyOf": "bowdlerise"
+  },
+  {
+    "word": "bowdlerisation",
+    "urduMeanings": [
+      "متن سے نامناسب حصوں کا اخراج",
+      "ادبی سنسرشپ"
+    ],
+    "englishDefinition": "the act or process of removing material considered offensive from a literary work",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "expurgation",
+      "censorship",
+      "sanitisation"
+    ],
+    "antonyms": [
+      "restoration",
+      "publication uncut"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The bowdlerisation of the play removed several scenes central to its message.",
+      "urdu": "ڈرامے سے نامناسب حصے حذف کرنے کے عمل نے اس کے پیغام سے متعلق کئی اہم مناظر نکال دیے۔"
+    },
+    "familyOf": "bowdlerise"
   }
 ]
