@@ -46,7 +46,7 @@ List<PlanCandidate> buildPlanCandidates({
 
     int? daysToExam;
     for (final ExamCountdown c in countdowns) {
-      if (!c.isUpcoming || c.exam.subject.trim().toLowerCase() != key) continue;
+      if (!c.isUpcoming || c.isSelfPaced || c.exam.subject.trim().toLowerCase() != key) continue;
       if (daysToExam == null || c.daysLeft < daysToExam) daysToExam = c.daysLeft;
     }
     final SubjectSyllabus? syl = syllabusByKey[key];
