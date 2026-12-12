@@ -125,6 +125,7 @@ class _ExamCard extends ConsumerWidget {
     final SubjectSyllabus? syl = countdown.syllabus;
     final DateTime? date = exam.date;
     final String big = countdown.isUpcoming ? '${countdown.daysLeft}' : '—';
+    final bool selfPaced = countdown.isSelfPaced;
 
     return Opacity(
       opacity: countdown.isUpcoming ? 1 : 0.6,
@@ -150,8 +151,11 @@ class _ExamCard extends ConsumerWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          Text(big, style: theme.textTheme.headlineSmall?.copyWith(color: color, fontWeight: FontWeight.w900, height: 1)),
-                          if (countdown.isUpcoming)
+                          if (selfPaced)
+                            Icon(Icons.all_inclusive, color: color, size: 28)
+                          else
+                            Text(big, style: theme.textTheme.headlineSmall?.copyWith(color: color, fontWeight: FontWeight.w900, height: 1)),
+                          if (countdown.isUpcoming && !selfPaced)
                             Text(countdown.daysLeft == 1 ? 'day' : 'days', style: theme.textTheme.labelSmall?.copyWith(color: color)),
                         ],
                       ),
@@ -165,7 +169,9 @@ class _ExamCard extends ConsumerWidget {
                           Text(exam.title, style: theme.textTheme.bodyMedium),
                           const SizedBox(height: 2),
                           Text(
-                            '${date == null ? exam.day : formatExamDate(date)} · ${countdown.label}',
+                            selfPaced
+                                ? countdown.label
+                                : '${date == null ? exam.day : formatExamDate(date)} · ${countdown.label}',
                             style: theme.textTheme.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w700),
                           ),
                         ],
