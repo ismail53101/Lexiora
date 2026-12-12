@@ -112451,5 +112451,30 @@
       "urdu": "درزی نے آنے والے وفد کے لیے تیار کیے گئے پیشگی آرڈر کے ڈیزائن دکھائے۔"
     },
     "familyOf": "bespoke"
+  },
+  {
+    "word": "impedimenta",
+    "urduMeanings": [
+      "سامانِ سفر",
+      "رکاوٹ بننے والا سامان",
+      "بارِ گراں"
+    ],
+    "englishDefinition": "belongings or equipment that burden, hinder, or obstruct progress; plural of impedimentum",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "baggage",
+      "paraphernalia",
+      "encumbrances"
+    ],
+    "antonyms": [
+      "essentials carried lightly",
+      "freedom of movement"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The explorers abandoned unnecessary impedimenta to cross the difficult terrain.",
+      "urdu": "مہم جوؤں نے دشوار گزار علاقے کو عبور کرنے کے لیے غیر ضروری سامانِ سفر چھوڑ دیا۔"
+    },
+    "familyOf": "impediment"
   }
 ]
