@@ -528,7 +528,8 @@ class StudyHubRepositoryImpl implements StudyHubRepository {
       count: days.length,
       mode: topicMode,
       typedTopic: template.topic,
-      syllabusTopics: topicMode == RepeatTopicMode.syllabus
+      syllabusTopics: (topicMode == RepeatTopicMode.syllabus ||
+              topicMode == RepeatTopicMode.progress)
           ? await _syllabusTopics(template.displaySubject)
           : const <String>[],
     );
@@ -743,6 +744,11 @@ class StudyHubRepositoryImpl implements StudyHubRepository {
           mode: RepeatTopicMode.syllabus,
           syllabusTopics: await _syllabusTopics(series.subject),
           exclude: used,
+        ),
+      RepeatTopicMode.progress => assignRepeatTopics(
+          count: days.length,
+          mode: RepeatTopicMode.progress,
+          syllabusTopics: await _syllabusTopics(series.subject),
         ),
     };
     final built = await _buildOccurrences(
