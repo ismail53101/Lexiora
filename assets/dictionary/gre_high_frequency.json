@@ -112903,5 +112903,178 @@
       "urdu": "ناول ایک زمانے کے بااثر اہلکار کی شراب نوشی کی عادتوں کے سماجی نتائج دکھاتا ہے۔"
     },
     "familyOf": "sot"
+  },
+  {
+    "word": "buxomness",
+    "urduMeanings": [
+      "فربہی",
+      "بھرا ہوا جسم",
+      "صحت مند جسمانی بھراؤ"
+    ],
+    "englishDefinition": "the quality of having a full, healthy, rounded figure; an uncommon derivative of buxom",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "fullness",
+      "plumpness",
+      "curvaceousness"
+    ],
+    "antonyms": [
+      "thinness",
+      "slenderness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The historical description referred to the portrait's buxomness, using an older standard of physical appearance.",
+      "urdu": "تاریخی بیان میں جسمانی ساخت کے ایک پرانے معیار کے تحت تصویر میں دکھائی گئی فربہی کا ذکر کیا گیا۔"
+    },
+    "familyOf": "buxom"
+  },
+  {
+    "word": "gumptious",
+    "urduMeanings": [
+      "ہوشیار اور باعمل",
+      "ہمت والا",
+      "عملی سمجھ بوجھ رکھنے والا"
+    ],
+    "englishDefinition": "having initiative, practical intelligence, courage, and resourcefulness; chiefly British and informal",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "resourceful",
+      "enterprising",
+      "shrewd"
+    ],
+    "antonyms": [
+      "inept",
+      "timid",
+      "helpless"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "A gumptious administrator can find practical solutions even when resources are limited.",
+      "urdu": "عملی ذہانت رکھنے والا منتظم محدود وسائل میں بھی قابلِ عمل حل تلاش کر سکتا ہے۔"
+    },
+    "familyOf": "gumption"
+  },
+  {
+    "word": "matutinally",
+    "urduMeanings": [
+      "صبح کے وقت",
+      "صبح سویرے"
+    ],
+    "englishDefinition": "in a manner relating to or occurring in the morning; a rare adverb",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "early",
+      "in the morning"
+    ],
+    "antonyms": [
+      "nocturnally",
+      "at night"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The field researchers began their observations matutinally to record the first activity of the birds.",
+      "urdu": "محققین نے پرندوں کی ابتدائی سرگرمی ریکارڈ کرنے کے لیے صبح سویرے مشاہدات شروع کیے۔"
+    },
+    "familyOf": "matutinal"
+  },
+  {
+    "word": "moribundity",
+    "urduMeanings": [
+      "زوال پذیری",
+      "دم توڑتی ہوئی حالت",
+      "موت کے قریب ہونے کی کیفیت"
+    ],
+    "englishDefinition": "the state of being moribund, near death, or in terminal decline; uncommon",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "decline",
+      "decay",
+      "dying state"
+    ],
+    "antonyms": [
+      "vigour",
+      "flourishing",
+      "vitality"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The report described the moribundity of institutions weakened by years of neglect.",
+      "urdu": "رپورٹ نے برسوں کی غفلت سے کمزور ہونے والے اداروں کی زوال پذیری بیان کی۔"
+    },
+    "familyOf": "moribund"
+  },
+  {
+    "word": "mystical",
+    "urduMeanings": [
+      "روحانی اسرار سے متعلق",
+      "پراسرار",
+      "باطنی"
+    ],
+    "englishDefinition": "relating to mysticism, spiritual mysteries, or experiences beyond ordinary understanding",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "spiritual",
+      "esoteric",
+      "numinous"
+    ],
+    "antonyms": [
+      "mundane",
+      "materialistic",
+      "ordinary"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The poet used mystical imagery to explore the relationship between humanity and the divine.",
+      "urdu": "شاعر نے انسانیت اور الوہیت کے تعلق کو سمجھنے کے لیے روحانی اور پراسرار علامتیں استعمال کیں۔"
+    },
+    "familyOf": "mystique"
+  },
+  {
+    "word": "mysticism",
+    "urduMeanings": [
+      "تصوف",
+      "روحانیت",
+      "باطنی معرفت"
+    ],
+    "englishDefinition": "belief in or pursuit of direct spiritual experience or union with ultimate reality",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "spirituality",
+      "contemplative practice",
+      "esotericism"
+    ],
+    "antonyms": [
+      "materialism",
+      "secularism"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Mysticism has influenced philosophical and literary traditions across many cultures.",
+      "urdu": "تصوف نے کئی ثقافتوں کی فلسفیانہ اور ادبی روایات پر اثر ڈالا ہے۔"
+    },
+    "familyOf": "mystique"
+  },
+  {
+    "word": "obversion",
+    "urduMeanings": [
+      "قضیے کی منطقی تبدیلی",
+      "منطقی عکس"
+    ],
+    "englishDefinition": "in traditional logic, the transformation of a proposition by changing its quality and replacing its predicate with its complement; related to obverse",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "logical transformation",
+      "conversion (loosely)"
+    ],
+    "antonyms": [
+      "—"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Students of formal logic use obversion to derive an equivalent proposition.",
+      "urdu": "رسمی منطق کے طلبہ ایک مساوی قضیہ اخذ کرنے کے لیے منطقی تبدیلی کا طریقہ استعمال کرتے ہیں۔"
+    },
+    "familyOf": "obverse"
   }
 ]
