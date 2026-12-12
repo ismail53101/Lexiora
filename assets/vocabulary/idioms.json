@@ -2243,6 +2243,1692 @@
       "urdu": "مشکل وقت کے لیے بچت کرنا",
       "meaning": "To save money for a time when it may be needed.",
       "pos": "Idiom"
+    },
+    {
+      "word": "Air one's dirty laundry",
+      "urdu": "نجی یا شرمناک معاملات سرِعام بیان کرنا",
+      "meaning": "Make private or embarrassing matters public.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At someone's beck and call",
+      "urdu": "ہر وقت کسی کے حکم پر حاضر رہنا",
+      "meaning": "Always ready to obey or serve someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Back to the salt mines",
+      "urdu": "ناپسندیدہ یا معمول کے کام پر واپس جانا",
+      "meaning": "Return to an unpleasant or routine task.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Ball of fire",
+      "urdu": "بہت سرگرم اور توانا شخص",
+      "meaning": "A very energetic and active person.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beat one's head against the wall",
+      "urdu": "ناممکن یا بے نتیجہ کام کی بار بار کوشش کرنا",
+      "meaning": "Keep trying something that is impossible or futile.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beat one's brain out",
+      "urdu": "بہت محنت کرنا یا سخت غور و فکر کرنا",
+      "meaning": "Work very hard or think intensely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Begin to see the light",
+      "urdu": "بات سمجھ آنے لگنا",
+      "meaning": "Begin to understand something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Behind closed doors",
+      "urdu": "خفیہ طور پر، بند دروازوں کے پیچھے",
+      "meaning": "In private or secretly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bet on the wrong horse",
+      "urdu": "غلط شخص یا منصوبے کا ساتھ دینا",
+      "meaning": "Support a person or plan that proves unsuccessful.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bent on doing",
+      "urdu": "کسی کام پر تُلا ہوا ہونا",
+      "meaning": "Determined to do something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bitter pill to swallow",
+      "urdu": "تلخ حقیقت جسے قبول کرنا پڑے",
+      "meaning": "An unpleasant fact or situation that must be accepted.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Black sheep of the family",
+      "urdu": "خاندان کا بدنام یا ناپسندیدہ فرد",
+      "meaning": "A family member regarded as disreputable or troublesome.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Blind leading the blind",
+      "urdu": "ناواقف لوگوں کا دوسروں کی رہنمائی کرنا",
+      "meaning": "People with little knowledge trying to guide others equally uninformed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Blow someone's mind",
+      "urdu": "کسی کو حیرت زدہ کر دینا",
+      "meaning": "Amaze or astonish someone greatly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Blue in the face",
+      "urdu": "بار بار سمجھا کر تھک جانا",
+      "meaning": "Exhausted from trying to persuade or explain.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Break the back of",
+      "urdu": "کام کا سب سے مشکل حصہ مکمل کرنا",
+      "meaning": "Do the hardest or most important part of a task.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Burn a hole in one's pocket",
+      "urdu": "پیسہ ہاتھ میں نہ ٹکنا، فوراً خرچ ہو جانا",
+      "meaning": "Be spent quickly because money is burning to be used.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bushman's holiday",
+      "urdu": "چھٹی کے دن بھی اپنے معمول کے پیشے جیسا کام کرنا",
+      "meaning": "A holiday spent doing the same kind of work one normally does.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Button one's lip",
+      "urdu": "خاموش رہنا، منہ بند رکھنا",
+      "meaning": "Keep quiet; stop talking.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Carrot and stick",
+      "urdu": "لالچ اور سزا کے ذریعے قابو کرنا",
+      "meaning": "A method using rewards and punishments to influence behaviour.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cloak and dagger",
+      "urdu": "خفیہ اور پراسرار سرگرمی",
+      "meaning": "Secretive, mysterious, or involving espionage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cards are stacked against",
+      "urdu": "حالات کسی کے خلاف ہونا",
+      "meaning": "Circumstances are arranged unfavourably for someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Crack a book",
+      "urdu": "کتاب کھول کر پڑھائی شروع کرنا",
+      "meaning": "Open a book to study, especially after not studying.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cross a bridge before one comes to it",
+      "urdu": "مسئلہ پیش آنے سے پہلے ہی فکر کرنا",
+      "meaning": "Worry about a problem before it happens.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cast in the same mould",
+      "urdu": "ایک ہی سانچے میں ڈھلا ہوا، بہت مشابہ",
+      "meaning": "Very similar in character or nature.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Change horses in midstream",
+      "urdu": "کام کے دوران منصوبہ یا قیادت بدل دینا",
+      "meaning": "Change plans or leadership in the middle of an activity.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cap it all",
+      "urdu": "بات کو مزید بڑھا دینا یا آخری بات شامل کرنا",
+      "meaning": "Add a final and often surprising point to a series of events.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Carry the can",
+      "urdu": "کسی کام کا الزام یا ذمہ داری اپنے سر لینا",
+      "meaning": "Take the blame or responsibility, sometimes unfairly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cast a long shadow",
+      "urdu": "گہرا اور دیرپا اثر چھوڑنا",
+      "meaning": "Have a strong and lasting influence.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cat and dog life",
+      "urdu": "ہمیشہ لڑائی جھگڑے میں زندگی گزارنا",
+      "meaning": "A life marked by frequent arguments.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Drive a wedge between",
+      "urdu": "لوگوں کے درمیان پھوٹ ڈالنا",
+      "meaning": "Cause division or hostility between people.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Dance to someone's tune",
+      "urdu": "کسی کے اشاروں پر چلنا",
+      "meaning": "Do whatever another person demands.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Dressed up to the nines",
+      "urdu": "بہت بن سنور کر لباس پہننا",
+      "meaning": "Wearing very fashionable or elegant clothes.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Drag one's feet",
+      "urdu": "ٹال مٹول کرنا، سستی دکھانا",
+      "meaning": "Delay doing something or act unwillingly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Davy Jones's locker",
+      "urdu": "سمندر کی تہہ، جہاں ڈوبنے والے جا پہنچیں",
+      "meaning": "The bottom of the sea, especially as the resting place of drowned sailors.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Dance on someone's grave",
+      "urdu": "کسی کی تباہی یا موت پر خوشی منانا",
+      "meaning": "Celebrate or show satisfaction at someone's downfall or death.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Don't wash your dirty laundry in public",
+      "urdu": "اپنے گھریلو یا نجی جھگڑے سرِعام نہ اچھالو",
+      "meaning": "Do not discuss private disputes in public.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Donkey work",
+      "urdu": "مشقت والا اور اکتا دینے والا کام",
+      "meaning": "Hard, boring, or routine work.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Don't throw bricks when you live in a glass house",
+      "urdu": "خود عیب دار ہو کر دوسروں پر تنقید نہ کرو",
+      "meaning": "Do not criticize others for faults you also have.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Eleventh-hour decision",
+      "urdu": "عین آخری وقت پر کیا گیا فیصلہ",
+      "meaning": "A decision made at the last possible moment.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "End in smoke",
+      "urdu": "بے نتیجہ یا ناکام ہو جانا",
+      "meaning": "Come to nothing; fail to produce a result.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Eat humble pie",
+      "urdu": "اپنی غلطی مان کر عاجزی سے معافی مانگنا",
+      "meaning": "Admit one's mistake and apologize humbly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Elephant in the room",
+      "urdu": "ایسا بڑا مسئلہ جس پر سب جانتے ہوئے بھی بات نہ کریں",
+      "meaning": "An obvious major problem that people avoid discussing.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Egg on your face",
+      "urdu": "شرمندگی یا خفت اٹھانا",
+      "meaning": "A situation in which someone looks foolish or embarrassed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Eye for an eye",
+      "urdu": "جیسا جرم ویسی سزا",
+      "meaning": "The principle that punishment should match the wrongdoing.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Eyes are bigger than one's stomach",
+      "urdu": "ضرورت یا استطاعت سے زیادہ چاہنا",
+      "meaning": "Want more food or more than one can actually manage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "From cradle to grave",
+      "urdu": "پیدائش سے موت تک",
+      "meaning": "Throughout the whole of one's life.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Feel the pinch",
+      "urdu": "مالی تنگی محسوس کرنا",
+      "meaning": "Experience financial difficulty.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fall on your own sword",
+      "urdu": "اپنی غلطی کی ذمہ داری قبول کرنا",
+      "meaning": "Accept blame or consequences, often by resigning.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Feather in one's cap",
+      "urdu": "قابلِ فخر کامیابی",
+      "meaning": "An achievement one can be proud of.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Firing on all cylinders",
+      "urdu": "پوری توانائی اور صلاحیت سے کام کرنا",
+      "meaning": "Working with maximum energy and effectiveness.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fall on one's feet",
+      "urdu": "مشکل یا خطرے کے باوجود کامیاب ہو جانا",
+      "meaning": "Succeed despite a risky or difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fingers and thumbs",
+      "urdu": "ہاتھوں سے کام کرنے میں اناڑی ہونا",
+      "meaning": "Clumsy or awkward when using one's hands.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Follow your nose",
+      "urdu": "سیدھا آگے جانا؛ اپنی سمجھ کے مطابق چلنا",
+      "meaning": "Go straight ahead; follow one's instincts.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fool's paradise",
+      "urdu": "خوش فہمی کی جنت، جھوٹی خوشی",
+      "meaning": "A false or unrealistic sense of happiness or success.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Foot in mouth",
+      "urdu": "منہ سے ایسی بات نکال دینا جس پر شرمندگی ہو",
+      "meaning": "Say something embarrassing or inappropriate.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "For a song",
+      "urdu": "نہایت سستے داموں",
+      "meaning": "At a very low price.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "For donkey's years",
+      "urdu": "بہت طویل عرصے سے",
+      "meaning": "For a very long time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get off the hook",
+      "urdu": "الزام یا سزا سے بچ نکلنا",
+      "meaning": "Escape blame, punishment, or an obligation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give up the ghost",
+      "urdu": "کام کرنا چھوڑ دینا یا مر جانا",
+      "meaning": "Stop working or die.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give someone a bird",
+      "urdu": "کسی کا مذاق اڑانا",
+      "meaning": "Make fun of or ridicule someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get the wind up",
+      "urdu": "خوف زدہ یا پریشان ہو جانا",
+      "meaning": "Become frightened or anxious.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get a raw deal",
+      "urdu": "ناانصافی کا سامنا کرنا",
+      "meaning": "Be treated unfairly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Gift of the gab",
+      "urdu": "خوش گفتاری اور مؤثر گفتگو کی صلاحیت",
+      "meaning": "A talent for speaking fluently and persuasively.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get your wires crossed",
+      "urdu": "ایک دوسرے کی بات غلط سمجھ لینا",
+      "meaning": "Misunderstand one another, especially about arrangements.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give me five",
+      "urdu": "مبارک باد یا سلام کے لیے ہاتھ پر ہاتھ مارنا",
+      "meaning": "Invite someone to slap one's raised palm in greeting or celebration.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give me a hand",
+      "urdu": "میری مدد کرنا",
+      "meaning": "Help me.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go bananas",
+      "urdu": "بہت زیادہ پرجوش یا بے قابو ہو جانا",
+      "meaning": "Become very excited, angry, or anxious.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go tell it to the birds",
+      "urdu": "ایسی بات پر طنز کرنا جس پر یقین نہ آئے",
+      "meaning": "A dismissive response to something unbelievable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go under the hammer",
+      "urdu": "نیلامی میں فروخت ہونا",
+      "meaning": "Be sold at an auction.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Graveyard shift",
+      "urdu": "رات گئے یا صبح سویرے کی ڈیوٹی",
+      "meaning": "A work shift late at night or early in the morning.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Grease monkey",
+      "urdu": "مکینک کے لیے غیر رسمی لفظ",
+      "meaning": "An informal term for a mechanic.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have ants in your pants",
+      "urdu": "بے چینی سے ایک جگہ نہ بیٹھ سکنا",
+      "meaning": "Be unable to sit still because of excitement or worry.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hold your horses",
+      "urdu": "صبر کرو، ذرا ٹھہرو",
+      "meaning": "Be patient; wait.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a big mouth",
+      "urdu": "بہت بولنا یا راز افشا کرنا",
+      "meaning": "Talk too much or reveal secrets.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Himalayan blunder",
+      "urdu": "انتہائی سنگین غلطی",
+      "meaning": "A very serious mistake.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a one-track mind",
+      "urdu": "صرف ایک ہی بات یا خیال میں الجھے رہنا",
+      "meaning": "Think about only one subject or idea.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have clean hands",
+      "urdu": "بے قصور ہونا",
+      "meaning": "Be innocent or free from wrongdoing.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have egg on one's face",
+      "urdu": "شرمندہ ہونا",
+      "meaning": "Be embarrassed or made to look foolish.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have eyes bigger than one's stomach",
+      "urdu": "کھانے کی ضرورت سے زیادہ خواہش کرنا",
+      "meaning": "Desire more food than one can eat.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A heart misses a beat",
+      "urdu": "اچانک جوش، خوف یا حیرت محسوس ہونا",
+      "meaning": "Feel sudden excitement, fear, or surprise.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Heart in the right place",
+      "urdu": "نیک دل اور اچھے ارادے والا ہونا",
+      "meaning": "Be kind and well-intentioned.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hand to mouth",
+      "urdu": "بمشکل گزر بسر کرنا",
+      "meaning": "Living with barely enough money for basic needs.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have no truck with",
+      "urdu": "کسی سے تعلق یا واسطہ نہ رکھنا",
+      "meaning": "Refuse to associate or become involved with someone or something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hit the bull's-eye",
+      "urdu": "بالکل درست نشانہ لگانا یا بہترین نتیجہ حاصل کرنا",
+      "meaning": "Be exactly right or achieve the best result.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hold water",
+      "urdu": "دلیل یا بات کا درست اور قابلِ قبول ہونا",
+      "meaning": "Be logical, sound, or valid.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hornets' nest",
+      "urdu": "جھگڑوں اور مشکلات سے بھری صورتِ حال",
+      "meaning": "A troublesome or violent situation full of disputes.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In dribs and drabs",
+      "urdu": "تھوڑی تھوڑی مقدار میں",
+      "meaning": "In small amounts or irregular portions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In black and white",
+      "urdu": "تحریری صورت میں",
+      "meaning": "In written form.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the blues",
+      "urdu": "اداس یا افسردہ ہونا",
+      "meaning": "Feeling sad or depressed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In cahoots with",
+      "urdu": "عموماً خفیہ یا ناجائز مقصد کے لیے ملی بھگت کرنا",
+      "meaning": "Working together, usually secretly or dishonestly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "If the shoe fits, wear it",
+      "urdu": "اگر بات تم پر صادق آتی ہے تو اسے قبول کرو",
+      "meaning": "Accept a criticism if it accurately describes you.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In droves",
+      "urdu": "بڑی تعداد میں",
+      "meaning": "In large numbers.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the doghouse",
+      "urdu": "کسی کی ناراضی یا عتاب کا شکار ہونا",
+      "meaning": "In disfavour or trouble with someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jack Frost",
+      "urdu": "سردی اور پالے کی علامتی شخصیت",
+      "meaning": "A personification of frost or freezing winter weather.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jack the Lad",
+      "urdu": "خودسر اور لاپرواہ نوجوان",
+      "meaning": "A confident, carefree young man who behaves recklessly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jack-of-all-trades",
+      "urdu": "ہر فن مولا شخص",
+      "meaning": "A person able to do many different kinds of work.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jam on your face",
+      "urdu": "پکڑے جانے یا شرمندہ ہونے کی حالت",
+      "meaning": "Be caught, embarrassed, or exposed as guilty.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jam tomorrow",
+      "urdu": "مستقبل کے ایسے فائدے کا وعدہ جو شاید کبھی پورا نہ ہو",
+      "meaning": "A promise of future benefits that may never arrive.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jekyll and Hyde",
+      "urdu": "دو متضاد شخصیتوں والا شخص",
+      "meaning": "A person with two contrasting sides to their personality.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jersey justice",
+      "urdu": "انتہائی سخت انصاف",
+      "meaning": "Extremely severe or harsh justice.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jet set",
+      "urdu": "دولت مند اور پرتعیش سفر کرنے والے لوگ",
+      "meaning": "Rich and fashionable people who travel frequently for pleasure.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jet-black",
+      "urdu": "انتہائی سیاہ",
+      "meaning": "Extremely black in colour.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Job's comforter",
+      "urdu": "ایسا شخص جو تسلی دینے کے بجائے دکھ بڑھا دے",
+      "meaning": "Someone whose attempt to comfort makes another person feel worse.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jobs for the boys",
+      "urdu": "اقربا پروری کے تحت دوستوں کو نوکریاں یا ٹھیکے دینا",
+      "meaning": "Jobs or contracts given to friends and associates through favouritism.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jockey for position",
+      "urdu": "بہتر مقام یا موقع حاصل کرنے کے لیے مقابلہ کرنا",
+      "meaning": "Compete or manoeuvre to gain an advantage or opportunity.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jog someone's memory",
+      "urdu": "کسی کو کوئی بات یاد دلانا",
+      "meaning": "Help someone remember something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Joe Public",
+      "urdu": "عام شہری",
+      "meaning": "An ordinary member of the public.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Johnny on the spot",
+      "urdu": "ضرورت کے وقت فوراً حاضر ہونے والا شخص",
+      "meaning": "Someone who is present and ready to help when needed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Johnny-come-lately",
+      "urdu": "نیا آنے والا شخص، خصوصاً جو فوراً تبدیلیاں چاہے",
+      "meaning": "A recent newcomer, especially one who tries to change things.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Join the club",
+      "urdu": "یہ مسئلہ صرف تمہیں نہیں، دوسروں کو بھی ہے",
+      "meaning": "A response meaning that others share the same problem or experience.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Joined at the hip",
+      "urdu": "انتہائی گہرا تعلق رکھنے والے، لازم و ملزوم",
+      "meaning": "Very closely connected or inseparable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Judge, jury and executioner",
+      "urdu": "خود ہی منصف، جیوری اور سزا دینے والا بن بیٹھنا",
+      "meaning": "A person who has complete power to judge and punish others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Juggle frogs",
+      "urdu": "انتہائی مشکل کام کرنے کی کوشش کرنا",
+      "meaning": "Attempt something extremely difficult or complicated.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump down someone's throat",
+      "urdu": "کسی پر اچانک غصے سے برس پڑنا",
+      "meaning": "Criticize or attack someone angrily and suddenly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump ship",
+      "urdu": "مشکل وقت میں ادارہ یا ساتھ چھوڑ دینا",
+      "meaning": "Leave an organization or situation, especially when it is failing.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump the broom",
+      "urdu": "شادی کرنا",
+      "meaning": "Get married.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump the gun",
+      "urdu": "وقت سے پہلے کام شروع کر دینا",
+      "meaning": "Start before the proper time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump the track",
+      "urdu": "اچانک راستہ یا منصوبہ بدل دینا",
+      "meaning": "Suddenly change from one plan or course to another.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump through hoops",
+      "urdu": "شرائط پوری کرنے کے لیے بہت تگ و دو کرنا",
+      "meaning": "Make great efforts to satisfy requirements or please someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump to a conclusion",
+      "urdu": "حقائق دیکھے بغیر نتیجہ نکال لینا",
+      "meaning": "Judge without examining all the facts.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jumping Judas",
+      "urdu": "حیرت یا صدمے کا اظہار",
+      "meaning": "An exclamation expressing surprise or shock.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "It's a jungle out there",
+      "urdu": "باہر کی دنیا خطرناک اور سخت مقابلے والی ہے",
+      "meaning": "The situation is dangerous, competitive, or without clear rules.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The jury's out",
+      "urdu": "ابھی حتمی فیصلہ یا اتفاقِ رائے نہیں ہوا",
+      "meaning": "There is no final decision or agreement yet.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Just around the corner",
+      "urdu": "بہت جلد ہونے والا",
+      "meaning": "Expected to happen very soon.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Just deserts",
+      "urdu": "اپنے اعمال کا جائز بدلہ",
+      "meaning": "The punishment or reward someone deserves.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Just for the heck of it",
+      "urdu": "محض تفریح یا بلاوجہ کچھ کرنا",
+      "meaning": "Doing something simply for fun or without a serious reason.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Just for the record",
+      "urdu": "ریکارڈ کے لیے، بات واضح کرنے کی غرض سے",
+      "meaning": "Said to make a point clear or officially noted.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Just off the boat",
+      "urdu": "نئے ماحول میں ناتجربہ کار ہونا",
+      "meaning": "Naive or inexperienced in a new environment.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Just what the doctor ordered",
+      "urdu": "بالکل وہی چیز جس کی ضرورت تھی",
+      "meaning": "Exactly what is needed or wanted.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Justice is blind",
+      "urdu": "انصاف کو مرتبے یا شناخت سے بالاتر اور غیر جانب دار ہونا چاہیے",
+      "meaning": "Justice should be impartial and unaffected by status or identity.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Kick up a row",
+      "urdu": "جھگڑا یا ہنگامہ کھڑا کرنا",
+      "meaning": "Start an argument or disturbance.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Kangaroo court",
+      "urdu": "غیر قانونی یا منصفانہ طریقۂ کار کے بغیر قائم عدالت",
+      "meaning": "An unofficial court that ignores proper legal procedures.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep body and soul together",
+      "urdu": "صرف زندہ رہنے کے لیے ضروری اخراجات پورے کرنا",
+      "meaning": "Earn just enough to survive.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep your eye on the ball",
+      "urdu": "چوکس رہنا اور اہم بات پر توجہ رکھنا",
+      "meaning": "Stay alert and focused on what matters.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Know which way the wind blows",
+      "urdu": "حالات کا رخ بھانپنا",
+      "meaning": "Understand how a situation is developing and prepare accordingly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Loaves and fishes",
+      "urdu": "مادی فائدے یا ذاتی مفادات",
+      "meaning": "Material benefits or personal gain.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Like a shag on a rock",
+      "urdu": "بالکل تنہا اور الگ تھلگ",
+      "meaning": "Completely alone or isolated.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Let someone slide",
+      "urdu": "کسی کی غلطی نظر انداز کر دینا",
+      "meaning": "Overlook someone's mistake or failure to act.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Let nature take its course",
+      "urdu": "قدرت کو اپنا کام کرنے دینا",
+      "meaning": "Allow events to develop naturally without interference.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Like a sitting duck",
+      "urdu": "ایسی کمزور حالت میں ہونا جہاں آسانی سے نشانہ بنایا جا سکے",
+      "meaning": "In a vulnerable position and unable to defend oneself.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Lion's share",
+      "urdu": "سب سے بڑا حصہ",
+      "meaning": "The largest part of something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Left to your own devices",
+      "urdu": "بغیر نگرانی اپنی مرضی سے کام کرنے کے لیے چھوڑ دینا",
+      "meaning": "Free to act as you wish without supervision.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make castles in the air",
+      "urdu": "خیالی پلاؤ پکانا",
+      "meaning": "Have unrealistic hopes or plans.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make a beeline for",
+      "urdu": "سیدھا کسی کی طرف بڑھنا",
+      "meaning": "Go directly towards someone or something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make one's bed and lie in it",
+      "urdu": "اپنے کیے کا نتیجہ بھگتنا",
+      "meaning": "Accept the consequences of one's own actions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Meet one's Waterloo",
+      "urdu": "فیصلہ کن شکست سے دوچار ہونا",
+      "meaning": "Meet one's final defeat.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Monkey around",
+      "urdu": "فضول حرکتیں کرنا یا وقت ضائع کرنا",
+      "meaning": "Waste time or behave in a silly way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "My hands are full",
+      "urdu": "بہت زیادہ مصروف ہونا",
+      "meaning": "Be very busy with tasks or responsibilities.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make a monkey of someone",
+      "urdu": "کسی کو بے وقوف ثابت کرنا",
+      "meaning": "Make someone look foolish.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Man of his word",
+      "urdu": "اپنا وعدہ پورا کرنے والا شخص",
+      "meaning": "A person who keeps promises.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Many moons ago",
+      "urdu": "بہت عرصہ پہلے",
+      "meaning": "A very long time ago.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Nobody's fool",
+      "urdu": "سمجھ دار شخص جو آسانی سے دھوکا نہ کھائے",
+      "meaning": "A person who is sensible and not easily deceived.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Never-never land",
+      "urdu": "خیالی اور مثالی دنیا",
+      "meaning": "An imaginary ideal place or unrealistic world.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "No love lost between",
+      "urdu": "دو افراد کے درمیان باہمی نفرت",
+      "meaning": "A strong mutual dislike between people.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "New brush sweeps clean",
+      "urdu": "نیا آنے والا نئی تبدیلیاں لاتا ہے، مگر تجربہ بھی اہم ہے",
+      "meaning": "A newcomer may introduce changes, though experience also matters.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "No smoke without fire",
+      "urdu": "بغیر سبب کے بات نہیں اٹھتی",
+      "meaning": "Rumours or suspicions often have some cause.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the bandwagon",
+      "urdu": "مقبول رجحان دیکھ کر اس میں شامل ہونا",
+      "meaning": "Joining an activity because it has become popular.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Open Pandora's box",
+      "urdu": "ایسا کام چھیڑنا جس سے کئی مسائل پیدا ہو جائیں",
+      "meaning": "Do something that causes many unexpected problems.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Over the moon",
+      "urdu": "بے حد خوش ہونا",
+      "meaning": "Extremely happy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On its last legs",
+      "urdu": "انتہائی خستہ حالت میں، ختم ہونے کے قریب",
+      "meaning": "In very poor condition and close to failure or collapse.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Old flames die hard",
+      "urdu": "پرانے عشق کو بھلانا مشکل ہوتا ہے",
+      "meaning": "Past romantic feelings are difficult to forget.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On pins and needles",
+      "urdu": "انتظار میں سخت بے چین ہونا",
+      "meaning": "Very anxious or nervous while waiting.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the carpet",
+      "urdu": "افسر کے سامنے جواب دہی کے لیے بلایا جانا",
+      "meaning": "Called in for criticism or reprimand by an authority.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the hook",
+      "urdu": "کسی چیز کا ذمہ دار ہونا",
+      "meaning": "Responsible for something or liable for it.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Only the wearer knows where the shoe pinches",
+      "urdu": "جس پر گزرتی ہے وہی جانتا ہے",
+      "meaning": "Only the person experiencing a difficulty knows how painful it is.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pass muster",
+      "urdu": "مقررہ معیار پر پورا اترنا",
+      "meaning": "Meet the required standard or be approved.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pick someone to pieces",
+      "urdu": "کسی پر سخت تنقید کرنا",
+      "meaning": "Criticize someone very severely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Paper over the cracks",
+      "urdu": "مسائل حل کرنے کے بجائے ان پر پردہ ڈالنا",
+      "meaning": "Hide problems instead of solving them.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pull up one's socks",
+      "urdu": "بہتری کے لیے کمر کسنا",
+      "meaning": "Make an effort to improve one's performance.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Parrot fashion",
+      "urdu": "بغیر سمجھے رٹ کر یاد کرنا",
+      "meaning": "Learn or repeat something mechanically without understanding.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pay on the nail",
+      "urdu": "فوراً نقد ادائیگی کرنا",
+      "meaning": "Pay immediately and in cash.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The pen is mightier than the sword",
+      "urdu": "قلم کی طاقت تلوار سے زیادہ ہے",
+      "meaning": "Writing and ideas can be more influential than physical force.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pick someone's brains",
+      "urdu": "کسی ماہر سے مشورہ یا معلومات لینا",
+      "meaning": "Ask someone knowledgeable for ideas or advice.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pieces of the same cake",
+      "urdu": "ایک جیسی خصوصیات رکھنے والی چیزیں",
+      "meaning": "Things or people that are very similar in nature.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Play fast and loose",
+      "urdu": "غیر ذمہ داری سے پیش آنا اور اصولوں کو نظر انداز کرنا",
+      "meaning": "Behave irresponsibly and disregard rules or commitments.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Poker face",
+      "urdu": "ایسا چہرہ جس سے جذبات ظاہر نہ ہوں",
+      "meaning": "A facial expression that reveals no emotion.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Quarrel with bread and butter",
+      "urdu": "اپنے روزگار کے مالک سے جھگڑ کر ذریعہ معاش خطرے میں ڈالنا",
+      "meaning": "Risk losing one's livelihood by arguing with the person or source that provides it.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Quiet as a cat",
+      "urdu": "بلی کی طرح خاموش",
+      "meaning": "Making very little noise and trying not to be noticed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Quiet as a mouse",
+      "urdu": "چوہے کی طرح بالکل خاموش",
+      "meaning": "Making absolutely no noise.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Round the twist",
+      "urdu": "پاگل ہو جانا یا غیر معقول حرکت کرنا",
+      "meaning": "Become crazy or behave irrationally.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Rack and ruin",
+      "urdu": "مکمل تباہی یا بربادی",
+      "meaning": "A state of complete destruction or decay.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Rain on your parade",
+      "urdu": "کسی کی خوشی یا منصوبے پر پانی پھیر دینا",
+      "meaning": "Spoil someone's pleasure or plans.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Rake someone over the coals",
+      "urdu": "کسی کو سخت ڈانٹنا یا لتاڑنا",
+      "meaning": "Scold or criticize someone severely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Recipe for disaster",
+      "urdu": "تباہی یا مصیبت کا یقینی سبب",
+      "meaning": "A combination of circumstances likely to cause trouble.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Red carpet",
+      "urdu": "کسی اہم شخص کا خصوصی استقبال",
+      "meaning": "A special welcome given to an important person.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Red herring",
+      "urdu": "اصل مسئلے سے توجہ ہٹانے والی بات",
+      "meaning": "Something that distracts attention from the real issue.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Reduce to ashes",
+      "urdu": "مکمل طور پر تباہ کر دینا",
+      "meaning": "Destroy something completely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Round the houses",
+      "urdu": "غیر ضروری طور پر لمبا یا پیچیدہ راستہ اختیار کرنا",
+      "meaning": "Take an unnecessarily long or indirect route to do something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Run into the sand",
+      "urdu": "ناکام ہو جانا یا بے نتیجہ رک جانا",
+      "meaning": "Fail to achieve a result or come to a standstill.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Salt of the earth",
+      "urdu": "نہایت نیک، مخلص اور قابلِ اعتماد لوگ",
+      "meaning": "A very good, honest, and dependable person or group.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Sands of time",
+      "urdu": "وقت کا بتدریج گزرنا",
+      "meaning": "The gradual passing of time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Shake a leg",
+      "urdu": "جلدی کرو، تیزی دکھاؤ",
+      "meaning": "Hurry up or move quickly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Spill the beans",
+      "urdu": "راز فاش کرنا",
+      "meaning": "Reveal a secret.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Snake in the grass",
+      "urdu": "چھپا ہوا غدار یا دھوکے باز شخص",
+      "meaning": "A treacherous or deceitful person who hides their intentions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Snake in the shoes",
+      "urdu": "ماخذ میں خوف کی حالت کے معنی میں درج فقرہ",
+      "meaning": "A phrase in the source meaning to be in a state of fear.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Stand to one's guns",
+      "urdu": "مخالفت کے باوجود اپنے مؤقف پر قائم رہنا",
+      "meaning": "Maintain one's opinion or position despite opposition.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Show someone the door",
+      "urdu": "کسی کو جانے کے لیے کہنا یا نکال دینا",
+      "meaning": "Ask or force someone to leave.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Song and dance",
+      "urdu": "بہانہ یا غیر ضروری ہنگامہ",
+      "meaning": "A fuss, lengthy explanation, or excuse.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Salad days",
+      "urdu": "زندگی کا خوشگوار اور بے فکری کا دور",
+      "meaning": "A happy, carefree period, especially in youth.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Sail under false colours",
+      "urdu": "دھوکا دینے کے لیے جھوٹی شناخت یا روپ اختیار کرنا",
+      "meaning": "Pretend to be something one is not in order to deceive others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Talk turkey",
+      "urdu": "مسئلے پر سنجیدگی اور صاف گوئی سے بات کرنا",
+      "meaning": "Discuss a matter seriously and directly to reach a solution.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "To crow over",
+      "urdu": "کسی پر فتح پا کر اِترانا",
+      "meaning": "Boast about a victory or another person's failure.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "To blow a fuse",
+      "urdu": "شدید غصے میں آ جانا",
+      "meaning": "Become extremely angry.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "To bell the cat",
+      "urdu": "دوسروں کے فائدے کے لیے بڑا خطرہ مول لینا",
+      "meaning": "Take a great risk for the benefit of others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "To look through coloured glasses",
+      "urdu": "جانبدارانہ یا غیر حقیقی نظر سے چیزوں کو دیکھنا",
+      "meaning": "See things in a biased or unrealistic way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Talking to a brick wall",
+      "urdu": "ایسے شخص کو سمجھانا جو بات سننے کو تیار نہ ہو",
+      "meaning": "Trying to communicate with someone who will not listen.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take a back seat",
+      "urdu": "اپنا کردار کم کر لینا یا دوسروں کو آگے آنے دینا",
+      "meaning": "Choose to become less involved or let others lead.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The tables are turned",
+      "urdu": "حالات پلٹ جانا اور پانسہ بدل جانا",
+      "meaning": "A situation changes so that the former disadvantage becomes an advantage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take someone under your wing",
+      "urdu": "کسی کم تجربہ کار کی سرپرستی کرنا",
+      "meaning": "Protect, guide, or help someone less experienced.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take your medicine",
+      "urdu": "اپنے کیے کی سزا یا نتیجہ قبول کرنا",
+      "meaning": "Accept the unpleasant consequences of one's actions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The apple does not fall far from the tree",
+      "urdu": "اولاد عموماً اپنے والدین جیسی ہوتی ہے",
+      "meaning": "Children tend to resemble their parents in behaviour or character.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Under a cloud",
+      "urdu": "شک یا بدگمانی کی زد میں ہونا",
+      "meaning": "Under suspicion or facing disapproval.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Under fire",
+      "urdu": "سخت تنقید یا حملے کی زد میں ہونا",
+      "meaning": "Being strongly criticized or attacked.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Under your nose",
+      "urdu": "بالکل سامنے، آنکھوں کے سامنے",
+      "meaning": "In an obvious place, right in front of you.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Up for grabs",
+      "urdu": "جو حاصل کر سکے اس کے لیے دستیاب",
+      "meaning": "Available for anyone who can obtain it.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Up to the neck",
+      "urdu": "کسی معاملے میں بری طرح ملوث ہونا",
+      "meaning": "Deeply involved in something, often something unpleasant.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Up a river without a paddle",
+      "urdu": "بغیر کسی سہارے کے بڑی مشکل میں پھنس جانا",
+      "meaning": "In serious trouble without the means to escape.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Uncharted waters",
+      "urdu": "نامانوس اور غیر یقینی صورتِ حال",
+      "meaning": "An unfamiliar situation with uncertain outcomes.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Under lock and key",
+      "urdu": "تالے میں محفوظ رکھنا",
+      "meaning": "Kept safely locked away.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Vale of tears",
+      "urdu": "دنیا کو دکھ اور مصیبت کی جگہ سمجھنا",
+      "meaning": "The world viewed as a place of suffering and sorrow.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Velvet glove",
+      "urdu": "نرمی کے پردے میں سختی یا مضبوط ارادہ",
+      "meaning": "A gentle outward manner hiding firmness or determination.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Vent your spleen",
+      "urdu": "اپنا غصہ نکالنا",
+      "meaning": "Express one's anger openly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Vicar of Bray",
+      "urdu": "اقتدار والوں کو خوش رکھنے کے لیے اصول بدلنے والا",
+      "meaning": "A person who changes principles to remain in favour with those in power.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Vicious circle",
+      "urdu": "مسائل کا ایسا چکر جو ایک دوسرے کو بڑھاتا جائے",
+      "meaning": "A series of problems in which each makes the others worse.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Virgin territory",
+      "urdu": "ایسا میدان یا موضوع جس پر پہلے کام نہ ہوا ہو",
+      "meaning": "An area or subject not previously explored.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Voice in the wilderness",
+      "urdu": "ایسی آواز جسے کوئی نہ سنے",
+      "meaning": "An opinion expressed but ignored by others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Volte-face",
+      "urdu": "رائے یا مؤقف میں اچانک مکمل تبدیلی",
+      "meaning": "A sudden and complete change of opinion or position.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Vultures are circling",
+      "urdu": "دشمن کسی کی ناکامی کے انتظار میں ہیں",
+      "meaning": "Enemies are waiting for someone or something to fail.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Weigh one's words",
+      "urdu": "بولنے سے پہلے الفاظ تولنا",
+      "meaning": "Choose words carefully before speaking.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Wait for a raindrop in the drought",
+      "urdu": "انتہائی ناممکن چیز کی امید لگانا",
+      "meaning": "Hope for something extremely unlikely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Walking on broken glass",
+      "urdu": "تکلیف دہ یا مشکل صورتِ حال سے گزرنا",
+      "meaning": "Being in a painful or difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Wet behind the ears",
+      "urdu": "کم عمر اور ناتجربہ کار",
+      "meaning": "Young, inexperienced, or naive.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Whale of a time",
+      "urdu": "بہت خوب لطف اندوز ہونا",
+      "meaning": "A very enjoyable time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Work one's fingers to the bone",
+      "urdu": "انتہائی سخت محنت کرنا",
+      "meaning": "Work extremely hard.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A wrench in the works",
+      "urdu": "منصوبے میں رکاوٹ ڈالنے والی چیز",
+      "meaning": "Something that disrupts or spoils a plan.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "X marks the spot",
+      "urdu": "یہ نشان عین مقام کی نشاندہی کرتا ہے",
+      "meaning": "Indicates the exact location of something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "X-rated",
+      "urdu": "بچوں کے لیے نامناسب مواد",
+      "meaning": "Containing material unsuitable for children.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yah boo sucks",
+      "urdu": "بے پروائی یا بچکانہ فتح مندی کا اظہار",
+      "meaning": "An expression showing lack of sympathy or childish triumph.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yank someone's chain",
+      "urdu": "کسی کو چھیڑنا یا جان بوجھ کر تنگ کرنا",
+      "meaning": "Tease, annoy, or deliberately provoke someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yell bloody murder",
+      "urdu": "زور زور سے احتجاج یا چیخ و پکار کرنا",
+      "meaning": "Protest loudly or scream in fear or pain.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yellow press",
+      "urdu": "سنسنی خیز خبریں دینے والا زرد صحافتی انداز",
+      "meaning": "Newspapers that use sensational and often exaggerated stories.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yellow streak",
+      "urdu": "بزدلی کا رجحان",
+      "meaning": "A tendency to be cowardly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yellow-bellied",
+      "urdu": "بزدل",
+      "meaning": "Cowardly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yen",
+      "urdu": "کسی چیز کی شدید خواہش",
+      "meaning": "A strong desire or longing for something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yes-man",
+      "urdu": "ہر بات پر جی حضور کہنے والا",
+      "meaning": "A person who always agrees with a superior.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Yesterday's man",
+      "urdu": "ایسا شخص جس کا عروج گزر چکا ہو",
+      "meaning": "A person whose influence or career has declined.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You are what you eat",
+      "urdu": "جیسا کھاؤ گے ویسے ہی بنو گے",
+      "meaning": "Your diet affects your health and condition.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can catch more flies with honey than with vinegar",
+      "urdu": "نرمی اور خوش اخلاقی سختی سے زیادہ مؤثر ہوتی ہے",
+      "meaning": "Politeness and kindness persuade better than hostility.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can choose your friends, but you can't choose your family",
+      "urdu": "دوست چنے جا سکتے ہیں مگر خاندان نہیں",
+      "meaning": "Some relationships are not a matter of choice.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can lead a horse to water, but you can't make it drink",
+      "urdu": "مشورہ دیا جا سکتا ہے مگر زبردستی منوایا نہیں جا سکتا",
+      "meaning": "You can offer help or advice but cannot force someone to accept it.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can say that again",
+      "urdu": "میں تمہاری بات سے پوری طرح متفق ہوں",
+      "meaning": "Used to express strong agreement.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't fight City Hall",
+      "urdu": "طاقتور سرکاری نظام سے لڑنا مشکل ہے",
+      "meaning": "It is difficult to oppose an established authority or bureaucracy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't have cake and the topping, too",
+      "urdu": "متضاد خواہشات کے ساتھ ہر فائدہ حاصل نہیں کیا جا سکتا",
+      "meaning": "You cannot have every advantage when your wishes conflict.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't have your cake and eat it",
+      "urdu": "ایک ہی وقت میں دو متضاد فائدے نہیں لیے جا سکتے",
+      "meaning": "You cannot enjoy two incompatible advantages at once.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't hide elephants in mouse holes",
+      "urdu": "بڑے مسائل کو ہمیشہ چھپایا نہیں جا سکتا",
+      "meaning": "Major problems cannot be concealed indefinitely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't make a silk purse out of a sow's ear",
+      "urdu": "ناقص چیز کو محض کوشش سے اعلیٰ نہیں بنایا جا سکتا",
+      "meaning": "You cannot turn something inherently poor into something excellent.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't make an omelette without breaking eggs",
+      "urdu": "ترقی کے لیے اکثر قربانی دینا پڑتی ہے",
+      "meaning": "Progress often requires sacrifices or unpleasant changes.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't take it with you",
+      "urdu": "دولت مرنے کے بعد ساتھ نہیں جاتی",
+      "meaning": "Wealth cannot be taken after death, so enjoy life sensibly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't teach an old dog new tricks",
+      "urdu": "پرانے عادات بدلنا مشکل ہوتا ہے",
+      "meaning": "It is difficult to change long-established habits.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't unring a bell",
+      "urdu": "جو ہو چکا اسے واپس نہیں لیا جا سکتا",
+      "meaning": "An action cannot be undone once it has happened.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You could have knocked me down with a feather",
+      "urdu": "میں شدید حیران رہ گیا",
+      "meaning": "I was extremely surprised.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You do not get a dog and bark yourself",
+      "urdu": "جب کام کے لیے آدمی رکھا ہو تو خود کرنے کی ضرورت نہیں",
+      "meaning": "Do not do a task yourself if someone is employed to do it.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You get what you pay for",
+      "urdu": "جتنی قیمت دو گے ویسا ہی معیار ملے گا",
+      "meaning": "Cheap things are often lower in quality.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You reap what you sow",
+      "urdu": "جیسا بوؤ گے ویسا کاٹو گے",
+      "meaning": "Your actions determine the results you experience.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You said it",
+      "urdu": "بالکل درست کہا",
+      "meaning": "Used to express complete agreement.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You scratch my back and I'll scratch yours",
+      "urdu": "تم میری مدد کرو، میں تمہاری مدد کروں گا",
+      "meaning": "People help each other in return for mutual favours.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You're toast",
+      "urdu": "تم بڑی مصیبت میں ہو",
+      "meaning": "You are in serious trouble.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You've got rocks in your head",
+      "urdu": "تم بالکل بے وقوفی کر رہے ہو",
+      "meaning": "You are behaving foolishly or irrationally.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You've made your bed, you'll have to lie in it",
+      "urdu": "اپنے کیے کا انجام خود بھگتنا پڑے گا",
+      "meaning": "You must accept the consequences of your choices.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Young blood",
+      "urdu": "نئے خیالات اور توانائی رکھنے والے نوجوان",
+      "meaning": "Young people with fresh ideas and energy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Young Turk",
+      "urdu": "روایات یا اختیار کو چیلنج کرنے والا نوجوان",
+      "meaning": "A young person who challenges established authority or traditions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Your belly button is bigger than your stomach",
+      "urdu": "اپنی استطاعت سے زیادہ ذمہ داری لینا",
+      "meaning": "You take on more responsibility than you can handle.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Your call",
+      "urdu": "فیصلہ تمہارے ہاتھ میں ہے",
+      "meaning": "It is your decision to make.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Your name is mud",
+      "urdu": "تمہاری بدنامی ہو چکی ہے",
+      "meaning": "You have a bad reputation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Your sins will find you out",
+      "urdu": "تمہارے گناہ آخرکار ظاہر ہو جائیں گے",
+      "meaning": "Wrongdoing will eventually be discovered.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Zero hour",
+      "urdu": "اہم کام شروع ہونے کا مقررہ وقت",
+      "meaning": "The exact time when an important operation or event begins.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Zero tolerance",
+      "urdu": "کسی خلاف ورزی کو برداشت نہ کرنے کی پالیسی",
+      "meaning": "A policy of not accepting any violation, however small.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Zigged before you zagged",
+      "urdu": "کام غلط ترتیب سے کرنا",
+      "meaning": "Did things in the wrong order.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Zip it",
+      "urdu": "خاموش ہو جاؤ",
+      "meaning": "Be quiet; stop talking.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Zip your lip",
+      "urdu": "چپ رہو یا راز اپنے تک رکھو",
+      "meaning": "Keep quiet or keep a secret.",
+      "pos": "Idiom"
     }
   ]
 }
