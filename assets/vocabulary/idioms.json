@@ -1343,6 +1343,306 @@
       "urdu": "کسی چیز سے باخبر/واقف ہونا",
       "meaning": "Fully informed; conscious",
       "pos": "Idiom"
+    },
+    {
+      "word": "A big cheese",
+      "urdu": "بااثر یا اہم شخصیت",
+      "meaning": "An important or influential person in a group or organization.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bird's-eye view",
+      "urdu": "بلند مقام سے وسیع منظر؛ مجموعی جائزہ",
+      "meaning": "A view of a large area from above; a broad overview.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bone of contention",
+      "urdu": "اختلاف یا جھگڑے کی بنیادی وجہ",
+      "meaning": "Something that causes ongoing disagreement or argument.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the crack of dawn",
+      "urdu": "صبح سویرے، پو پھٹتے ہی",
+      "meaning": "Very early in the morning, at sunrise.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A cuckoo in the nest",
+      "urdu": "ایسا شخص جو کسی گروہ میں ناپسندیدہ ہو",
+      "meaning": "A person in a group who is unwelcome or does not belong.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A litmus test",
+      "urdu": "کسی چیز کو پرکھنے کا فیصلہ کن معیار",
+      "meaning": "A test that reveals the true nature or quality of something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As the crow flies",
+      "urdu": "سیدھے فاصلے کے لحاظ سے",
+      "meaning": "Measured in a straight line, rather than by the route taken.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A dead letter",
+      "urdu": "ایسا قانون یا اصول جس پر عمل نہ ہوتا ہو",
+      "meaning": "A law, rule, or agreement that is no longer observed or effective.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the drop of a hat",
+      "urdu": "بلا جھجھک اور فوراً",
+      "meaning": "Immediately and without hesitation or preparation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "An early bird",
+      "urdu": "صبح جلدی اٹھنے والا شخص",
+      "meaning": "A person who gets up or arrives early.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "An educated guess",
+      "urdu": "معلومات اور تجربے کی بنیاد پر لگایا گیا اندازہ",
+      "meaning": "A guess based on knowledge and available information.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the eleventh hour",
+      "urdu": "عین آخری وقت پر",
+      "meaning": "At the last possible moment.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A wake-up call",
+      "urdu": "خبردار کرنے والا واقعہ یا تنبیہ",
+      "meaning": "An event or warning that makes someone realize a problem and take action.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A worm's-eye view",
+      "urdu": "نیچے سے یا محدود زاویے سے دیکھا گیا منظر",
+      "meaning": "A view from ground level or from a limited perspective.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A witch hunt",
+      "urdu": "بلا ثبوت کسی کو قصوروار ٹھہرانے یا سزا دینے کی مہم",
+      "meaning": "An attempt to find and punish people accused of having unacceptable beliefs or opinions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the heels of",
+      "urdu": "کسی کے فوراً پیچھے یا تعاقب میں",
+      "meaning": "Following someone or something closely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A dish fit for the gods",
+      "urdu": "انتہائی لذیذ یا عمدہ چیز",
+      "meaning": "Something of exceptionally high quality, especially food.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Afraid of one's own shadow",
+      "urdu": "حد سے زیادہ ڈرپوک ہونا",
+      "meaning": "Easily frightened, even by harmless things.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Against the clock",
+      "urdu": "مقررہ وقت سے پہلے کام مکمل کرنے کی جلدی میں",
+      "meaning": "Hurrying to finish something before a deadline.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "All systems go",
+      "urdu": "تمام تیاری مکمل؛ کام شروع کرنے کے لیے سب تیار",
+      "meaning": "Everything is ready and an activity can begin.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "An arm and a leg",
+      "urdu": "بہت زیادہ قیمت یا بھاری خرچ",
+      "meaning": "An extremely large amount of money.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Appear out of nowhere",
+      "urdu": "اچانک نمودار ہو جانا",
+      "meaning": "To appear suddenly and unexpectedly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Apple of someone's eye",
+      "urdu": "کسی کی نہایت پیاری یا عزیز ہستی",
+      "meaning": "A person who is loved and cherished very much.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Ask for the moon",
+      "urdu": "حد سے زیادہ یا ناممکن مطالبہ کرنا",
+      "meaning": "To ask for something unreasonable or impossible.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Asleep at the switch",
+      "urdu": "غفلت برتنا؛ موقع پر چوکس نہ ہونا",
+      "meaning": "Failing to pay attention or act when action is needed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At sixes and sevens",
+      "urdu": "بد نظمی یا الجھن کی حالت میں",
+      "meaning": "In a state of confusion or disorder.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the bottom of the ladder",
+      "urdu": "سب سے نچلے درجے یا عہدے پر",
+      "meaning": "At the lowest level or position in an organization.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A house of cards",
+      "urdu": "کمزور بنیادوں پر قائم منصوبہ یا نظام",
+      "meaning": "A plan or structure that is weak and likely to collapse.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At arm's length",
+      "urdu": "مناسب فاصلہ رکھ کر؛ دور رکھنا",
+      "meaning": "At a distance; without becoming too involved.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A boon in disguise",
+      "urdu": "ایسی بظاہر بری چیز جو بعد میں فائدہ مند ثابت ہو",
+      "meaning": "Something that first seems bad but later proves beneficial.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bull in a china shop",
+      "urdu": "اناڑی اور بے احتیاط شخص",
+      "meaning": "A clumsy or tactless person who is likely to cause damage or offence.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A red-letter day",
+      "urdu": "یادگار یا نہایت اہم دن",
+      "meaning": "A memorable or especially important day.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bit under the weather",
+      "urdu": "کچھ ناساز طبیعت ہونا",
+      "meaning": "Feeling slightly ill or unwell.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bad blood",
+      "urdu": "دشمنی یا تلخی پر مبنی تعلقات",
+      "meaning": "Feelings of hostility or resentment between people.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bend someone's ear",
+      "urdu": "کسی سے طویل وقت تک باتیں کر کے اسے اکتا دینا",
+      "meaning": "To talk to someone for a long time, often about something they may find boring.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bite your tongue",
+      "urdu": "بات کہنے سے خود کو روکنا",
+      "meaning": "To stop yourself from saying something, especially something inappropriate.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Black and blue",
+      "urdu": "چوٹوں کے باعث نیل پڑا ہوا",
+      "meaning": "Covered in bruises after being hit or injured.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Blue blood",
+      "urdu": "اعلیٰ یا شاہی خاندان سے تعلق",
+      "meaning": "Belonging to a noble or aristocratic family.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Above board",
+      "urdu": "دیانت دارانہ اور قانونی؛ صاف شفاف",
+      "meaning": "Honest, open, and legal.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bouncing off the walls",
+      "urdu": "بے حد پرجوش یا بے چین ہونا",
+      "meaning": "Extremely excited or full of nervous energy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Brass monkey weather",
+      "urdu": "انتہائی سرد موسم",
+      "meaning": "Extremely cold weather.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Tailor-made",
+      "urdu": "کسی خاص ضرورت یا شخص کے لیے بالکل موزوں",
+      "meaning": "Made or designed to suit a particular person or purpose.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As clear as mud",
+      "urdu": "بالکل غیر واضح یا ناقابلِ فہم",
+      "meaning": "Extremely unclear or difficult to understand.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On cloud nine",
+      "urdu": "انتہائی خوشی میں ہونا",
+      "meaning": "Extremely happy.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beat the drum",
+      "urdu": "کسی خیال یا مقصد کی بھرپور حمایت اور تشہیر کرنا",
+      "meaning": "To speak enthusiastically in support of a cause or idea.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On edge",
+      "urdu": "بے چین، پریشان یا تناؤ میں ہونا",
+      "meaning": "Nervous, tense, or unable to relax.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In seventh heaven",
+      "urdu": "انتہائی مسرور ہونا",
+      "meaning": "Extremely happy or delighted.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At each other's throats",
+      "urdu": "ایک دوسرے سے شدید جھگڑنا",
+      "meaning": "Arguing or fighting angrily with one another.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Batten down the hatches",
+      "urdu": "مشکل یا خطرناک حالات کے لیے تیار ہونا",
+      "meaning": "To prepare for difficult or dangerous conditions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Back to square one",
+      "urdu": "دوبارہ ابتدا پر آ جانا؛ پھر سے شروع کرنا",
+      "meaning": "To return to the starting point after an attempt has failed.",
+      "pos": "Idiom"
     }
   ]
 }
