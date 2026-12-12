@@ -1176,6 +1176,13 @@
       "pos": "adjective"
     },
     {
+      "word": "Illuminated",
+      "ipa": "/ɪˈluː.mɪ.neɪ.tɪd/",
+      "urdu": "روشن کیا ہوا، روشنیوں سے مزین",
+      "meaning": "Lit up or decorated with lights; made bright by illumination.",
+      "pos": "adjective"
+    },
+    {
       "word": "Immigrant",
       "ipa": "/ˈɪmɪɡrənt/",
       "urdu": "مہاجر",
@@ -1271,6 +1278,13 @@
       "ipa": "/ɪnˈdɛlɪbəl/",
       "urdu": "ناقابلِ مٹانے",
       "meaning": "that cannot be erased",
+      "pos": "adjective"
+    },
+    {
+      "word": "Inedible",
+      "ipa": "/ɪnˈed.ə.bəl/",
+      "urdu": "ناقابلِ خوردنی",
+      "meaning": "Not suitable or safe to be eaten.",
       "pos": "adjective"
     },
     {
@@ -1635,6 +1649,13 @@
       "ipa": "/ˈɒbsəliːt/",
       "urdu": "متروک",
       "meaning": "no longer in use",
+      "pos": "adjective"
+    },
+    {
+      "word": "Octagonal",
+      "ipa": "/ɒkˈtæɡ.ən.əl/",
+      "urdu": "آٹھ پہلوؤں والا",
+      "meaning": "Having eight sides or angles.",
       "pos": "adjective"
     },
     {
@@ -2118,6 +2139,13 @@
       "ipa": "/trænsˈpærənt/",
       "urdu": "شفاف",
       "meaning": "that can be seen through",
+      "pos": "adjective"
+    },
+    {
+      "word": "Unfounded",
+      "ipa": "/ʌnˈfaʊn.dɪd/",
+      "urdu": "بے بنیاد، غیر ثابت شدہ",
+      "meaning": "Not based on facts, evidence, or reliable information.",
       "pos": "adjective"
     },
     {
