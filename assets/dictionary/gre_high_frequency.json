@@ -105255,5 +105255,279 @@
       "urdu": "نظم کی اداسی شاعر کے غم کی عکاسی کرتی ہے۔"
     },
     "familyOf": "doleful"
+  },
+  {
+    "word": "eagerness",
+    "urduMeanings": [
+      "بے تابی",
+      "شدید خواہش"
+    ],
+    "englishDefinition": "keen interest or strong desire to do or obtain something",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "enthusiasm",
+      "keenness"
+    ],
+    "antonyms": [
+      "reluctance",
+      "apathy"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her eagerness to learn impressed the instructor.",
+      "urdu": "سیکھنے کی اس کی بے تابی نے استاد کو متاثر کیا۔"
+    },
+    "familyOf": "eager"
+  },
+  {
+    "word": "eagerly",
+    "urduMeanings": [
+      "بے تابی سے",
+      "شوق سے"
+    ],
+    "englishDefinition": "with keen desire or enthusiasm",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "enthusiastically",
+      "avidly"
+    ],
+    "antonyms": [
+      "reluctantly",
+      "apathetically"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The students eagerly awaited the results.",
+      "urdu": "طلبہ بے تابی سے نتائج کے منتظر تھے۔"
+    },
+    "familyOf": "eager"
+  },
+  {
+    "word": "economical",
+    "urduMeanings": [
+      "کفایت شعار",
+      "کم خرچ"
+    ],
+    "englishDefinition": "using money or resources carefully without waste",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "thrifty",
+      "frugal"
+    ],
+    "antonyms": [
+      "wasteful",
+      "extravagant"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "An economical plan helped the family manage its expenses.",
+      "urdu": "کفایت شعار منصوبے نے خاندان کو اخراجات سنبھالنے میں مدد دی۔"
+    },
+    "familyOf": "economise"
+  },
+  {
+    "word": "economically",
+    "urduMeanings": [
+      "کفایت شعاری سے",
+      "کم خرچ طریقے سے"
+    ],
+    "englishDefinition": "in a way that avoids waste of money or resources",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "frugally",
+      "thriftily"
+    ],
+    "antonyms": [
+      "wastefully",
+      "extravagantly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The machine operates economically and uses little energy.",
+      "urdu": "یہ مشین کفایت شعاری سے چلتی ہے اور کم توانائی استعمال کرتی ہے۔"
+    },
+    "familyOf": "economise"
+  },
+  {
+    "word": "effacement",
+    "urduMeanings": [
+      "مٹانا",
+      "نشان ختم کرنے کا عمل"
+    ],
+    "englishDefinition": "the act of erasing or removing something",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "erasure",
+      "obliteration"
+    ],
+    "antonyms": [
+      "inscription",
+      "imprint"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The effacement of the old inscription took several hours.",
+      "urdu": "پرانے کتبے کو مٹانے میں کئی گھنٹے لگے۔"
+    },
+    "familyOf": "efface"
+  },
+  {
+    "word": "effaceable",
+    "urduMeanings": [
+      "مٹائے جانے کے قابل"
+    ],
+    "englishDefinition": "capable of being erased or removed",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "erasable",
+      "removable"
+    ],
+    "antonyms": [
+      "permanent",
+      "indelible"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The pencil marks were effaceable with a soft eraser.",
+      "urdu": "پنسل کے نشانات نرم ربڑ سے مٹائے جا سکتے تھے۔"
+    },
+    "familyOf": "efface"
+  },
+  {
+    "word": "elicitation",
+    "urduMeanings": [
+      "حاصل کرنے کا عمل",
+      "جواب نکلوانا"
+    ],
+    "englishDefinition": "the act of drawing out a response, information, or reaction",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "extraction",
+      "evocation"
+    ],
+    "antonyms": [
+      "suppression",
+      "concealment"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The elicitation of honest feedback improved the service.",
+      "urdu": "دیانت دارانہ رائے حاصل کرنے سے خدمت بہتر ہوئی۔"
+    },
+    "familyOf": "elicit"
+  },
+  {
+    "word": "elicitor",
+    "urduMeanings": [
+      "جواب یا ردعمل حاصل کرنے والا"
+    ],
+    "englishDefinition": "a person or thing that draws out a response or reaction",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "prompt",
+      "stimulus"
+    ],
+    "antonyms": [
+      "inhibitor",
+      "suppressor"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The interviewer acted as an elicitor of detailed responses.",
+      "urdu": "انٹرویو لینے والے نے تفصیلی جوابات حاصل کرنے والے کا کردار ادا کیا۔"
+    },
+    "familyOf": "elicit"
+  },
+  {
+    "word": "elusively",
+    "urduMeanings": [
+      "گرفت سے بچتے ہوئے",
+      "غیر واضح انداز میں"
+    ],
+    "englishDefinition": "in a manner that avoids capture, definition, or understanding",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "evasively",
+      "indirectly"
+    ],
+    "antonyms": [
+      "directly",
+      "plainly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The suspect moved elusively through the crowded streets.",
+      "urdu": "مشتبہ شخص بھیڑ بھری گلیوں میں گرفت سے بچتے ہوئے آگے بڑھا۔"
+    },
+    "familyOf": "elude"
+  },
+  {
+    "word": "elusiveness",
+    "urduMeanings": [
+      "ناقابلِ گرفت ہونا",
+      "غیر واضح پن"
+    ],
+    "englishDefinition": "the quality of being difficult to catch, define, or understand",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "evasiveness",
+      "intangibility"
+    ],
+    "antonyms": [
+      "clarity",
+      "accessibility"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The elusiveness of the concept made it difficult to explain.",
+      "urdu": "تصور کے غیر واضح پن نے اس کی وضاحت مشکل بنا دی۔"
+    },
+    "familyOf": "elude"
+  },
+  {
+    "word": "engenderment",
+    "urduMeanings": [
+      "پیدا کرنے کا عمل",
+      "جنم دینے کا عمل"
+    ],
+    "englishDefinition": "the act or process of causing something to arise",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "generation",
+      "production"
+    ],
+    "antonyms": [
+      "elimination",
+      "suppression"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The engenderment of trust requires consistent conduct.",
+      "urdu": "اعتماد پیدا کرنے کے لیے مستقل طرزِ عمل ضروری ہے۔"
+    },
+    "familyOf": "engender"
+  },
+  {
+    "word": "engendered",
+    "urduMeanings": [
+      "پیدا کیا گیا",
+      "جنم لیا ہوا"
+    ],
+    "englishDefinition": "caused or brought into existence",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "generated",
+      "produced"
+    ],
+    "antonyms": [
+      "prevented",
+      "suppressed"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The engendered debate continued for several weeks.",
+      "urdu": "پیدا ہونے والی بحث کئی ہفتوں تک جاری رہی۔"
+    },
+    "familyOf": "engender"
   }
 ]
