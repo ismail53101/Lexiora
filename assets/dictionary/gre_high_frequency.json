@@ -106356,5 +106356,736 @@
       "urdu": "اس کی مسلسل تنقید نے سرکاری اہلکاروں کو جواب دہ رکھا۔"
     },
     "familyOf": "gadfly"
+  },
+  {
+    "word": "gambitry",
+    "urduMeanings": [
+      "چال بازی",
+      "حکمتِ عملی"
+    ],
+    "englishDefinition": "the use of calculated opening moves or strategic manoeuvres",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "stratagem",
+      "tactics"
+    ],
+    "antonyms": [
+      "straightforwardness",
+      "inaction"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The negotiator's gambit changed the direction of the talks.",
+      "urdu": "مذاکرات کار کی حکمتِ عملی نے بات چیت کا رخ بدل دیا۔"
+    },
+    "familyOf": "gambit"
+  },
+  {
+    "word": "garnering",
+    "urduMeanings": [
+      "جمع کرنا",
+      "حاصل کرنا"
+    ],
+    "englishDefinition": "the act of gathering or accumulating something",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "collecting",
+      "amassing"
+    ],
+    "antonyms": [
+      "distributing",
+      "scattering"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The campaign is garnering support across the district.",
+      "urdu": "مہم پورے ضلع میں حمایت حاصل کر رہی ہے۔"
+    },
+    "familyOf": "garner"
+  },
+  {
+    "word": "garnerer",
+    "urduMeanings": [
+      "جمع کرنے والا",
+      "حاصل کرنے والا"
+    ],
+    "englishDefinition": "a person who gathers or accumulates something",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "collector",
+      "accumulator"
+    ],
+    "antonyms": [
+      "distributor",
+      "spender"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The garnerer of votes visited every village.",
+      "urdu": "ووٹ جمع کرنے والے نے ہر گاؤں کا دورہ کیا۔"
+    },
+    "familyOf": "garner"
+  },
+  {
+    "word": "generically",
+    "urduMeanings": [
+      "عمومی طور پر",
+      "عام انداز میں"
+    ],
+    "englishDefinition": "in a way that relates to a whole class rather than a specific instance",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "generally",
+      "commonly"
+    ],
+    "antonyms": [
+      "specifically",
+      "individually"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The products were generically described in the catalogue.",
+      "urdu": "فہرست میں مصنوعات کو عمومی طور پر بیان کیا گیا تھا۔"
+    },
+    "familyOf": "genre"
+  },
+  {
+    "word": "glibness",
+    "urduMeanings": [
+      "روانی مگر سطحی پن",
+      "چکنی چپڑی بات"
+    ],
+    "englishDefinition": "the quality of speaking fluently but superficially or insincerely",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "smoothness",
+      "superficiality"
+    ],
+    "antonyms": [
+      "sincerity",
+      "hesitation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The glibness of his response raised doubts about his sincerity.",
+      "urdu": "اس کے جواب کی سطحی روانی نے اس کے اخلاص پر شکوک پیدا کیے۔"
+    },
+    "familyOf": "glib"
+  },
+  {
+    "word": "glibber",
+    "urduMeanings": [
+      "زیادہ روان مگر سطحی"
+    ],
+    "englishDefinition": "comparative form of glib; more fluent but potentially superficial",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "smoother",
+      "more facile"
+    ],
+    "antonyms": [
+      "less fluent",
+      "more sincere"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His second answer sounded glibber than the first.",
+      "urdu": "اس کا دوسرا جواب پہلے سے زیادہ چکنی چپڑی بات معلوم ہوا۔"
+    },
+    "familyOf": "glib"
+  },
+  {
+    "word": "gorgeousness",
+    "urduMeanings": [
+      "حسن",
+      "شان و شوکت"
+    ],
+    "englishDefinition": "the quality of being strikingly beautiful or magnificent",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "splendour",
+      "beauty"
+    ],
+    "antonyms": [
+      "plainness",
+      "ugliness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The gorgeousness of the palace attracted visitors.",
+      "urdu": "محل کے حسن نے سیاحوں کو اپنی طرف متوجہ کیا۔"
+    },
+    "familyOf": "gorgeous"
+  },
+  {
+    "word": "gratification",
+    "urduMeanings": [
+      "تسکین",
+      "خوشی",
+      "خواہش کی تکمیل"
+    ],
+    "englishDefinition": "pleasure or satisfaction resulting from fulfilment of a desire",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "satisfaction",
+      "pleasure"
+    ],
+    "antonyms": [
+      "dissatisfaction",
+      "disappointment"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The gratification of helping others can be deeply rewarding.",
+      "urdu": "دوسروں کی مدد کرنے سے حاصل ہونے والی تسکین بہت اطمینان بخش ہو سکتی ہے۔"
+    },
+    "familyOf": "gratify"
+  },
+  {
+    "word": "gratifying",
+    "urduMeanings": [
+      "خوش کن",
+      "تسکین بخش"
+    ],
+    "englishDefinition": "giving pleasure or satisfaction",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "satisfying",
+      "pleasing"
+    ],
+    "antonyms": [
+      "disappointing",
+      "unsatisfying"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "It was gratifying to see the students improve.",
+      "urdu": "طلبہ کو بہتر ہوتا دیکھنا خوش کن تھا۔"
+    },
+    "familyOf": "gratify"
+  },
+  {
+    "word": "gratifyingly",
+    "urduMeanings": [
+      "خوش کن طور پر",
+      "تسکین بخش انداز میں"
+    ],
+    "englishDefinition": "in a way that gives pleasure or satisfaction",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "pleasingly",
+      "satisfactorily"
+    ],
+    "antonyms": [
+      "disappointingly",
+      "unsatisfactorily"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The project was gratifyingly successful.",
+      "urdu": "منصوبہ خوش کن طور پر کامیاب رہا۔"
+    },
+    "familyOf": "gratify"
+  },
+  {
+    "word": "gravely",
+    "urduMeanings": [
+      "سنجیدگی سے",
+      "نہایت اہم انداز میں"
+    ],
+    "englishDefinition": "in a serious, solemn, or critical manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "solemnly",
+      "seriously"
+    ],
+    "antonyms": [
+      "lightly",
+      "carelessly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The judge gravely warned the accused against further misconduct.",
+      "urdu": "جج نے ملزم کو مزید بدعنوانی سے سنجیدگی سے خبردار کیا۔"
+    },
+    "familyOf": "grave"
+  },
+  {
+    "word": "graveness",
+    "urduMeanings": [
+      "سنجیدگی",
+      "اہمیت"
+    ],
+    "englishDefinition": "the quality of being serious or solemn",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "seriousness",
+      "solemnity"
+    ],
+    "antonyms": [
+      "frivolity",
+      "lightheartedness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The graveness of the situation demanded immediate action.",
+      "urdu": "صورتِ حال کی سنگینی فوری اقدام کا تقاضا کرتی تھی۔"
+    },
+    "familyOf": "grave"
+  },
+  {
+    "word": "gruesomely",
+    "urduMeanings": [
+      "خوفناک انداز میں",
+      "گھناؤنے طریقے سے"
+    ],
+    "englishDefinition": "in a manner that causes horror or disgust",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "horrifyingly",
+      "ghastly"
+    ],
+    "antonyms": [
+      "pleasantly",
+      "delightfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The incident was gruesomely described in the report.",
+      "urdu": "رپورٹ میں واقعے کو خوفناک انداز میں بیان کیا گیا۔"
+    },
+    "familyOf": "gruesome"
+  },
+  {
+    "word": "gruesomeness",
+    "urduMeanings": [
+      "خوفناکی",
+      "گھناؤنا پن"
+    ],
+    "englishDefinition": "the quality of causing horror or disgust",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "horror",
+      "ghastliness"
+    ],
+    "antonyms": [
+      "pleasantness",
+      "beauty"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The gruesomeness of the scene shocked the investigators.",
+      "urdu": "منظر کی خوفناکی نے تفتیش کاروں کو صدمے میں ڈال دیا۔"
+    },
+    "familyOf": "gruesome"
+  },
+  {
+    "word": "hackney",
+    "urduMeanings": [
+      "گھسا پٹا بنا دینا",
+      "بار بار استعمال کرنا"
+    ],
+    "englishDefinition": "to make something trite through overuse",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "overuse",
+      "stale"
+    ],
+    "antonyms": [
+      "refresh",
+      "renew"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Writers should avoid hackneying familiar expressions.",
+      "urdu": "لکھنے والوں کو مانوس تراکیب کو بار بار استعمال کر کے گھسا پٹا بنانے سے گریز کرنا چاہیے۔"
+    },
+    "familyOf": "hackneyed"
+  },
+  {
+    "word": "hackneyedness",
+    "urduMeanings": [
+      "گھسا پٹا پن",
+      "فرسودگی"
+    ],
+    "englishDefinition": "the quality of being overused and unoriginal",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "triteness",
+      "banality"
+    ],
+    "antonyms": [
+      "originality",
+      "freshness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The hackneyedness of the slogan weakened the campaign.",
+      "urdu": "نعرے کے گھسا پٹا پن نے مہم کو کمزور کر دیا۔"
+    },
+    "familyOf": "hackneyed"
+  },
+  {
+    "word": "haggler",
+    "urduMeanings": [
+      "بھاؤ تاؤ کرنے والا"
+    ],
+    "englishDefinition": "a person who bargains persistently over a price",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "bargainer",
+      "negotiator"
+    ],
+    "antonyms": [
+      "spender",
+      "non-negotiator"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The haggler asked the shopkeeper for a lower price.",
+      "urdu": "بھاؤ تاؤ کرنے والے نے دکاندار سے کم قیمت مانگی۔"
+    },
+    "familyOf": "haggle"
+  },
+  {
+    "word": "haggling",
+    "urduMeanings": [
+      "بھاؤ تاؤ",
+      "قیمت پر بحث"
+    ],
+    "englishDefinition": "the act of bargaining or arguing over a price",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "bargaining",
+      "negotiating"
+    ],
+    "antonyms": [
+      "accepting",
+      "agreeing"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Haggling over every item can waste valuable time.",
+      "urdu": "ہر چیز پر بھاؤ تاؤ کرنا قیمتی وقت ضائع کر سکتا ہے۔"
+    },
+    "familyOf": "haggle"
+  },
+  {
+    "word": "hagiography",
+    "urduMeanings": [
+      "سوانحِ اولیا",
+      "کسی شخصیت کی حد سے زیادہ تعریفی سوانح"
+    ],
+    "englishDefinition": "a biography that idealises its subject, especially a saint",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "idealised biography",
+      "panegyric"
+    ],
+    "antonyms": [
+      "critical biography",
+      "exposé"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The book reads more like hagiography than balanced history.",
+      "urdu": "یہ کتاب متوازن تاریخ کے بجائے حد سے زیادہ تعریفی سوانح معلوم ہوتی ہے۔"
+    },
+    "familyOf": "hagiographic"
+  },
+  {
+    "word": "hagiographer",
+    "urduMeanings": [
+      "سوانحِ اولیا لکھنے والا",
+      "حد سے زیادہ تعریفی سوانح نگار"
+    ],
+    "englishDefinition": "a writer of hagiography",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "biographer",
+      "panegyrist"
+    ],
+    "antonyms": [
+      "critic",
+      "detractor"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The hagiographer presented the leader as flawless.",
+      "urdu": "سوانح نگار نے رہنما کو بے عیب پیش کیا۔"
+    },
+    "familyOf": "hagiography"
+  },
+  {
+    "word": "hagiographically",
+    "urduMeanings": [
+      "حد سے زیادہ تعریفی انداز میں"
+    ],
+    "englishDefinition": "in an excessively idealising or admiring manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "adulatorily",
+      "uncritically"
+    ],
+    "antonyms": [
+      "critically",
+      "objectively"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The ruler was hagiographically portrayed in the official account.",
+      "urdu": "سرکاری بیان میں حکمران کو حد سے زیادہ تعریفی انداز میں پیش کیا گیا۔"
+    },
+    "familyOf": "hagiographic"
+  },
+  {
+    "word": "harassment",
+    "urduMeanings": [
+      "ہراسانی",
+      "مسلسل تنگ کرنا"
+    ],
+    "englishDefinition": "repeated unwanted behaviour that troubles or intimidates someone",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "intimidation",
+      "persecution"
+    ],
+    "antonyms": [
+      "protection",
+      "support"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The law provides protection against workplace harassment.",
+      "urdu": "قانون کام کی جگہ پر ہراسانی کے خلاف تحفظ فراہم کرتا ہے۔"
+    },
+    "familyOf": "harass"
+  },
+  {
+    "word": "harasser",
+    "urduMeanings": [
+      "ہراساں کرنے والا"
+    ],
+    "englishDefinition": "a person who repeatedly troubles or intimidates another",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "bully",
+      "persecutor"
+    ],
+    "antonyms": [
+      "protector",
+      "supporter"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The harasser was reported to the authorities.",
+      "urdu": "ہراساں کرنے والے کی حکام کو شکایت کی گئی۔"
+    },
+    "familyOf": "harass"
+  },
+  {
+    "word": "harassing",
+    "urduMeanings": [
+      "تنگ کرنے والا",
+      "ہراساں کرنے والا"
+    ],
+    "englishDefinition": "causing repeated trouble, annoyance, or intimidation",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "intimidating",
+      "troublesome"
+    ],
+    "antonyms": [
+      "reassuring",
+      "comforting"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The harassing messages were saved as evidence.",
+      "urdu": "ہراساں کرنے والے پیغامات بطور ثبوت محفوظ کیے گئے۔"
+    },
+    "familyOf": "harass"
+  },
+  {
+    "word": "humbugger",
+    "urduMeanings": [
+      "فریب دینے والا",
+      "دھوکے باز"
+    ],
+    "englishDefinition": "a person who deceives others with false claims or pretence",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "deceiver",
+      "fraud"
+    ],
+    "antonyms": [
+      "truth-teller",
+      "honest person"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The humbugger was exposed by careful investigation.",
+      "urdu": "محتاط تحقیقات سے دھوکے باز بے نقاب ہو گیا۔"
+    },
+    "familyOf": "humbug"
+  },
+  {
+    "word": "humbuggery",
+    "urduMeanings": [
+      "فریب",
+      "دھوکے پر مبنی بات"
+    ],
+    "englishDefinition": "deceptive or pretentious talk or behaviour",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "deception",
+      "pretence"
+    ],
+    "antonyms": [
+      "honesty",
+      "sincerity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The speech was dismissed as political humbuggery.",
+      "urdu": "تقریر کو سیاسی فریب قرار دے کر مسترد کر دیا گیا۔"
+    },
+    "familyOf": "humbug"
+  },
+  {
+    "word": "hybridity",
+    "urduMeanings": [
+      "امتزاجی کیفیت",
+      "مخلوط ہونے کی حالت"
+    ],
+    "englishDefinition": "the condition or quality of being formed from different elements",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "mixture",
+      "crossbreeding"
+    ],
+    "antonyms": [
+      "purity",
+      "uniformity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Cultural hybridity can produce new forms of artistic expression.",
+      "urdu": "ثقافتی امتزاج فن کے اظہار کی نئی صورتیں پیدا کر سکتا ہے۔"
+    },
+    "familyOf": "hybrid"
+  },
+  {
+    "word": "hybridise",
+    "urduMeanings": [
+      "اختلاط سے نئی قسم پیدا کرنا"
+    ],
+    "englishDefinition": "to produce a hybrid by combining different varieties or types",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "crossbreed",
+      "interbreed"
+    ],
+    "antonyms": [
+      "purify",
+      "separate"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Scientists hybridise crops to improve resistance.",
+      "urdu": "سائنس دان مزاحمت بہتر بنانے کے لیے فصلوں کی نئی مخلوط اقسام تیار کرتے ہیں۔"
+    },
+    "familyOf": "hybrid"
+  },
+  {
+    "word": "hybridisation",
+    "urduMeanings": [
+      "اختلاط",
+      "دو اقسام کو ملا کر نئی قسم بنانا"
+    ],
+    "englishDefinition": "the process of producing a hybrid from different varieties or types",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "crossbreeding",
+      "interbreeding"
+    ],
+    "antonyms": [
+      "purification",
+      "separation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Hybridisation has helped develop more resilient crops.",
+      "urdu": "اختلاط کے عمل نے زیادہ مضبوط فصلیں تیار کرنے میں مدد دی ہے۔"
+    },
+    "familyOf": "hybrid"
+  },
+  {
+    "word": "identifiable",
+    "urduMeanings": [
+      "قابلِ شناخت",
+      "پہچانا جا سکنے والا"
+    ],
+    "englishDefinition": "able to be recognised or identified",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "recognisable",
+      "distinguishable"
+    ],
+    "antonyms": [
+      "unidentifiable",
+      "indistinguishable"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The source of the error was easily identifiable.",
+      "urdu": "غلطی کا ذریعہ آسانی سے شناخت کیا جا سکتا تھا۔"
+    },
+    "familyOf": "identify"
+  },
+  {
+    "word": "identification",
+    "urduMeanings": [
+      "شناخت",
+      "پہچان"
+    ],
+    "englishDefinition": "the act or process of recognising or establishing what something is",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "recognition",
+      "verification"
+    ],
+    "antonyms": [
+      "misidentification",
+      "confusion"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Identification of the suspect required further evidence.",
+      "urdu": "مشتبہ شخص کی شناخت کے لیے مزید ثبوت درکار تھے۔"
+    },
+    "familyOf": "identify"
+  },
+  {
+    "word": "identifiably",
+    "urduMeanings": [
+      "واضح شناخت کے ساتھ"
+    ],
+    "englishDefinition": "in a manner that can be recognised or identified",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "recognisably",
+      "distinctively"
+    ],
+    "antonyms": [
+      "indistinctly",
+      "anonymously"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The building was identifiably different from its neighbours.",
+      "urdu": "عمارت اپنے ہمسایہ عمارتوں سے واضح طور پر مختلف پہچانی جا سکتی تھی۔"
+    },
+    "familyOf": "identify"
   }
 ]
