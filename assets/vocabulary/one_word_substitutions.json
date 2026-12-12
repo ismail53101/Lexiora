@@ -42,6 +42,13 @@
       "pos": "verb"
     },
     {
+      "word": "Acrimonious",
+      "ipa": "/ˌæk.rɪˈməʊ.ni.əs/",
+      "urdu": "تلخ، کڑوا اور جھگڑالو",
+      "meaning": "Angry and bitter in speech, tone, or manner; marked by strong resentment.",
+      "pos": "adjective"
+    },
+    {
       "word": "Aggravate",
       "ipa": "/ˈæɡrəveɪt/",
       "urdu": "شدت میں اضافہ کرنا",
@@ -249,6 +256,13 @@
       "ipa": "/ˈeɪθiɪst/",
       "urdu": "ملحد",
       "meaning": "one who does not believe in God",
+      "pos": "noun"
+    },
+    {
+      "word": "Atonement",
+      "ipa": "/əˈtəʊn.mənt/",
+      "urdu": "کفارہ، تلافی",
+      "meaning": "An action or act that makes amends for a wrong, injury, or sin.",
       "pos": "noun"
     },
     {
@@ -882,10 +896,24 @@
       "pos": "noun"
     },
     {
+      "word": "Ethos",
+      "ipa": "/ˈiː.θɒs/",
+      "urdu": "بنیادی نظریات اور اقدار",
+      "meaning": "The characteristic beliefs, values, and guiding principles of a person, group, or society.",
+      "pos": "noun"
+    },
+    {
       "word": "Etymology",
       "ipa": "/ˌɛtɪˈmɒlədʒi/",
       "urdu": "علمِ اشتقاق",
       "meaning": "The study of the origin, history, and development of words and their meanings.",
+      "pos": "noun"
+    },
+    {
+      "word": "Euphoria",
+      "ipa": "/juːˈfɔː.ri.ə/",
+      "urdu": "شدید خوشی، سرشاری",
+      "meaning": "A feeling of intense happiness, excitement, or well-being.",
       "pos": "noun"
     },
     {
@@ -1736,6 +1764,13 @@
       "pos": "noun"
     },
     {
+      "word": "Perennial",
+      "ipa": "/pəˈren.i.əl/",
+      "urdu": "دیرپا، مسلسل قائم رہنے والا",
+      "meaning": "Lasting or continuing for a long time, or recurring regularly.",
+      "pos": "adjective"
+    },
+    {
       "word": "Perpetuate",
       "ipa": "/pəˈpɛtʃueɪt/",
       "urdu": "قائم رکھنا",
@@ -1782,6 +1817,13 @@
       "ipa": "/fɪˈlɒdʒɪnɪst/",
       "urdu": "عورتوں کا پرستار",
       "meaning": "A person who has a strong admiration or love for women.",
+      "pos": "noun"
+    },
+    {
+      "word": "Pitfall",
+      "ipa": "/ˈpɪt.fɔːl/",
+      "urdu": "پوشیدہ خطرہ یا مشکل",
+      "meaning": "A hidden or unexpected danger, difficulty, or problem.",
       "pos": "noun"
     },
     {
@@ -1932,6 +1974,13 @@
       "pos": "noun"
     },
     {
+      "word": "Reprobate",
+      "ipa": "/ˈrep.rə.beɪt/",
+      "urdu": "بدکردار اور بے ایمان شخص",
+      "meaning": "A person who behaves in an immoral, dishonest, or unprincipled way.",
+      "pos": "noun"
+    },
+    {
       "word": "Reticent",
       "ipa": "/ˈrɛtɪsənt/",
       "urdu": "کم گو",
@@ -1986,6 +2035,13 @@
       "urdu": "نیند میں بات کرنے والا",
       "meaning": "A person who talks while asleep (a sleep‑talker).",
       "pos": "noun"
+    },
+    {
+      "word": "Spar",
+      "ipa": "/spɑːr/",
+      "urdu": "دوستانہ بحث یا نوک جھونک کرنا",
+      "meaning": "To argue or disagree with someone in a lively but usually friendly way.",
+      "pos": "verb"
     },
     {
       "word": "Sterilize",
@@ -2048,6 +2104,13 @@
       "ipa": "/θiˈɒkrəsi/",
       "urdu": "مذہبی حکومت",
       "meaning": "government by religious leaders",
+      "pos": "noun"
+    },
+    {
+      "word": "Thespian",
+      "ipa": "/ˈθes.pi.ən/",
+      "urdu": "اداکار، فنکار",
+      "meaning": "An actor or actress, especially one involved in the theatre.",
       "pos": "noun"
     },
     {
@@ -2147,6 +2210,13 @@
       "urdu": "جواز ثابت کرنا",
       "meaning": "To show that something or someone is right, justified, or free from blame.",
       "pos": "verb"
+    },
+    {
+      "word": "Virago",
+      "ipa": "/vɪˈrɑː.ɡəʊ/",
+      "urdu": "جھگڑالو اور بدزبان عورت",
+      "meaning": "A woman regarded as loud, domineering, quarrelsome, or ill-tempered.",
+      "pos": "noun"
     },
     {
       "word": "Virtuoso",
