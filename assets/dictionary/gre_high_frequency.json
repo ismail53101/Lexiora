@@ -107087,5 +107087,913 @@
       "urdu": "عمارت اپنے ہمسایہ عمارتوں سے واضح طور پر مختلف پہچانی جا سکتی تھی۔"
     },
     "familyOf": "identify"
+  },
+  {
+    "word": "impertinence",
+    "urduMeanings": [
+      "گستاخی",
+      "بے ادبی"
+    ],
+    "englishDefinition": "rude or disrespectful behaviour",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "insolence",
+      "impudence",
+      "rudeness"
+    ],
+    "antonyms": [
+      "respect",
+      "politeness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The manager objected to the employee's impertinence.",
+      "urdu": "مینیجر نے ملازم کی گستاخی پر اعتراض کیا۔"
+    },
+    "familyOf": "impertinent"
+  },
+  {
+    "word": "impetuosity",
+    "urduMeanings": [
+      "جلد بازی",
+      "بے سوچے سمجھے عمل کرنے کی عادت"
+    ],
+    "englishDefinition": "the quality of acting quickly without careful thought",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "rashness",
+      "hastiness",
+      "impulsiveness"
+    ],
+    "antonyms": [
+      "caution",
+      "prudence"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His impetuosity often led him into avoidable trouble.",
+      "urdu": "اس کی جلد بازی اکثر اسے ایسی مشکلات میں ڈال دیتی تھی جن سے بچا جا سکتا تھا۔"
+    },
+    "familyOf": "impetuous"
+  },
+  {
+    "word": "impingement",
+    "urduMeanings": [
+      "اثر انداز ہونا",
+      "مداخلت"
+    ],
+    "englishDefinition": "the act of having an effect on or encroaching upon something",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "encroachment",
+      "infringement",
+      "impact"
+    ],
+    "antonyms": [
+      "respect",
+      "noninterference"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The court examined the impingement on individual rights.",
+      "urdu": "عدالت نے انفرادی حقوق میں مداخلت کا جائزہ لیا۔"
+    },
+    "familyOf": "impinge"
+  },
+  {
+    "word": "improve",
+    "urduMeanings": [
+      "بہتر بنانا",
+      "بہتر ہونا"
+    ],
+    "englishDefinition": "to make or become better",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "enhance",
+      "refine",
+      "ameliorate"
+    ],
+    "antonyms": [
+      "worsen",
+      "deteriorate"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Regular practice can improve writing skills.",
+      "urdu": "باقاعدہ مشق تحریری صلاحیتوں کو بہتر بنا سکتی ہے۔"
+    },
+    "familyOf": "improvement"
+  },
+  {
+    "word": "intrinsically",
+    "urduMeanings": [
+      "فطری طور پر",
+      "اپنی اصل ماہیت کے لحاظ سے"
+    ],
+    "englishDefinition": "in an essential or natural way",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "inherently",
+      "essentially",
+      "fundamentally"
+    ],
+    "antonyms": [
+      "extrinsically",
+      "externally"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The two issues are intrinsically connected.",
+      "urdu": "یہ دونوں مسائل اپنی اصل ماہیت کے لحاظ سے ایک دوسرے سے جڑے ہوئے ہیں۔"
+    },
+    "familyOf": "intrinsic"
+  },
+  {
+    "word": "invidiously",
+    "urduMeanings": [
+      "تعصب یا ناراضی پیدا کرنے والے انداز میں"
+    ],
+    "englishDefinition": "in a manner likely to cause resentment or offence",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "unfairly",
+      "offensively",
+      "resentfully"
+    ],
+    "antonyms": [
+      "fairly",
+      "impartially"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The groups were invidiously compared with one another.",
+      "urdu": "گروہوں کا ایک دوسرے سے تعصب آمیز انداز میں موازنہ کیا گیا۔"
+    },
+    "familyOf": "invidious"
+  },
+  {
+    "word": "lavishly",
+    "urduMeanings": [
+      "فراخ دلی سے",
+      "بہت زیادہ"
+    ],
+    "englishDefinition": "in a very generous or abundant manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "generously",
+      "abundantly",
+      "profusely"
+    ],
+    "antonyms": [
+      "sparingly",
+      "frugally"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The hall was lavishly decorated for the ceremony.",
+      "urdu": "تقریب کے لیے ہال کو بہت شان و شوکت سے سجایا گیا تھا۔"
+    },
+    "familyOf": "lavish"
+  },
+  {
+    "word": "lethality",
+    "urduMeanings": [
+      "مہلک ہونے کی صلاحیت",
+      "جان لیوا پن"
+    ],
+    "englishDefinition": "the capacity to cause death or serious harm",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "deadliness",
+      "fatality"
+    ],
+    "antonyms": [
+      "harmlessness",
+      "safety"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The report assessed the lethality of the substance.",
+      "urdu": "رپورٹ میں اس مادے کی مہلک صلاحیت کا جائزہ لیا گیا۔"
+    },
+    "familyOf": "lethal"
+  },
+  {
+    "word": "loquacity",
+    "urduMeanings": [
+      "باتونی پن",
+      "کثرتِ کلام"
+    ],
+    "englishDefinition": "the habit or quality of talking a great deal",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "talkativeness",
+      "volubility",
+      "garrulousness"
+    ],
+    "antonyms": [
+      "taciturnity",
+      "reticence"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His loquacity made the short meeting last an hour.",
+      "urdu": "اس کے باتونی پن کی وجہ سے مختصر اجلاس ایک گھنٹے تک جاری رہا۔"
+    },
+    "familyOf": "loquacious"
+  },
+  {
+    "word": "ludicrously",
+    "urduMeanings": [
+      "مضحکہ خیز انداز میں",
+      "انتہائی بے تکے طریقے سے"
+    ],
+    "englishDefinition": "in an absurd or ridiculous manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "absurdly",
+      "ridiculously",
+      "preposterously"
+    ],
+    "antonyms": [
+      "reasonably",
+      "sensibly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The proposal was ludicrously expensive.",
+      "urdu": "یہ تجویز مضحکہ خیز حد تک مہنگی تھی۔"
+    },
+    "familyOf": "ludicrous"
+  },
+  {
+    "word": "majestically",
+    "urduMeanings": [
+      "شان و شوکت سے",
+      "باوقار انداز میں"
+    ],
+    "englishDefinition": "in a grand, dignified, or impressive manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "grandly",
+      "imposingly",
+      "splendidly"
+    ],
+    "antonyms": [
+      "plainly",
+      "ordinarily"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The eagle flew majestically above the valley.",
+      "urdu": "عقاب وادی کے اوپر شان و شوکت سے پرواز کر رہا تھا۔"
+    },
+    "familyOf": "majestic"
+  },
+  {
+    "word": "mastication",
+    "urduMeanings": [
+      "چبانے کا عمل"
+    ],
+    "englishDefinition": "the process of chewing food",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "chewing"
+    ],
+    "antonyms": [],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Proper mastication helps begin the process of digestion.",
+      "urdu": "اچھی طرح چبانا ہاضمے کے عمل کو شروع کرنے میں مدد دیتا ہے۔"
+    },
+    "familyOf": "masticate"
+  },
+  {
+    "word": "moroseness",
+    "urduMeanings": [
+      "اداسی",
+      "ترش روئی",
+      "بد مزاجی"
+    ],
+    "englishDefinition": "the state of being gloomy, sullen, or ill-tempered",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "gloominess",
+      "sullenness",
+      "surliness"
+    ],
+    "antonyms": [
+      "cheerfulness",
+      " geniality"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His moroseness made conversation difficult.",
+      "urdu": "اس کی ترش روئی نے گفتگو کو مشکل بنا دیا۔"
+    },
+    "familyOf": "morose"
+  },
+  {
+    "word": "nebulosity",
+    "urduMeanings": [
+      "غیر واضح ہونے کی کیفیت",
+      "دھندلا پن"
+    ],
+    "englishDefinition": "the state or quality of being vague or hazy",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "vagueness",
+      "obscurity",
+      "h haziness"
+    ],
+    "antonyms": [
+      "clarity",
+      "precision"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The nebulosity of the instructions confused the applicants.",
+      "urdu": "ہدایات کے غیر واضح ہونے نے درخواست گزاروں کو الجھن میں ڈال دیا۔"
+    },
+    "familyOf": "nebulous"
+  },
+  {
+    "word": "obligate",
+    "urduMeanings": [
+      "پابند کرنا",
+      "لازم قرار دینا"
+    ],
+    "englishDefinition": "to bind or require someone to do something",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "bind",
+      "compel",
+      "require"
+    ],
+    "antonyms": [
+      "release",
+      "free"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The contract may obligate the company to provide support.",
+      "urdu": "معاہدہ کمپنی کو معاونت فراہم کرنے کا پابند کر سکتا ہے۔"
+    },
+    "familyOf": "obligatory"
+  },
+  {
+    "word": "obscenity",
+    "urduMeanings": [
+      "فحش پن",
+      "نازیبا بات یا حرکت"
+    ],
+    "englishDefinition": "offensive or indecent language or behaviour",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "indecency",
+      "vulgarity",
+      "lewdness"
+    ],
+    "antonyms": [
+      "decency",
+      "propriety"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The law restricts the public display of obscenity.",
+      "urdu": "قانون عوامی مقامات پر فحش مواد کی نمائش کو محدود کرتا ہے۔"
+    },
+    "familyOf": "obscene"
+  },
+  {
+    "word": "obscurity",
+    "urduMeanings": [
+      "ابہام",
+      "گمنامی",
+      "غیر وضاحت"
+    ],
+    "englishDefinition": "the state of being unclear, unknown, or difficult to understand",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "vagueness",
+      "ambiguity",
+      "anonymity"
+    ],
+    "antonyms": [
+      "clarity",
+      "prominence"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The poet lived in obscurity for many years.",
+      "urdu": "شاعر کئی برس گمنامی میں زندگی گزارتا رہا۔"
+    },
+    "familyOf": "obscure"
+  },
+  {
+    "word": "obtuseness",
+    "urduMeanings": [
+      "کند ذہنی",
+      "سست فہمی"
+    ],
+    "englishDefinition": "the quality of being slow to understand or insensitive",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "dullness",
+      "insensitivity",
+      "stupidity"
+    ],
+    "antonyms": [
+      "acumen",
+      "sharpness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His obtuseness prevented him from understanding the warning.",
+      "urdu": "اس کی کند ذہنی نے اسے انتباہ سمجھنے سے روک دیا۔"
+    },
+    "familyOf": "obtuse"
+  },
+  {
+    "word": "ostentation",
+    "urduMeanings": [
+      "نمائش",
+      "دکھاوا",
+      "شان و شوکت کی نمائش"
+    ],
+    "englishDefinition": "excessive display intended to impress others",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "showiness",
+      "pretentiousness",
+      "display"
+    ],
+    "antonyms": [
+      "modesty",
+      "simplicity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The mansion was decorated without unnecessary ostentation.",
+      "urdu": "حویلی کو غیر ضروری دکھاوے کے بغیر سجایا گیا تھا۔"
+    },
+    "familyOf": "ostentatious"
+  },
+  {
+    "word": "parochialism",
+    "urduMeanings": [
+      "تنگ نظری",
+      "مقامی مفادات تک محدود سوچ"
+    ],
+    "englishDefinition": "a narrow outlook limited to one's local concerns",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "narrow-mindedness",
+      "provincialism",
+      "insularity"
+    ],
+    "antonyms": [
+      "broad-mindedness",
+      "cosmopolitanism"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Parochialism can prevent people from understanding wider issues.",
+      "urdu": "تنگ نظری لوگوں کو وسیع تر مسائل سمجھنے سے روک سکتی ہے۔"
+    },
+    "familyOf": "parochial"
+  },
+  {
+    "word": "placation",
+    "urduMeanings": [
+      "تسکین",
+      "غصہ ٹھنڈا کرنے کا عمل"
+    ],
+    "englishDefinition": "the act of calming or appeasing someone",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "appeasement",
+      "conciliation",
+      "pacification"
+    ],
+    "antonyms": [
+      "provocation",
+      "aggravation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The apology was intended as a placation of the angry residents.",
+      "urdu": "معافی کا مقصد ناراض رہائشیوں کو مطمئن کرنا تھا۔"
+    },
+    "familyOf": "placate"
+  },
+  {
+    "word": "placidity",
+    "urduMeanings": [
+      "سکون",
+      "اطمینان",
+      "پرسکون کیفیت"
+    ],
+    "englishDefinition": "a calm and peaceful state",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "calmness",
+      "serenity",
+      "tranquillity"
+    ],
+    "antonyms": [
+      "agitation",
+      "turbulence"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The placidity of the lake attracted the visitors.",
+      "urdu": "جھیل کے سکون نے سیاحوں کو اپنی طرف متوجہ کیا۔"
+    },
+    "familyOf": "placid"
+  },
+  {
+    "word": "prediction",
+    "urduMeanings": [
+      "پیش گوئی",
+      "تخمینہ"
+    ],
+    "englishDefinition": "a statement about what is likely to happen",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "forecast",
+      "prognostication",
+      "projection"
+    ],
+    "antonyms": [
+      "recollection",
+      "record"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her prediction about the election proved accurate.",
+      "urdu": "انتخابات کے بارے میں اس کی پیش گوئی درست ثابت ہوئی۔"
+    },
+    "familyOf": "predict"
+  },
+  {
+    "word": "resilience",
+    "urduMeanings": [
+      "لچک",
+      "مشکلات سے دوبارہ سنبھلنے کی صلاحیت"
+    ],
+    "englishDefinition": "the ability to recover quickly from difficulty or pressure",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "toughness",
+      "adaptability",
+      "hardiness"
+    ],
+    "antonyms": [
+      "fragility",
+      "vulnerability"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Resilience helps communities recover after disasters.",
+      "urdu": "مشکلات سے دوبارہ سنبھلنے کی صلاحیت برادریوں کو آفات کے بعد بحالی میں مدد دیتی ہے۔"
+    },
+    "familyOf": "resilient"
+  },
+  {
+    "word": "retributive",
+    "urduMeanings": [
+      "سزا سے متعلق",
+      "بدلے کے طور پر سزا دینے والا"
+    ],
+    "englishDefinition": "relating to punishment for a wrongdoing",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "punitive",
+      "retributory"
+    ],
+    "antonyms": [
+      "forgiving",
+      "lenient"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The policy adopted a retributive approach to serious offences.",
+      "urdu": "اس پالیسی نے سنگین جرائم کے لیے تعزیری طریقہ اختیار کیا۔"
+    },
+    "familyOf": "retribution"
+  },
+  {
+    "word": "ribaldry",
+    "urduMeanings": [
+      "فحش مزاح",
+      "بھونڈا مذاق"
+    ],
+    "englishDefinition": "coarse or indecent humour",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "vulgarity",
+      "indecency"
+    ],
+    "antonyms": [
+      "refinement",
+      "propriety"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The speaker's ribaldry offended several members of the audience.",
+      "urdu": "مقرر کے فحش مزاح سے سامعین کے کئی افراد ناراض ہوئے۔"
+    },
+    "familyOf": "ribald"
+  },
+  {
+    "word": "stringency",
+    "urduMeanings": [
+      "سختی",
+      "کڑی پابندی"
+    ],
+    "englishDefinition": "the quality of being strict, severe, or exacting",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "strictness",
+      "rigour",
+      "severity"
+    ],
+    "antonyms": [
+      "leniency",
+      "flexibility"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The stringency of the new rules surprised the staff.",
+      "urdu": "نئے قواعد کی سختی نے عملے کو حیران کر دیا۔"
+    },
+    "familyOf": "stringent"
+  },
+  {
+    "word": "tarnished",
+    "urduMeanings": [
+      "دھندلا پڑا ہوا",
+      "داغ دار",
+      "بدنام"
+    ],
+    "englishDefinition": "having lost its shine or reputation",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "stained",
+      "blemished",
+      "discredited"
+    ],
+    "antonyms": [
+      "polished",
+      "unblemished"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The scandal left the politician's reputation tarnished.",
+      "urdu": "اس اسکینڈل نے سیاست دان کی شہرت کو داغ دار کر دیا۔"
+    },
+    "familyOf": "tarnish"
+  },
+  {
+    "word": "tentatively",
+    "urduMeanings": [
+      "عارضی طور پر",
+      "غیر یقینی انداز میں"
+    ],
+    "englishDefinition": "in a provisional or uncertain manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "provisionally",
+      "provisionally",
+      "hesitantly"
+    ],
+    "antonyms": [
+      "definitively",
+      "decisively"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The meeting was tentatively scheduled for Monday.",
+      "urdu": "اجلاس عارضی طور پر پیر کے دن مقرر کیا گیا۔"
+    },
+    "familyOf": "tentative"
+  },
+  {
+    "word": "triumphant",
+    "urduMeanings": [
+      "فاتح",
+      "کامیاب",
+      "فتح مند"
+    ],
+    "englishDefinition": "having achieved a great victory or success",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "victorious",
+      "successful",
+      "exultant"
+    ],
+    "antonyms": [
+      "defeated",
+      "unsuccessful"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The team returned triumphant after the final match.",
+      "urdu": "ٹیم آخری مقابلے کے بعد فتح مند ہو کر واپس آئی۔"
+    },
+    "familyOf": "triumph"
+  },
+  {
+    "word": "tyrannical",
+    "urduMeanings": [
+      "ظالمانہ",
+      "آمرانہ"
+    ],
+    "englishDefinition": "exercising power in a cruel or oppressive way",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "despotic",
+      "oppressive",
+      "autocratic"
+    ],
+    "antonyms": [
+      "democratic",
+      "liberal"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The people resisted the tyrannical rule.",
+      "urdu": "لوگوں نے ظالمانہ حکومت کے خلاف مزاحمت کی۔"
+    },
+    "familyOf": "tyranny"
+  },
+  {
+    "word": "unconscionably",
+    "urduMeanings": [
+      "غیر معقول حد تک",
+      "ناقابلِ قبول انداز میں"
+    ],
+    "englishDefinition": "in a way that is unreasonable or morally unacceptable",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "excessively",
+      "unreasonably",
+      "outrageously"
+    ],
+    "antonyms": [
+      "reasonably",
+      "fairly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The landlord charged unconscionably high fees.",
+      "urdu": "مکان مالک نے غیر معقول حد تک زیادہ فیس وصول کی۔"
+    },
+    "familyOf": "unconscionable"
+  },
+  {
+    "word": "uniform",
+    "urduMeanings": [
+      "یکساں",
+      "ایک جیسا"
+    ],
+    "englishDefinition": "remaining the same in all cases or throughout",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "consistent",
+      "identical",
+      "unchanging"
+    ],
+    "antonyms": [
+      "variable",
+      "inconsistent"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The rules must be applied in a uniform manner.",
+      "urdu": "قواعد کا اطلاق یکساں انداز میں ہونا چاہیے۔"
+    },
+    "familyOf": "uniformity"
+  },
+  {
+    "word": "viscerally",
+    "urduMeanings": [
+      "گہرے جذباتی یا جسمانی احساس کے ساتھ",
+      "باطنی طور پر"
+    ],
+    "englishDefinition": "in a way that arises from deep physical or emotional feelings",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "instinctively",
+      "intuitively",
+      "gut-level"
+    ],
+    "antonyms": [
+      "rationally",
+      "deliberately"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The audience reacted viscerally to the powerful speech.",
+      "urdu": "سامعین نے پُراثر تقریر پر گہرے جذباتی انداز میں ردِعمل دیا۔"
+    },
+    "familyOf": "visceral"
+  },
+  {
+    "word": "vulgarity",
+    "urduMeanings": [
+      "ابتذال",
+      "بھونڈا پن",
+      "فحش پن"
+    ],
+    "englishDefinition": "the quality of being coarse, crude, or lacking refinement",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "coarseness",
+      "crudeness",
+      "indecency"
+    ],
+    "antonyms": [
+      "refinement",
+      "propriety"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The critic disliked the vulgarity of the performance.",
+      "urdu": "ناقد کو اس پرفارمنس کا بھونڈا پن پسند نہیں آیا۔"
+    },
+    "familyOf": "vulgar"
+  },
+  {
+    "word": "whimpering",
+    "urduMeanings": [
+      "سسکیاں لینے والا",
+      "دبی آواز میں رونے والا"
+    ],
+    "englishDefinition": "making low, weak, or fearful crying sounds",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "whining",
+      "snivelling",
+      "sobbling"
+    ],
+    "antonyms": [
+      "laughing",
+      "cheering"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The child was whimpering after the fall.",
+      "urdu": "گرنے کے بعد بچہ سسکیاں لے رہا تھا۔"
+    },
+    "familyOf": "whimper"
+  },
+  {
+    "word": "winnower",
+    "urduMeanings": [
+      "غلہ پھٹکنے والا",
+      "بھوسے سے دانہ الگ کرنے والا آلہ"
+    ],
+    "englishDefinition": "a person or machine that separates grain from chaff",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "separator",
+      "sifter"
+    ],
+    "antonyms": [
+      "mixer",
+      "combiner"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The winnower separated the grain from the chaff.",
+      "urdu": "غلہ پھٹکنے والے آلے نے دانوں کو بھوسے سے الگ کر دیا۔"
+    },
+    "familyOf": "winnow"
+  },
+  {
+    "word": "wrathful",
+    "urduMeanings": [
+      "غضب ناک",
+      "سخت غصے میں"
+    ],
+    "englishDefinition": "feeling or expressing intense anger",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "furious",
+      "irate",
+      "incensed"
+    ],
+    "antonyms": [
+      "calm",
+      "placid"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The wrathful response surprised everyone in the room.",
+      "urdu": "کمرے میں موجود ہر شخص سخت غصے بھرے ردِعمل پر حیران رہ گیا۔"
+    },
+    "familyOf": "wrath"
   }
 ]
