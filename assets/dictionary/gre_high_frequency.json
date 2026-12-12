@@ -110872,5 +110872,675 @@
       "urdu": "فریقین میں سے ایک نے معاہدے کی غداری سے خلاف ورزی کی۔"
     },
     "familyOf": "perfidy"
+  },
+  {
+    "word": "infernally",
+    "urduMeanings": [
+      "انتہائی اذیت ناک انداز میں",
+      "جہنمی طور پر"
+    ],
+    "englishDefinition": "in a manner relating to hell or being extremely unpleasant or annoying",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "hellishly",
+      "atrociously"
+    ],
+    "antonyms": [
+      "pleasantly",
+      "delightfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The infernally hot weather made outdoor work almost impossible.",
+      "urdu": "انتہائی گرم موسم نے باہر کام کرنا تقریباً ناممکن بنا دیا۔"
+    },
+    "familyOf": "infernal"
+  },
+  {
+    "word": "perilously",
+    "urduMeanings": [
+      "خطرناک حد تک",
+      "خطرے کے ساتھ"
+    ],
+    "englishDefinition": "in a way that involves serious danger or risk",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "dangerously",
+      "hazardously"
+    ],
+    "antonyms": [
+      "safely",
+      "securely"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The vehicle travelled perilously close to the edge of the narrow road.",
+      "urdu": "گاڑی تنگ سڑک کے کنارے کے انتہائی قریب خطرناک انداز میں چل رہی تھی۔"
+    },
+    "familyOf": "perilous"
+  },
+  {
+    "word": "perilousness",
+    "urduMeanings": [
+      "خطرناکی",
+      "خطرے سے بھرپور ہونے کی کیفیت"
+    ],
+    "englishDefinition": "the quality or state of being dangerous or full of risk",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "dangerousness",
+      "hazard"
+    ],
+    "antonyms": [
+      "safety",
+      "security"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The perilousness of the mountain route requires experienced guides.",
+      "urdu": "پہاڑی راستے کی خطرناکی کے باعث تجربہ کار رہنماؤں کی ضرورت ہے۔"
+    },
+    "familyOf": "perilous"
+  },
+  {
+    "word": "pivotally",
+    "urduMeanings": [
+      "فیصلہ کن طور پر",
+      "مرکزی اہمیت کے ساتھ"
+    ],
+    "englishDefinition": "in a manner that is central, crucial, or of decisive importance",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "crucially",
+      "decisively"
+    ],
+    "antonyms": [
+      "marginally",
+      "insignificantly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Local institutions contributed pivotally to the success of the reform programme.",
+      "urdu": "مقامی اداروں نے اصلاحاتی پروگرام کی کامیابی میں فیصلہ کن کردار ادا کیا۔"
+    },
+    "familyOf": "pivotal"
+  },
+  {
+    "word": "preener",
+    "urduMeanings": [
+      "بناؤ سنگھار کرنے والا",
+      "اپنی وضع قطع سنوارنے والا"
+    ],
+    "englishDefinition": "a person or bird that preens, cleans, or arranges its appearance",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "groomer",
+      "dresser"
+    ],
+    "antonyms": [
+      "slovenly person"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The preener spent several minutes arranging his appearance before the interview.",
+      "urdu": "انٹرویو سے پہلے اس شخص نے اپنی وضع قطع سنوارنے میں کئی منٹ صرف کیے۔"
+    },
+    "familyOf": "preen"
+  },
+  {
+    "word": "preening",
+    "urduMeanings": [
+      "بناؤ سنگھار کرنا",
+      "اپنے آپ کو سنوارنا"
+    ],
+    "englishDefinition": "the act of grooming or arranging one's appearance; also, behaving with self-satisfaction",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "grooming",
+      "priming"
+    ],
+    "antonyms": [
+      "neglecting",
+      "dishevelment"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The official was criticised for preening instead of addressing public concerns.",
+      "urdu": "عوامی مسائل حل کرنے کے بجائے اپنی نمائش کرنے پر اہلکار کو تنقید کا سامنا کرنا پڑا۔"
+    },
+    "familyOf": "preen"
+  },
+  {
+    "word": "prognostic",
+    "urduMeanings": [
+      "پیش گوئی سے متعلق",
+      "پیش خبری دینے والا"
+    ],
+    "englishDefinition": "serving to indicate or predict a future event or outcome",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "predictive",
+      "indicative"
+    ],
+    "antonyms": [
+      "retrospective",
+      "historical"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The early symptoms were prognostic of a more serious condition.",
+      "urdu": "ابتدائی علامات زیادہ سنگین حالت کی پیش خبری دے رہی تھیں۔"
+    },
+    "familyOf": "prognosis"
+  },
+  {
+    "word": "prognostication",
+    "urduMeanings": [
+      "پیش گوئی",
+      "مستقبل کے حالات کا اندازہ"
+    ],
+    "englishDefinition": "the act of predicting or forecasting a future event",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "prediction",
+      "forecast"
+    ],
+    "antonyms": [
+      "recollection",
+      "retrospection"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Economic prognostication is difficult during periods of political uncertainty.",
+      "urdu": "سیاسی بے یقینی کے دور میں معاشی پیش گوئی کرنا مشکل ہوتا ہے۔"
+    },
+    "familyOf": "prognosis"
+  },
+  {
+    "word": "prognosticator",
+    "urduMeanings": [
+      "پیش گوئی کرنے والا",
+      "مستقبل کا اندازہ لگانے والا"
+    ],
+    "englishDefinition": "a person who predicts future events or outcomes",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "forecaster",
+      "predictor"
+    ],
+    "antonyms": [
+      "observer"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The prognosticator warned that inflation could rise further.",
+      "urdu": "پیش گوئی کرنے والے نے خبردار کیا کہ مہنگائی مزید بڑھ سکتی ہے۔"
+    },
+    "familyOf": "prognosis"
+  },
+  {
+    "word": "prolifically",
+    "urduMeanings": [
+      "کثرت سے",
+      "بہت زیادہ پیداوار کے ساتھ"
+    ],
+    "englishDefinition": "in a highly productive or abundant manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "productively",
+      "abundantly"
+    ],
+    "antonyms": [
+      "sparsely",
+      "unproductively"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The author wrote prolifically throughout her academic career.",
+      "urdu": "مصنفہ نے اپنے علمی کیریئر کے دوران کثرت سے لکھا۔"
+    },
+    "familyOf": "prolific"
+  },
+  {
+    "word": "prolificacy",
+    "urduMeanings": [
+      "کثرتِ پیداوار",
+      "بہت زیادہ تخلیقی صلاحیت"
+    ],
+    "englishDefinition": "the quality or condition of producing many works, offspring, or results",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "productivity",
+      "fecundity"
+    ],
+    "antonyms": [
+      "barrenness",
+      "unproductiveness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The prolificacy of the research team led to several important publications.",
+      "urdu": "تحقیقی ٹیم کی کثرتِ پیداوار کے نتیجے میں کئی اہم اشاعتیں سامنے آئیں۔"
+    },
+    "familyOf": "prolific"
+  },
+  {
+    "word": "rebated",
+    "urduMeanings": [
+      "رعایت دی گئی",
+      "رقم میں کمی کی گئی"
+    ],
+    "englishDefinition": "given a rebate or reduction in price or amount",
+    "partOfSpeech": "adjective / verb",
+    "synonyms": [
+      "discounted",
+      "reduced"
+    ],
+    "antonyms": [
+      "surcharged",
+      "increased"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The supplier rebated part of the payment after the delivery delay.",
+      "urdu": "ترسیل میں تاخیر کے بعد فراہم کنندہ نے ادائیگی کا کچھ حصہ واپس کر دیا۔"
+    },
+    "familyOf": "rebate"
+  },
+  {
+    "word": "rebating",
+    "urduMeanings": [
+      "قیمت میں رعایت دینا",
+      "رقم کا کچھ حصہ واپس کرنا"
+    ],
+    "englishDefinition": "the act of granting a partial refund or reduction in price",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "discounting",
+      "refunding"
+    ],
+    "antonyms": [
+      "surcharging",
+      "increasing"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Rebating can encourage customers to purchase in larger quantities.",
+      "urdu": "قیمت میں رعایت صارفین کو زیادہ مقدار میں خریداری پر آمادہ کر سکتی ہے۔"
+    },
+    "familyOf": "rebate"
+  },
+  {
+    "word": "reneging",
+    "urduMeanings": [
+      "وعدے سے پھرنا",
+      "معاہدے کی خلاف ورزی کرنا"
+    ],
+    "englishDefinition": "the act of going back on a promise, agreement, or commitment",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "defaulting",
+      "backtracking"
+    ],
+    "antonyms": [
+      "honouring",
+      "fulfilling"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Reneging on the agreement damaged the government's credibility.",
+      "urdu": "معاہدے سے پھرنے کے باعث حکومت کی ساکھ کو نقصان پہنچا۔"
+    },
+    "familyOf": "renege"
+  },
+  {
+    "word": "securely",
+    "urduMeanings": [
+      "محفوظ طریقے سے",
+      "مضبوطی سے"
+    ],
+    "englishDefinition": "in a safe, protected, or firmly fixed manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "safely",
+      "firmly"
+    ],
+    "antonyms": [
+      "insecurely",
+      "loosely"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "All official records must be stored securely.",
+      "urdu": "تمام سرکاری ریکارڈ محفوظ طریقے سے رکھے جانے چاہییں۔"
+    },
+    "familyOf": "secure"
+  },
+  {
+    "word": "security",
+    "urduMeanings": [
+      "سلامتی",
+      "تحفظ",
+      "حفاظت"
+    ],
+    "englishDefinition": "the state of being free from danger or threat; measures taken to protect",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "safety",
+      "protection"
+    ],
+    "antonyms": [
+      "danger",
+      "insecurity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "National security requires effective institutions and public trust.",
+      "urdu": "قومی سلامتی کے لیے مؤثر اداروں اور عوامی اعتماد کی ضرورت ہوتی ہے۔"
+    },
+    "familyOf": "secure"
+  },
+  {
+    "word": "serenely",
+    "urduMeanings": [
+      "پرسکون انداز میں",
+      "اطمینان سے"
+    ],
+    "englishDefinition": "in a calm, peaceful, and untroubled manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "calmly",
+      "peacefully"
+    ],
+    "antonyms": [
+      "agitatedly",
+      "anxiously"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The chairperson serenely addressed the concerns raised by the members.",
+      "urdu": "چیئرپرسن نے اراکین کے اٹھائے گئے خدشات کا پُرسکون انداز میں جواب دیا۔"
+    },
+    "familyOf": "serene"
+  },
+  {
+    "word": "staidly",
+    "urduMeanings": [
+      "سنجیدگی سے",
+      "سنجیدہ اور محتاط انداز میں"
+    ],
+    "englishDefinition": "in a serious, restrained, and respectable manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "sedately",
+      "soberly"
+    ],
+    "antonyms": [
+      "frivolously",
+      "flamboyantly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The judge staidly explained the legal reasoning behind the verdict.",
+      "urdu": "جج نے فیصلے کے پیچھے قانونی استدلال سنجیدہ انداز میں بیان کیا۔"
+    },
+    "familyOf": "staid"
+  },
+  {
+    "word": "staidness",
+    "urduMeanings": [
+      "سنجیدگی",
+      "متانت",
+      "سنجیدہ طبیعت"
+    ],
+    "englishDefinition": "the quality of being serious, steady, and restrained",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "sobriety",
+      "sedateness"
+    ],
+    "antonyms": [
+      "frivolity",
+      "flamboyance"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The staidness of the institution was reflected in its formal procedures.",
+      "urdu": "ادارے کی متانت اس کے رسمی طریقۂ کار سے ظاہر ہوتی تھی۔"
+    },
+    "familyOf": "staid"
+  },
+  {
+    "word": "stubbornly",
+    "urduMeanings": [
+      "ضد کے ساتھ",
+      "ہٹ دھرمی سے"
+    ],
+    "englishDefinition": "in a determined or unreasonably persistent manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "obstinately",
+      "doggedly"
+    ],
+    "antonyms": [
+      "flexibly",
+      "yieldingly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The official stubbornly refused to reconsider the flawed decision.",
+      "urdu": "اہلکار نے ناقص فیصلے پر نظرِ ثانی کرنے سے ضد کے ساتھ انکار کیا۔"
+    },
+    "familyOf": "stubborn"
+  },
+  {
+    "word": "stubbornness",
+    "urduMeanings": [
+      "ضد",
+      "ہٹ دھرمی",
+      "اصرار"
+    ],
+    "englishDefinition": "the quality of being obstinate or unwilling to change one's position",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "obstinacy",
+      "intransigence"
+    ],
+    "antonyms": [
+      "flexibility",
+      "compliance"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Political stubbornness can prevent meaningful negotiations.",
+      "urdu": "سیاسی ہٹ دھرمی بامعنی مذاکرات میں رکاوٹ بن سکتی ہے۔"
+    },
+    "familyOf": "stubborn"
+  },
+  {
+    "word": "sumptuously",
+    "urduMeanings": [
+      "شان و شوکت سے",
+      "پرتعیش انداز میں"
+    ],
+    "englishDefinition": "in a luxurious, splendid, or lavish manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "luxuriously",
+      "magnificently"
+    ],
+    "antonyms": [
+      "plainly",
+      "simply"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The historic hall was sumptuously decorated for the ceremony.",
+      "urdu": "تقریب کے لیے تاریخی ہال کو نہایت شان و شوکت سے سجایا گیا۔"
+    },
+    "familyOf": "sumptuous"
+  },
+  {
+    "word": "sumptuousness",
+    "urduMeanings": [
+      "پرتعیش ہونا",
+      "شان و شوکت",
+      "آرائش و زیبائش"
+    ],
+    "englishDefinition": "the quality of being luxurious, splendid, or lavish",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "luxury",
+      "opulence"
+    ],
+    "antonyms": [
+      "simplicity",
+      "austerity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The sumptuousness of the palace reflected the ruler's wealth.",
+      "urdu": "محل کی شان و شوکت حکمران کی دولت کی عکاسی کرتی تھی۔"
+    },
+    "familyOf": "sumptuous"
+  },
+  {
+    "word": "taciturnly",
+    "urduMeanings": [
+      "کم گوئی سے",
+      "خاموشی کے ساتھ"
+    ],
+    "englishDefinition": "in a reserved or habitually uncommunicative manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "quietly",
+      "reticently"
+    ],
+    "antonyms": [
+      "talkatively",
+      "loquaciously"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The usually taciturn officer answered the questions briefly.",
+      "urdu": "عموماً کم گو افسر نے سوالات کے مختصر جواب دیے۔"
+    },
+    "familyOf": "taciturnity"
+  },
+  {
+    "word": "terrifically",
+    "urduMeanings": [
+      "انتہائی طور پر",
+      "بہت زیادہ"
+    ],
+    "englishDefinition": "to an extreme or very great degree; also, in a frightening manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "extremely",
+      "immensely"
+    ],
+    "antonyms": [
+      "slightly",
+      "mildly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The new policy was terrifically effective in reducing delays.",
+      "urdu": "نئی پالیسی تاخیر کم کرنے میں انتہائی مؤثر ثابت ہوئی۔"
+    },
+    "familyOf": "terrific"
+  },
+  {
+    "word": "tousle",
+    "urduMeanings": [
+      "بال بکھیر دینا",
+      "بے ترتیب کر دینا"
+    ],
+    "englishDefinition": "to make hair or something else untidy or disordered",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "dishevel",
+      "ruffle"
+    ],
+    "antonyms": [
+      "smooth",
+      "neaten"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The strong wind tousled the child's hair.",
+      "urdu": "تیز ہوا نے بچے کے بال بکھیر دیے۔"
+    },
+    "familyOf": "tousled"
+  },
+  {
+    "word": "tousling",
+    "urduMeanings": [
+      "بال بکھیرنا",
+      "بے ترتیب کرنے کا عمل"
+    ],
+    "englishDefinition": "the act of making hair or something else untidy or disordered",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "ruffling",
+      "dishevelling"
+    ],
+    "antonyms": [
+      "smoothing",
+      "neatening"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The tousling of his hair made him look untidy.",
+      "urdu": "بال بکھر جانے سے وہ بے ترتیب دکھائی دے رہا تھا۔"
+    },
+    "familyOf": "tousled"
+  },
+  {
+    "word": "traducer",
+    "urduMeanings": [
+      "بدنام کرنے والا",
+      "تہمت لگانے والا"
+    ],
+    "englishDefinition": "a person who speaks falsely or maliciously about someone to damage their reputation",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "slanderer",
+      "defamer"
+    ],
+    "antonyms": [
+      "advocate",
+      "supporter"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The traducer was challenged to provide evidence for the allegations.",
+      "urdu": "بدنام کرنے والے شخص کو الزامات کے ثبوت پیش کرنے کا چیلنج دیا گیا۔"
+    },
+    "familyOf": "traduce"
+  },
+  {
+    "word": "traducement",
+    "urduMeanings": [
+      "بدنامی",
+      "تہمت",
+      "کردار کشی"
+    ],
+    "englishDefinition": "the act of speaking falsely or maliciously to damage someone's reputation",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "slander",
+      "defamation"
+    ],
+    "antonyms": [
+      "praise",
+      "commendation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The public figure filed a case over the traducement of his character.",
+      "urdu": "عوامی شخصیت نے اپنی کردار کشی پر مقدمہ دائر کیا۔"
+    },
+    "familyOf": "traduce"
   }
 ]
