@@ -5081,6 +5081,312 @@
       "urdu": "مختصر جھپکی یا تھوڑی دیر کی نیند",
       "meaning": "A short, light sleep.",
       "pos": "Idiom"
+    },
+    {
+      "word": "An open secret",
+      "urdu": "ایسا راز جو سب کو معلوم ہو مگر ظاہر نہ کیا جائے",
+      "meaning": "A fact that is supposed to be secret but is known to many people.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As blind as a bat",
+      "urdu": "انتہائی کمزور نظر والا",
+      "meaning": "Having very poor eyesight.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At a loss",
+      "urdu": "حیران و پریشان؛ سمجھ نہ آنا کہ کیا کیا جائے",
+      "meaning": "Unable to understand or decide what to do.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the end of the day",
+      "urdu": "آخرکار؛ تمام باتوں کو دیکھتے ہوئے",
+      "meaning": "When everything is considered; ultimately.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A bad egg",
+      "urdu": "برا یا ناقابلِ اعتماد شخص",
+      "meaning": "A person who behaves dishonestly or badly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beat a path to someone's door",
+      "urdu": "کسی کے پاس بڑی تعداد میں آنا یا رجوع کرنا",
+      "meaning": "To visit or seek someone eagerly and in large numbers.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Blow one's cover",
+      "urdu": "اپنی خفیہ شناخت یا منصوبہ ظاہر کر بیٹھنا",
+      "meaning": "To reveal someone's secret identity or one's own disguise.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Break someone's heart",
+      "urdu": "کسی کو شدید رنج یا دکھ پہنچانا",
+      "meaning": "To cause someone deep emotional pain.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bring down the house",
+      "urdu": "سامعین کی طرف سے زبردست داد وصول کرنا",
+      "meaning": "To receive enthusiastic applause or laughter from an audience.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Carry the torch",
+      "urdu": "کسی شخص یا مقصد کے لیے وفاداری یا محبت برقرار رکھنا",
+      "meaning": "To continue to feel love for someone or remain devoted to a cause.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Catch-22",
+      "urdu": "ایسی متضاد صورتِ حال جس سے نکلنے کا راستہ نہ ہو",
+      "meaning": "A difficult situation from which there is no escape because of contradictory rules or conditions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come clean",
+      "urdu": "سچ بتا دینا؛ اعتراف کر لینا",
+      "meaning": "To tell the truth about something previously concealed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come full circle",
+      "urdu": "گھوم پھر کر دوبارہ ابتدائی حالت میں آ جانا",
+      "meaning": "To return to an original position or situation after a series of changes.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cook the books",
+      "urdu": "حسابات میں دھوکا دہی یا جعل سازی کرنا",
+      "meaning": "To falsify financial records.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cost a pretty penny",
+      "urdu": "بہت زیادہ مہنگا ہونا",
+      "meaning": "To be very expensive.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Dead in the water",
+      "urdu": "مکمل طور پر ناکام یا غیر فعال ہو جانا",
+      "meaning": "Unable to progress or succeed; at a standstill.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Devil's advocate",
+      "urdu": "بحث میں مخالف نقطۂ نظر پیش کرنے والا",
+      "meaning": "A person who argues an opposing view to test an argument or provoke discussion.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Don't hold your breath",
+      "urdu": "کسی چیز کی جلد توقع نہ رکھنا",
+      "meaning": "Do not expect something to happen soon or at all.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Drop a bombshell",
+      "urdu": "اچانک چونکا دینے والی خبر دینا",
+      "meaning": "To make a sudden and shocking announcement.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Eat crow",
+      "urdu": "اپنی غلطی تسلیم کرکے شرمندگی اٹھانا",
+      "meaning": "To admit that one was wrong, often with humiliation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fall flat on one's face",
+      "urdu": "بری طرح ناکام ہونا یا شرمندہ ہونا",
+      "meaning": "To fail completely or suffer an embarrassing setback.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fight tooth and nail",
+      "urdu": "پوری قوت سے لڑنا یا کوشش کرنا",
+      "meaning": "To fight or struggle with great determination.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get out of bed on the wrong side",
+      "urdu": "صبح سے ہی چڑچڑے مزاج میں ہونا",
+      "meaning": "To begin the day in a bad-tempered or irritable mood.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go out on a limb",
+      "urdu": "خطرہ مول لے کر کسی کی حمایت یا غیر یقینی قدم اٹھانا",
+      "meaning": "To take a risk by doing or saying something that may not be supported by others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a screw loose",
+      "urdu": "ذہنی طور پر عجیب یا غیر معمولی ہونا",
+      "meaning": "To behave in a strange or irrational way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have butterflies in one's stomach",
+      "urdu": "گھبراہٹ یا بے چینی محسوس کرنا",
+      "meaning": "To feel nervous, especially before an important event.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Head and shoulders above",
+      "urdu": "دوسروں سے کہیں بہتر ہونا",
+      "meaning": "Far superior to others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hit rock bottom",
+      "urdu": "انتہائی خراب یا نچلی ترین حالت پر پہنچ جانا",
+      "meaning": "To reach the lowest or worst possible point.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In cahoots",
+      "urdu": "کسی کے ساتھ خفیہ سازباز میں ہونا",
+      "meaning": "In secret cooperation, especially for a dishonest purpose.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In deep water",
+      "urdu": "شدید مشکل یا مصیبت میں ہونا",
+      "meaning": "In serious trouble or difficulty.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In one's element",
+      "urdu": "اپنی پسندیدہ یا موزوں حالت میں ہونا",
+      "meaning": "In a situation where one feels comfortable and performs well.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep one's chin up",
+      "urdu": "حوصلہ برقرار رکھنا",
+      "meaning": "To remain cheerful and confident in a difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Kick up a fuss",
+      "urdu": "بلا یا شدید شور شرابا کرنا",
+      "meaning": "To make a noisy complaint or show strong displeasure.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Know the ropes",
+      "urdu": "کسی کام کے تمام طریقے اور اصول جاننا",
+      "meaning": "To understand how a job or activity is properly done.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On borrowed time",
+      "urdu": "خطرے یا خاتمے سے پہلے ملنے والی عارضی مہلت پر",
+      "meaning": "Continuing to exist or function beyond the expected time, often before an inevitable end.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the spur of the moment",
+      "urdu": "اچانک اور بغیر منصوبہ بندی کے",
+      "meaning": "Acting suddenly, without planning or preparation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Out of sorts",
+      "urdu": "طبیعت ناساز یا مزاج خراب ہونا",
+      "meaning": "Feeling slightly unwell, uncomfortable, or irritable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Over a barrel",
+      "urdu": "کسی کے قابو یا مجبوری میں ہونا",
+      "meaning": "In a helpless position where one has little choice.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Paint the town red",
+      "urdu": "خوب جشن منانا اور موج مستی کرنا",
+      "meaning": "To go out and enjoy oneself by celebrating noisily.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pass the buck",
+      "urdu": "ذمہ داری دوسروں پر ڈال دینا",
+      "meaning": "To shift responsibility or blame to someone else.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Play second fiddle",
+      "urdu": "دوسرے درجے کا کردار قبول کرنا",
+      "meaning": "To accept a less important position than someone else.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pull strings",
+      "urdu": "ذاتی اثر و رسوخ استعمال کرنا",
+      "meaning": "To use personal influence, often secretly, to obtain an advantage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put a sock in it",
+      "urdu": "خاموش ہو جانا یا کسی کو خاموش کرانا",
+      "meaning": "To stop talking or making noise.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Raise eyebrows",
+      "urdu": "حیرت یا ناپسندیدگی پیدا کرنا",
+      "meaning": "To cause surprise, disapproval, or suspicion.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Read the room",
+      "urdu": "ماحول اور لوگوں کے جذبات کو سمجھنا",
+      "meaning": "To understand the mood or reactions of the people present.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Rock the boat",
+      "urdu": "موجودہ صورتِ حال میں خلل ڈالنا",
+      "meaning": "To disturb a stable situation or cause trouble.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Run out of steam",
+      "urdu": "توانائی یا جوش ختم ہو جانا",
+      "meaning": "To lose energy, enthusiasm, or momentum.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "See red",
+      "urdu": "شدید غصے میں آ جانا",
+      "meaning": "To become extremely angry.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Set in stone",
+      "urdu": "حتمی اور ناقابلِ تبدیلی ہونا",
+      "meaning": "Fixed and unlikely or impossible to change.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Sick as a dog",
+      "urdu": "بہت زیادہ بیمار ہونا",
+      "meaning": "Extremely ill.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Speak volumes",
+      "urdu": "بغیر الفاظ کے بہت کچھ ظاہر کرنا",
+      "meaning": "To reveal a great deal through actions, appearance, or limited words.",
+      "pos": "Idiom"
     }
   ]
 }
