@@ -6461,6 +6461,162 @@
       "urdu": "الجھن یا پریشانی میں ہونا",
       "meaning": "To be confused or uncertain.",
       "pos": "Idiom"
+    },
+    {
+      "word": "Have your cake and eat it too",
+      "urdu": "دونوں متضاد فائدے ایک ساتھ حاصل کرنا",
+      "meaning": "To want two incompatible advantages at the same time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The early bird catches the worm",
+      "urdu": "جو جلدی کرتا ہے وہ فائدہ اٹھاتا ہے",
+      "meaning": "People who act promptly have an advantage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A stitch in time saves nine",
+      "urdu": "بروقت اقدام بڑے نقصان سے بچاتا ہے",
+      "meaning": "Taking timely action prevents a larger problem later.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Familiarity breeds contempt",
+      "urdu": "زیادہ بے تکلفی قدر کم کر دیتی ہے",
+      "meaning": "Knowing someone too well can lead to disrespect.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the saddle",
+      "urdu": "اختیار یا اقتدار میں ہونا",
+      "meaning": "To be in a position of control or authority.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A stool pigeon",
+      "urdu": "مخبر؛ پولیس کا خفیہ مددگار",
+      "meaning": "An informer, especially one who provides information to the police.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A pot shot",
+      "urdu": "اچانک یا غیر منصفانہ تنقید/حملہ",
+      "meaning": "A casual or unfair criticism or attack.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Dutch courage",
+      "urdu": "شراب سے حاصل ہونے والی عارضی دلیری",
+      "meaning": "False courage gained from drinking alcohol.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Play possum",
+      "urdu": "بے خبری یا بے بسی کا ڈرامہ کرنا",
+      "meaning": "To pretend to be inactive, unaware, or harmless.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Walter Mitty",
+      "urdu": "خیالی دنیا میں رہنے والا شخص",
+      "meaning": "A person who fantasizes about an adventurous or successful life.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take umbrage",
+      "urdu": "برا مان جانا",
+      "meaning": "To feel offended or resentful.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Stay put",
+      "urdu": "اپنی جگہ پر قائم رہنا",
+      "meaning": "To remain in the same place or position.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Play the fool",
+      "urdu": "بے وقوفی کا مظاہرہ کرنا",
+      "meaning": "To behave in a foolish or silly way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Forty winks",
+      "urdu": "مختصر نیند یا قیلولہ",
+      "meaning": "A short sleep or nap.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Birdbrain",
+      "urdu": "کم عقل شخص",
+      "meaning": "A foolish or unintelligent person.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The die is cast",
+      "urdu": "فیصلہ ہو چکا؛ اب واپسی ممکن نہیں",
+      "meaning": "A decision or action has been taken and cannot be changed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Rain check",
+      "urdu": "کسی کام کو بعد کے لیے ملتوی کرنا",
+      "meaning": "A postponement or promise to do something later.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A dog in the manger",
+      "urdu": "خود فائدہ نہ اٹھانا اور دوسروں کو بھی نہ اٹھانے دینا",
+      "meaning": "Someone who prevents others from using what they do not need themselves.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Dribs and drabs",
+      "urdu": "تھوڑی تھوڑی مقدار میں",
+      "meaning": "In small amounts or irregular portions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hear through the grapevine",
+      "urdu": "غیر رسمی ذریعے سے خبر سننا",
+      "meaning": "To learn something through informal gossip or hearsay.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A nest egg",
+      "urdu": "مستقبل کے لیے جمع کی گئی رقم",
+      "meaning": "Money saved for future use.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Rain on one's parade",
+      "urdu": "کسی کی خوشی خراب کرنا",
+      "meaning": "To spoil someone's pleasure or plans.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Quit cold turkey",
+      "urdu": "کسی عادت کو اچانک مکمل چھوڑ دینا",
+      "meaning": "To stop a habit or addiction abruptly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep your chin up",
+      "urdu": "حوصلہ برقرار رکھنا",
+      "meaning": "To remain cheerful and confident in difficulty.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Labour of love",
+      "urdu": "محبت اور شوق سے کیا گیا کام",
+      "meaning": "Work done for pleasure or love rather than reward.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Open the floodgates",
+      "urdu": "کسی چیز کے بڑے پیمانے پر آغاز یا پھیلاؤ کا راستہ کھولنا",
+      "meaning": "To allow something to happen or spread on a large scale.",
+      "pos": "Idiom"
     }
   ]
 }
