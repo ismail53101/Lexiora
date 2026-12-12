@@ -5693,6 +5693,318 @@
       "urdu": "حالات کے ساتھ چلنا؛ مخالفت نہ کرنا",
       "meaning": "To accept a situation and adapt rather than try to control it.",
       "pos": "Idiom"
+    },
+    {
+      "word": "Sell wolf tickets",
+      "urdu": "بڑکیں مارنا؛ ایسی دھمکیاں دینا جن پر عمل کا ارادہ نہ ہو",
+      "meaning": "To boast or make threats without the ability or intention to carry them out.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fly off the handle",
+      "urdu": "اچانک آپے سے باہر ہو جانا",
+      "meaning": "To lose one's temper suddenly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep a stiff upper lip",
+      "urdu": "مشکل میں حوصلہ اور ضبط برقرار رکھنا",
+      "meaning": "To remain calm and show courage in a difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take the wind out of someone's sails",
+      "urdu": "کسی کا جوش یا اعتماد ختم کر دینا",
+      "meaning": "To reduce someone's confidence, enthusiasm, or advantage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Throw in the sponge",
+      "urdu": "شکست تسلیم کر لینا؛ ہار مان لینا",
+      "meaning": "To admit defeat or give up.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go to the dogs",
+      "urdu": "تباہ یا بگڑ جانا",
+      "meaning": "To deteriorate badly or become ruined.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take the cake",
+      "urdu": "سب سے بڑھ کر یا حد سے زیادہ ہونا",
+      "meaning": "To be especially remarkable, often in an annoying or absurd way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Lose one's shirt",
+      "urdu": "بہت زیادہ مالی نقصان اٹھانا",
+      "meaning": "To lose nearly all one's money, especially through a bad investment or gamble.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a soft spot for",
+      "urdu": "کسی کے لیے خاص شفقت یا پسندیدگی رکھنا",
+      "meaning": "To feel special affection or fondness for someone or something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put a brave face on",
+      "urdu": "مشکل کے باوجود بہادری یا اطمینان ظاہر کرنا",
+      "meaning": "To appear cheerful or confident despite difficulty or disappointment.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Down in the mouth",
+      "urdu": "اداس یا مایوس ہونا",
+      "meaning": "Looking unhappy or disappointed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a long face",
+      "urdu": "اداس یا مایوس دکھائی دینا",
+      "meaning": "To look sad or disappointed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a green thumb",
+      "urdu": "باغبانی میں غیر معمولی مہارت رکھنا",
+      "meaning": "To have a natural skill for making plants grow well.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Throw a spanner in the works",
+      "urdu": "کسی منصوبے میں رکاوٹ ڈال دینا",
+      "meaning": "To cause an unexpected problem that prevents a plan from succeeding.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put someone on a pedestal",
+      "urdu": "کسی کو حد سے زیادہ مثالی یا کامل سمجھنا",
+      "meaning": "To admire someone excessively and regard them as perfect.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get off on the wrong foot",
+      "urdu": "ابتدا ہی میں خراب تاثر یا تعلق قائم کرنا",
+      "meaning": "To start a relationship or activity badly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a bone to pick",
+      "urdu": "کسی سے شکایت یا اختلاف پر بات کرنا",
+      "meaning": "To have a complaint or disagreement to discuss with someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have one's head in the clouds",
+      "urdu": "خیالی دنیا میں رہنا؛ حقیقت سے دور ہونا",
+      "meaning": "To be impractical or unaware of what is happening around one.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Head over heels",
+      "urdu": "شدید محبت میں گرفتار",
+      "meaning": "Deeply in love.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In a pickle",
+      "urdu": "مشکل یا پریشان کن صورتِ حال میں",
+      "meaning": "In a difficult or awkward situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A narrow escape",
+      "urdu": "بال بال بچ جانا",
+      "meaning": "A situation in which one narrowly avoids danger or harm.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the rocks",
+      "urdu": "تباہی کے قریب؛ شدید مشکلات میں",
+      "meaning": "In serious difficulty, especially a relationship or business nearing failure.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go through the roof",
+      "urdu": "شدید غصے میں آ جانا؛ بہت تیزی سے بڑھ جانا",
+      "meaning": "To become extremely angry or to rise suddenly and sharply.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make a song and dance",
+      "urdu": "کسی بات پر غیر ضروری شور یا ہنگامہ کرنا",
+      "meaning": "To make an excessive fuss about something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have one's head screwed on",
+      "urdu": "سمجھ دار اور عملی ذہن رکھنا",
+      "meaning": "To be sensible, practical, and capable of making good decisions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Be in the driving seat",
+      "urdu": "اختیار اور کنٹرول اپنے ہاتھ میں ہونا",
+      "meaning": "To be in control of a situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep one's ear to the ground",
+      "urdu": "حالات اور نئی خبروں سے باخبر رہنا",
+      "meaning": "To stay informed about what is happening, especially in a particular area.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "All fingers and thumbs",
+      "urdu": "ہاتھ کے کام میں بہت اناڑی ہونا",
+      "meaning": "Very clumsy, especially when handling or using things.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get one's act together",
+      "urdu": "اپنے معاملات درست اور منظم کرنا",
+      "meaning": "To become organised and behave more effectively.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the edge of one's seat",
+      "urdu": "شدید تجسس یا بے چینی میں ہونا",
+      "meaning": "Very excited, anxious, or eager to know what happens next.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have the upper hand",
+      "urdu": "برتری یا قابو حاصل ہونا",
+      "meaning": "To have an advantage over someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have one's hands full",
+      "urdu": "بہت مصروف یا ذمہ داریوں میں گھرا ہونا",
+      "meaning": "To be very busy or have many responsibilities.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take someone to task",
+      "urdu": "کسی کو غلطی پر سخت سرزنش کرنا",
+      "meaning": "To criticise or reprimand someone for something they have done.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A man of straw",
+      "urdu": "کمزور یا بے اثر شخص؛ بے بنیاد دلیل",
+      "meaning": "A person or argument lacking real strength or substance.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Hold one's tongue",
+      "urdu": "خاموش رہنا؛ بات کہنے سے رک جانا",
+      "meaning": "To stop oneself from speaking.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get into a rut",
+      "urdu": "یکسانیت یا جمود کے معمول میں پھنس جانا",
+      "meaning": "To become stuck in an unchanging and dull routine.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go to any lengths",
+      "urdu": "کسی مقصد کے لیے ہر حد تک کوشش کرنا",
+      "meaning": "To do whatever is necessary, even extreme things, to achieve something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In a tight spot",
+      "urdu": "مشکل یا نازک صورتِ حال میں",
+      "meaning": "In a difficult situation with few options.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give someone the slip",
+      "urdu": "کسی کی گرفت یا نگرانی سے بچ نکلنا",
+      "meaning": "To escape from someone who is following or watching you.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the mend",
+      "urdu": "صحت یا حالت میں بہتری کی طرف",
+      "meaning": "Recovering after illness or difficulty.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In a jam",
+      "urdu": "مصیبت یا مشکل میں",
+      "meaning": "In trouble or in a difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make a clean sweep",
+      "urdu": "تمام مقابلوں یا انعامات میں کامیابی حاصل کرنا",
+      "meaning": "To win everything available or remove all unwanted elements.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep an open mind",
+      "urdu": "بغیر تعصب کے نئے خیالات پر غور کرنا",
+      "meaning": "To be willing to consider different ideas or opinions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a foot in both camps",
+      "urdu": "دو مخالف گروہوں سے بیک وقت وابستہ ہونا",
+      "meaning": "To support or be involved with two opposing sides.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The last laugh",
+      "urdu": "آخر میں کامیابی یا برتری حاصل کرنا",
+      "meaning": "To succeed in the end after others thought one would fail.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get a leg up",
+      "urdu": "ترقی یا کامیابی کے لیے مدد یا برتری حاصل کرنا",
+      "meaning": "To receive help or an advantage that improves one's position.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go off the deep end",
+      "urdu": "جذبات میں بے قابو ہو جانا؛ حد سے زیادہ ردِعمل دینا",
+      "meaning": "To react in an uncontrolled or extreme way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "An ace up one's sleeve",
+      "urdu": "خفیہ فائدہ یا آخری وقت کا مؤثر حربہ",
+      "meaning": "A hidden advantage or resource that can be used when needed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make a splash",
+      "urdu": "نمایاں اثر یا توجہ حاصل کرنا",
+      "meaning": "To attract a lot of attention or make a strong impression.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get the short end of the stick",
+      "urdu": "ناانصافی یا کم فائدے والا حصہ ملنا",
+      "meaning": "To receive the least favourable treatment or outcome.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the same wavelength",
+      "urdu": "ایک جیسی سوچ یا سمجھ بوجھ رکھنا",
+      "meaning": "To think in a similar way and understand each other well.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get one's feet wet",
+      "urdu": "کسی کام میں ابتدائی تجربہ حاصل کرنا",
+      "meaning": "To gain initial experience of an activity or situation.",
+      "pos": "Idiom"
     }
   ]
 }
