@@ -112476,5 +112476,432 @@
       "urdu": "مہم جوؤں نے دشوار گزار علاقے کو عبور کرنے کے لیے غیر ضروری سامانِ سفر چھوڑ دیا۔"
     },
     "familyOf": "impediment"
+  },
+  {
+    "word": "apogees",
+    "urduMeanings": [
+      "عروج کے مقامات",
+      "بلند ترین درجات"
+    ],
+    "englishDefinition": "plural of apogee; the highest points or culminations of achievement or development",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "pinnacles",
+      "climaxes",
+      "zeniths"
+    ],
+    "antonyms": [
+      "low points",
+      "nadirs"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The country's scientific achievements reached several apogees during that decade.",
+      "urdu": "اس دہائی کے دوران ملک کی سائنسی کامیابیاں کئی بلند ترین مقامات تک پہنچیں۔"
+    },
+    "familyOf": "apogee"
+  },
+  {
+    "word": "asperities",
+    "urduMeanings": [
+      "تلخیاں",
+      "سختیاں",
+      "درشتیاں"
+    ],
+    "englishDefinition": "plural of asperity; harsh or sharp qualities of manner, tone, or conditions",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "harshnesses",
+      "severities",
+      "roughnesses"
+    ],
+    "antonyms": [
+      "mildnesses",
+      "gentlenesses"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Despite the asperities of the debate, both sides agreed to continue negotiations.",
+      "urdu": "بحث کی تلخیوں کے باوجود دونوں فریق مذاکرات جاری رکھنے پر متفق ہوئے۔"
+    },
+    "familyOf": "asperity"
+  },
+  {
+    "word": "brindle",
+    "urduMeanings": [
+      "چتکبرا رنگ",
+      "دھاری دار رنگت"
+    ],
+    "englishDefinition": "a brownish or tawny coat marked with streaks or patches of a darker colour; also used as an adjective",
+    "partOfSpeech": "noun / adjective",
+    "synonyms": [
+      "streaked coat",
+      "mottled colouring"
+    ],
+    "antonyms": [
+      "solid colouring",
+      "uniform coat"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The shelter described the dog as brindle because of its dark streaked coat.",
+      "urdu": "پناہ گاہ نے کتے کی دھاری دار گہری رنگت کی وجہ سے اسے چتکبرا قرار دیا۔"
+    },
+    "familyOf": "brindled"
+  },
+  {
+    "word": "brochures",
+    "urduMeanings": [
+      "معلوماتی کتابچے",
+      "اشتہاری پمفلٹس"
+    ],
+    "englishDefinition": "plural of brochure; small booklets or folded leaflets containing information or advertising",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "leaflets",
+      "booklets",
+      "pamphlets"
+    ],
+    "antonyms": [
+      "—"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The department distributed brochures explaining the new scholarship policy.",
+      "urdu": "محکمے نے نئی اسکالرشپ پالیسی کی وضاحت کرنے والے معلوماتی کتابچے تقسیم کیے۔"
+    },
+    "familyOf": "brochure"
+  },
+  {
+    "word": "coteries",
+    "urduMeanings": [
+      "محدود حلقے",
+      "خاص دوستوں کے گروہ"
+    ],
+    "englishDefinition": "plural of coterie; small, exclusive groups of people with shared interests or close associations",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "cliques",
+      "circles",
+      "sets"
+    ],
+    "antonyms": [
+      "outsiders",
+      "the general public"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Literary coteries sometimes influence which writers receive public recognition.",
+      "urdu": "ادبی حلقے بعض اوقات اس بات پر اثر انداز ہوتے ہیں کہ کن مصنفین کو عوامی پذیرائی ملتی ہے۔"
+    },
+    "familyOf": "coterie"
+  },
+  {
+    "word": "dearths",
+    "urduMeanings": [
+      "قلتیں",
+      "کمی کی صورتیں"
+    ],
+    "englishDefinition": "plural of dearth; instances or conditions of serious scarcity or inadequate supply",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "shortages",
+      "scarcities",
+      "deficiencies"
+    ],
+    "antonyms": [
+      "abundances",
+      "surpluses"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The report identified recurring dearths of trained teachers in remote districts.",
+      "urdu": "رپورٹ نے دور دراز اضلاع میں تربیت یافتہ اساتذہ کی بار بار پیدا ہونے والی قلت کی نشاندہی کی۔"
+    },
+    "familyOf": "dearth"
+  },
+  {
+    "word": "demiurgic",
+    "urduMeanings": [
+      "تخلیقی قوت سے متعلق",
+      "کائنات یا دنیا تشکیل دینے والی ہستی سے متعلق"
+    ],
+    "englishDefinition": "relating to a demiurge or to the creative power of a maker or world-shaper",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "creative",
+      "formative",
+      "world-shaping"
+    ],
+    "antonyms": [
+      "destructive",
+      "dissolving"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The philosopher described the demiurgic force as the principle that orders the universe.",
+      "urdu": "فلسفی نے تخلیقی قوت کو اس اصول کے طور پر بیان کیا جو کائنات کو نظم دیتا ہے۔"
+    },
+    "familyOf": "demiurge"
+  },
+  {
+    "word": "demiurgically",
+    "urduMeanings": [
+      "تخلیقی قوت کے ذریعے",
+      "کائنات کو تشکیل دینے کے انداز میں"
+    ],
+    "englishDefinition": "in a manner relating to a demiurge or creative world-shaping power",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "creatively",
+      "formatively"
+    ],
+    "antonyms": [
+      "destructively"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The myth portrays the divine craftsman as acting demiurgically upon chaotic matter.",
+      "urdu": "داستان میں الٰہی صانع کو بے ترتیب مادے پر تخلیقی انداز میں عمل کرتے ہوئے دکھایا گیا ہے۔"
+    },
+    "familyOf": "demiurge"
+  },
+  {
+    "word": "duds",
+    "urduMeanings": [
+      "ناکام چیزیں",
+      "بے کار اشیا"
+    ],
+    "englishDefinition": "plural of dud; things that fail to work or prove unsuccessful or worthless",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "failures",
+      "flops",
+      "non-entities"
+    ],
+    "antonyms": [
+      "successes",
+      "winners"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The inspection removed defective duds from the emergency equipment supply.",
+      "urdu": "معائنے کے دوران ہنگامی سامان کی فراہمی سے خراب اور ناکارہ اشیا نکال دی گئیں۔"
+    },
+    "familyOf": "dud"
+  },
+  {
+    "word": "errands",
+    "urduMeanings": [
+      "چھوٹے کام",
+      "کام کے سلسلے میں مختصر سفر"
+    ],
+    "englishDefinition": "plural of errand; short journeys made to complete tasks or deliver something",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "tasks",
+      "missions",
+      "chores"
+    ],
+    "antonyms": [
+      "—"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "She completed several official errands before returning to the office.",
+      "urdu": "وہ دفتر واپس آنے سے پہلے کئی سرکاری کام مکمل کر کے آئی۔"
+    },
+    "familyOf": "errand"
+  },
+  {
+    "word": "miscegenate",
+    "urduMeanings": [
+      "مختلف نسلی گروہوں کے افراد کا باہمی اختلاط یا شادی کرنا"
+    ],
+    "englishDefinition": "to intermarry or reproduce across racial groups; a term now often avoided because of its historical association with racist classification",
+    "partOfSpeech": "verb",
+    "synonyms": [
+      "intermarry",
+      "interbreed"
+    ],
+    "antonyms": [
+      "—"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The historian noted that older laws attempted to prohibit people from different racial groups from miscegenating.",
+      "urdu": "مورخ نے نشاندہی کی کہ پرانے قوانین مختلف نسلی گروہوں کے افراد کے باہمی اختلاط کو روکنے کی کوشش کرتے تھے۔"
+    },
+    "familyOf": "miscegenation"
+  },
+  {
+    "word": "nemeses",
+    "urduMeanings": [
+      "دائمی حریف",
+      "تباہی کے اسباب"
+    ],
+    "englishDefinition": "plural of nemesis; persistent rivals or sources of downfall, punishment, or defeat",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "adversaries",
+      "rivals",
+      "downfalls"
+    ],
+    "antonyms": [
+      "allies",
+      "benefactors"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Corruption and weak institutions remain the nemeses of sustainable development.",
+      "urdu": "بدعنوانی اور کمزور ادارے پائیدار ترقی کے مستقل دشمن ہیں۔"
+    },
+    "familyOf": "nemesis"
+  },
+  {
+    "word": "panaceas",
+    "urduMeanings": [
+      "ہمہ گیر حل",
+      "ہر مرض کی دوائیں"
+    ],
+    "englishDefinition": "plural of panacea; supposed universal remedies or solutions to every problem",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "cure-alls",
+      "universal remedies"
+    ],
+    "antonyms": [
+      "partial remedies",
+      "specific treatments"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "No single policy offers panaceas for the complex challenges of unemployment.",
+      "urdu": "بے روزگاری کے پیچیدہ مسائل کے لیے کوئی ایک پالیسی ہمہ گیر حل فراہم نہیں کرتی۔"
+    },
+    "familyOf": "panacea"
+  },
+  {
+    "word": "penchants",
+    "urduMeanings": [
+      "خاص رغبتیں",
+      "رجحانات",
+      "میلان"
+    ],
+    "englishDefinition": "plural of penchant; strong preferences, likings, or habitual tendencies",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "preferences",
+      "predilections",
+      "inclinations"
+    ],
+    "antonyms": [
+      "aversions",
+      "dislikes"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The survey explored citizens' differing penchants for public and private transport.",
+      "urdu": "سروے میں عوامی اور نجی نقل و حمل کے لیے شہریوں کے مختلف رجحانات کا جائزہ لیا گیا۔"
+    },
+    "familyOf": "penchant"
+  },
+  {
+    "word": "renegades",
+    "urduMeanings": [
+      "باغی",
+      "غدار",
+      "وفاداری چھوڑنے والے افراد"
+    ],
+    "englishDefinition": "plural of renegade; people who abandon or betray an organization, cause, or principles",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "deserters",
+      "defectors",
+      "turncoats"
+    ],
+    "antonyms": [
+      "loyalists",
+      "adherents"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The movement struggled to regain public trust after several leaders were branded renegades.",
+      "urdu": "کئی رہنماؤں کو غدار قرار دیے جانے کے بعد تحریک کو عوامی اعتماد بحال کرنے میں مشکلات پیش آئیں۔"
+    },
+    "familyOf": "renegade"
+  },
+  {
+    "word": "reprisals",
+    "urduMeanings": [
+      "جوابی کارروائیاں",
+      "انتقامی اقدامات"
+    ],
+    "englishDefinition": "plural of reprisal; acts of retaliation taken in response to an injury, attack, or perceived wrong",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "retaliations",
+      "counterattacks",
+      "revenge actions"
+    ],
+    "antonyms": [
+      "reconciliation",
+      "forgiveness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The agreement included safeguards against reprisals following the ceasefire.",
+      "urdu": "معاہدے میں جنگ بندی کے بعد انتقامی کارروائیوں سے بچاؤ کے لیے حفاظتی اقدامات شامل تھے۔"
+    },
+    "familyOf": "reprisal"
+  },
+  {
+    "word": "reveries",
+    "urduMeanings": [
+      "خیالی دنیائیں",
+      "خواب و خیال",
+      "تصوراتی کیفیتیں"
+    ],
+    "englishDefinition": "plural of reverie; states of pleasant, dreamy thought or daydreaming",
+    "partOfSpeech": "plural noun",
+    "synonyms": [
+      "daydreams",
+      "musings",
+      "fantasies"
+    ],
+    "antonyms": [
+      "realities",
+      "practicalities"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "His reveries about reform were interrupted by the urgent demands of daily administration.",
+      "urdu": "اصلاحات کے بارے میں اس کے خواب و خیال روزمرہ انتظامیہ کے فوری تقاضوں سے ٹوٹ گئے۔"
+    },
+    "familyOf": "reverie"
+  },
+  {
+    "word": "sottish",
+    "urduMeanings": [
+      "شراب کا عادی",
+      "شرابیانہ"
+    ],
+    "englishDefinition": "habitually given to drinking alcohol; characteristic of a drunkard",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "drunken",
+      "intemperate",
+      "inebriate"
+    ],
+    "antonyms": [
+      "sober",
+      "temperate"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The novel depicts the social consequences of the sottish habits of a once-influential official.",
+      "urdu": "ناول ایک زمانے کے بااثر اہلکار کی شراب نوشی کی عادتوں کے سماجی نتائج دکھاتا ہے۔"
+    },
+    "familyOf": "sot"
   }
 ]
