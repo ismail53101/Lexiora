@@ -154,6 +154,12 @@
       "pos": "noun"
     },
     {
+      "word": "Antidote",
+      "urdu": "تریاق؛ زہر کا توڑ",
+      "meaning": "Medicine given to counter poison.",
+      "pos": "noun"
+    },
+    {
       "word": "Antique",
       "ipa": "/ænˈtiːk/",
       "urdu": "قدیم",
@@ -518,6 +524,12 @@
       "pos": "noun"
     },
     {
+      "word": "Co-educational",
+      "urdu": "مخلوط تعلیم سے متعلق؛ لڑکوں اور لڑکیوں کے لیے",
+      "meaning": "Of or for boys and girls.",
+      "pos": "adjective"
+    },
+    {
       "word": "Coerce",
       "ipa": "/koʊˈɜːrs/",
       "urdu": "زبردستی کرنا",
@@ -745,7 +757,7 @@
       "word": "Effeminate",
       "ipa": "/ɪˈfɛmənət/",
       "urdu": "عورتوں سے منسوب صفات ظاہر کرنے والا",
-      "meaning": "Displaying traits culturally associated with women.",
+      "meaning": "More like a woman than a man.",
       "pos": "adjective"
     },
     {
@@ -1027,6 +1039,12 @@
       "urdu": "پیٹو",
       "meaning": "one who eats too much",
       "pos": "noun"
+    },
+    {
+      "word": "Gregarious",
+      "urdu": "ملنسار؛ لوگوں میں گھلنے ملنے والا",
+      "meaning": "One who mixes freely with people.",
+      "pos": "adjective"
     },
     {
       "word": "Hedonist",
@@ -1316,6 +1334,12 @@
       "pos": "adjective"
     },
     {
+      "word": "Irascible",
+      "urdu": "جلد غصے میں آنے والا",
+      "meaning": "One who is easily made angry.",
+      "pos": "adjective"
+    },
+    {
       "word": "Irrelevant",
       "ipa": "/ɪˈrɛlɪvənt/",
       "urdu": "غیر متعلقہ",
@@ -1342,6 +1366,12 @@
       "urdu": "عارضی کارکن",
       "meaning": "Working for short periods at different places, especially as a casual or temporary worker.",
       "pos": "adjective"
+    },
+    {
+      "word": "Jinx",
+      "urdu": "منحوس چیز یا شخص؛ بدقسمتی کا سبب",
+      "meaning": "A person or thing thought to bring bad luck.",
+      "pos": "noun"
     },
     {
       "word": "Kleptomaniac",
@@ -1648,7 +1678,7 @@
       "word": "Panacea",
       "ipa": "/ˌpænəˈsiːə/",
       "urdu": "جامع علاج",
-      "meaning": "A remedy or solution for all problems or difficulties.",
+      "meaning": "A remedy for all diseases.",
       "pos": "noun"
     },
     {
@@ -1782,6 +1812,12 @@
       "ipa": "/pəˈlɪɡəmi/",
       "urdu": "کئی شریکِ حیات سے شادی",
       "meaning": "The practice of having more than one spouse (husband or wife) simultaneously.",
+      "pos": "noun"
+    },
+    {
+      "word": "Polyglot",
+      "urdu": "کئی زبانیں جاننے والا",
+      "meaning": "A person who knows many languages.",
       "pos": "noun"
     },
     {
@@ -2079,6 +2115,12 @@
       "pos": "adjective"
     },
     {
+      "word": "Vermin",
+      "urdu": "موذی یا نقصان دہ چھوٹے جانور",
+      "meaning": "Small animals which are troublesome or destructive.",
+      "pos": "noun"
+    },
+    {
       "word": "Veteran",
       "ipa": "/ˈvɛtərən/",
       "urdu": "تجربہ کار",
@@ -2104,6 +2146,12 @@
       "ipa": "/ˌvɜːtjuˈəʊsəʊ/",
       "urdu": "ماہرِ موسیقی",
       "meaning": "an expert musician",
+      "pos": "noun"
+    },
+    {
+      "word": "Vow",
+      "urdu": "پختہ عہد؛ قسم",
+      "meaning": "A solemn promise or undertaking, especially of a religious nature.",
       "pos": "noun"
     },
     {
