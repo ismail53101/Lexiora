@@ -1643,6 +1643,606 @@
       "urdu": "دوبارہ ابتدا پر آ جانا؛ پھر سے شروع کرنا",
       "meaning": "To return to the starting point after an attempt has failed.",
       "pos": "Idiom"
+    },
+    {
+      "word": "A dime a dozen",
+      "urdu": "بہت عام اور آسانی سے ملنے والا",
+      "meaning": "Very common and not particularly special or valuable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A fool's paradise",
+      "urdu": "خوش فہمی کی دنیا",
+      "meaning": "A state of happiness based on false hopes or beliefs.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A leopard can't change its spots",
+      "urdu": "انسان اپنی بنیادی فطرت آسانی سے نہیں بدلتا",
+      "meaning": "A person's fundamental character is unlikely to change.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A penny for your thoughts",
+      "urdu": "تم کیا سوچ رہے ہو؟",
+      "meaning": "A way of asking someone what they are thinking about.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A picture is worth a thousand words",
+      "urdu": "تصویر ہزار الفاظ سے زیادہ مؤثر ہوتی ہے",
+      "meaning": "A picture can communicate an idea more effectively than many words.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A taste of your own medicine",
+      "urdu": "اپنے ہی کیے کا بدلہ ملنا",
+      "meaning": "Unpleasant treatment similar to the treatment one has given others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Actions speak louder than words",
+      "urdu": "باتوں سے زیادہ عمل اہم ہوتا ہے",
+      "meaning": "What people do is more important than what they say.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Add fuel to the fire",
+      "urdu": "آگ پر تیل ڈالنا؛ معاملہ مزید بگاڑنا",
+      "meaning": "To make an already difficult or tense situation worse.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "All ears",
+      "urdu": "پوری توجہ سے سننے کے لیے تیار",
+      "meaning": "Listening with complete attention.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "All in the same boat",
+      "urdu": "سب ایک جیسی مشکل میں ہونا",
+      "meaning": "Everyone is facing the same difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "An open book",
+      "urdu": "جس کی شخصیت یا باتیں چھپی نہ ہوں",
+      "meaning": "A person or thing that is easy to understand.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As cool as a cucumber",
+      "urdu": "انتہائی پُرسکون",
+      "meaning": "Very calm, especially in a stressful situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As fit as a fiddle",
+      "urdu": "بہت صحت مند اور توانا",
+      "meaning": "In very good physical health.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As good as gold",
+      "urdu": "بہت فرمانبردار یا قابلِ اعتماد",
+      "meaning": "Very well-behaved, honest, or reliable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As old as the hills",
+      "urdu": "انتہائی قدیم",
+      "meaning": "Very old or ancient.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "As right as rain",
+      "urdu": "بالکل ٹھیک اور صحت مند",
+      "meaning": "Completely well or in good condition.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At a crossroads",
+      "urdu": "فیصلہ کن موڑ پر ہونا",
+      "meaning": "At a point where an important decision must be made.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At loggerheads",
+      "urdu": "شدید اختلاف میں ہونا",
+      "meaning": "Having a strong disagreement with someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Backseat driver",
+      "urdu": "بلاطلب مشورے دینے والا",
+      "meaning": "Someone who gives unwanted advice or instructions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Barking up the wrong tree",
+      "urdu": "غلط شخص یا راستے کو موردِ الزام ٹھہرانا",
+      "meaning": "To pursue a mistaken course or blame the wrong person.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beat around the bush",
+      "urdu": "اصل بات سے گریز کرنا",
+      "meaning": "To avoid talking about the main point.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beggars can't be choosers",
+      "urdu": "مجبور شخص زیادہ نخرے نہیں کر سکتا",
+      "meaning": "People with few options cannot be overly demanding.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Better late than never",
+      "urdu": "دیر سے کرنا نہ کرنے سے بہتر ہے",
+      "meaning": "It is better to do something late than not do it at all.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Between a rock and a hard place",
+      "urdu": "دو مشکل انتخابوں میں پھنس جانا",
+      "meaning": "Facing two equally difficult or unpleasant choices.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bite off more than you can chew",
+      "urdu": "اپنی استطاعت سے زیادہ ذمہ داری لینا",
+      "meaning": "To take on more work or responsibility than one can manage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Burn the midnight oil",
+      "urdu": "رات دیر تک کام یا مطالعہ کرنا",
+      "meaning": "To work or study late into the night.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Call it a day",
+      "urdu": "آج کا کام ختم کرنا",
+      "meaning": "To stop working for the day.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Can't hold a candle to",
+      "urdu": "کسی کے برابر نہ ہونا",
+      "meaning": "To be much less capable or impressive than someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cross that bridge when you come to it",
+      "urdu": "وقت آنے پر مسئلے سے نمٹنا",
+      "meaning": "To deal with a problem when it actually happens.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cut corners",
+      "urdu": "کام میں غیر معیاری طریقے سے وقت یا پیسہ بچانا",
+      "meaning": "To do something cheaply or carelessly by skipping steps.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cut to the chase",
+      "urdu": "سیدھی اصل بات پر آنا",
+      "meaning": "To get to the main point without unnecessary details.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Don't count your chickens before they hatch",
+      "urdu": "نتیجہ آنے سے پہلے خوش فہمی نہ پالنا",
+      "meaning": "Do not assume success before it has actually happened.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Face the music",
+      "urdu": "اپنے عمل کے نتائج بھگتنا",
+      "meaning": "To accept the unpleasant consequences of one's actions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get out of hand",
+      "urdu": "قابو سے باہر ہو جانا",
+      "meaning": "To become difficult or impossible to control.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give someone the cold shoulder",
+      "urdu": "کسی کو جان بوجھ کر نظرانداز کرنا",
+      "meaning": "To deliberately ignore or treat someone in an unfriendly way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go the extra mile",
+      "urdu": "توقع سے بڑھ کر کوشش کرنا",
+      "meaning": "To make more effort than is required or expected.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the nick of time",
+      "urdu": "عین وقت پر",
+      "meaning": "Just before it is too late.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep an eye on",
+      "urdu": "نظر رکھنا",
+      "meaning": "To watch or monitor someone or something carefully.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make a long story short",
+      "urdu": "مختصر یہ کہ",
+      "meaning": "To explain something briefly, leaving out unnecessary details.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Miss the boat",
+      "urdu": "موقع گنوا دینا",
+      "meaning": "To miss an opportunity.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Once in a blue moon",
+      "urdu": "بہت کم؛ کبھی کبھار",
+      "meaning": "Very rarely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Out of the blue",
+      "urdu": "اچانک اور غیر متوقع طور پر",
+      "meaning": "Suddenly and unexpectedly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Pull someone's leg",
+      "urdu": "کسی سے مذاق کرنا",
+      "meaning": "To joke with or tease someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put all your eggs in one basket",
+      "urdu": "سارا انحصار ایک ہی چیز پر کرنا",
+      "meaning": "To risk everything on a single plan or opportunity.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Rain cats and dogs",
+      "urdu": "موسلا دھار بارش ہونا",
+      "meaning": "To rain very heavily.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "See eye to eye",
+      "urdu": "متفق ہونا",
+      "meaning": "To agree with someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Speak of the devil",
+      "urdu": "جس کا ذکر ہو وہی آ جائے",
+      "meaning": "Said when someone appears just after being mentioned.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The ball is in your court",
+      "urdu": "اب فیصلہ یا اگلا قدم تمہارے ہاتھ میں ہے",
+      "meaning": "It is now your responsibility to take action or make a decision.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The best of both worlds",
+      "urdu": "دونوں طرف کے فائدے حاصل ہونا",
+      "meaning": "A situation in which one enjoys the advantages of two different things.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The last straw",
+      "urdu": "برداشت کی آخری حد",
+      "meaning": "The final problem that makes a situation unbearable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Through thick and thin",
+      "urdu": "ہر اچھے برے وقت میں",
+      "meaning": "In both good times and bad times.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Time flies",
+      "urdu": "وقت تیزی سے گزر جاتا ہے",
+      "meaning": "Time seems to pass very quickly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "To add insult to injury",
+      "urdu": "زخم پر نمک چھڑکنا",
+      "meaning": "To make a bad situation worse by doing or saying something hurtful.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Turn a blind eye",
+      "urdu": "جان بوجھ کر نظرانداز کرنا",
+      "meaning": "To pretend not to notice something wrong.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "When pigs fly",
+      "urdu": "ایسا جو کبھی نہیں ہوگا",
+      "meaning": "Something that will never happen.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "You can't judge a book by its cover",
+      "urdu": "ظاہری شکل سے حقیقت کا اندازہ نہیں لگانا چاہیے",
+      "meaning": "You should not judge someone or something by appearance alone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A cold fish",
+      "urdu": "بے حس یا غیر جذباتی شخص",
+      "meaning": "A person who seems unfriendly or shows little emotion.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A needle in a haystack",
+      "urdu": "بہت بڑی جگہ میں انتہائی مشکل سے ملنے والی چیز",
+      "meaning": "Something extremely difficult to find among many others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A slap on the wrist",
+      "urdu": "معمولی سزا یا سرزنش",
+      "meaning": "A mild punishment or warning.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A snowball effect",
+      "urdu": "مسلسل بڑھتا ہوا اثر",
+      "meaning": "A situation that grows in size or importance at an increasing rate.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At the end of your rope",
+      "urdu": "صبر یا برداشت کی آخری حد پر ہونا",
+      "meaning": "Having no patience, strength, or options left.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bite the bullet",
+      "urdu": "مشکل کام ہمت سے برداشت کرنا",
+      "meaning": "To face a difficult or unpleasant situation with courage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Blow off steam",
+      "urdu": "غصہ یا ذہنی دباؤ نکالنا",
+      "meaning": "To release strong emotions or tension.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Break a leg",
+      "urdu": "کامیابی کے لیے نیک خواہشات دینا",
+      "meaning": "A phrase used to wish someone good luck, especially before a performance.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bring home the bacon",
+      "urdu": "روزی کمانا",
+      "meaning": "To earn money to support oneself or one's family.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Burn bridges",
+      "urdu": "واپسی یا تعلقات کے راستے بند کر دینا",
+      "meaning": "To damage relationships or opportunities so they cannot easily be restored.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come rain or shine",
+      "urdu": "ہر حال میں؛ حالات جیسے بھی ہوں",
+      "meaning": "Whatever happens; regardless of the circumstances.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come to light",
+      "urdu": "سامنے آ جانا؛ حقیقت ظاہر ہونا",
+      "meaning": "To become known or be revealed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Down to earth",
+      "urdu": "سادہ مزاج اور حقیقت پسند",
+      "meaning": "Practical, realistic, and unpretentious.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Draw the line",
+      "urdu": "حد مقرر کرنا",
+      "meaning": "To set a limit on what one will accept or allow.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get cold feet",
+      "urdu": "آخری وقت پر گھبرا جانا",
+      "meaning": "To become nervous and lose courage before doing something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give the benefit of the doubt",
+      "urdu": "کسی کے حق میں شک کا فائدہ دینا",
+      "meaning": "To believe someone despite uncertainty because there is no proof against them.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go back to the drawing board",
+      "urdu": "ناکامی کے بعد نئے سرے سے منصوبہ بنانا",
+      "meaning": "To start planning again after an attempt has failed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep someone at bay",
+      "urdu": "کسی کو دور یا قابو میں رکھنا",
+      "meaning": "To prevent someone or something from approaching or causing harm.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Leave no stone unturned",
+      "urdu": "ہر ممکن کوشش کرنا",
+      "meaning": "To make every possible effort to find or achieve something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make ends meet",
+      "urdu": "آمدنی میں گزارا کرنا",
+      "meaning": "To have just enough money to pay for basic needs.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Play it by ear",
+      "urdu": "حالات کے مطابق فیصلہ کرنا",
+      "meaning": "To decide what to do as a situation develops rather than planning in advance.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put your foot down",
+      "urdu": "سختی سے اپنا فیصلہ منوانا",
+      "meaning": "To assert authority or refuse to accept something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Read between the lines",
+      "urdu": "پوشیدہ مطلب سمجھنا",
+      "meaning": "To understand the hidden meaning behind what is said or written.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The tip of the iceberg",
+      "urdu": "بڑے مسئلے کا صرف چھوٹا سا حصہ",
+      "meaning": "A small visible part of a much larger problem.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Throw in the towel",
+      "urdu": "شکست تسلیم کر لینا",
+      "meaning": "To admit defeat or give up.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Up in the air",
+      "urdu": "غیر یقینی یا ابھی طے نہ ہونا",
+      "meaning": "Not yet decided or settled.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A little bird told me",
+      "urdu": "مجھے کسی ذریعے سے خبر ملی ہے",
+      "meaning": "Used to say that you know something but do not want to reveal who told you.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A watched pot never boils",
+      "urdu": "انتظار کرنے سے وقت زیادہ طویل محسوس ہوتا ہے",
+      "meaning": "Time seems to pass more slowly when you are waiting for something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "All bark and no bite",
+      "urdu": "صرف دھمکیاں دینا مگر عمل نہ کرنا",
+      "meaning": "Making threats without having the intention or ability to act on them.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bite the dust",
+      "urdu": "شکست کھانا یا ناکام ہونا",
+      "meaning": "To be defeated, fail, or come to an end.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Break even",
+      "urdu": "نہ نفع نہ نقصان ہونا",
+      "meaning": "To reach a point where income equals expenses.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bring something to the table",
+      "urdu": "کسی کام میں مفید صلاحیت یا حصہ پیش کرنا",
+      "meaning": "To contribute useful skills, ideas, or resources.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "By and large",
+      "urdu": "مجموعی طور پر",
+      "meaning": "Generally speaking; for the most part.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Every dog has its day",
+      "urdu": "ہر کسی کا اچھا وقت ضرور آتا ہے",
+      "meaning": "Everyone gets a chance to succeed or be fortunate eventually.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get the ball rolling",
+      "urdu": "کام یا منصوبہ شروع کرنا",
+      "meaning": "To start an activity or process.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go down in flames",
+      "urdu": "بری طرح ناکام ہونا",
+      "meaning": "To fail in a dramatic or complete way.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In a nutshell",
+      "urdu": "مختصر الفاظ میں",
+      "meaning": "In the fewest possible words; briefly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the long run",
+      "urdu": "طویل مدت میں",
+      "meaning": "Over or after a long period of time.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Jump on the bandwagon",
+      "urdu": "کسی مقبول رجحان کی پیروی شروع کر دینا",
+      "meaning": "To support or join something because it has become popular.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "No pain, no gain",
+      "urdu": "محنت اور تکلیف کے بغیر کامیابی نہیں ملتی",
+      "meaning": "Success requires effort, sacrifice, or discomfort.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the same page",
+      "urdu": "ایک ہی رائے یا سمجھ بوجھ رکھنا",
+      "meaning": "Having the same understanding or agreement about something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Out of the question",
+      "urdu": "بالکل ناممکن یا ناقابلِ قبول",
+      "meaning": "Impossible or not worth considering.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put two and two together",
+      "urdu": "اشاروں سے نتیجہ اخذ کرنا",
+      "meaning": "To understand something by combining available clues.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Save for a rainy day",
+      "urdu": "مشکل وقت کے لیے بچت کرنا",
+      "meaning": "To save money for a time when it may be needed.",
+      "pos": "Idiom"
     }
   ]
 }
