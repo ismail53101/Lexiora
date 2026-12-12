@@ -109849,5 +109849,1028 @@
       "urdu": "اس اسکینڈل سے ادارے کی ساکھ کو نقصان پہنچا۔"
     },
     "familyOf": "tarnish"
+  },
+  {
+    "word": "authenticity",
+    "urduMeanings": [
+      "اصلیت",
+      "صداقت",
+      "مستند ہونے کی کیفیت"
+    ],
+    "englishDefinition": "the quality of being genuine, real, or trustworthy",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "genuineness",
+      "credibility"
+    ],
+    "antonyms": [
+      "falseness",
+      "counterfeit"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The authenticity of the historical document was confirmed by experts.",
+      "urdu": "ماہرین نے تاریخی دستاویز کی اصلیت کی تصدیق کی۔"
+    },
+    "familyOf": "authentic"
+  },
+  {
+    "word": "authentication",
+    "urduMeanings": [
+      "تصدیقِ اصلیت",
+      "استناد کی جانچ"
+    ],
+    "englishDefinition": "the process of proving that a person, document, or object is genuine",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "verification",
+      "validation"
+    ],
+    "antonyms": [
+      "falsification",
+      "fabrication"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Digital authentication protects sensitive government records.",
+      "urdu": "ڈیجیٹل تصدیق سرکاری حساس ریکارڈ کو محفوظ رکھتی ہے۔"
+    },
+    "familyOf": "authentic"
+  },
+  {
+    "word": "authentically",
+    "urduMeanings": [
+      "اصلی طور پر",
+      "حقیقی انداز میں"
+    ],
+    "englishDefinition": "in a genuine, reliable, or faithful manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "genuinely",
+      "faithfully"
+    ],
+    "antonyms": [
+      "falsely",
+      "artificially"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The novel authentically portrays life in a rural community.",
+      "urdu": "ناول دیہی برادری کی زندگی کی حقیقی انداز میں عکاسی کرتا ہے۔"
+    },
+    "familyOf": "authentic"
+  },
+  {
+    "word": "barbarism",
+    "urduMeanings": [
+      "وحشیانہ پن",
+      "بربریت",
+      "غیر مہذب طرزِ عمل"
+    ],
+    "englishDefinition": "extreme cruelty or a lack of civilization and refinement",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "savagery",
+      "brutality"
+    ],
+    "antonyms": [
+      "civilization",
+      "humanity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The report condemned the barbarism committed against civilians.",
+      "urdu": "رپورٹ میں شہریوں کے خلاف کی جانے والی بربریت کی مذمت کی گئی۔"
+    },
+    "familyOf": "barbarian"
+  },
+  {
+    "word": "barbaric",
+    "urduMeanings": [
+      "وحشیانہ",
+      "ظالمانہ",
+      "غیر مہذب"
+    ],
+    "englishDefinition": "cruel, brutal, or lacking in civilization",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "savage",
+      "brutal"
+    ],
+    "antonyms": [
+      "civilized",
+      "humane"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The use of torture was described as a barbaric practice.",
+      "urdu": "تشدد کے استعمال کو ایک وحشیانہ عمل قرار دیا گیا۔"
+    },
+    "familyOf": "barbarian"
+  },
+  {
+    "word": "barbarically",
+    "urduMeanings": [
+      "وحشیانہ طور پر",
+      "ظالمانہ انداز میں"
+    ],
+    "englishDefinition": "in a cruel, brutal, or uncivilized manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "brutally",
+      "savagely"
+    ],
+    "antonyms": [
+      "humanely",
+      "civilly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The prisoners were barbarically treated by their captors.",
+      "urdu": "قیدیوں کے ساتھ ان کے قابضین نے وحشیانہ سلوک کیا۔"
+    },
+    "familyOf": "barbarian"
+  },
+  {
+    "word": "bartering",
+    "urduMeanings": [
+      "اشیا کے بدلے اشیا کا تبادلہ",
+      "مال کا تبادلہ کرنا"
+    ],
+    "englishDefinition": "the act or practice of exchanging goods or services without money",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "exchanging",
+      "trading"
+    ],
+    "antonyms": [
+      "purchasing",
+      "selling for cash"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Bartering remained common in communities with limited access to currency.",
+      "urdu": "کرنسی تک محدود رسائی رکھنے والی برادریوں میں اشیا کا تبادلہ عام رہا۔"
+    },
+    "familyOf": "barter"
+  },
+  {
+    "word": "callowness",
+    "urduMeanings": [
+      "ناپختگی",
+      "ناتجربہ کاری",
+      "کم عمری کی خامی"
+    ],
+    "englishDefinition": "the quality of being inexperienced, immature, or unsophisticated",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "immaturity",
+      "inexperience"
+    ],
+    "antonyms": [
+      "maturity",
+      "experience"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The callowness of the new officials became evident during the crisis.",
+      "urdu": "بحران کے دوران نئے اہلکاروں کی ناپختگی واضح ہو گئی۔"
+    },
+    "familyOf": "callow"
+  },
+  {
+    "word": "cacophonously",
+    "urduMeanings": [
+      "بدآہنگ انداز میں",
+      "ناگوار شور کے ساتھ"
+    ],
+    "englishDefinition": "in a harsh, discordant, or unpleasantly noisy manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "discordantly",
+      "dissonantly"
+    ],
+    "antonyms": [
+      "harmoniously",
+      "melodiously"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The old machines rattled cacophonously throughout the factory.",
+      "urdu": "پرانے آلات پوری فیکٹری میں بدآہنگ شور کے ساتھ کھڑکھڑاتے رہے۔"
+    },
+    "familyOf": "cacophony"
+  },
+  {
+    "word": "cajolery",
+    "urduMeanings": [
+      "خوشامد",
+      "چاپلوسی سے قائل کرنے کا عمل"
+    ],
+    "englishDefinition": "the use of flattery or gentle persuasion to get someone to do something",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "coaxing",
+      "flattery"
+    ],
+    "antonyms": [
+      "threat",
+      "coercion"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The manager relied on cajolery rather than threats to gain cooperation.",
+      "urdu": "منیجر نے تعاون حاصل کرنے کے لیے دھمکیوں کے بجائے خوشامد سے کام لیا۔"
+    },
+    "familyOf": "cajole"
+  },
+  {
+    "word": "cajoler",
+    "urduMeanings": [
+      "خوشامد سے قائل کرنے والا",
+      "پھسلانے والا"
+    ],
+    "englishDefinition": "a person who persuades others through flattery or gentle coaxing",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "coaxer",
+      "flatterer"
+    ],
+    "antonyms": [
+      "critic",
+      "coercer"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The cajoler persuaded the reluctant witness to speak.",
+      "urdu": "خوشامد سے قائل کرنے والے شخص نے ہچکچاتے گواہ کو بولنے پر آمادہ کیا۔"
+    },
+    "familyOf": "cajole"
+  },
+  {
+    "word": "dankness",
+    "urduMeanings": [
+      "سیلن",
+      "نم اور ٹھنڈا ہونے کی کیفیت"
+    ],
+    "englishDefinition": "the condition of being unpleasantly damp, cold, or musty",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "dampness",
+      "clamminess"
+    ],
+    "antonyms": [
+      "dryness",
+      "warmth"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The dankness of the basement damaged the stored books.",
+      "urdu": "تہہ خانے کی سیلن نے وہاں رکھی کتابوں کو نقصان پہنچایا۔"
+    },
+    "familyOf": "dank"
+  },
+  {
+    "word": "depletion",
+    "urduMeanings": [
+      "کمی",
+      "ذخیرے کا ختم ہونا",
+      "خالی ہو جانے کا عمل"
+    ],
+    "englishDefinition": "the reduction or exhaustion of a supply, resource, or quantity",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "exhaustion",
+      "reduction"
+    ],
+    "antonyms": [
+      "replenishment",
+      "増加"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Groundwater depletion has become a serious environmental concern.",
+      "urdu": "زیرِ زمین پانی کے ذخائر میں کمی ایک سنگین ماحولیاتی مسئلہ بن چکی ہے۔"
+    },
+    "familyOf": "deplete"
+  },
+  {
+    "word": "depleted",
+    "urduMeanings": [
+      "ختم شدہ",
+      "کم ہو چکا",
+      "خالی"
+    ],
+    "englishDefinition": "reduced in amount, strength, or supply",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "exhausted",
+      "reduced"
+    ],
+    "antonyms": [
+      "replenished",
+      "abundant"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The depleted reservoir could no longer meet the city's needs.",
+      "urdu": "پانی کی کمی کا شکار ذخیرہ اب شہر کی ضروریات پوری نہیں کر سکتا تھا۔"
+    },
+    "familyOf": "deplete"
+  },
+  {
+    "word": "depletable",
+    "urduMeanings": [
+      "جسے ختم یا کم کیا جا سکے",
+      "قابلِ تخفیف"
+    ],
+    "englishDefinition": "capable of being used up or reduced in quantity",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "exhaustible",
+      "consumable"
+    ],
+    "antonyms": [
+      "inexhaustible",
+      "renewable"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Fossil fuels are depletable resources that require careful management.",
+      "urdu": "فوسل ایندھن ایسے وسائل ہیں جو ختم ہو سکتے ہیں، اس لیے ان کا محتاط انتظام ضروری ہے۔"
+    },
+    "familyOf": "deplete"
+  },
+  {
+    "word": "distinguishable",
+    "urduMeanings": [
+      "قابلِ امتیاز",
+      "جس میں فرق کیا جا سکے"
+    ],
+    "englishDefinition": "able to be recognized as different or distinct",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "discernible",
+      "recognizable"
+    ],
+    "antonyms": [
+      "indistinguishable",
+      "identical"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The two legal concepts are distinguishable despite their similarities.",
+      "urdu": "مشابہت کے باوجود ان دونوں قانونی تصورات میں فرق کیا جا سکتا ہے۔"
+    },
+    "familyOf": "distinguish"
+  },
+  {
+    "word": "distinguished",
+    "urduMeanings": [
+      "نمایاں",
+      "ممتاز",
+      "معروف"
+    ],
+    "englishDefinition": "recognized as successful, authoritative, or excellent; clearly differentiated",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "eminent",
+      "renowned"
+    ],
+    "antonyms": [
+      "obscure",
+      "undistinguished"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "A distinguished scholar chaired the constitutional reform committee.",
+      "urdu": "ایک ممتاز عالم نے آئینی اصلاحات کی کمیٹی کی صدارت کی۔"
+    },
+    "familyOf": "distinguish"
+  },
+  {
+    "word": "dubiously",
+    "urduMeanings": [
+      "مشکوک انداز میں",
+      "غیر یقینی طور پر"
+    ],
+    "englishDefinition": "in a doubtful, uncertain, or suspicious manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "questionably",
+      "suspiciously"
+    ],
+    "antonyms": [
+      "certainly",
+      "trustworthily"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The funds were dubiously transferred to an unregistered organisation.",
+      "urdu": "رقم مشکوک انداز میں ایک غیر رجسٹرڈ ادارے کو منتقل کی گئی۔"
+    },
+    "familyOf": "dubious"
+  },
+  {
+    "word": "dubiousness",
+    "urduMeanings": [
+      "شکوک و شبہات",
+      "مشکوک ہونے کی کیفیت"
+    ],
+    "englishDefinition": "the quality or state of being doubtful, uncertain, or questionable",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "uncertainty",
+      "questionability"
+    ],
+    "antonyms": [
+      "certainty",
+      "credibility"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The dubiousness of the claim prompted an independent investigation.",
+      "urdu": "دعویٰ مشکوک ہونے کے باعث آزادانہ تحقیقات شروع کی گئیں۔"
+    },
+    "familyOf": "dubious"
+  },
+  {
+    "word": "infinity",
+    "urduMeanings": [
+      "لامتناہیت",
+      "لا محدودیت"
+    ],
+    "englishDefinition": "the state or quality of being infinite; endless extent or duration",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "endlessness",
+      "limitlessness"
+    ],
+    "antonyms": [
+      "finitude",
+      "limitation"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The concept of infinity has long fascinated mathematicians.",
+      "urdu": "لامتناہیت کا تصور طویل عرصے سے ریاضی دانوں کو متوجہ کرتا آیا ہے۔"
+    },
+    "familyOf": "infinite"
+  },
+  {
+    "word": "infinitely",
+    "urduMeanings": [
+      "لامحدود طور پر",
+      "بے انتہا حد تک"
+    ],
+    "englishDefinition": "to an unlimited extent or degree",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "endlessly",
+      "immeasurably"
+    ],
+    "antonyms": [
+      "finitely",
+      "slightly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Transparent institutions are infinitely more reliable than arbitrary systems.",
+      "urdu": "شفاف ادارے من مانے نظاموں کے مقابلے میں کہیں زیادہ قابلِ اعتماد ہوتے ہیں۔"
+    },
+    "familyOf": "infinite"
+  },
+  {
+    "word": "infrequency",
+    "urduMeanings": [
+      "کمیابی",
+      "شاذ و نادر ہونے کی کیفیت"
+    ],
+    "englishDefinition": "the quality or condition of occurring rarely or at long intervals",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "rarity",
+      "scarcity"
+    ],
+    "antonyms": [
+      "frequency",
+      "regularity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The infrequency of public transport makes commuting difficult in remote areas.",
+      "urdu": "عوامی ٹرانسپورٹ کی کمیابی دور دراز علاقوں میں سفر مشکل بنا دیتی ہے۔"
+    },
+    "familyOf": "infrequent"
+  },
+  {
+    "word": "infrequently",
+    "urduMeanings": [
+      "شاذ و نادر",
+      "کبھی کبھار"
+    ],
+    "englishDefinition": "not often; at long intervals",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "rarely",
+      "seldom"
+    ],
+    "antonyms": [
+      "frequently",
+      "regularly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The committee meets infrequently, usually only when urgent issues arise.",
+      "urdu": "کمیٹی شاذ و نادر ہی اجلاس کرتی ہے، عموماً صرف فوری مسائل سامنے آنے پر۔"
+    },
+    "familyOf": "infrequent"
+  },
+  {
+    "word": "inscrutability",
+    "urduMeanings": [
+      "ناقابلِ فہم ہونے کی کیفیت",
+      "پراسراریت"
+    ],
+    "englishDefinition": "the quality of being impossible or difficult to understand or interpret",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "mystery",
+      "impenetrability"
+    ],
+    "antonyms": [
+      "transparency",
+      "clarity"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The inscrutability of the official's motives fuelled public speculation.",
+      "urdu": "اہلکار کے مقاصد کی پراسراریت نے عوامی قیاس آرائیوں کو ہوا دی۔"
+    },
+    "familyOf": "inscrutable"
+  },
+  {
+    "word": "inscrutably",
+    "urduMeanings": [
+      "ناقابلِ فہم انداز میں",
+      "پراسرار طور پر"
+    ],
+    "englishDefinition": "in a manner that is difficult to understand or interpret",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "mysteriously",
+      "enigmatically"
+    ],
+    "antonyms": [
+      "clearly",
+      "transparently"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The witness smiled inscrutably and refused to elaborate.",
+      "urdu": "گواہ نے پراسرار انداز میں مسکرا کر مزید وضاحت سے انکار کر دیا۔"
+    },
+    "familyOf": "inscrutable"
+  },
+  {
+    "word": "luridly",
+    "urduMeanings": [
+      "سنسنی خیز انداز میں",
+      "ہولناک انداز میں"
+    ],
+    "englishDefinition": "in a shocking, sensational, or glaringly vivid manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "sensationally",
+      "vividly"
+    ],
+    "antonyms": [
+      "plainly",
+      "subtly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The tabloid luridly described the details of the scandal.",
+      "urdu": "اخبار نے اسکینڈل کی تفصیلات کو سنسنی خیز انداز میں بیان کیا۔"
+    },
+    "familyOf": "lurid"
+  },
+  {
+    "word": "luridness",
+    "urduMeanings": [
+      "سنسنی خیزی",
+      "ہولناکی",
+      "بھڑکیلا پن"
+    ],
+    "englishDefinition": "the quality of being shocking, sensational, or glaringly vivid",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "sensationalism",
+      "garishness"
+    ],
+    "antonyms": [
+      "subtlety",
+      "sobriety"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The luridness of the headlines undermined the newspaper's credibility.",
+      "urdu": "سرخیوں کی سنسنی خیزی نے اخبار کی ساکھ کو نقصان پہنچایا۔"
+    },
+    "familyOf": "lurid"
+  },
+  {
+    "word": "maimed",
+    "urduMeanings": [
+      "معذور کیا ہوا",
+      "شدید زخمی"
+    ],
+    "englishDefinition": "seriously and permanently injured or disabled",
+    "partOfSpeech": "adjective / verb",
+    "synonyms": [
+      "crippled",
+      "mutilated"
+    ],
+    "antonyms": [
+      "uninjured",
+      "intact"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The accident left several workers maimed for life.",
+      "urdu": "حادثے نے کئی مزدوروں کو عمر بھر کے لیے معذور کر دیا۔"
+    },
+    "familyOf": "maim"
+  },
+  {
+    "word": "maiming",
+    "urduMeanings": [
+      "معذور کرنے کا عمل",
+      "شدید زخمی کرنا"
+    ],
+    "englishDefinition": "the act of causing serious and lasting physical injury",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "mutilation",
+      "crippling"
+    ],
+    "antonyms": [
+      "healing",
+      "restoration"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The law imposes severe penalties for the deliberate maiming of civilians.",
+      "urdu": "قانون شہریوں کو جان بوجھ کر معذور کرنے پر سخت سزائیں مقرر کرتا ہے۔"
+    },
+    "familyOf": "maim"
+  },
+  {
+    "word": "massacred",
+    "urduMeanings": [
+      "قتلِ عام کیا گیا",
+      "بے دریغ قتل کیا گیا"
+    ],
+    "englishDefinition": "killed in large numbers, especially brutally or indiscriminately",
+    "partOfSpeech": "adjective / verb",
+    "synonyms": [
+      "slaughtered",
+      "butchered"
+    ],
+    "antonyms": [
+      "spared",
+      "saved"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The historical record describes how the inhabitants were massacred.",
+      "urdu": "تاریخی ریکارڈ بیان کرتا ہے کہ باشندوں کا قتلِ عام کیا گیا۔"
+    },
+    "familyOf": "massacre"
+  },
+  {
+    "word": "mirthful",
+    "urduMeanings": [
+      "خوش و خرم",
+      "شادمان",
+      "مسرت بھرا"
+    ],
+    "englishDefinition": "full of mirth, amusement, or cheerful laughter",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "joyful",
+      "cheerful"
+    ],
+    "antonyms": [
+      "somber",
+      "gloomy"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The gathering became mirthful after the humorous speech.",
+      "urdu": "مزاحیہ تقریر کے بعد محفل خوشی اور مسرت سے بھر گئی۔"
+    },
+    "familyOf": "mirth"
+  },
+  {
+    "word": "mirthfully",
+    "urduMeanings": [
+      "خوشی سے",
+      "شادمانی کے ساتھ"
+    ],
+    "englishDefinition": "in a cheerful, amused, or joyful manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "cheerfully",
+      "joyfully"
+    ],
+    "antonyms": [
+      "gloomily",
+      "sadly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The children laughed mirthfully during the celebration.",
+      "urdu": "تقریب کے دوران بچے خوشی سے ہنستے رہے۔"
+    },
+    "familyOf": "mirth"
+  },
+  {
+    "word": "mirthfulness",
+    "urduMeanings": [
+      "شادمانی",
+      "خوش مزاجی",
+      "مسرت"
+    ],
+    "englishDefinition": "the quality or state of being cheerful and full of amusement",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "cheerfulness",
+      "merriment"
+    ],
+    "antonyms": [
+      "gloom",
+      "sorrow"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Her mirthfulness lifted the spirits of the entire team.",
+      "urdu": "اس کی خوش مزاجی نے پوری ٹیم کے حوصلے بلند کر دیے۔"
+    },
+    "familyOf": "mirth"
+  },
+  {
+    "word": "niggardliness",
+    "urduMeanings": [
+      "کنجوسی",
+      "بخل",
+      "تنگ دلی"
+    ],
+    "englishDefinition": "the quality of being miserly or unwilling to spend or give",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "miserliness",
+      "stinginess"
+    ],
+    "antonyms": [
+      "generosity",
+      "liberality"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The niggardliness of the budget affected the quality of public services.",
+      "urdu": "بجٹ کی کنجوسی نے عوامی خدمات کے معیار کو متاثر کیا۔"
+    },
+    "familyOf": "niggard"
+  },
+  {
+    "word": "obeisant",
+    "urduMeanings": [
+      "تعظیم کرنے والا",
+      "ادب سے جھکنے والا"
+    ],
+    "englishDefinition": "showing or expressing deep respect or deference",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "deferential",
+      "respectful"
+    ],
+    "antonyms": [
+      "disrespectful",
+      "defiant"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The delegate remained obeisant towards the visiting dignitary.",
+      "urdu": "نمائندہ آنے والی معزز شخصیت کے سامنے مؤدبانہ رہا۔"
+    },
+    "familyOf": "obeisance"
+  },
+  {
+    "word": "obeisantly",
+    "urduMeanings": [
+      "تعظیم کے ساتھ",
+      "ادب سے"
+    ],
+    "englishDefinition": "in a manner showing deep respect or submission",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "deferentially",
+      "respectfully"
+    ],
+    "antonyms": [
+      "disrespectfully",
+      "defiantly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The attendants bowed obeisantly before the royal guest.",
+      "urdu": "خدام نے شاہی مہمان کے سامنے تعظیم سے سر جھکایا۔"
+    },
+    "familyOf": "obeisance"
+  },
+  {
+    "word": "objection",
+    "urduMeanings": [
+      "اعتراض",
+      "مخالفت",
+      "اعتراض کرنے کا عمل"
+    ],
+    "englishDefinition": "an expression of disagreement, opposition, or disapproval",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "protest",
+      "opposition"
+    ],
+    "antonyms": [
+      "approval",
+      "agreement"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The lawyer raised an objection to the admissibility of the evidence.",
+      "urdu": "وکیل نے ثبوت کے قابلِ قبول ہونے پر اعتراض اٹھایا۔"
+    },
+    "familyOf": "object"
+  },
+  {
+    "word": "objectionable",
+    "urduMeanings": [
+      "قابلِ اعتراض",
+      "ناپسندیدہ"
+    ],
+    "englishDefinition": "causing or deserving disapproval or opposition",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "offensive",
+      "unacceptable"
+    ],
+    "antonyms": [
+      "acceptable",
+      "commendable"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The committee removed objectionable language from the draft.",
+      "urdu": "کمیٹی نے مسودے سے قابلِ اعتراض زبان حذف کر دی۔"
+    },
+    "familyOf": "object"
+  },
+  {
+    "word": "objector",
+    "urduMeanings": [
+      "اعتراض کرنے والا",
+      "مخالفت کرنے والا"
+    ],
+    "englishDefinition": "a person who expresses opposition or disagreement",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "opponent",
+      "dissenter"
+    ],
+    "antonyms": [
+      "supporter",
+      "proponent"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Each objector was invited to present evidence before the committee.",
+      "urdu": "ہر اعتراض کرنے والے کو کمیٹی کے سامنے شواہد پیش کرنے کی دعوت دی گئی۔"
+    },
+    "familyOf": "object"
+  },
+  {
+    "word": "ogler",
+    "urduMeanings": [
+      "گھورنے والا",
+      "بری نظر ڈالنے والا"
+    ],
+    "englishDefinition": "a person who stares at someone with inappropriate or excessive interest",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "leerer",
+      "stalker"
+    ],
+    "antonyms": [
+      "respectful observer"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The ogler was warned to stop making visitors uncomfortable.",
+      "urdu": "گھورنے والے شخص کو خبردار کیا گیا کہ وہ آنے والوں کو بے آرام کرنا بند کرے۔"
+    },
+    "familyOf": "ogle"
+  },
+  {
+    "word": "ogling",
+    "urduMeanings": [
+      "گھورنے کا عمل",
+      "بری نظر سے دیکھنا"
+    ],
+    "englishDefinition": "the act of staring at someone with excessive or inappropriate interest",
+    "partOfSpeech": "noun / verb",
+    "synonyms": [
+      "leering",
+      "staring"
+    ],
+    "antonyms": [
+      "ignoring",
+      "looking away"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The policy prohibits ogling and other forms of workplace harassment.",
+      "urdu": "پالیسی میں گھورنے اور کام کی جگہ پر ہراسانی کی دیگر صورتوں پر پابندی ہے۔"
+    },
+    "familyOf": "ogle"
+  },
+  {
+    "word": "onerously",
+    "urduMeanings": [
+      "بوجھل انداز میں",
+      "مشقت کے ساتھ"
+    ],
+    "englishDefinition": "in a burdensome, oppressive, or demanding manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "burdensomely",
+      "oppressively"
+    ],
+    "antonyms": [
+      "lightly",
+      "easily"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The new regulations onerously burden small businesses.",
+      "urdu": "نئے ضوابط چھوٹے کاروباروں پر بھاری بوجھ ڈالتے ہیں۔"
+    },
+    "familyOf": "onerous"
+  },
+  {
+    "word": "onerousness",
+    "urduMeanings": [
+      "بوجھل پن",
+      "مشقت طلب ہونے کی کیفیت"
+    ],
+    "englishDefinition": "the quality of being burdensome, oppressive, or difficult to bear",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "burden",
+      "oppressiveness"
+    ],
+    "antonyms": [
+      "ease",
+      "lightness"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The onerousness of the procedure discouraged potential applicants.",
+      "urdu": "طریقۂ کار کی مشقت طلب نوعیت نے ممکنہ درخواست گزاروں کی حوصلہ شکنی کی۔"
+    },
+    "familyOf": "onerous"
+  },
+  {
+    "word": "perfidiously",
+    "urduMeanings": [
+      "غداری سے",
+      "بدعہدی کے ساتھ"
+    ],
+    "englishDefinition": "in a deceitful or treacherous manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "treacherously",
+      "faithlessly"
+    ],
+    "antonyms": [
+      "loyally",
+      "faithfully"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The agreement was perfidiously violated by one of the parties.",
+      "urdu": "فریقین میں سے ایک نے معاہدے کی غداری سے خلاف ورزی کی۔"
+    },
+    "familyOf": "perfidy"
   }
 ]
