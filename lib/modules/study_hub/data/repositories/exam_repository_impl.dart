@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:lexiora/core/database/raw_sql.dart';
 import 'package:lexiora/modules/study_hub/domain/exams/exam_models.dart';
+import 'package:lexiora/modules/study_hub/domain/recurrence/recurrence.dart';
 import 'package:lexiora/modules/study_hub/domain/repositories/exam_repository.dart';
 import 'package:uuid/uuid.dart';
 
@@ -87,7 +88,10 @@ class ExamRepositoryImpl implements ExamRepository {
   }) async {
     final String subj = subject.trim();
     if (subj.isEmpty) throw ArgumentError('Subject is required');
-    if (DateTime.tryParse(day) == null) throw ArgumentError('Invalid date: $day');
+    // An empty day means "self-paced": a syllabus without an exam date.
+    if (day.trim().isNotEmpty && DateTime.tryParse(day) == null) {
+      throw ArgumentError('Invalid date: $day');
+    }
     final DateTime now = _now();
     final String examId = id ?? _uuid.v4();
     final List<SqlRow> existing = await _sql.select(
@@ -190,6 +194,7 @@ class ExamRepositoryImpl implements ExamRepository {
     }
     if (inserts.isEmpty) return 0;
     await _sql.executeAll(inserts);
+    await _reflowProgress(subjectKey);
     _notify();
     return inserts.length;
   }
@@ -258,7 +263,42 @@ class ExamRepositoryImpl implements ExamRepository {
       }
     }
 
+    // "Follow my progress" series always show the first unfinished topic, so
+    // ticking a topic done (or undoing it) moves every pending session.
+    await _reflowProgress(subjectKey);
+
     _notify();
+  }
+
+  /// Points every pending, upcoming session of "Follow my progress" series of
+  /// [subjectKey] at the first unfinished topic (or none when all are done).
+  /// Finished sessions and the past keep the topic they had.
+  Future<void> _reflowProgress(String subjectKey) async {
+    final List<SqlRow> next = await _sql.select(
+      'SELECT title FROM sp_topics '
+      'WHERE subject_key = ? AND done = 0 '
+      'ORDER BY sort_order, created_at, id LIMIT 1',
+      <Object?>[subjectKey],
+    );
+    final String? current = next.isEmpty ? null : _s(next.first, 'title');
+    final int mode = RepeatTopicMode.progress.index;
+    await _sql.execute(
+      'UPDATE study_tasks SET topic = ?, updated_at = ? '
+      'WHERE id IN ('
+      '  SELECT m.task_id '
+      '  FROM sp_series_tasks m '
+      '  JOIN sp_series s ON s.id = m.series_id '
+      '  JOIN study_tasks t ON t.id = m.task_id '
+      '  WHERE s.topic_mode = ? AND LOWER(TRIM(s.subject)) = ? '
+      '    AND t.day >= ? AND t.completed = 0'
+      ')',
+      <Object?>[current, _unix(_now()), mode, subjectKey, _dayKey(_now())],
+    );
+    await _sql.execute(
+      'UPDATE sp_series SET topic = ? '
+      'WHERE topic_mode = ? AND LOWER(TRIM(subject)) = ?',
+      <Object?>[current, mode, subjectKey],
+    );
   }
 
   static String _dayKey(DateTime d) =>
@@ -282,12 +322,16 @@ class ExamRepositoryImpl implements ExamRepository {
       'UPDATE sp_topics SET title = ?, title_key = ? WHERE id = ?',
       <Object?>[t, t.toLowerCase(), id],
     );
+    await _reflowProgress(_s(row.first, 'subject_key'));
     _notify();
   }
 
   @override
   Future<void> deleteTopic(String id) async {
+    final List<SqlRow> row = await _sql
+        .select('SELECT subject_key FROM sp_topics WHERE id = ?', <Object?>[id]);
     await _sql.execute('DELETE FROM sp_topics WHERE id = ?', <Object?>[id]);
+    if (row.isNotEmpty) await _reflowProgress(_s(row.first, 'subject_key'));
     _notify();
   }
 
