@@ -4787,6 +4787,300 @@
       "urdu": "خفیہ یا غیر قانونی طور پر",
       "meaning": "Secretly, especially in a way that is dishonest or unlawful.",
       "pos": "Idiom"
+    },
+    {
+      "word": "A shot in the dark",
+      "urdu": "اندازے سے کی گئی کوشش؛ غیر یقینی اندازہ",
+      "meaning": "A guess or attempt made with very little chance of success.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A stone's throw",
+      "urdu": "نہایت قریب؛ تھوڑے فاصلے پر",
+      "meaning": "A very short distance.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "At a snail's pace",
+      "urdu": "انتہائی سست رفتاری سے",
+      "meaning": "Very slowly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Beat a hasty retreat",
+      "urdu": "جلدی سے پیچھے ہٹ جانا یا فرار ہونا",
+      "meaning": "To leave or retreat quickly, usually to avoid trouble.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Behind the scenes",
+      "urdu": "پردے کے پیچھے؛ خفیہ طور پر",
+      "meaning": "In private, out of public view, while the visible activity takes place.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Between two stools",
+      "urdu": "دو متبادل کے درمیان پھنس کر دونوں سے محروم ہونا",
+      "meaning": "To fail because of trying to choose between two alternatives.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Break new ground",
+      "urdu": "نیا راستہ یا طریقہ متعارف کرانا",
+      "meaning": "To do or discover something innovative.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Bring to heel",
+      "urdu": "تابع یا قابو میں لے آنا",
+      "meaning": "To force someone to obey or become disciplined.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "By the book",
+      "urdu": "قواعد و ضوابط کے عین مطابق",
+      "meaning": "According to the rules or established procedures.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Call the tune",
+      "urdu": "فیصلے یا معاملات اپنے اختیار میں رکھنا",
+      "meaning": "To be the person who controls a situation or makes the decisions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cast aspersions",
+      "urdu": "کسی کی ساکھ پر الزام یا تہمت لگانا",
+      "meaning": "To make damaging or derogatory remarks about someone.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Come up roses",
+      "urdu": "خوشگوار یا کامیاب نتیجے پر پہنچنا",
+      "meaning": "To turn out successfully or favourably.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cross one's mind",
+      "urdu": "اچانک ذہن میں خیال آنا",
+      "meaning": "To occur to someone as a thought.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cut a dash",
+      "urdu": "پُرکشش یا نمایاں انداز میں دکھائی دینا",
+      "meaning": "To make a striking or stylish impression.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Down in the dumps",
+      "urdu": "اداس اور مایوس ہونا",
+      "meaning": "Unhappy or depressed.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Draw a veil over",
+      "urdu": "کسی ناخوشگوار بات کو نظر انداز یا چھپا دینا",
+      "meaning": "To avoid discussing or revealing something unpleasant.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Eat one's heart out",
+      "urdu": "شدید غم یا حسرت میں مبتلا ہونا",
+      "meaning": "To suffer silently from grief, jealousy, or longing.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fair-weather friend",
+      "urdu": "صرف اچھے وقت میں ساتھ دینے والا دوست",
+      "meaning": "A person who is supportive only when circumstances are favourable.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Fly in the face of",
+      "urdu": "کھلی مخالفت کرنا؛ خلافِ عمل ہونا",
+      "meaning": "To be in direct opposition to an accepted idea, rule, or evidence.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Get wind of",
+      "urdu": "کسی بات کی خبر یا بھنک پڑنا",
+      "meaning": "To hear a rumour or learn about something, often secretly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Give the devil his due",
+      "urdu": "مخالف کی خوبی کا بھی اعتراف کرنا",
+      "meaning": "To acknowledge the merits of someone, even if one dislikes them.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go pear-shaped",
+      "urdu": "منصوبے کا بگڑ جانا؛ ناکام ہو جانا",
+      "meaning": "To go wrong or turn out badly.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a field day",
+      "urdu": "کسی موقع سے بھرپور فائدہ اٹھانا",
+      "meaning": "To enjoy or take full advantage of an opportunity, often to criticize or act freely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Have a heart of gold",
+      "urdu": "نہایت مہربان اور رحم دل ہونا",
+      "meaning": "To be very kind, generous, and compassionate.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In full swing",
+      "urdu": "پورے عروج یا زور پر ہونا",
+      "meaning": "At the busiest or most active stage.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Keep a straight face",
+      "urdu": "ہنسی یا جذبات ظاہر کیے بغیر سنجیدہ رہنا",
+      "meaning": "To avoid showing amusement or emotion, especially when tempted to laugh.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Make a killing",
+      "urdu": "بہت زیادہ منافع یا کامیابی حاصل کرنا",
+      "meaning": "To make a large profit or achieve great success.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Put one's foot in it",
+      "urdu": "نادانستہ طور پر شرمندگی والی بات کہہ دینا یا غلطی کرنا",
+      "meaning": "To say or do something embarrassing or tactless by mistake.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Ring a bell",
+      "urdu": "کچھ سنا سنا یا یاد سا محسوس ہونا",
+      "meaning": "To sound familiar or remind someone of something.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Save one's skin",
+      "urdu": "اپنی جان یا خود کو مصیبت سے بچانا",
+      "meaning": "To protect oneself from danger, blame, or punishment.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Show one's true colours",
+      "urdu": "اپنی اصل حقیقت یا کردار ظاہر کرنا",
+      "meaning": "To reveal one's real character, especially when it is unpleasant.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take a leaf out of someone's book",
+      "urdu": "کسی کے اچھے طریقے یا مثال کی پیروی کرنا",
+      "meaning": "To imitate or learn from someone's behaviour or example.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The icing on the cake",
+      "urdu": "اچھی چیز میں مزید خوشگوار اضافہ",
+      "meaning": "An additional benefit that makes an already good situation even better.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Throw caution to the wind",
+      "urdu": "احتیاط چھوڑ کر خطرہ مول لینا",
+      "meaning": "To act recklessly without considering the risks.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Under one's belt",
+      "urdu": "تجربے یا کامیابی کے طور پر حاصل ہونا",
+      "meaning": "Successfully achieved or acquired as experience.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Up the creek",
+      "urdu": "مشکل یا پریشان کن صورتِ حال میں",
+      "meaning": "In trouble or in a difficult situation.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A dark horse",
+      "urdu": "ایسا شخص جس کی صلاحیت یا کامیابی غیر متوقع ہو",
+      "meaning": "A person whose abilities or plans are not widely known and who may surprise others.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Call it quits",
+      "urdu": "کسی کام یا تعلق کو ختم کر دینا",
+      "meaning": "To stop doing something or end an activity or relationship.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Cut and dried",
+      "urdu": "طے شدہ؛ جس میں مزید تبدیلی یا بحث نہ ہو",
+      "meaning": "Already decided or settled, leaving little room for change.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Go cold turkey",
+      "urdu": "کسی عادت یا نشے کو اچانک مکمل طور پر چھوڑ دینا",
+      "meaning": "To stop a habit or addictive substance suddenly and completely.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "In the bag",
+      "urdu": "تقریباً یقینی؛ کامیابی طے شدہ ہونا",
+      "meaning": "Almost certain to be achieved or won.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "On the fence",
+      "urdu": "غیر فیصلہ کن؛ کسی ایک طرف نہ ہونا",
+      "meaning": "Undecided between two choices or opinions.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Take for granted",
+      "urdu": "کسی چیز یا شخص کی قدر نہ کرنا کیونکہ اسے یقینی سمجھنا",
+      "meaning": "To fail to appreciate someone or something because one assumes it will always be available.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "The writing on the wall",
+      "urdu": "آنے والی ناکامی یا مصیبت کی واضح علامت",
+      "meaning": "A clear sign that something unpleasant or disastrous is likely to happen.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A dead ringer",
+      "urdu": "بالکل ہم شکل یا ہو بہو مشابہ شخص",
+      "meaning": "Someone or something that looks almost exactly like another.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A flash in the pan",
+      "urdu": "عارضی کامیابی جو برقرار نہ رہ سکے",
+      "meaning": "A brief or impressive success that does not last.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A hot potato",
+      "urdu": "نازک یا متنازع معاملہ جس سے سب بچنا چاہیں",
+      "meaning": "A controversial or difficult issue that is awkward to deal with.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Catch someone red-handed",
+      "urdu": "کسی کو جرم کرتے ہوئے رنگے ہاتھوں پکڑنا",
+      "meaning": "To catch someone in the act of doing something wrong.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "A cat nap",
+      "urdu": "مختصر جھپکی یا تھوڑی دیر کی نیند",
+      "meaning": "A short, light sleep.",
+      "pos": "Idiom"
     }
   ]
 }
