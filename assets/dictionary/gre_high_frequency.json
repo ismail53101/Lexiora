@@ -108206,5 +108206,143 @@
       "urdu": "پتوں کا ڈھیلا پن ظاہر کرتا تھا کہ پودے کو پانی کی ضرورت ہے۔"
     },
     "familyOf": "limp"
+  },
+  {
+    "word": "masticatory",
+    "urduMeanings": [
+      "چبانے سے متعلق",
+      "چبانے میں مدد دینے والا"
+    ],
+    "englishDefinition": "relating to the act or process of chewing",
+    "partOfSpeech": "adjective",
+    "synonyms": [
+      "chewing",
+      "manducatory"
+    ],
+    "antonyms": [
+      "swallowing",
+      "non-chewing"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "Masticatory muscles help move the jaw during chewing.",
+      "urdu": "چبانے والے عضلات چبانے کے دوران جبڑے کو حرکت دینے میں مدد دیتے ہیں۔"
+    },
+    "familyOf": "masticate"
+  },
+  {
+    "word": "masticator",
+    "urduMeanings": [
+      "چبانے والا",
+      "چبانے کا آلہ"
+    ],
+    "englishDefinition": "a person or mechanism that chews or grinds food",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "chewer",
+      "grinder"
+    ],
+    "antonyms": [
+      "swallower"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The mechanical masticator reduced the food into smaller particles.",
+      "urdu": "میکانی چبانے والے آلے نے خوراک کو چھوٹے ذرات میں تبدیل کر دیا۔"
+    },
+    "familyOf": "masticate"
+  },
+  {
+    "word": "mordantly",
+    "urduMeanings": [
+      "طنزیہ انداز میں",
+      "کاٹ دار انداز میں"
+    ],
+    "englishDefinition": "in a sharply critical, biting, or sarcastic manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "sarcastically",
+      "acerbically"
+    ],
+    "antonyms": [
+      "gently",
+      "mildly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The columnist mordantly criticised the government's empty promises.",
+      "urdu": "کالم نگار نے حکومت کے کھوکھلے وعدوں پر کاٹ دار انداز میں تنقید کی۔"
+    },
+    "familyOf": "mordant"
+  },
+  {
+    "word": "morosely",
+    "urduMeanings": [
+      "اداس انداز میں",
+      "ترش روئی سے"
+    ],
+    "englishDefinition": "in a gloomy, sullen, or ill-tempered manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "gloomily",
+      "sullenly"
+    ],
+    "antonyms": [
+      "cheerfully",
+      "pleasantly"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "He sat morosely in the corner after receiving the disappointing news.",
+      "urdu": "مایوس کن خبر ملنے کے بعد وہ کونے میں اداس بیٹھا رہا۔"
+    },
+    "familyOf": "morose"
+  },
+  {
+    "word": "nebulously",
+    "urduMeanings": [
+      "غیر واضح انداز میں",
+      "دھندلے پن سے"
+    ],
+    "englishDefinition": "in a vague, indistinct, or unclear manner",
+    "partOfSpeech": "adverb",
+    "synonyms": [
+      "vaguely",
+      "indistinctly"
+    ],
+    "antonyms": [
+      "clearly",
+      "precisely"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The proposal was nebulously worded and left room for several interpretations.",
+      "urdu": "تجویز کو غیر واضح انداز میں لکھا گیا تھا، جس سے کئی تشریحات کی گنجائش باقی رہی۔"
+    },
+    "familyOf": "nebulous"
+  },
+  {
+    "word": "nebulousness",
+    "urduMeanings": [
+      "غیر وضاحت",
+      "ابہام",
+      "دھندلا پن"
+    ],
+    "englishDefinition": "the quality or state of being vague, indistinct, or poorly defined",
+    "partOfSpeech": "noun",
+    "synonyms": [
+      "vagueness",
+      "ambiguity"
+    ],
+    "antonyms": [
+      "clarity",
+      "precision"
+    ],
+    "usage": {
+      "context": "CSS / BPSC / competitive examinations",
+      "english": "The nebulousness of the policy made its implementation difficult.",
+      "urdu": "پالیسی کے ابہام نے اس پر عمل درآمد مشکل بنا دیا۔"
+    },
+    "familyOf": "nebulous"
   }
 ]
