@@ -349,8 +349,23 @@ class _SessionEditorState extends ConsumerState<_SessionEditor> {
   /// subject has one (so sessions do not all repeat the same topic).
   RepeatTopicMode _effectiveTopicMode() {
     final int left = _topicsLeft();
-    final RepeatTopicMode m = _topicChoice ?? (left > 0 ? RepeatTopicMode.syllabus : RepeatTopicMode.firstOnly);
-    return (m == RepeatTopicMode.syllabus && left == 0) ? RepeatTopicMode.firstOnly : m;
+    // A subject set up without an exam date is self-paced, so it follows the
+    // student's progress by default; otherwise topics follow the calendar.
+    final RepeatTopicMode auto =
+        _subjectIsSelfPaced() ? RepeatTopicMode.progress : RepeatTopicMode.syllabus;
+    final RepeatTopicMode m = _topicChoice ?? (left > 0 ? auto : RepeatTopicMode.firstOnly);
+    final bool needsTopics = m == RepeatTopicMode.syllabus || m == RepeatTopicMode.progress;
+    return (needsTopics && left == 0) ? RepeatTopicMode.firstOnly : m;
+  }
+
+  bool _subjectIsSelfPaced() {
+    final String key = _subject.text.trim().toLowerCase();
+    if (key.isEmpty) return false;
+    final List<ExamCountdown> all =
+        ref.read(examCountdownsProvider).asData?.value ?? const <ExamCountdown>[];
+    return all.any(
+      (ExamCountdown c) => c.isSelfPaced && c.exam.subject.trim().toLowerCase() == key,
+    );
   }
 
   Future<void> _save() async {
@@ -464,6 +479,7 @@ class _SessionEditorState extends ConsumerState<_SessionEditor> {
   /// "Topic for each session": syllabus order, first only, or the same one.
   List<Widget> _topicChoiceWidgets(ThemeData theme) {
     ref.watch(syllabiProvider); // rebuild when the syllabus changes
+    ref.watch(examCountdownsProvider); // ...or when an exam becomes self-paced
     final int left = _topicsLeft();
     final RepeatTopicMode mode = _effectiveTopicMode();
     final int sessions = occurrenceDays(
@@ -474,7 +490,10 @@ class _SessionEditorState extends ConsumerState<_SessionEditor> {
     final String subject = _subject.text.trim();
     final String topic = _topic.text.trim();
     final String help = switch (mode) {
-      RepeatTopicMode.syllabus => 'Each session gets the next topic of your $subject syllabus ($left left).'
+      RepeatTopicMode.progress => 'Every session shows the topic you are on now. It moves to the next one only '
+          'when you tick it done in the Exam countdown, so you can take as many days as a topic needs.',
+      RepeatTopicMode.syllabus => 'Each session gets the next topic of your $subject syllabus ($left left), by date, '
+          'whether or not you finished the last one.'
           '${sessions > left ? ' Only $left ${left == 1 ? 'topic is' : 'topics are'} left, so the last ${sessions - left} will have no topic.' : ''}',
       RepeatTopicMode.firstOnly => topic.isEmpty
           ? 'No topic yet. Add topics to the sessions later, or list the syllabus under Exams & Syllabus.'
@@ -482,9 +501,6 @@ class _SessionEditorState extends ConsumerState<_SessionEditor> {
       RepeatTopicMode.same => topic.isEmpty
           ? 'Every session gets the same topic (type one above). Good for revision.'
           : 'Every session gets “$topic”. Good for revision.',
-      RepeatTopicMode.progress => topic.isEmpty
-          ? 'Every upcoming session keeps the first unfinished syllabus topic until you mark it done.'
-          : 'Every upcoming session keeps “$topic” until you mark it done, then moves to the next unfinished topic.',
     };
     return <Widget>[
       const SizedBox(height: 12),
@@ -497,7 +513,7 @@ class _SessionEditorState extends ConsumerState<_SessionEditor> {
             ChoiceChip(
               label: Text(m.label),
               selected: mode == m,
-              onSelected: (m == RepeatTopicMode.syllabus && left == 0)
+              onSelected: ((m == RepeatTopicMode.syllabus || m == RepeatTopicMode.progress) && left == 0)
                   ? null
                   : (_) => setState(() => _topicChoice = m),
             ),
@@ -514,7 +530,7 @@ class _SessionEditorState extends ConsumerState<_SessionEditor> {
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Text(
-            '“Next from syllabus” needs topics under Exams & Syllabus for $subject.',
+            '“Next from syllabus” and “Follow my progress” need topics under Exams & Syllabus for $subject.',
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
           ),
         ),
