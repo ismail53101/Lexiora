@@ -176,7 +176,9 @@ class _SeriesCardState extends ConsumerState<_SeriesCard> {
                 child: Text(
                   s.topicMode == RepeatTopicMode.syllabus
                       ? 'Topics follow your syllabus'
-                      : 'Topic on the first session only',
+                      : s.topicMode == RepeatTopicMode.progress
+                          ? 'Stays on your current topic until you tick it done'
+                          : 'Topic on the first session only',
                   style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ),
