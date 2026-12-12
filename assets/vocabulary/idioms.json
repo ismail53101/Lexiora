@@ -6383,6 +6383,30 @@
       "urdu": "مقابلے میں آخری مقام حاصل کرنا",
       "meaning": "The last place in a competition.",
       "pos": "Idiom"
+    },
+    {
+      "word": "A cock-and-bull story",
+      "urdu": "من گھڑت اور ناقابلِ یقین کہانی",
+      "meaning": "A ridiculous or fabricated story.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "By and by",
+      "urdu": "تھوڑی دیر بعد؛ آخرکار",
+      "meaning": "Before long; eventually.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "To have an axe to grind",
+      "urdu": "ذاتی مفاد یا پوشیدہ غرض ہونا",
+      "meaning": "To have a private or selfish motive.",
+      "pos": "Idiom"
+    },
+    {
+      "word": "Acid test",
+      "urdu": "فیصلہ کن امتحان",
+      "meaning": "A decisive test of quality or effectiveness.",
+      "pos": "Idiom"
     }
   ]
 }
