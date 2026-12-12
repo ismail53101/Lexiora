@@ -103840,29 +103840,6 @@
     "familyOf": "appraisal"
   },
   {
-    "word": "abandonedly",
-    "urduMeanings": [
-      "بے روک ٹوک",
-      "بے پرواہی سے"
-    ],
-    "englishDefinition": "in an unrestrained or uninhibited manner",
-    "partOfSpeech": "adverb",
-    "synonyms": [
-      "recklessly",
-      "unrestrainedly"
-    ],
-    "antonyms": [
-      "cautiously",
-      "restrainedly"
-    ],
-    "usage": {
-      "context": "CSS / BPSC / competitive examinations",
-      "english": "She laughed abandonedly after hearing the good news.",
-      "urdu": "اچھی خبر سن کر وہ بے روک ٹوک ہنسی۔"
-    },
-    "familyOf": "abandon"
-  },
-  {
     "word": "abjection",
     "urduMeanings": [
       "ذلت",
@@ -103884,29 +103861,6 @@
       "urdu": "ناول غربت سے پیدا ہونے والی کسمپرسی کو پیش کرتا ہے۔"
     },
     "familyOf": "abject"
-  },
-  {
-    "word": "abnegationist",
-    "urduMeanings": [
-      "زہد اختیار کرنے والا",
-      "ترکِ نفس کا قائل"
-    ],
-    "englishDefinition": "a person who practises or advocates self-denial",
-    "partOfSpeech": "noun",
-    "synonyms": [
-      "ascetic",
-      "self-denier"
-    ],
-    "antonyms": [
-      "hedonist",
-      "indulgent"
-    ],
-    "usage": {
-      "context": "CSS / BPSC / competitive examinations",
-      "english": "The abnegationist valued discipline over luxury.",
-      "urdu": "ترکِ نفس کا قائل شخص عیش و عشرت کے بجائے نظم و ضبط کو اہمیت دیتا تھا۔"
-    },
-    "familyOf": "abnegation"
   },
   {
     "word": "accusing",
@@ -104461,27 +104415,6 @@
     "familyOf": "brash"
   },
   {
-    "word": "brochural",
-    "urduMeanings": [
-      "بروشر سے متعلق"
-    ],
-    "englishDefinition": "relating to a brochure or its style",
-    "partOfSpeech": "adjective",
-    "synonyms": [
-      "promotional",
-      "leaflet-based"
-    ],
-    "antonyms": [
-      "—"
-    ],
-    "usage": {
-      "context": "CSS / BPSC / competitive examinations",
-      "english": "The agency prepared a brochural description of the service.",
-      "urdu": "ادارے نے خدمت کی بروشر نما تفصیل تیار کی۔"
-    },
-    "familyOf": "brochure"
-  },
-  {
     "word": "bucolically",
     "urduMeanings": [
       "دیہی انداز میں",
@@ -104501,29 +104434,6 @@
       "context": "CSS / BPSC / competitive examinations",
       "english": "The village was bucolically peaceful at dawn.",
       "urdu": "صبح کے وقت گاؤں دیہی سکون سے بھرپور تھا۔"
-    },
-    "familyOf": "bucolic"
-  },
-  {
-    "word": "bucolicism",
-    "urduMeanings": [
-      "دیہی زندگی کا تصور",
-      "دیہی طرزِ زندگی"
-    ],
-    "englishDefinition": "a literary or artistic treatment of rural life",
-    "partOfSpeech": "noun",
-    "synonyms": [
-      "pastoralism",
-      "rural idealism"
-    ],
-    "antonyms": [
-      "urbanism",
-      "industrialism"
-    ],
-    "usage": {
-      "context": "CSS / BPSC / competitive examinations",
-      "english": "The poem's bucolicism celebrates rural simplicity.",
-      "urdu": "نظم کا دیہی تصور سادگیِ زندگی کی تعریف کرتا ہے۔"
     },
     "familyOf": "bucolic"
   }
