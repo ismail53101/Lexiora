@@ -1072,10 +1072,12 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                   borderRadius: BorderRadius.circular(24),
                   elevation: 5,
                   child: InkWell(
-                    onTap: _quarterTurns == 0\n                        ? _enterLandscape\n                        : _returnToPortrait,
+                    onTap: _quarterTurns == 0
+                        ? _enterLandscape
+                        : _returnToPortrait,
                     borderRadius: BorderRadius.circular(24),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 9,
                       ),
@@ -1083,7 +1085,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Icon(
-                            _quarterTurns == 0\n                                ? Icons.stay_current_landscape\n                                : Icons.stay_current_portrait,
+                            _quarterTurns == 0
+                                ? Icons.stay_current_landscape
+                                : Icons.stay_current_portrait,
                             color: Colors.white,
                             size: 19,
                           ),
