@@ -660,52 +660,22 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
 
-  Future<void> _rotateView() async {
-    final int nextQuarterTurns = (_quarterTurns + 1) % 4;
-    final List<DeviceOrientation> orientations;
-    switch (nextQuarterTurns) {
-      case 1:
-        orientations = const <DeviceOrientation>[
-          DeviceOrientation.landscapeLeft,
-        ];
-        break;
-      case 2:
-        orientations = const <DeviceOrientation>[
-          DeviceOrientation.portraitDown,
-        ];
-        break;
-      case 3:
-        orientations = const <DeviceOrientation>[
-          DeviceOrientation.landscapeRight,
-        ];
-        break;
-      default:
-        // An empty list restores the platform's normal orientation policy.
-        orientations = const <DeviceOrientation>[];
-    }
-
-    // Rotate the actual device layout, not just the PDF canvas. Flutter then
-    // reflows the reader and all controls into the new available dimensions.
-    await SystemChrome.setPreferredOrientations(orientations);
+  Future<void> _enterLandscape() async {
+    // Offer a single, predictable 90-degree landscape reading mode.
+    await SystemChrome.setPreferredOrientations(
+      const <DeviceOrientation>[DeviceOrientation.landscapeLeft],
+    );
     if (!mounted) return;
     setState(() {
-      _quarterTurns = nextQuarterTurns;
-      _isImmersive = nextQuarterTurns != 0;
-      // Start each landscape session with navigation controls visible.
+      _quarterTurns = 1;
+      _isImmersive = true;
       _landscapeChromeVisible = true;
-      if (nextQuarterTurns == 0) _searching = false;
+      _searching = false;
     });
-
-    if (nextQuarterTurns == 0) {
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    } else {
-      // Keep only the small bottom system navigation strip; hide the top
-      // status bar and all reader app bars while rotated.
-      await SystemChrome.setEnabledSystemUIMode(
-        SystemUiMode.manual,
-        overlays: const <SystemUiOverlay>[SystemUiOverlay.bottom],
-      );
-    }
+    await SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: const <SystemUiOverlay>[SystemUiOverlay.bottom],
+    );
   }
 
   void _toggleSearch() {
@@ -752,26 +722,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Display & comfort',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        FilledButton.tonalIcon(
-                          onPressed: () async {
-                            await _rotateView();
-                            if (sheetContext.mounted) {
-                              Navigator.of(sheetContext).pop();
-                            }
-                          },
-                          icon: const Icon(Icons.rotate_right, size: 18),
-                          label: Text('Rotate (${_quarterTurns * 90}°)'),
-                        ),
-                      ],
+                    Text(
+                      'Display & comfort',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -1117,7 +1072,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                   borderRadius: BorderRadius.circular(24),
                   elevation: 5,
                   child: InkWell(
-                    onTap: _returnToPortrait,
+                    onTap: _quarterTurns == 0\n                        ? _enterLandscape\n                        : _returnToPortrait,
                     borderRadius: BorderRadius.circular(24),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(
@@ -1128,13 +1083,13 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Icon(
-                            Icons.stay_current_portrait,
+                            _quarterTurns == 0\n                                ? Icons.stay_current_landscape\n                                : Icons.stay_current_portrait,
                             color: Colors.white,
                             size: 19,
                           ),
                           SizedBox(width: 7),
                           Text(
-                            'Portrait',
+                            _quarterTurns == 0 ? 'Landscape 90°' : 'Portrait',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 13,
