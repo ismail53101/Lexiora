@@ -619,8 +619,8 @@
       "pos": "Idiom"
     },
     {
-      "word": "Point-blank.",
-      "urdu": "قریب یا براہِ راست حدف کے قریب؛ بلواسطہ طور پر قریب",
+      "word": "Point-blank",
+      "urdu": "بالکل قریب سے؛ دو ٹوک انداز میں",
       "meaning": "Close enough to go directly to a target",
       "pos": "Idiom"
     },
@@ -1189,7 +1189,7 @@
       "pos": "Idiom"
     },
     {
-      "word": "Woolgathering.",
+      "word": "Woolgathering",
       "urdu": "خیالی اور بے مقصد خوابوں میں کھو جانا",
       "meaning": "To engage in fanciful daydreaming.",
       "pos": "Idiom"
@@ -1243,7 +1243,7 @@
       "pos": "Idiom"
     },
     {
-      "word": "Out-and-out.",
+      "word": "Out-and-out",
       "urdu": "بالکل مکمل/پوری طرح",
       "meaning": "Complete; thoroughgoing",
       "pos": "Idiom"
