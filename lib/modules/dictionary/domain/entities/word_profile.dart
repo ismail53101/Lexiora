@@ -60,7 +60,7 @@ class AiWordProfile extends Equatable {
         exampleSentence: _text(json['exampleSentence']),
         exampleSentenceUrdu: _text(json['exampleSentenceUrdu']),
         collocations: _strings(json['collocations']),
-        wordForms: _strings(json['wordForms']),
+        wordForms: _wordForms(json['wordForms']),
         examNote: _text(json['examNote']),
       );
 
@@ -153,6 +153,34 @@ class AiWordProfile extends Equatable {
   static String? _text(Object? value) {
     final String text = value?.toString().trim() ?? '';
     return text.isEmpty ? null : text;
+  }
+
+  /// AI providers may return wordForms as strings or structured objects.
+  /// Convert both shapes into readable labels instead of leaking Map.toString()
+  /// (for example: "whimper (verb)").
+  static List<String> _wordForms(Object? value) {
+    if (value is! List) return const <String>[];
+    final List<String> forms = <String>[];
+    final Set<String> seen = <String>{};
+    for (final Object? item in value) {
+      String form = '';
+      if (item is Map) {
+        form = item['form']?.toString().trim() ?? '';
+        final String pos = item['partOfSpeech']?.toString().trim() ?? '';
+        if (form.isNotEmpty && pos.isNotEmpty) {
+          form = '$form ($pos)';
+        }
+      } else {
+        form = item?.toString().trim() ?? '';
+      }
+      if (form.isEmpty || form.startsWith('{') || form.startsWith('[')) {
+        continue;
+      }
+      final String key = form.toLowerCase();
+      if (seen.add(key)) forms.add(form);
+      if (forms.length == 12) break;
+    }
+    return forms;
   }
 
   static List<String> _strings(Object? value) {
