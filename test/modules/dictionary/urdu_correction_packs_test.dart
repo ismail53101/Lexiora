@@ -10,6 +10,7 @@ void main() {
   const List<String> packs = <String>[
     'assets/dictionary/zzz_vocabulary_core_urdu.json',
     'assets/dictionary/zzzz_wrong_urdu_fixes.json',
+    'assets/dictionary/zzzz_wrong_urdu_fixes_batch2.json',
   ];
 
   final RegExp urduScript = RegExp(r'[\u0600-\u06FF]');
@@ -58,14 +59,21 @@ void main() {
       'marble': 'سنگِ مرمر',
       'attacking': 'حملہ آور',
       'humorist': 'مزاح نگار',
+      'kidnap': 'اغوا',
+      'spear': 'نیزہ',
+      'trachea': 'سانس کی نالی',
+      'port': 'بندرگاہ',
+      'rumour': 'افواہ',
+      'stroke': 'فالج',
     };
     final Map<String, String> found = <String, String>{};
-    for (final dynamic raw in jsonDecode(
-            File('assets/dictionary/zzzz_wrong_urdu_fixes.json')
-                .readAsStringSync()) as List<dynamic>) {
-      final Map<String, dynamic> e = raw as Map<String, dynamic>;
-      found[(e['word'] as String).trim().toLowerCase()] =
-          (e['urduMeanings'] as List<dynamic>).join(' ');
+    for (final String path in packs) {
+      for (final dynamic raw
+          in jsonDecode(File(path).readAsStringSync()) as List<dynamic>) {
+        final Map<String, dynamic> e = raw as Map<String, dynamic>;
+        found[(e['word'] as String).trim().toLowerCase()] =
+            (e['urduMeanings'] as List<dynamic>).join(' ');
+      }
     }
     expected.forEach((String word, String fragment) {
       expect(found[word], isNotNull, reason: '"$word" is missing from the pack');

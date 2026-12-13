@@ -1,0 +1,753 @@
+[
+  {
+    "word": "kidnap",
+    "urduMeanings": [
+      "اغوا کرنا"
+    ],
+    "englishDefinition": "To take someone away by force, usually for ransom.",
+    "synonyms": [
+      "abduct",
+      "seize",
+      "snatch"
+    ],
+    "antonyms": [
+      "release",
+      "free"
+    ]
+  },
+  {
+    "word": "kinsman",
+    "urduMeanings": [
+      "رشتہ دار",
+      "قریبی عزیز"
+    ],
+    "englishDefinition": "A male relative.",
+    "synonyms": [
+      "relative",
+      "relation",
+      "kin"
+    ],
+    "antonyms": [
+      "stranger"
+    ]
+  },
+  {
+    "word": "leathery",
+    "urduMeanings": [
+      "چمڑے جیسا",
+      "سخت"
+    ],
+    "englishDefinition": "Having the tough texture of leather.",
+    "synonyms": [
+      "tough",
+      "hardened",
+      "rugged"
+    ],
+    "antonyms": [
+      "soft",
+      "tender"
+    ]
+  },
+  {
+    "word": "limitation",
+    "urduMeanings": [
+      "حد",
+      "پابندی",
+      "کمی"
+    ],
+    "englishDefinition": "A restriction or a lack of ability.",
+    "synonyms": [
+      "restriction",
+      "constraint",
+      "drawback"
+    ],
+    "antonyms": [
+      "freedom"
+    ]
+  },
+  {
+    "word": "love affair",
+    "urduMeanings": [
+      "عشق",
+      "محبت کا معاملہ"
+    ],
+    "englishDefinition": "A romantic relationship, often a secret one.",
+    "synonyms": [
+      "romance",
+      "liaison",
+      "courtship"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "maidenhood",
+    "urduMeanings": [
+      "کنوارا پن",
+      "دوشیزگی"
+    ],
+    "englishDefinition": "The state of being an unmarried girl or young woman.",
+    "synonyms": [
+      "girlhood",
+      "virginity"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "meritorious",
+    "urduMeanings": [
+      "قابلِ تعریف",
+      "مستحقِ انعام"
+    ],
+    "englishDefinition": "Deserving praise or reward.",
+    "synonyms": [
+      "praiseworthy",
+      "deserving",
+      "commendable"
+    ],
+    "antonyms": [
+      "blameworthy"
+    ]
+  },
+  {
+    "word": "nick",
+    "urduMeanings": [
+      "خراش",
+      "چیرا"
+    ],
+    "englishDefinition": "A small cut or notch.",
+    "synonyms": [
+      "cut",
+      "notch",
+      "scratch"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "noblewoman",
+    "urduMeanings": [
+      "اعلیٰ خاندان کی خاتون"
+    ],
+    "englishDefinition": "A woman of high social rank.",
+    "synonyms": [
+      "aristocrat",
+      "lady",
+      "peeress"
+    ],
+    "antonyms": [
+      "commoner"
+    ]
+  },
+  {
+    "word": "odour",
+    "urduMeanings": [
+      "بو",
+      "بدبو"
+    ],
+    "englishDefinition": "A smell, especially an unpleasant one.",
+    "synonyms": [
+      "smell",
+      "stench",
+      "scent"
+    ],
+    "antonyms": [
+      "fragrance"
+    ]
+  },
+  {
+    "word": "pay back",
+    "urduMeanings": [
+      "واپس کرنا",
+      "بدلہ چکانا"
+    ],
+    "englishDefinition": "To return money owed; also to take revenge.",
+    "synonyms": [
+      "repay",
+      "refund",
+      "retaliate"
+    ],
+    "antonyms": [
+      "borrow"
+    ]
+  },
+  {
+    "word": "personality",
+    "urduMeanings": [
+      "شخصیت",
+      "ذات"
+    ],
+    "englishDefinition": "The set of qualities that make a person distinct.",
+    "synonyms": [
+      "character",
+      "nature",
+      "identity"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "port",
+    "urduMeanings": [
+      "بندرگاہ"
+    ],
+    "englishDefinition": "A harbour where ships load and unload.",
+    "synonyms": [
+      "harbour",
+      "dock",
+      "wharf"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "positively",
+    "urduMeanings": [
+      "مثبت طور پر",
+      "یقیناً"
+    ],
+    "englishDefinition": "In a positive way; used for emphasis meaning certainly.",
+    "synonyms": [
+      "definitely",
+      "certainly",
+      "affirmatively"
+    ],
+    "antonyms": [
+      "negatively"
+    ]
+  },
+  {
+    "word": "postpone",
+    "urduMeanings": [
+      "ملتوی کرنا"
+    ],
+    "englishDefinition": "To delay something to a later time.",
+    "synonyms": [
+      "delay",
+      "defer",
+      "put off"
+    ],
+    "antonyms": [
+      "advance",
+      "bring forward"
+    ]
+  },
+  {
+    "word": "powerlessness",
+    "urduMeanings": [
+      "بے بسی",
+      "بے اختیاری"
+    ],
+    "englishDefinition": "Lack of power or ability to act.",
+    "synonyms": [
+      "helplessness",
+      "weakness",
+      "impotence"
+    ],
+    "antonyms": [
+      "power",
+      "strength"
+    ]
+  },
+  {
+    "word": "prescribe",
+    "urduMeanings": [
+      "تجویز کرنا",
+      "نسخہ لکھنا"
+    ],
+    "englishDefinition": "To order a medicine or treatment; to lay down a rule.",
+    "synonyms": [
+      "recommend",
+      "order",
+      "stipulate"
+    ],
+    "antonyms": [
+      "prohibit"
+    ]
+  },
+  {
+    "word": "pudendum",
+    "urduMeanings": [
+      "شرمگاہ"
+    ],
+    "englishDefinition": "The external genital organs.",
+    "synonyms": [
+      "genitals",
+      "private parts"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "rash",
+    "urduMeanings": [
+      "جلد پر دانے",
+      "بے تحاشا"
+    ],
+    "englishDefinition": "A skin eruption; also acting without thought.",
+    "synonyms": [
+      "eruption",
+      "hasty",
+      "reckless"
+    ],
+    "antonyms": [
+      "cautious",
+      "deliberate"
+    ]
+  },
+  {
+    "word": "reimbursement",
+    "urduMeanings": [
+      "رقم کی واپسی",
+      "تلافی"
+    ],
+    "englishDefinition": "Repayment of money that was spent.",
+    "synonyms": [
+      "refund",
+      "repayment",
+      "compensation"
+    ],
+    "antonyms": [
+      "charge"
+    ]
+  },
+  {
+    "word": "relaxed",
+    "urduMeanings": [
+      "پرسکون",
+      "ڈھیلا"
+    ],
+    "englishDefinition": "Free from tension; not strict.",
+    "synonyms": [
+      "calm",
+      "easygoing",
+      "loose"
+    ],
+    "antonyms": [
+      "tense",
+      "strict"
+    ]
+  },
+  {
+    "word": "response",
+    "urduMeanings": [
+      "جواب",
+      "ردِ عمل"
+    ],
+    "englishDefinition": "An answer or reaction.",
+    "synonyms": [
+      "answer",
+      "reply",
+      "reaction"
+    ],
+    "antonyms": [
+      "query"
+    ]
+  },
+  {
+    "word": "rheum",
+    "urduMeanings": [
+      "آنکھ یا ناک کی رطوبت"
+    ],
+    "englishDefinition": "A watery discharge from the eyes or nose.",
+    "synonyms": [
+      "discharge",
+      "mucus"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "rumour",
+    "urduMeanings": [
+      "افواہ"
+    ],
+    "englishDefinition": "Unverified information spread among people.",
+    "synonyms": [
+      "gossip",
+      "hearsay",
+      "buzz"
+    ],
+    "antonyms": [
+      "fact"
+    ]
+  },
+  {
+    "word": "saved",
+    "urduMeanings": [
+      "بچایا گیا",
+      "محفوظ کیا گیا"
+    ],
+    "englishDefinition": "Rescued from harm; stored for later use.",
+    "synonyms": [
+      "rescued",
+      "preserved",
+      "stored"
+    ],
+    "antonyms": [
+      "lost",
+      "wasted"
+    ]
+  },
+  {
+    "word": "self-governing",
+    "urduMeanings": [
+      "خود مختار"
+    ],
+    "englishDefinition": "Having the power to govern itself.",
+    "synonyms": [
+      "autonomous",
+      "independent",
+      "sovereign"
+    ],
+    "antonyms": [
+      "dependent",
+      "colonial"
+    ]
+  },
+  {
+    "word": "shiver",
+    "urduMeanings": [
+      "کپکپی",
+      "تھرتھرانا"
+    ],
+    "englishDefinition": "To tremble from cold or fear.",
+    "synonyms": [
+      "tremble",
+      "shudder",
+      "quake"
+    ],
+    "antonyms": [
+      "steady"
+    ]
+  },
+  {
+    "word": "solitary confinement",
+    "urduMeanings": [
+      "قیدِ تنہائی"
+    ],
+    "englishDefinition": "Imprisonment with no contact with other prisoners.",
+    "synonyms": [
+      "isolation",
+      "solitary"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "spear",
+    "urduMeanings": [
+      "نیزہ",
+      "برچھا"
+    ],
+    "englishDefinition": "A long weapon with a pointed tip for throwing or thrusting.",
+    "synonyms": [
+      "lance",
+      "javelin",
+      "pike"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "spiritual leader",
+    "urduMeanings": [
+      "روحانی پیشوا"
+    ],
+    "englishDefinition": "A person who guides others in religious matters.",
+    "synonyms": [
+      "cleric",
+      "guru",
+      "imam"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "splendid",
+    "urduMeanings": [
+      "شاندار",
+      "عمدہ"
+    ],
+    "englishDefinition": "Magnificent or very good.",
+    "synonyms": [
+      "magnificent",
+      "superb",
+      "grand"
+    ],
+    "antonyms": [
+      "ordinary",
+      "dull"
+    ]
+  },
+  {
+    "word": "sprain",
+    "urduMeanings": [
+      "موچ"
+    ],
+    "englishDefinition": "An injury in which a ligament is stretched or torn.",
+    "synonyms": [
+      "strain",
+      "twist",
+      "wrench"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "sprite",
+    "urduMeanings": [
+      "پری",
+      "بھوت"
+    ],
+    "englishDefinition": "A small fairy or elf; a ghost.",
+    "synonyms": [
+      "fairy",
+      "elf",
+      "spirit"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "statesman",
+    "urduMeanings": [
+      "مدبر سیاستدان"
+    ],
+    "englishDefinition": "A respected and skilled political leader.",
+    "synonyms": [
+      "leader",
+      "politician",
+      "diplomat"
+    ],
+    "antonyms": [
+      "demagogue"
+    ]
+  },
+  {
+    "word": "sting",
+    "urduMeanings": [
+      "ڈنک مارنا",
+      "چبھونا"
+    ],
+    "englishDefinition": "To prick or wound with a sharp point and inject poison.",
+    "synonyms": [
+      "prick",
+      "bite",
+      "pierce"
+    ],
+    "antonyms": [
+      "soothe"
+    ]
+  },
+  {
+    "word": "stony",
+    "urduMeanings": [
+      "پتھریلا",
+      "سخت"
+    ],
+    "englishDefinition": "Covered with stones; also showing no feeling.",
+    "synonyms": [
+      "rocky",
+      "pebbly",
+      "cold"
+    ],
+    "antonyms": [
+      "soft",
+      "emotional"
+    ]
+  },
+  {
+    "word": "strain",
+    "urduMeanings": [
+      "دباؤ",
+      "کھنچاؤ",
+      "بوجھ"
+    ],
+    "englishDefinition": "Pressure or tension; also a muscle injury.",
+    "synonyms": [
+      "pressure",
+      "stress",
+      "tension"
+    ],
+    "antonyms": [
+      "relaxation",
+      "ease"
+    ]
+  },
+  {
+    "word": "streak",
+    "urduMeanings": [
+      "دھاری",
+      "لکیر"
+    ],
+    "englishDefinition": "A long thin mark or line.",
+    "synonyms": [
+      "stripe",
+      "line",
+      "band"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "stroke",
+    "urduMeanings": [
+      "فالج",
+      "ضرب",
+      "وار"
+    ],
+    "englishDefinition": "A sudden illness caused by interrupted blood flow to the brain; also a blow.",
+    "synonyms": [
+      "attack",
+      "blow",
+      "seizure"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "superficially",
+    "urduMeanings": [
+      "سرسری طور پر",
+      "سطحی طور پر"
+    ],
+    "englishDefinition": "On the surface only; not deeply.",
+    "synonyms": [
+      "shallowly",
+      "casually",
+      "outwardly"
+    ],
+    "antonyms": [
+      "deeply",
+      "thoroughly"
+    ]
+  },
+  {
+    "word": "supervised",
+    "urduMeanings": [
+      "زیرِ نگرانی"
+    ],
+    "englishDefinition": "Watched over and directed by someone.",
+    "synonyms": [
+      "overseen",
+      "monitored",
+      "managed"
+    ],
+    "antonyms": [
+      "unsupervised"
+    ]
+  },
+  {
+    "word": "talkativeness",
+    "urduMeanings": [
+      "باتونی پن",
+      "زیادہ گفتاری"
+    ],
+    "englishDefinition": "The habit of talking a great deal.",
+    "synonyms": [
+      "garrulity",
+      "chattiness",
+      "loquacity"
+    ],
+    "antonyms": [
+      "silence"
+    ]
+  },
+  {
+    "word": "tom",
+    "urduMeanings": [
+      "نر بلی"
+    ],
+    "englishDefinition": "A male cat.",
+    "synonyms": [
+      "tomcat"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "tomcat",
+    "urduMeanings": [
+      "نر بلا"
+    ],
+    "englishDefinition": "An uncastrated male cat.",
+    "synonyms": [
+      "tom"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "trachea",
+    "urduMeanings": [
+      "سانس کی نالی"
+    ],
+    "englishDefinition": "The windpipe that carries air to the lungs.",
+    "synonyms": [
+      "windpipe"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "translate",
+    "urduMeanings": [
+      "ترجمہ کرنا"
+    ],
+    "englishDefinition": "To express words in another language.",
+    "synonyms": [
+      "interpret",
+      "render",
+      "convert"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "trash",
+    "urduMeanings": [
+      "کوڑا کرکٹ",
+      "کچرا"
+    ],
+    "englishDefinition": "Waste material; something of poor quality.",
+    "synonyms": [
+      "rubbish",
+      "garbage",
+      "litter"
+    ],
+    "antonyms": [
+      "treasure"
+    ]
+  },
+  {
+    "word": "unadorned",
+    "urduMeanings": [
+      "سادہ",
+      "بغیر آرائش"
+    ],
+    "englishDefinition": "Plain, without decoration.",
+    "synonyms": [
+      "plain",
+      "simple",
+      "undecorated"
+    ],
+    "antonyms": [
+      "ornate",
+      "decorated"
+    ]
+  },
+  {
+    "word": "unoccupied",
+    "urduMeanings": [
+      "خالی",
+      "غیر معمور"
+    ],
+    "englishDefinition": "Not in use or not occupied.",
+    "synonyms": [
+      "vacant",
+      "empty",
+      "free"
+    ],
+    "antonyms": [
+      "occupied",
+      "busy"
+    ]
+  },
+  {
+    "word": "venereal disease",
+    "urduMeanings": [
+      "آتشک",
+      "جنسی بیماری"
+    ],
+    "englishDefinition": "An infection spread through sexual contact.",
+    "synonyms": [
+      "STD",
+      "sexually transmitted disease"
+    ],
+    "antonyms": []
+  }
+]
