@@ -1,0 +1,778 @@
+[
+  {
+    "word": "accordance",
+    "urduMeanings": [
+      "مطابقت",
+      "موافقت"
+    ],
+    "englishDefinition": "Agreement or conformity with something.",
+    "synonyms": [
+      "conformity",
+      "agreement",
+      "harmony"
+    ],
+    "antonyms": [
+      "disagreement",
+      "discord"
+    ]
+  },
+  {
+    "word": "accuracy",
+    "urduMeanings": [
+      "درستگی",
+      "صحت"
+    ],
+    "englishDefinition": "The quality of being correct or exact.",
+    "synonyms": [
+      "precision",
+      "exactness",
+      "correctness"
+    ],
+    "antonyms": [
+      "inaccuracy",
+      "error"
+    ]
+  },
+  {
+    "word": "acquaintance",
+    "urduMeanings": [
+      "جان پہچان",
+      "واقفیت"
+    ],
+    "englishDefinition": "Knowledge of a person or thing gained through contact.",
+    "synonyms": [
+      "familiarity",
+      "awareness"
+    ],
+    "antonyms": [
+      "unfamiliarity",
+      "ignorance"
+    ]
+  },
+  {
+    "word": "alternate",
+    "urduMeanings": [
+      "متبادل",
+      "باری باری آنے والا"
+    ],
+    "englishDefinition": "Occurring by turns; every other.",
+    "synonyms": [
+      "alternating",
+      "successive",
+      "every other"
+    ],
+    "antonyms": [
+      "consecutive",
+      "continuous"
+    ]
+  },
+  {
+    "word": "anno domini",
+    "urduMeanings": [
+      "عیسوی سن"
+    ],
+    "englishDefinition": "In the year of our Lord; the Christian era used in dates.",
+    "synonyms": [
+      "AD",
+      "Christian era"
+    ],
+    "antonyms": [
+      "BC"
+    ]
+  },
+  {
+    "word": "arrange",
+    "urduMeanings": [
+      "ترتیب دینا",
+      "اہتمام کرنا"
+    ],
+    "englishDefinition": "To put things in order or plan something.",
+    "synonyms": [
+      "organize",
+      "order",
+      "set up"
+    ],
+    "antonyms": [
+      "disorder",
+      "jumble"
+    ]
+  },
+  {
+    "word": "arrival",
+    "urduMeanings": [
+      "آمد",
+      "پہنچنا"
+    ],
+    "englishDefinition": "The act of reaching a place.",
+    "synonyms": [
+      "coming",
+      "appearance"
+    ],
+    "antonyms": [
+      "departure"
+    ]
+  },
+  {
+    "word": "attacking",
+    "urduMeanings": [
+      "حملہ آور",
+      "حملہ کرنے والا"
+    ],
+    "englishDefinition": "Acting with the intent to harm or defeat.",
+    "synonyms": [
+      "aggressive",
+      "assaulting",
+      "offensive"
+    ],
+    "antonyms": [
+      "defending",
+      "defensive"
+    ]
+  },
+  {
+    "word": "classification",
+    "urduMeanings": [
+      "درجہ بندی",
+      "جماعت بندی"
+    ],
+    "englishDefinition": "The act of arranging things into groups or classes.",
+    "synonyms": [
+      "categorization",
+      "grouping"
+    ],
+    "antonyms": [
+      "randomness"
+    ]
+  },
+  {
+    "word": "clue",
+    "urduMeanings": [
+      "سراغ",
+      "اشارہ"
+    ],
+    "englishDefinition": "A piece of evidence that helps solve a problem.",
+    "synonyms": [
+      "hint",
+      "lead",
+      "indication"
+    ],
+    "antonyms": [
+      "obscurity"
+    ]
+  },
+  {
+    "word": "colon",
+    "urduMeanings": [
+      "بڑی آنت",
+      "قولن (:) کا نشان"
+    ],
+    "englishDefinition": "The large intestine; also the punctuation mark ':'.",
+    "synonyms": [
+      "large intestine"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "conquering",
+    "urduMeanings": [
+      "تسخیر",
+      "فتح کرنا"
+    ],
+    "englishDefinition": "The act of defeating and taking control.",
+    "synonyms": [
+      "defeating",
+      "subduing",
+      "vanquishing"
+    ],
+    "antonyms": [
+      "surrendering",
+      "losing"
+    ]
+  },
+  {
+    "word": "consume",
+    "urduMeanings": [
+      "استعمال کرنا",
+      "کھا جانا"
+    ],
+    "englishDefinition": "To use up, eat or drink something.",
+    "synonyms": [
+      "use up",
+      "devour",
+      "expend"
+    ],
+    "antonyms": [
+      "conserve",
+      "save"
+    ]
+  },
+  {
+    "word": "contracting",
+    "urduMeanings": [
+      "متاثر ہونا",
+      "معاہدہ کرنا"
+    ],
+    "englishDefinition": "Becoming infected; also making a legal agreement.",
+    "synonyms": [
+      "catching",
+      "acquiring",
+      "agreeing"
+    ],
+    "antonyms": [
+      "recovering"
+    ]
+  },
+  {
+    "word": "convenience",
+    "urduMeanings": [
+      "سہولت",
+      "آسانی"
+    ],
+    "englishDefinition": "The quality of being easy to use or suitable.",
+    "synonyms": [
+      "ease",
+      "comfort",
+      "suitability"
+    ],
+    "antonyms": [
+      "inconvenience",
+      "difficulty"
+    ]
+  },
+  {
+    "word": "convulse",
+    "urduMeanings": [
+      "تھرتھرانا",
+      "تشنج میں آنا"
+    ],
+    "englishDefinition": "To shake violently; to suffer sudden spasms.",
+    "synonyms": [
+      "shake",
+      "shudder",
+      "spasm"
+    ],
+    "antonyms": [
+      "steady"
+    ]
+  },
+  {
+    "word": "disappointment",
+    "urduMeanings": [
+      "مایوسی",
+      "ناکامی کا صدمہ"
+    ],
+    "englishDefinition": "Sadness caused by hopes that were not met.",
+    "synonyms": [
+      "letdown",
+      "disillusionment"
+    ],
+    "antonyms": [
+      "satisfaction",
+      "delight"
+    ]
+  },
+  {
+    "word": "fiery",
+    "urduMeanings": [
+      "آگ جیسا",
+      "بھڑکتا ہوا"
+    ],
+    "englishDefinition": "Burning or very hot; also easily angered.",
+    "synonyms": [
+      "blazing",
+      "burning",
+      "fierce"
+    ],
+    "antonyms": [
+      "cold",
+      "calm"
+    ]
+  },
+  {
+    "word": "gentleness",
+    "urduMeanings": [
+      "نرمی",
+      "شفقت"
+    ],
+    "englishDefinition": "The quality of being kind, mild and soft.",
+    "synonyms": [
+      "mildness",
+      "tenderness",
+      "kindness"
+    ],
+    "antonyms": [
+      "harshness",
+      "cruelty"
+    ]
+  },
+  {
+    "word": "gnomon",
+    "urduMeanings": [
+      "سائے سے وقت بتانے والا ستون"
+    ],
+    "englishDefinition": "The upright part of a sundial that casts the shadow.",
+    "synonyms": [
+      "sundial pointer",
+      "style"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "hastily",
+    "urduMeanings": [
+      "تیزی سے",
+      "جلد بازی میں"
+    ],
+    "englishDefinition": "Quickly, often without care.",
+    "synonyms": [
+      "hurriedly",
+      "quickly",
+      "rashly"
+    ],
+    "antonyms": [
+      "slowly",
+      "carefully"
+    ]
+  },
+  {
+    "word": "headman",
+    "urduMeanings": [
+      "سردار",
+      "منڈل"
+    ],
+    "englishDefinition": "The leader of a village or group.",
+    "synonyms": [
+      "chief",
+      "village head",
+      "leader"
+    ],
+    "antonyms": [
+      "follower"
+    ]
+  },
+  {
+    "word": "headscarf",
+    "urduMeanings": [
+      "دوپٹہ",
+      "سر کا کپڑا"
+    ],
+    "englishDefinition": "A cloth worn to cover the head.",
+    "synonyms": [
+      "scarf",
+      "dupatta",
+      "hijab"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "high-minded",
+    "urduMeanings": [
+      "بلند خیال",
+      "شریف النفس"
+    ],
+    "englishDefinition": "Having noble and principled ideas.",
+    "synonyms": [
+      "noble",
+      "principled",
+      "idealistic"
+    ],
+    "antonyms": [
+      "petty",
+      "base"
+    ]
+  },
+  {
+    "word": "honeycomb",
+    "urduMeanings": [
+      "شہد کا چھتہ"
+    ],
+    "englishDefinition": "The wax structure of six-sided cells made by bees.",
+    "synonyms": [
+      "hive",
+      "comb"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "humorist",
+    "urduMeanings": [
+      "مزاح نگار"
+    ],
+    "englishDefinition": "A writer or speaker who makes people laugh.",
+    "synonyms": [
+      "comedian",
+      "wit",
+      "satirist"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "impulse",
+    "urduMeanings": [
+      "تحریک",
+      "دھکا"
+    ],
+    "englishDefinition": "A sudden urge to act; also a force that drives motion.",
+    "synonyms": [
+      "urge",
+      "drive",
+      "impetus"
+    ],
+    "antonyms": [
+      "restraint"
+    ]
+  },
+  {
+    "word": "indifference",
+    "urduMeanings": [
+      "بے پروائی",
+      "بے حسی"
+    ],
+    "englishDefinition": "Lack of interest or concern.",
+    "synonyms": [
+      "apathy",
+      "unconcern"
+    ],
+    "antonyms": [
+      "interest",
+      "concern"
+    ]
+  },
+  {
+    "word": "interference",
+    "urduMeanings": [
+      "مداخلت"
+    ],
+    "englishDefinition": "Unwanted involvement in someone else's affairs.",
+    "synonyms": [
+      "intrusion",
+      "meddling",
+      "intervention"
+    ],
+    "antonyms": [
+      "non-interference"
+    ]
+  },
+  {
+    "word": "kerchief",
+    "urduMeanings": [
+      "رومال"
+    ],
+    "englishDefinition": "A square cloth used to cover the head or wipe the face.",
+    "synonyms": [
+      "handkerchief",
+      "headscarf"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "lecturer",
+    "urduMeanings": [
+      "مدرس",
+      "لیکچرر"
+    ],
+    "englishDefinition": "A person who gives lectures, especially at a college.",
+    "synonyms": [
+      "teacher",
+      "instructor",
+      "speaker"
+    ],
+    "antonyms": [
+      "student"
+    ]
+  },
+  {
+    "word": "manufactured",
+    "urduMeanings": [
+      "تیار شدہ",
+      "بنایا گیا"
+    ],
+    "englishDefinition": "Made in a factory or by machine.",
+    "synonyms": [
+      "made",
+      "produced",
+      "fabricated"
+    ],
+    "antonyms": [
+      "natural",
+      "handmade"
+    ]
+  },
+  {
+    "word": "observance",
+    "urduMeanings": [
+      "تعمیل",
+      "پابندی"
+    ],
+    "englishDefinition": "The practice of obeying a law, rule or custom.",
+    "synonyms": [
+      "compliance",
+      "adherence",
+      "fulfilment"
+    ],
+    "antonyms": [
+      "violation",
+      "breach"
+    ]
+  },
+  {
+    "word": "perpetuity",
+    "urduMeanings": [
+      "دوام",
+      "ابدیت"
+    ],
+    "englishDefinition": "The state of lasting forever.",
+    "synonyms": [
+      "eternity",
+      "permanence"
+    ],
+    "antonyms": [
+      "transience"
+    ]
+  },
+  {
+    "word": "phonology",
+    "urduMeanings": [
+      "علمِ اصوات"
+    ],
+    "englishDefinition": "The study of the sound system of a language.",
+    "synonyms": [
+      "sound system",
+      "phonemics"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "placed",
+    "urduMeanings": [
+      "رکھا گیا",
+      "نصب"
+    ],
+    "englishDefinition": "Put in a particular position.",
+    "synonyms": [
+      "positioned",
+      "situated",
+      "set"
+    ],
+    "antonyms": [
+      "removed",
+      "displaced"
+    ]
+  },
+  {
+    "word": "presidency",
+    "urduMeanings": [
+      "صدارت"
+    ],
+    "englishDefinition": "The office or term of a president.",
+    "synonyms": [
+      "chairmanship",
+      "headship"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "punctuality",
+    "urduMeanings": [
+      "وقت کی پابندی"
+    ],
+    "englishDefinition": "Being on time for appointments.",
+    "synonyms": [
+      "timeliness",
+      "promptness"
+    ],
+    "antonyms": [
+      "tardiness",
+      "delay"
+    ]
+  },
+  {
+    "word": "premature",
+    "urduMeanings": [
+      "قبل از وقت",
+      "وقت سے پہلے"
+    ],
+    "englishDefinition": "Happening before the proper or usual time.",
+    "synonyms": [
+      "early",
+      "untimely",
+      "hasty"
+    ],
+    "antonyms": [
+      "late",
+      "timely"
+    ]
+  },
+  {
+    "word": "preceding",
+    "urduMeanings": [
+      "سابقہ",
+      "پہلے والا"
+    ],
+    "englishDefinition": "Coming before something in time or order.",
+    "synonyms": [
+      "previous",
+      "prior",
+      "former"
+    ],
+    "antonyms": [
+      "following",
+      "subsequent"
+    ]
+  },
+  {
+    "word": "pray",
+    "urduMeanings": [
+      "دعا کرنا",
+      "نماز پڑھنا"
+    ],
+    "englishDefinition": "To speak to God in worship or request.",
+    "synonyms": [
+      "supplicate",
+      "invoke",
+      "worship"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "outhouse",
+    "urduMeanings": [
+      "باہر کا کمرہ",
+      "بیت الخلا"
+    ],
+    "englishDefinition": "A small building outside the main house, often a toilet.",
+    "synonyms": [
+      "privy",
+      "latrine",
+      "shed"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "ineffective",
+    "urduMeanings": [
+      "غیر مؤثر",
+      "بے اثر"
+    ],
+    "englishDefinition": "Not producing the intended result.",
+    "synonyms": [
+      "useless",
+      "futile",
+      "ineffectual"
+    ],
+    "antonyms": [
+      "effective",
+      "efficient"
+    ]
+  },
+  {
+    "word": "irregular",
+    "urduMeanings": [
+      "بے قاعدہ"
+    ],
+    "englishDefinition": "Not following the usual pattern or rule.",
+    "synonyms": [
+      "uneven",
+      "abnormal",
+      "erratic"
+    ],
+    "antonyms": [
+      "regular",
+      "normal"
+    ]
+  },
+  {
+    "word": "management",
+    "urduMeanings": [
+      "انتظام",
+      "نظم و نسق"
+    ],
+    "englishDefinition": "The act of running and controlling an organization.",
+    "synonyms": [
+      "administration",
+      "supervision",
+      "direction"
+    ],
+    "antonyms": [
+      "mismanagement"
+    ]
+  },
+  {
+    "word": "marble",
+    "urduMeanings": [
+      "سنگِ مرمر",
+      "کنچے کی گولی"
+    ],
+    "englishDefinition": "A hard stone used in buildings and statues; also a small glass ball.",
+    "synonyms": [
+      "stone",
+      "glass ball"
+    ],
+    "antonyms": []
+  },
+  {
+    "word": "minuscule",
+    "urduMeanings": [
+      "ننھا",
+      "بہت چھوٹا"
+    ],
+    "englishDefinition": "Extremely small.",
+    "synonyms": [
+      "tiny",
+      "minute",
+      "microscopic"
+    ],
+    "antonyms": [
+      "huge",
+      "enormous"
+    ]
+  },
+  {
+    "word": "neglect",
+    "urduMeanings": [
+      "نظر انداز کرنا",
+      "غفلت"
+    ],
+    "englishDefinition": "To fail to care for or pay attention to something.",
+    "synonyms": [
+      "disregard",
+      "ignore",
+      "overlook"
+    ],
+    "antonyms": [
+      "attend",
+      "care"
+    ]
+  },
+  {
+    "word": "opposed",
+    "urduMeanings": [
+      "مخالف"
+    ],
+    "englishDefinition": "Strongly against something.",
+    "synonyms": [
+      "against",
+      "hostile",
+      "contrary"
+    ],
+    "antonyms": [
+      "in favour",
+      "supportive"
+    ]
+  },
+  {
+    "word": "output",
+    "urduMeanings": [
+      "پیداوار"
+    ],
+    "englishDefinition": "The amount produced; the result of work or a system.",
+    "synonyms": [
+      "production",
+      "yield",
+      "result"
+    ],
+    "antonyms": [
+      "input"
+    ]
+  }
+]
