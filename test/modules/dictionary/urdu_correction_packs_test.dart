@@ -14,6 +14,7 @@ void main() {
     'assets/dictionary/zzzz_wrong_urdu_fixes_batch3.json',
     'assets/dictionary/zzzz_wrong_urdu_fixes_batch4.json',
     'assets/dictionary/zzzz_wrong_urdu_fixes_batch5.json',
+    'assets/dictionary/zzzz_wrong_urdu_fixes_batch6.json',
   ];
 
   final RegExp urduScript = RegExp(r'[\u0600-\u06FF]');

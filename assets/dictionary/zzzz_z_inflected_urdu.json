@@ -6454,10 +6454,9 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "ٹھیکا",
       "معاہدہ",
-      "مہر",
-      "نیم"
+      "ٹھیکہ",
+      "قرارداد"
     ],
     "urduDerivedFrom": "contract"
   },
@@ -6650,7 +6649,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "cotton trousers made of corduroy cloth",
     "urduMeanings": [
-      "کٹرائی"
+      "دھاری دار موٹا کپڑا"
     ],
     "urduDerivedFrom": "corduroy"
   },
@@ -6659,8 +6658,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "(used especially of meat) cured in brine",
     "urduMeanings": [
-      "مکا",
-      "دانہ"
+      "مکئی",
+      "اناج"
     ],
     "urduDerivedFrom": "corn"
   },
@@ -6702,7 +6701,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "سدھار"
+      "اصلاح",
+      "درستی"
     ],
     "urduDerivedFrom": "correction"
   },
