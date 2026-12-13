@@ -165,9 +165,14 @@ jobs:
           cat > "$HOME/.gradle/init.gradle" <<'GRADLE'
           def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
 
+          // Only add the mirror to builds that already declare repositories.
+          // Adding one to a build with none replaces Gradle's default
+          // Gradle Plugin Portal lookup and breaks plugin resolution.
           def addMirror = { repositories ->
             try {
-              repositories.maven { url mirrorUrl }
+              if (!repositories.isEmpty()) {
+                repositories.maven { url mirrorUrl }
+              }
             } catch (Throwable ignored) {
             }
           }
