@@ -60,7 +60,7 @@ class AiWordProfile extends Equatable {
         exampleSentence: _text(json['exampleSentence']),
         exampleSentenceUrdu: _text(json['exampleSentenceUrdu']),
         collocations: _strings(json['collocations']),
-        wordForms: _strings(json['wordForms']),
+        wordForms: _wordForms(json['wordForms']),
         examNote: _text(json['examNote']),
       );
 
@@ -130,6 +130,36 @@ class AiWordProfile extends Equatable {
         .where((String item) => item.isNotEmpty)
         .take(8)
         .toList(growable: false);
+  }
+
+  /// Reads plain strings and structured AI family-word objects. Older cache
+  /// entries may contain Map.toString() output, so recover the form field.
+  static List<String> _wordForms(Object? value) {
+    if (value is! List) return const <String>[];
+    final List<String> forms = <String>[];
+    final Set<String> seen = <String>{};
+
+    for (final Object? item in value) {
+      String? form;
+      if (item is Map) {
+        final Object? raw = item['form'] ?? item['word'] ?? item['value'];
+        form = raw?.toString().trim();
+      } else if (item is String) {
+        final String raw = item.trim();
+        final RegExpMatch? legacy = RegExp(
+          r'^\{\s*(?:form|word):\s*([^,}]+)',
+          caseSensitive: false,
+        ).firstMatch(raw);
+        form = legacy?.group(1)?.trim() ?? raw;
+      } else {
+        form = item?.toString().trim();
+      }
+
+      if (form == null || form.isEmpty || form.startsWith('{')) continue;
+      if (seen.add(form.toLowerCase())) forms.add(form);
+      if (forms.length == 8) break;
+    }
+    return forms;
   }
 }
 
