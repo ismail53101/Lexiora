@@ -1979,7 +1979,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "اٹاری"
+      "بالکنی",
+      "چھجہ"
     ],
     "urduDerivedFrom": "balcony"
   },
@@ -2259,8 +2260,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "enclosed in a basin",
     "urduMeanings": [
-      "ترائی",
-      "باسن"
+      "بیسن",
+      "طاس"
     ],
     "urduDerivedFrom": "basin"
   },
@@ -2338,7 +2339,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "loud cries made while weeping",
     "urduMeanings": [
-      "ہانکنا"
+      "چلانا",
+      "چیخنا"
     ],
     "urduDerivedFrom": "bawl"
   },
@@ -2403,7 +2405,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "تیر"
+      "شہتیر",
+      "روشنی کی کرن"
     ],
     "urduDerivedFrom": "beam"
   },
@@ -2661,7 +2664,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "producing or bearing berries",
     "urduMeanings": [
-      "دانہ"
+      "بیر",
+      "چھوٹا گودے دار پھل"
     ],
     "urduDerivedFrom": "berry"
   },
@@ -2805,7 +2809,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "بل، مجوزہ قانون"
+      "بل",
+      "قانون کا مسودہ"
     ],
     "urduDerivedFrom": "bill"
   },
@@ -2819,7 +2824,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "بل، مجوزہ قانون"
+      "بل",
+      "قانون کا مسودہ"
     ],
     "urduDerivedFrom": "bill"
   },
@@ -2828,10 +2834,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the process of giving birth",
     "urduMeanings": [
-      "تولد",
-      "میلاد",
-      "جنم",
-      "نہاد"
+      "پیدائش",
+      "جنم"
     ],
     "urduDerivedFrom": "birth"
   },
@@ -3038,7 +3042,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "(used informally) stupid",
     "urduMeanings": [
-      "ابلہ"
+      "احمق",
+      "بے وقوف"
     ],
     "urduDerivedFrom": "blockhead"
   },
@@ -3070,9 +3075,7 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "دم",
       "خون",
-      "لوهو",
       "لہو"
     ],
     "urduDerivedFrom": "blood"
@@ -3087,8 +3090,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "بہاران",
-      "کھلنا"
+      "کھلنا",
+      "پھول کھلنا"
     ],
     "urduDerivedFrom": "bloom"
   },
@@ -3481,7 +3484,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "underpants worn by men",
     "urduMeanings": [
-      "مال"
+      "مکے باز",
+      "پہلوان"
     ],
     "urduDerivedFrom": "boxer"
   },
@@ -3547,7 +3551,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "قمچی"
+      "شاخ",
+      "ٹہنی"
     ],
     "urduDerivedFrom": "branch"
   },
@@ -3556,7 +3561,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the act of branching out or dividing into branches",
     "urduMeanings": [
-      "قمچی"
+      "شاخ",
+      "ٹہنی"
     ],
     "urduDerivedFrom": "branch"
   },
@@ -3593,8 +3599,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "having a breast or breasts; or breasts as specified; used chiefly in compounds",
     "urduMeanings": [
-      "پستان",
-      "آنچل"
+      "سینہ",
+      "چھاتی"
     ],
     "urduDerivedFrom": "breast"
   },
