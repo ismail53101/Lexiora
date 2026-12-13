@@ -1,6 +1,10 @@
 allprojects {
     repositories {
         google()
+        // Keep a fallback for dependencies temporarily rate-limited by Maven Central.
+        maven {
+            url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+        }
         mavenCentral()
     }
 }
