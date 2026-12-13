@@ -181,7 +181,6 @@ jobs:
 
           allprojects { project ->
             preferMirror(project.buildscript.repositories)
-            preferMirror(project.repositories)
           }
           GRADLE
 
