@@ -154,6 +154,37 @@ jobs:
           test -f "$NDK_DIR/source.properties"
           grep -F "Pkg.Revision = $NDK_VERSION" "$NDK_DIR/source.properties"
 
+      - name: Route Gradle through the Maven Central mirror
+        # Maven Central answers HTTP 429 (Too Many Requests) to shared GitHub
+        # runner IPs, which breaks plugin resolution inside Gradle's included
+        # Flutter build. An init script applies to the main build and every
+        # included build, and puts Google's Maven Central mirror first.
+        run: |
+          mkdir -p "$HOME/.gradle"
+          cat > "$HOME/.gradle/init.gradle" <<'GRADLE'
+          def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+          def preferMirror = { repositories ->
+            try {
+              def existing = repositories.toList()
+              repositories.clear()
+              repositories.maven { url mirrorUrl }
+              existing.each { repositories.add(it) }
+            } catch (Throwable ignored) {
+              repositories.maven { url mirrorUrl }
+            }
+          }
+
+          settingsEvaluated { settings ->
+            preferMirror(settings.pluginManagement.repositories)
+          }
+
+          allprojects { project ->
+            preferMirror(project.buildscript.repositories)
+            preferMirror(project.repositories)
+          }
+          GRADLE
+
       - name: Build release APK
         # SAPIORA_AI_API_KEY / SAPIORA_AI_BASE_URL / SAPIORA_AI_PROVIDER come
         # from repo secrets (Settings -> Secrets and variables -> Actions) so
@@ -252,8 +283,14 @@ jobs:
           test -n "$aapt"
           "$aapt" dump xmltree build/app/outputs/flutter-apk/app-release.apk \
             AndroidManifest.xml > /tmp/release-apk-manifest.txt
-          apk_id_count="$(grep -F -c "$expected" /tmp/release-apk-manifest.txt || true)"
-          test "$apk_id_count" -eq 1
+          apk_id_count="$(grep -F -c "$expected" /tmp/release-apk-manifest.txt)" || {
+            echo "AdMob App ID $expected missing from release APK manifest" >&2
+            exit 1
+          }
+          test "$apk_id_count" -eq 1 || {
+            echo "Expected exactly one AdMob App ID in release APK manifest, found $apk_id_count" >&2
+            exit 1
+          }
           grep -F "$expected" /tmp/release-apk-manifest.txt
           grep -Eq 'isMinifyEnabled[[:space:]]*=[[:space:]]*true' android/app/build.gradle.kts
 
