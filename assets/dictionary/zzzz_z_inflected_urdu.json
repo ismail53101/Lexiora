@@ -4370,7 +4370,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "filled with wonder and delight",
     "urduMeanings": [
-      "باندھنا"
+      "مسحور کرنا",
+      "موہ لینا"
     ],
     "urduDerivedFrom": "captivate"
   },
@@ -4384,7 +4385,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "باندھنا"
+      "مسحور کرنا",
+      "موہ لینا"
     ],
     "urduDerivedFrom": "captivate"
   },
@@ -4753,7 +4755,7 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "بمبہ",
+      "نالی",
       "چینل"
     ],
     "urduDerivedFrom": "channel"
@@ -4848,7 +4850,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a deception for profit to yourself",
     "urduMeanings": [
-      "دھاندل"
+      "دھوکہ باز",
+      "بے ایمان"
     ],
     "urduDerivedFrom": "cheat"
   },
@@ -5047,9 +5050,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "(of predatory animals) armed with claws or talons",
     "urduMeanings": [
-      "چنگال",
       "پنجہ",
-      "ہاتھ"
+      "ناخن"
     ],
     "urduDerivedFrom": "claw"
   },
@@ -5257,10 +5259,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "ابر",
       "بادل",
-      "میگھ",
-      "میغ"
+      "ابر"
     ],
     "urduDerivedFrom": "cloud"
   },
@@ -5269,10 +5269,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the process whereby water particles become visible in the sky",
     "urduMeanings": [
-      "ابر",
       "بادل",
-      "میگھ",
-      "میغ"
+      "ابر"
     ],
     "urduDerivedFrom": "cloud"
   },
@@ -5304,7 +5302,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "توپ"
+      "جھرمٹ",
+      "گچھا"
     ],
     "urduDerivedFrom": "cluster"
   },
@@ -5318,7 +5317,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "توپ"
+      "جھرمٹ",
+      "گچھا"
     ],
     "urduDerivedFrom": "cluster"
   },

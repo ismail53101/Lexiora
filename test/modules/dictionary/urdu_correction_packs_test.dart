@@ -13,6 +13,7 @@ void main() {
     'assets/dictionary/zzzz_wrong_urdu_fixes_batch2.json',
     'assets/dictionary/zzzz_wrong_urdu_fixes_batch3.json',
     'assets/dictionary/zzzz_wrong_urdu_fixes_batch4.json',
+    'assets/dictionary/zzzz_wrong_urdu_fixes_batch5.json',
   ];
 
   final RegExp urduScript = RegExp(r'[\u0600-\u06FF]');
@@ -38,6 +39,15 @@ void main() {
             isNotEmpty,
             reason: '"$word" has no synonyms');
 
+        final Object? usage = e['usage'];
+        if (usage != null) {
+          expect(usage, isA<Map<String, dynamic>>(),
+              reason: '"$word" usage is not an object');
+          final Object? english = (usage as Map<String, dynamic>)['english'];
+          expect((english as String? ?? '').trim(), isNotEmpty,
+              reason: '"$word" usage has no English sentence');
+        }
+
         final List<dynamic> meanings =
             (e['urduMeanings'] as List<dynamic>?) ?? const <dynamic>[];
         expect(meanings, isNotEmpty, reason: '"$word" has no Urdu meaning');
@@ -51,8 +61,7 @@ void main() {
     });
   }
 
-  test('wrong Urdu glosses stay corrected', () {
-    final Map<String, String> expected = <String, String>{
+  test('wrong Urdu glosses stay corrected', () {    final Map<String, String> expected = <String, String>{
       'clue': 'سراغ',
       'colon': 'بڑی آنت',
       'presidency': 'صدارت',
