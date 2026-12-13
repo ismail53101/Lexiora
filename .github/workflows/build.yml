@@ -157,30 +157,27 @@ jobs:
       - name: Route Gradle through the Maven Central mirror
         # Maven Central answers HTTP 429 (Too Many Requests) to shared GitHub
         # runner IPs, which breaks plugin resolution inside Gradle's included
-        # Flutter build. An init script applies to the main build and every
-        # included build, and puts Google's Maven Central mirror first.
+        # Flutter build. An init script adds Google's Maven Central mirror to
+        # every build (included builds too) as a fallback source; the existing
+        # repositories stay untouched so nothing is lost.
         run: |
           mkdir -p "$HOME/.gradle"
           cat > "$HOME/.gradle/init.gradle" <<'GRADLE'
           def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
 
-          def preferMirror = { repositories ->
+          def addMirror = { repositories ->
             try {
-              def existing = repositories.toList()
-              repositories.clear()
               repositories.maven { url mirrorUrl }
-              existing.each { repositories.add(it) }
             } catch (Throwable ignored) {
-              repositories.maven { url mirrorUrl }
             }
           }
 
           settingsEvaluated { settings ->
-            preferMirror(settings.pluginManagement.repositories)
+            addMirror(settings.pluginManagement.repositories)
           }
 
           allprojects { project ->
-            preferMirror(project.buildscript.repositories)
+            addMirror(project.buildscript.repositories)
           }
           GRADLE
 
@@ -223,7 +220,20 @@ jobs:
           if [ "$SAPIORA_ENABLE_ADMIN" = "true" ]; then
             DEFINES="$DEFINES --dart-define=SAPIORA_ENABLE_ADMIN=true"
           fi
-          flutter build apk --release $DEFINES
+          # Maven Central rate-limits shared runner IPs (HTTP 429). Flutter
+          # retries Gradle once; a few more spaced attempts survive a longer
+          # rate-limit window, and the mirror in ~/.gradle/init.gradle is the
+          # fallback source.
+          for attempt in 1 2 3; do
+            if flutter build apk --release $DEFINES; then
+              exit 0
+            fi
+            if [ "$attempt" = "3" ]; then
+              exit 1
+            fi
+            echo "assembleRelease failed (attempt $attempt/3); retrying in 60 seconds..." >&2
+            sleep 60
+          done
 
       - name: Audit merged release manifest
         shell: bash
@@ -317,7 +327,16 @@ jobs:
           if [ "$SAPIORA_ENABLE_ADMIN" = "true" ]; then
             DEFINES="$DEFINES --dart-define=SAPIORA_ENABLE_ADMIN=true"
           fi
-          flutter build appbundle --release $DEFINES
+          for attempt in 1 2 3; do
+            if flutter build appbundle --release $DEFINES; then
+              exit 0
+            fi
+            if [ "$attempt" = "3" ]; then
+              exit 1
+            fi
+            echo "bundleRelease failed (attempt $attempt/3); retrying in 60 seconds..." >&2
+            sleep 60
+          done
 
       - name: Resolve app version
         id: ver
