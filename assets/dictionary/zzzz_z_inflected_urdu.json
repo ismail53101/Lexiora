@@ -37,8 +37,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "سوکھنا",
-      "اپنانا"
+      "جذب کرنا",
+      "اپنا لینا"
     ],
     "urduDerivedFrom": "absorb"
   },
@@ -694,9 +694,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "سترک",
-      "چاق",
-      "ساودھان"
+      "چوکس",
+      "خبردار"
     ],
     "urduDerivedFrom": "alert"
   },
@@ -752,8 +751,7 @@
     "englishDefinition": "an alliance of nations joining together to fight a common enemy",
     "urduMeanings": [
       "اتحادی",
-      "متر",
-      "پکشی"
+      "حلیف"
     ],
     "urduDerivedFrom": "ally"
   },
@@ -800,7 +798,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "مقتل"
+      "بدلنا",
+      "تبدیل کرنا"
     ],
     "urduDerivedFrom": "alter"
   },
@@ -814,7 +813,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "مقتل"
+      "بدلنا",
+      "تبدیل کرنا"
     ],
     "urduDerivedFrom": "alter"
   },
@@ -1554,7 +1554,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "an active diversion requiring physical exertion and competition",
     "urduMeanings": [
-      "بلوان"
+      "کھیلوں سے متعلق",
+      "پہلوان جیسا"
     ],
     "urduDerivedFrom": "athletic"
   },
