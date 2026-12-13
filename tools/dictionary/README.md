@@ -81,6 +81,10 @@ python3 tools/dictionary/rebuild_dictionary.py
 
 # then validate the output (counts, duplicates, Urdu script, junk headwords)
 python3 tools/dictionary/audit_packs.py
+
+# finally lend Urdu to regular inflected forms of translated lemmas
+# (abashed ← abash, absorbs ← absorb); writes zzzz_z_inflected_urdu.json
+python3 tools/dictionary/generate_inflected_urdu.py
 ```
 
 The script prints coverage statistics after each pack. It never touches the

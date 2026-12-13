@@ -82,7 +82,10 @@ from `sl`), a `DictionaryPage`, and any widgets. Same shape as every feature.
 
 ### 5. Wire it up in the module — then register it
 
-Fill in the existing `DictionaryModule` (currently a no-op scaffold):
+This is the shape the shipped `DictionaryModule`
+(`lib/modules/dictionary/dictionary_module.dart`) already has — trimmed here to
+the parts a new module needs (the real one also wraps the page in
+`AdReturnNavigationScope` and sets an `imageAsset` on the tile):
 
 ```dart
 class DictionaryModule extends FeatureModule {
@@ -92,32 +95,49 @@ class DictionaryModule extends FeatureModule {
   @override
   void registerDependencies(GetIt getIt) {
     getIt.registerLazySingleton<DictionaryRepository>(
-      () => DictionaryRepositoryImpl(getIt<AppDatabase>()),
+      () => DictionaryRepositoryImpl(getIt<DictionaryLocalDataSource>()),
     );
     // Optional: contribute a tap-on-word action (see below).
-    getIt<WordActionRegistry>().register(DefineWordAction(getIt()));
+    getIt<WordActionRegistry>().register(const DefineWordAction());
   }
 
   @override
-  List<RouteBase> routes(GetIt getIt) => [
-    GoRoute(path: '/dictionary', builder: (_, _) => const DictionaryPage()),
-  ];
+  List<RouteBase> routes(GetIt getIt) => <RouteBase>[
+        GoRoute(
+          path: AppRoutes.dictionary,
+          builder: (_, _) => const DictionaryPage(),
+        ),
+        GoRoute(
+          name: AppRoutes.dictionaryWordName,
+          path: AppRoutes.dictionaryWordPattern,
+          builder: (context, state) => WordDetailsPage(
+            wordLower:
+                Uri.decodeComponent(state.pathParameters['word'] ?? ''),
+          ),
+        ),
+      ];
 
   @override
-  List<HomeDestination> homeDestinations(GetIt getIt) => const [
-    HomeDestination(
-      id: 'dictionary', label: 'Dictionary', subtitle: 'Look up words',
-      icon: Icons.menu_book_outlined, routePath: '/dictionary', order: 10,
-    ),
-  ];
+  List<HomeDestination> homeDestinations(GetIt getIt) =>
+      const <HomeDestination>[
+        HomeDestination(
+          id: 'dictionary',
+          label: 'Dictionary',
+          subtitle: 'Look up words offline',
+          icon: Icons.menu_book_outlined,
+          routePath: AppRoutes.dictionary,
+          order: 10,
+        ),
+      ];
 }
 ```
 
-`DictionaryModule` is already in `appModules` (as a placeholder), so **there is
-nothing else to change** — DI, routing and the Home tile activate automatically.
-If you are adding a *brand-new* module, the only edit to an existing file is
-appending your module to the `appModules` list in
-`lib/app/di/module_registry.dart`.
+Route paths are constants in `lib/app/router/app_routes.dart` (`AppRoutes.*`),
+declared by the module that owns them — never inline strings. `DictionaryModule`
+is already in `appModules`, so **there is nothing else to change** — DI, routing
+and the Home tile activate automatically. If you are adding a *brand-new* module,
+the only edit to an existing file is appending your module to the `appModules`
+list in `lib/app/di/module_registry.dart`.
 
 ---
 

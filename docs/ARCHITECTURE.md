@@ -116,10 +116,11 @@ The app is composed from **one list** — `lib/app/di/module_registry.dart`:
 ```dart
 final List<FeatureModule> appModules = [
   HomeModule(), LibraryModule(), ReaderModule(), SettingsModule(),
-  ReadingProgressModule(), AnnotationsModule(), NotesModule(), BookmarksModule(),
-  // future modules (placeholder scaffolds):
+  ReadingProgressModule(), AnnotationsModule(), NotesModule(), ProfileModule(),
+  BookmarksModule(),
   DictionaryModule(), TranslationModule(), GrammarModule(), VocabularyModule(),
-  FlashcardsModule(), QuizModule(), AiAssistantModule(), AdminModule(),
+  StudyHubModule(), FlashcardsModule(), QuizModule(), AiAssistantModule(),
+  if (BuildFlags.enableAdmin) AdminModule(),
   CloudSyncModule(),
 ];
 ```
