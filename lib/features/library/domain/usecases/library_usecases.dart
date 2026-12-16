@@ -399,10 +399,21 @@ class ImportIncomingDocument {
   final PdfCoverService _cover;
   ResultFuture<LibraryDocument?> call(DeviceFile file, {bool createCover = false}) => guard(() async {
     final String title = _titleOf(file.name);
-    final String key = libraryDedupKey(title, file.size);
-    for (final LibraryDocument document in await _repo.watchAll().first) {
-      if (libraryDedupKey(document.fileName, document.fileSize) == key) {
-        if (document.filePath != file.path) { try { final File copy = File(file.path); if (copy.existsSync()) copy.deleteSync(); } on Object catch (e) { AppLogger.w('Incoming duplicate cleanup failed: $e'); } }
+    final List<LibraryDocument> known = await _repo.watchAll().first;
+    for (final LibraryDocument document in known) {
+      if (libraryDedupKey(document.fileName, document.fileSize) !=
+          libraryDedupKey(file.name, file.size)) {
+        continue;
+      }
+      if (await _sameFileContent(document.filePath, file.path)) {
+        if (document.filePath != file.path) {
+          try {
+            final File copy = File(file.path);
+            if (copy.existsSync()) copy.deleteSync();
+          } on Object catch (e) {
+            AppLogger.w('Incoming duplicate cleanup failed: $e');
+          }
+        }
         return document;
       }
     }
@@ -429,13 +440,23 @@ class ImportDrivePdf {
   final PdfCoverService _cover;
 
   ResultFuture<ImportOutcome> call(GoogleDrivePdf pdf) => guard(() async {
-        final Set<String> keys = await _repo.existingKeys();
         final String title = _titleOf(pdf.name);
-        final String key = libraryDedupKey(title, pdf.size);
-        if (keys.contains(key)) {
+        final File cached = await _drive.downloadPdf(pdf);
+        final List<LibraryDocument> known =
+            await _repo.watchAll().first;
+        final DeviceFile candidate = DeviceFile(
+          path: cached.path,
+          name: pdf.name,
+          size: pdf.size > 0 ? pdf.size : await cached.length(),
+        );
+        if (await _hasDuplicateContent(known, candidate)) {
+          try {
+            if (await cached.exists()) await cached.delete();
+          } on Object catch (e) {
+            AppLogger.w('Drive duplicate cleanup failed: $e');
+          }
           return const ImportOutcome(picked: 1, added: 0, duplicates: 1);
         }
-        final File cached = await _drive.downloadPdf(pdf);
         final String id = _uuid.v4();
         final String? cover =
             await _cover.generateCover(documentId: id, pdfPath: cached.path);
@@ -474,14 +495,14 @@ class AdminImportPdfs {
         if (picked.isEmpty) {
           return const ImportOutcome(picked: 0, added: 0, duplicates: 0);
         }
-        final Set<String> keys = await _repo.existingKeys();
+        final List<LibraryDocument> known =
+            await _repo.watchAll().first;
         final DateTime now = DateTime.now();
         int added = 0;
         int duplicates = 0;
         for (final DeviceFile f in picked) {
           final String title = _titleOf(f.name);
-          final String key = libraryDedupKey(title, f.size);
-          if (keys.contains(key)) {
+          if (await _hasDuplicateContent(known, f)) {
             duplicates++;
             _discardCopy(f.path);
             continue;
@@ -489,22 +510,21 @@ class AdminImportPdfs {
           final String id = _uuid.v4();
           final String? cover =
               await _cover.generateCover(documentId: id, pdfPath: f.path);
-          await _repo.insert(
-            LibraryDocument(
-              id: id,
-              title: title,
-              fileName: title,
-              filePath: f.path,
-              fileSize: f.size,
-              pageCount: 0,
-              isFavorite: false,
-              importedAt: now,
-              coverPath: cover,
-              categoryId: categoryId,
-              isManaged: true,
-            ),
+          final LibraryDocument document = LibraryDocument(
+            id: id,
+            title: title,
+            fileName: f.name,
+            filePath: f.path,
+            fileSize: f.size,
+            pageCount: 0,
+            isFavorite: false,
+            importedAt: now,
+            coverPath: cover,
+            categoryId: categoryId,
+            isManaged: true,
           );
-          keys.add(key);
+          await _repo.insert(document);
+          known.add(document);
           added++;
         }
         return ImportOutcome(
