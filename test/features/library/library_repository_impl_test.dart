@@ -79,6 +79,23 @@ void main() {
       expect((await repo.getById('2'))!.isManaged, isFalse);
     });
 
+    test('multiple favorites are saved independently and can be removed', () async {
+      await repo.insert(doc(
+          id: '1', title: 'A', path: '/x/A.pdf', size: 1, managed: false));
+      await repo.insert(doc(
+          id: '2', title: 'B', path: '/x/B.pdf', size: 2, managed: false));
+
+      await repo.toggleFavorite('1');
+      await repo.toggleFavorite('2');
+      List<LibraryDocument> favorites = await repo.watchFavorites().first;
+      expect(favorites.map((LibraryDocument d) => d.id).toSet(),
+          equals(<String>{'1', '2'}));
+
+      await repo.toggleFavorite('1');
+      favorites = await repo.watchFavorites().first;
+      expect(favorites.map((LibraryDocument d) => d.id).toList(), <String>['2']);
+    });
+
     test('delete removes a managed import copy from disk', () async {
       final File f = File('${tmp.path}/managed.pdf')..writeAsStringSync('pdf');
       await repo.insert(doc(
