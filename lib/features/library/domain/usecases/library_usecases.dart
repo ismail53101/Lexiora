@@ -139,7 +139,18 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
               break;
             }
           }
-          if (alreadyScannedSameContent) continue;
+          if (alreadyScannedSameContent) {
+            // Preserve any pre-existing records for this exact content. They
+            // may own notes, highlights, bookmarks or reading progress; never
+            // silently delete that data as part of duplicate suppression.
+            for (final LibraryDocument candidate
+                in bySize[contentSize] ?? const <LibraryDocument>[]) {
+              if (await _sameFileContent(candidate.filePath, file.path)) {
+                matchedIds.add(candidate.id);
+              }
+            }
+            continue;
+          }
 
           LibraryDocument? match = _firstUnmatched(
             byPath[pathKey],
