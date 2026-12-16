@@ -16,6 +16,7 @@ import 'package:lexiora/features/library/domain/repositories/library_repository.
 import 'package:lexiora/features/reader/presentation/pages/word_editor_page.dart';
 import 'package:lexiora/features/notes/domain/repositories/notes_repository.dart';
 import 'package:lexiora/features/reading_progress/domain/repositories/reading_progress_repository.dart';
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
@@ -24,6 +25,22 @@ const Uuid _uuid = Uuid();
 String _titleOf(String fileName) {
   final String base = p.basenameWithoutExtension(fileName).trim();
   return base.isEmpty ? 'Untitled document' : base;
+}
+
+/// Confirms duplicate candidates by bytes, not just filename and size.
+/// This avoids hiding two different documents that happen to share metadata.
+Future<bool> _sameFileContent(String firstPath, String secondPath) async {
+  try {
+    final File first = File(firstPath);
+    final File second = File(secondPath);
+    if (!await first.exists() || !await second.exists()) return false;
+    if (await first.length() != await second.length()) return false;
+    final Digest firstDigest = await sha256.bind(first.openRead()).first;
+    final Digest secondDigest = await sha256.bind(second.openRead()).first;
+    return firstDigest == secondDigest;
+  } on Object {
+    return false;
+  }
 }
 
 /// The result of a discovery run.
@@ -93,6 +110,8 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
 
         final Set<String> matchedIds = <String>{};
         final Set<String> scannedPaths = <String>{};
+        final Map<String, List<String>> scannedContentPaths =
+            <String, List<String>>{};
         final DateTime now = DateTime.now();
         int added = 0;
         int removed = 0;
@@ -101,51 +120,69 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
           final String pathKey = _pathKey(file.path);
           if (!scannedPaths.add(pathKey)) continue;
           final String title = _titleOf(file.name);
-          // Preserve the real filename (including .doc/.docx/.pdf) so the
-          // library can correctly classify Word files after discovery.
+          // Match by normalized filename/size only as a candidate bucket;
+          // SHA-256 confirms the actual bytes before treating it as a duplicate.
           final String contentKey = libraryDedupKey(file.name, file.size);
+
+          bool alreadyScannedSameContent = false;
+          for (final String priorPath
+              in scannedContentPaths[contentKey] ?? const <String>[]) {
+            if (await _sameFileContent(priorPath, file.path)) {
+              alreadyScannedSameContent = true;
+              break;
+            }
+          }
+          if (alreadyScannedSameContent) continue;
+
           LibraryDocument? match = _firstUnmatched(
             byPath[pathKey],
             matchedIds,
           );
-
-          // A renamed or moved in-place PDF can retain its record by matching
-          // the existing name/size key. Never repoint a managed private import
-          // at an external file.
-          match ??= _firstUnmatched(
-            byContent[contentKey],
-            matchedIds,
-            inPlaceOnly: true,
-          );
+          if (match == null) {
+            for (final LibraryDocument candidate
+                in byContent[contentKey] ?? const <LibraryDocument>[]) {
+              if (matchedIds.contains(candidate.id)) continue;
+              if (await _sameFileContent(candidate.filePath, file.path)) {
+                // Prefer an app-managed copy when it is byte-identical to the
+                // source file. This prevents a second row without repointing
+                // the managed document to a temporary external path.
+                match = candidate;
+                break;
+              }
+            }
+          }
 
           if (match != null) {
             matchedIds.add(match.id);
-            if (_pathKey(match.filePath) != pathKey) {
+            if (!match.isManaged &&
+                _pathKey(match.filePath) != pathKey &&
+                !File(match.filePath).existsSync()) {
               await _repo.updateFilePath(match.id, file.path);
             }
+            scannedContentPaths
+                .putIfAbsent(contentKey, () => <String>[])
+                .add(file.path);
             continue;
           }
 
           AppLogger.i('AutoDiscover: indexing ${file.path}');
           final String id = _uuid.v4();
-          // Index immediately. Cover generation is intentionally not
-          // part of discovery because a large PDF or many PDFs can make the
-          // Library appear stuck on the permission/loading state. The existing
-          // backfill-covers pass can generate thumbnails after the documents
-          // are visible.
-          await _repo.insert(
-            LibraryDocument(
-              id: id,
-              title: title,
-              // Keep the extension for correct PDF/Word classification.
-              fileName: file.name,
-              filePath: file.path,
-              fileSize: file.size,
-              pageCount: 0,
-              isFavorite: false,
-              importedAt: now,
-            ),
+          final LibraryDocument document = LibraryDocument(
+            id: id,
+            title: title,
+            fileName: file.name,
+            filePath: file.path,
+            fileSize: file.size,
+            pageCount: 0,
+            isFavorite: false,
+            importedAt: now,
           );
+          await _repo.insert(document);
+          byContent.putIfAbsent(contentKey, () => <LibraryDocument>[])
+              .add(document);
+          scannedContentPaths
+              .putIfAbsent(contentKey, () => <String>[])
+              .add(file.path);
           matchedIds.add(id);
           added++;
         }
