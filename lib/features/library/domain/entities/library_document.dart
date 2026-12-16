@@ -1,15 +1,18 @@
 import 'package:equatable/equatable.dart';
 
-/// Canonical de-dup key for a document, based on its immutable original file
-/// name (without extension, lowercased) and byte size. Shared by automatic
-/// discovery and manual import so the same file is never indexed twice — and
-/// stable across renames, which only change the display title.
+/// Canonical de-dup key shared by automatic discovery and manual import.
+/// Manual imports may store a title without an extension, while discovery
+/// stores the original filename with one, so normalize both representations.
 String libraryDedupKey(String fileName, int fileSize) {
-  // Manual imports historically stored the display title without an extension,
-  // while device discovery stores the original filename with one. Normalize
-  // both forms so the same file has one identity across every import path.
-  final String normalized = fileName.trim().toLowerCase().replaceFirst(
-    RegExp(r'\\.(pdf|docx?)
+  String normalized = fileName.trim().toLowerCase();
+  for (final String extension in <String>['.pdf', '.doc', '.docx']) {
+    if (normalized.endsWith(extension)) {
+      normalized = normalized.substring(0, normalized.length - extension.length);
+      break;
+    }
+  }
+  return '$normalized|$fileSize';
+}
 
 /// A PDF in the user's library, with its metadata.
 class LibraryDocument extends Equatable {
