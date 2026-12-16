@@ -127,12 +127,16 @@ class LibraryRepositoryImpl implements LibraryRepository {
 
   @override
   Future<void> toggleFavorite(String id) async {
-    final DocumentRow? row = await (_db.select(_db.documents)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
-    if (row == null) return;
-    await (_db.update(_db.documents)..where((t) => t.id.equals(id)))
-        .write(DocumentsCompanion(isFavorite: Value(!row.isFavorite)));
+    // Keep the read -> toggle -> write atomic. Rapid taps on different cards
+    // must not overwrite one another or lose a favorite update.
+    await _db.transaction(() async {
+      final DocumentRow? row = await (_db.select(_db.documents)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (row == null) return;
+      await (_db.update(_db.documents)..where((t) => t.id.equals(id)))
+          .write(DocumentsCompanion(isFavorite: Value(!row.isFavorite)));
+    });
   }
 
   @override
