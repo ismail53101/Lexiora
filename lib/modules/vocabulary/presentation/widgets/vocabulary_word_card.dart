@@ -77,7 +77,8 @@ class VocabularyWordCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: <Widget>[
-                      Expanded(
+                      Flexible(
+                        flex: 2,
                         child: Text(
                           word.englishMeaning,
                           maxLines: 1,
@@ -87,15 +88,19 @@ class VocabularyWordCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: Text(
-                          word.urduMeaning,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: scheme.primary,
-                            fontWeight: FontWeight.w600,
+                      Flexible(
+                        flex: 3,
+                        child: Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: Text(
+                            word.urduMeaning,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
