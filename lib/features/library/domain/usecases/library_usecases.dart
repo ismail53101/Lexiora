@@ -47,9 +47,8 @@ Future<bool> _hasDuplicateContent(
   List<LibraryDocument> documents,
   DeviceFile file,
 ) async {
-  final String key = libraryDedupKey(file.name, file.size);
   for (final LibraryDocument document in documents) {
-    if (libraryDedupKey(document.fileName, document.fileSize) != key) continue;
+    if (document.fileSize != file.size) continue;
     if (await _sameFileContent(document.filePath, file.path)) return true;
   }
   return false;
@@ -106,24 +105,20 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
 
         final Map<String, List<LibraryDocument>> byPath =
             <String, List<LibraryDocument>>{};
-        final Map<String, List<LibraryDocument>> byContent =
-            <String, List<LibraryDocument>>{};
+        final Map<int, List<LibraryDocument>> bySize =
+            <int, List<LibraryDocument>>{};
         for (final LibraryDocument document in existing) {
           byPath
               .putIfAbsent(_pathKey(document.filePath), () => <LibraryDocument>[])
               .add(document);
-          byContent
-              .putIfAbsent(
-                libraryDedupKey(document.fileName, document.fileSize),
-                () => <LibraryDocument>[],
-              )
+          bySize.putIfAbsent(document.fileSize, () => <LibraryDocument>[])
               .add(document);
         }
 
         final Set<String> matchedIds = <String>{};
         final Set<String> scannedPaths = <String>{};
-        final Map<String, List<String>> scannedContentPaths =
-            <String, List<String>>{};
+        final Map<int, List<String>> scannedContentPaths =
+            <int, List<String>>{};
         final DateTime now = DateTime.now();
         int added = 0;
         int removed = 0;
@@ -134,11 +129,11 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
           final String title = _titleOf(file.name);
           // Match by normalized filename/size only as a candidate bucket;
           // SHA-256 confirms the actual bytes before treating it as a duplicate.
-          final String contentKey = libraryDedupKey(file.name, file.size);
+          final int contentSize = file.size;
 
           bool alreadyScannedSameContent = false;
           for (final String priorPath
-              in scannedContentPaths[contentKey] ?? const <String>[]) {
+              in scannedContentPaths[contentSize] ?? const <String>[]) {
             if (await _sameFileContent(priorPath, file.path)) {
               alreadyScannedSameContent = true;
               break;
@@ -152,7 +147,7 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
           );
           if (match == null) {
             for (final LibraryDocument candidate
-                in byContent[contentKey] ?? const <LibraryDocument>[]) {
+                in bySize[contentSize] ?? const <LibraryDocument>[]) {
               if (matchedIds.contains(candidate.id)) continue;
               if (await _sameFileContent(candidate.filePath, file.path)) {
                 // Prefer an app-managed copy when it is byte-identical to the
@@ -172,7 +167,7 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
               await _repo.updateFilePath(match.id, file.path);
             }
             scannedContentPaths
-                .putIfAbsent(contentKey, () => <String>[])
+                .putIfAbsent(contentSize, () => <String>[])
                 .add(file.path);
             continue;
           }
@@ -190,10 +185,10 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
             importedAt: now,
           );
           await _repo.insert(document);
-          byContent.putIfAbsent(contentKey, () => <LibraryDocument>[])
+          bySize.putIfAbsent(contentSize, () => <LibraryDocument>[])
               .add(document);
           scannedContentPaths
-              .putIfAbsent(contentKey, () => <String>[])
+              .putIfAbsent(contentSize, () => <String>[])
               .add(file.path);
           matchedIds.add(id);
           added++;
