@@ -55,6 +55,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
   String _query = '';
   LibrarySort _sort = LibrarySort.importDate;
   bool _showDocx = false;
+  bool _showFavorites = false;
   Timer? _libraryNoticeTimer;
   String? _libraryNotice;
 
@@ -99,9 +100,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<List<LibraryDocument>> documents = _categoryId == null
-        ? ref.watch(allDocumentsProvider)
-        : ref.watch(documentsByCategoryProvider(_categoryId!));
+    final AsyncValue<List<LibraryDocument>> documents = _showFavorites
+        ? ref.watch(favoriteDocumentsProvider)
+        : _categoryId == null
+            ? ref.watch(allDocumentsProvider)
+            : ref.watch(documentsByCategoryProvider(_categoryId!));
     final AsyncValue<List<Category>> categories = ref.watch(categoriesProvider);
 
     return Scaffold(
@@ -115,8 +118,18 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
                 ),
                 onChanged: (String v) => setState(() => _query = v),
               )
-            : const Text('Library'),
+            : Text(_showFavorites ? 'Saved documents' : 'Library'),
         actions: [
+          IconButton(
+            icon: Icon(_showFavorites ? Icons.bookmarks : Icons.bookmarks_outlined),
+            tooltip: _showFavorites ? 'Show all documents' : 'Saved documents',
+            onPressed: () => setState(() {
+              _showFavorites = !_showFavorites;
+              _categoryId = null;
+              _query = '';
+              _searching = false;
+            }),
+          ),
           IconButton(
             icon: Icon(_searching ? Icons.close : Icons.search),
             tooltip: _searching ? 'Close search' : 'Search',
@@ -174,7 +187,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
         children: [
           Column(
             children: [
-          categories.maybeWhen(
+          if (!_showFavorites) categories.maybeWhen(
             data: (List<Category> cats) => _CategoryBar(
               categories: cats,
               selectedId: _categoryId,
@@ -371,6 +384,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> with WidgetsBindingOb
       );
 
   Widget _emptyContent() {
+    if (_showFavorites) {
+      return const EmptyState(
+        icon: Icons.bookmarks_outlined,
+        title: 'No saved documents',
+        message: 'Use the three-dot menu on any PDF or Word card and choose Favorite to save it here.',
+      );
+    }
     if (_query.isNotEmpty) {
       return EmptyState(
         icon: Icons.search_off,
