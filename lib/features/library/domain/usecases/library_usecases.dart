@@ -43,6 +43,18 @@ Future<bool> _sameFileContent(String firstPath, String secondPath) async {
   }
 }
 
+Future<bool> _hasDuplicateContent(
+  List<LibraryDocument> documents,
+  DeviceFile file,
+) async {
+  final String key = libraryDedupKey(file.name, file.size);
+  for (final LibraryDocument document in documents) {
+    if (libraryDedupKey(document.fileName, document.fileSize) != key) continue;
+    if (await _sameFileContent(document.filePath, file.path)) return true;
+  }
+  return false;
+}
+
 /// The result of a discovery run.
 class DiscoveryOutcome {
   const DiscoveryOutcome({
@@ -252,37 +264,35 @@ class ImportPdfs implements UseCase<ImportOutcome, NoParams> {
         if (picked.isEmpty) {
           return const ImportOutcome(picked: 0, added: 0, duplicates: 0);
         }
-        final Set<String> keys = await _repo.existingKeys();
+        final List<LibraryDocument> known =
+            await _repo.watchAll().first;
         final DateTime now = DateTime.now();
         int added = 0;
         int duplicates = 0;
         for (final DeviceFile f in picked) {
           final String title = _titleOf(f.name);
-          final String key = libraryDedupKey(title, f.size);
-          if (keys.contains(key)) {
+          if (await _hasDuplicateContent(known, f)) {
             duplicates++;
-            _discardCopy(f.path); // avoid leaving an orphaned duplicate copy
+            _discardCopy(f.path);
             continue;
           }
           final String id = _uuid.v4();
           final String? cover =
               await _cover.generateCover(documentId: id, pdfPath: f.path);
-          await _repo.insert(
-            LibraryDocument(
-              id: id,
-              title: title,
-              fileName: title,
-              filePath: f.path,
-              fileSize: f.size,
-              pageCount: 0,
-              isFavorite: false,
-              importedAt: now,
-              coverPath: cover,
-              // App-owned copy — removed from disk when the document is deleted.
-              isManaged: true,
-            ),
+          final LibraryDocument document = LibraryDocument(
+            id: id,
+            title: title,
+            fileName: f.name,
+            filePath: f.path,
+            fileSize: f.size,
+            pageCount: 0,
+            isFavorite: false,
+            importedAt: now,
+            coverPath: cover,
+            isManaged: true,
           );
-          keys.add(key);
+          await _repo.insert(document);
+          known.add(document);
           added++;
         }
         AppLogger.i(
@@ -321,14 +331,14 @@ class ImportWordDocuments implements UseCase<ImportOutcome, NoParams> {
         if (picked.isEmpty) {
           return const ImportOutcome(picked: 0, added: 0, duplicates: 0);
         }
-        final Set<String> keys = await _repo.existingKeys();
+        final List<LibraryDocument> known =
+            await _repo.watchAll().first;
         final DateTime now = DateTime.now();
         int added = 0;
         int duplicates = 0;
         for (final DeviceFile f in picked) {
           final String title = _titleOf(f.name);
-          final String key = libraryDedupKey(title, f.size);
-          if (keys.contains(key)) {
+          if (await _hasDuplicateContent(known, f)) {
             duplicates++;
             _discardCopy(f.path);
             continue;
@@ -339,21 +349,20 @@ class ImportWordDocuments implements UseCase<ImportOutcome, NoParams> {
             docxPath: f.path,
             coverService: _cover,
           );
-          await _repo.insert(
-            LibraryDocument(
-              id: id,
-              title: title,
-              fileName: f.name,
-              filePath: f.path,
-              fileSize: f.size,
-              pageCount: 0,
-              isFavorite: false,
-              importedAt: now,
-              coverPath: cover,
-              isManaged: true,
-            ),
+          final LibraryDocument document = LibraryDocument(
+            id: id,
+            title: title,
+            fileName: f.name,
+            filePath: f.path,
+            fileSize: f.size,
+            pageCount: 0,
+            isFavorite: false,
+            importedAt: now,
+            coverPath: cover,
+            isManaged: true,
           );
-          keys.add(key);
+          await _repo.insert(document);
+          known.add(document);
           added++;
         }
         return ImportOutcome(
