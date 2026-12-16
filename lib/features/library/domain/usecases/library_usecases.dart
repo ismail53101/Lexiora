@@ -127,8 +127,8 @@ class AutoDiscoverPdfs implements UseCase<DiscoveryOutcome, NoParams> {
           final String pathKey = _pathKey(file.path);
           if (!scannedPaths.add(pathKey)) continue;
           final String title = _titleOf(file.name);
-          // Match by normalized filename/size only as a candidate bucket;
-          // SHA-256 confirms the actual bytes before treating it as a duplicate.
+          // File size narrows the candidate bucket; SHA-256 confirms identical bytes
+          // even when the same document has been renamed.
           final int contentSize = file.size;
 
           bool alreadyScannedSameContent = false;
