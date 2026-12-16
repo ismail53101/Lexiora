@@ -15,6 +15,15 @@ void main() {
       expect(libraryDedupKey('  report ', 100), 'report|100');
       expect(libraryDedupKey('Report', 101), isNot(libraryDedupKey('Report', 100)));
     });
+
+    test('matches imported titles with discovered filenames and extensions', () {
+      expect(libraryDedupKey('New_Assignment', 93700),
+          libraryDedupKey('New_Assignment.docx', 93700));
+      expect(libraryDedupKey('Research.pdf', 1024),
+          libraryDedupKey('research', 1024));
+      expect(libraryDedupKey('Essay.DOC', 512),
+          libraryDedupKey('essay', 512));
+    });
   });
 
   group('LibraryRepositoryImpl', () {
