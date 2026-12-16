@@ -5586,26 +5586,25 @@ class _WordEditorState extends State<WordEditor> {
 
   void _selectAllDocument() {
     final paras = _doc.blocks.whereType<ParagraphBlock>().toList();
-    if (paras.isEmpty) return;
+    if (paras.isEmpty || _isReadOnlyMode) return;
     _xDragging = false;
     _xAutoScroll?.cancel();
     _xAutoScroll = null;
     _xFixed = null;
-    _allBlocksSelected = false;
+    _allBlocksSelected = true;
     _selectedBlockIds.clear();
     _selectedImageBlockId = null;
     _selectedTableBlockId = null;
-    if (_findParagraph(_activeBlockId) == null) {
-      _activeBlockId = paras.first.id;
-    }
-    final act = _activeBlockId;
-    if (act != null) _editableStateOf(act)?.hideToolbar();
 
-    // Whole document (first paragraph start -> last paragraph end) as ONE
-    // document-level selection, so Copy / Cut / formatting / typing all act on
-    // everything, and it stays until the user taps the screen.
+    // Anchor the document-wide range to the first paragraph. Keeping this
+    // field focused is important on Android: Select All must leave the
+    // keyboard available so Backspace/Delete can remove the selection.
     final first = paras.first;
     final last = paras.last;
+    _activeBlockId = first.id;
+    _editableStateOf(first.id)?.hideToolbar();
+    _blockFocusNodes[first.id]?.requestFocus();
+
     _xGraceUntil = DateTime.now().add(const Duration(milliseconds: 900));
     _setSelection(
       _DocPos(first.id, 0),
@@ -5616,6 +5615,15 @@ class _WordEditorState extends State<WordEditor> {
       _lastNativeRange = true;
     });
     _queueOverlayRefresh();
+
+    // Re-open the IME after Flutter has transferred focus to the first
+    // paragraph. Do not use a delayed timer; the post-frame callback is tied
+    // to the editor rebuild and is cancelled naturally when it is disposed.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _isReadOnlyMode) return;
+      _blockFocusNodes[first.id]?.requestFocus();
+      SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+    });
   }
 
   /// A tap (not a scroll) anywhere on the page releases the selection.
@@ -6460,6 +6468,29 @@ class _WordEditorState extends State<WordEditor> {
   /// Deletes the document selection (any number of paragraphs). The caller
   /// records the undo snapshot and marks the document dirty.
   void _deleteCrossRangeCore() {
+    // A Select All range represents the entire Word document, not merely the
+    // paragraph text spans used to paint cross-paragraph selection handles.
+    // Backspace/Delete must therefore remove every block (including tables,
+    // images and page breaks), then leave an editable blank paragraph.
+    if (_allBlocksSelected) {
+      final blank = ParagraphBlock(id: _generateId());
+      _doc.blocks = [blank];
+      _allBlocksSelected = false;
+      _selectedBlockIds.clear();
+      _selectedImageBlockId = null;
+      _selectedTableBlockId = null;
+      _clearCrossSelection(collapseNative: false);
+      _syncControllersWithDoc();
+      _activeBlockId = blank.id;
+      final controller = _blockControllers[blank.id];
+      if (controller != null) {
+        controller.selection = const TextSelection.collapsed(offset: 0);
+      }
+      _blockFocusNodes[blank.id]?.requestFocus();
+      _markDirty();
+      return;
+    }
+
     final r = _xRangeNormalized();
     if (r == null) {
       _clearCrossSelection(collapseNative: false);
