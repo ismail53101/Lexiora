@@ -6558,7 +6558,9 @@
     "partOfSpeech": "noun",
     "englishDefinition": "act of transferring property title from one person to another",
     "urduMeanings": [
-      "پہنچانا، منتقل کرنا"
+      "پیغام پہنچانا",
+      "بیان کرنا",
+      "منتقل کرنا"
     ],
     "urduDerivedFrom": "convey"
   },
@@ -6572,7 +6574,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "منانا"
+      "قائل کرنا",
+      "یقین دلانا"
     ],
     "urduDerivedFrom": "convince"
   },
@@ -6586,7 +6589,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "منانا"
+      "قائل کرنا",
+      "یقین دلانا"
     ],
     "urduDerivedFrom": "convince"
   },
@@ -7833,7 +7837,9 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "having been demonstrated or verified beyond doubt",
     "urduMeanings": [
-      "واضح طور پر ثابت کرنا"
+      "واضح کرنا",
+      "ثابت کرنا",
+      "عملی مظاہرہ کرنا"
     ],
     "urduDerivedFrom": "demonstrate"
   },
@@ -8917,7 +8923,9 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "بانٹنا"
+      "تقسیم کرنا",
+      "بانٹنا",
+      "پھیلانا"
     ],
     "urduDerivedFrom": "distribute"
   },
@@ -10189,7 +10197,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "حوصلہ افزائی کرنا"
+      "حوصلہ افزائی کرنا",
+      "ترغیب دینا"
     ],
     "urduDerivedFrom": "encourage"
   },
@@ -10203,7 +10212,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "حوصلہ افزائی کرنا"
+      "حوصلہ افزائی کرنا",
+      "ترغیب دینا"
     ],
     "urduDerivedFrom": "encourage"
   },
@@ -17281,7 +17291,9 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "kept in good condition",
     "urduMeanings": [
-      "مؤقف برقرار رکھنا"
+      "برقرار رکھنا",
+      "قائم رکھنا",
+      "مؤقف پر قائم رہنا"
     ],
     "urduDerivedFrom": "maintain"
   },
@@ -22758,7 +22770,9 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "تبدیل کرنا"
+      "کی جگہ لینا",
+      "تبدیل کرنا",
+      "متبادل رکھنا"
     ],
     "urduDerivedFrom": "replace"
   },
@@ -27469,9 +27483,9 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "کشمکش",
-      "سنگھرش",
-      "لڑنا"
+      "جدوجہد کرنا",
+      "سخت کوشش کرنا",
+      "مقابلہ کرنا"
     ],
     "urduDerivedFrom": "struggle"
   },
@@ -27813,7 +27827,9 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "حمایت کرنا"
+      "حمایت کرنا",
+      "مدد کرنا",
+      "تائید کرنا"
     ],
     "urduDerivedFrom": "support"
   },
