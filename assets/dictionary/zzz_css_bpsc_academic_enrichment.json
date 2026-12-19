@@ -91,16 +91,13 @@
       "urdu": "خزانہ دار کے مالی ریکارڈ نے خسارہ ظاہر کرنے کے بعد اسے بجٹ کے خسارے کے لیے جوابدہ ٹھہرایا گیا۔"
     },
     "urduMeanings": [
-      "ذمہ داری، حساب"
+      "حساب",
+      "روداد"
     ],
     "synonyms": [
-      "duty",
-      "record",
-      "balance"
+      "record"
     ],
-    "antonyms": [
-      "irresponsibility"
-    ]
+    "antonyms": []
   },
   {
     "word": "accountability",
@@ -298,7 +295,6 @@
       "نوعمری، جوانی کا آغاز"
     ],
     "synonyms": [
-      "puberty",
       "youth",
       "teenage years"
     ],
@@ -343,7 +339,6 @@
     ],
     "synonyms": [
       "progress",
-      "promotion",
       "development"
     ],
     "antonyms": [
@@ -608,12 +603,9 @@
       "revision",
       "modification",
       "alteration",
-      "change",
-      "reform"
+      "change"
     ],
-    "antonyms": [
-      "repeal"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "Legal",
       "english": "The 26th constitutional amendment restructured the judicial appointment process in Pakistan.",
@@ -744,9 +736,7 @@
       "شاگردی، تربیت"
     ],
     "synonyms": [
-      "training",
-      "internship",
-      "mentorship"
+      "training"
     ],
     "antonyms": [],
     "usage": {
@@ -851,9 +841,7 @@
       "claim",
       "case"
     ],
-    "antonyms": [
-      "agreement"
-    ]
+    "antonyms": []
   },
   {
     "word": "armed",
@@ -969,16 +957,16 @@
       "urdu": "پولیس رپورٹ میں فائنل میچ کے دوران اسٹیڈیم کے باہر ہونے والے ایک حملے کا اندراج ہے۔"
     },
     "urduMeanings": [
-      "حملہ"
+      "حملہ کرنا"
     ],
     "synonyms": [
       "attack",
       "raid",
-      "offensive"
+      "assail"
     ],
     "antonyms": [
-      "defense",
-      "protection"
+      "defend",
+      "protect"
     ]
   },
   {
@@ -1109,11 +1097,11 @@
       "urdu": "اس لیکچر نے گریجویٹ طلبہ اور فیکلٹی پر مشتمل بین الاقوامی سامعین کو راغب کیا۔"
     },
     "urduMeanings": [
-      "سامعین"
+      "سامعین",
+      "ناظرین و سامعین"
     ],
     "synonyms": [
       "viewers",
-      "readers",
       "spectators"
     ],
     "antonyms": []
@@ -1251,8 +1239,7 @@
       "پسماندگی"
     ],
     "synonyms": [
-      "underdevelopment",
-      "lagging"
+      "underdevelopment"
     ],
     "antonyms": [
       "development",
@@ -1357,12 +1344,11 @@
       "urdu": "ووٹروں کو صوبائی اسمبلی کے تمام امیدواروں کی فہرست والا بیلٹ دیا گیا۔"
     },
     "urduMeanings": [
-      "بیلٹ، رائے دہی"
+      "بیلٹ",
+      "ووٹ ڈالنے کا پرچہ"
     ],
     "synonyms": [
-      "vote",
-      "voting paper",
-      "poll"
+      "voting paper"
     ],
     "antonyms": []
   },
@@ -1481,7 +1467,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "very large sets of digital information",
     "urduMeanings": [
-      "بڑا ڈیٹا"
+      "بگ ڈیٹا",
+      "بڑے پیمانے کا ڈیٹا"
     ],
     "synonyms": [
       "massive datasets",
@@ -1733,7 +1720,6 @@
       "دلہن"
     ],
     "synonyms": [
-      "bride-to-be",
       "newlywed"
     ],
     "antonyms": [
@@ -1980,7 +1966,8 @@
   {
     "word": "capital",
     "urduMeanings": [
-      "سرمایہ"
+      "سرمایہ",
+      "پونجی"
     ],
     "englishDefinition": "The city that serves as the seat of government; also wealth or assets used in business.",
     "pronunciation": "/ˈkæpɪtl/",
@@ -2002,15 +1989,11 @@
       }
     ],
     "synonyms": [
-      "seat of government",
       "funds",
       "wealth",
       "resources"
     ],
-    "antonyms": [
-      "debt",
-      "liability"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "Political",
       "english": "Foreign capital investment is essential for stimulating Pakistan's industrial growth.",
@@ -2040,7 +2023,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "release of carbon gases into the atmosphere",
     "urduMeanings": [
-      "کاربن اخراج"
+      "کاربن کا اخراج"
     ],
     "synonyms": [
       "CO2 emissions",
@@ -2061,7 +2044,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the amount of carbon a person or activity produces",
     "urduMeanings": [
-      "کاربن کے اخراج کا نشان"
+      "کاربن فُٹ پرنٹ",
+      "کاربن کے اخراج کی مقدار"
     ],
     "synonyms": [
       "emissions footprint",
@@ -2122,7 +2106,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a readily salable crop that is grown and gathered for the market (as vegetables or cotton or tobacco)",
     "urduMeanings": [
-      "نقدی فصل"
+      "نقد آور فصل",
+      "تجارتی فصل"
     ],
     "synonyms": [
       "commercial crop",
@@ -2228,7 +2213,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "counterintelligence achieved by banning or deleting any information of value to the enemy",
     "urduMeanings": [
-      "سن سرشیپ، اشاعت پر پابندی"
+      "سنسرشپ، اشاعت پر پابندی"
     ],
     "synonyms": [
       "suppression",
@@ -2287,7 +2272,6 @@
     ],
     "antonyms": [
       "ease",
-      "advantage",
       "simplicity"
     ],
     "usage": {
@@ -2316,16 +2300,15 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a foundation created to promote the public good (not for assistance to any particular individuals)",
     "urduMeanings": [
-      "خیرات"
+      "رفاہی ادارہ",
+      "خیراتی ادارہ"
     ],
     "synonyms": [
-      "philanthropy",
-      "donation",
-      "aid"
+      "charitable organization",
+      "foundation",
+      "nonprofit organization"
     ],
-    "antonyms": [
-      "selfishness"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Local charity organizations distributed food and blankets after the flood.",
@@ -2361,10 +2344,7 @@
       "child exploitation",
       "juvenile labor"
     ],
-    "antonyms": [
-      "education",
-      "childhood"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "International law prohibits child labor and requires states to ensure access to schooling.",
@@ -2379,8 +2359,7 @@
       "شہری"
     ],
     "synonyms": [
-      "national",
-      "inhabitant"
+      "national"
     ],
     "antonyms": [
       "foreigner",
@@ -2480,10 +2459,10 @@
     "partOfSpeech": "noun",
     "englishDefinition": "government workers",
     "urduMeanings": [
-      "سرکاری ملازمت، سول سروس"
+      "سرکاری ملازمین",
+      "سول سروس"
     ],
     "synonyms": [
-      "public administration",
       "bureaucracy"
     ],
     "antonyms": [
@@ -2539,7 +2518,7 @@
     "partOfSpeech": "verb",
     "englishDefinition": "to say that something is true",
     "urduMeanings": [
-      "دعویٰ"
+      "دعویٰ کرنا"
     ],
     "usage": {
       "context": "CSS / BPSC / academic English",
@@ -2547,14 +2526,11 @@
       "urdu": "تحقیقی مقالہ ہر دعوے کا سہارا دینے والے شواہد اور متضاد مثالوں کے ساتھ جائزہ لیتا ہے۔"
     },
     "synonyms": [
-      "assertion",
-      "allegation",
-      "contention"
+      "assert",
+      "allege",
+      "contend"
     ],
-    "antonyms": [
-      "fact",
-      "proof"
-    ]
+    "antonyms": []
   },
   {
     "word": "clarify",
@@ -2583,13 +2559,9 @@
     "partOfSpeech": "noun",
     "englishDefinition": "(grammar) an expression including a subject and predicate functioning as a part of a complex sentence",
     "urduMeanings": [
-      "شق، دفعہ"
+      "جملے کا جزو (فاعل اور مسند پر مشتمل)"
     ],
-    "synonyms": [
-      "provision",
-      "article",
-      "section"
-    ],
+    "synonyms": [],
     "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
@@ -2833,7 +2805,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "articles of commerce",
     "urduMeanings": [
-      "اشیائے ضروریہ، اجناس"
+      "تجارتی اشیا، اجناس"
     ],
     "synonyms": [
       "goods",
@@ -2904,8 +2876,7 @@
     },
     "synonyms": [
       "contrast",
-      "juxtapose",
-      "evaluate"
+      "juxtapose"
     ],
     "antonyms": []
   },
@@ -2934,7 +2905,8 @@
   {
     "word": "compensate",
     "urduMeanings": [
-      "معاوضہ دینا"
+      "معاوضہ دینا",
+      "تلافی کرنا"
     ],
     "englishDefinition": "to make up for a loss or deficiency; to pay someone for work or damage",
     "pronunciation": "/ˈkɒmpənseɪt/",
@@ -3039,7 +3011,8 @@
     "partOfSpeech": "verb",
     "englishDefinition": "to decide something after thinking; to end something",
     "urduMeanings": [
-      "نتیجہ اخذ کرنا"
+      "نتیجہ اخذ کرنا",
+      "اختتام کرنا"
     ],
     "synonyms": [
       "determine",
@@ -3388,8 +3361,7 @@
       "قونصل خانہ"
     ],
     "synonyms": [
-      "diplomatic mission",
-      "embassy"
+      "diplomatic mission"
     ],
     "antonyms": [],
     "usage": {
@@ -3456,8 +3428,7 @@
     ],
     "synonyms": [
       "control",
-      "restriction",
-      "quarantine"
+      "restriction"
     ],
     "antonyms": [
       "spread",
@@ -3489,7 +3460,7 @@
   {
     "word": "Contemporary",
     "urduMeanings": [
-      "موجودہ، عصرِ حاضر کا"
+      "موجودہ، عصرِ حاضر کا، ہم عصر"
     ],
     "englishDefinition": "Belonging to the same period of time; of the present time or recent times.",
     "synonyms": [
@@ -3511,12 +3482,12 @@
     "partOfSpeech": "verb",
     "englishDefinition": "be in contradiction with",
     "urduMeanings": [
-      "تردید کرنا"
+      "تردید کرنا",
+      "متضاد ہونا"
     ],
     "synonyms": [
       "deny",
-      "refute",
-      "oppose"
+      "refute"
     ],
     "antonyms": [
       "confirm",
@@ -3771,10 +3742,7 @@
       "refutation",
       "objection"
     ],
-    "antonyms": [
-      "agreement",
-      "corroboration"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "The researcher addressed the main counter-argument before presenting her evidence.",
@@ -4191,12 +4159,11 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a cynical feeling of distrust",
     "urduMeanings": [
-      "بدگمانی، مایوسی"
+      "بدگمانی"
     ],
     "synonyms": [
       "skepticism",
-      "mistrust",
-      "pessimism"
+      "mistrust"
     ],
     "antonyms": [
       "idealism",
@@ -4250,7 +4217,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "leaking of private digital data",
     "urduMeanings": [
-      "ڈیٹا کا رساو"
+      "ڈیٹا کا افشا ہونا",
+      "ڈیٹا کا رساؤ"
     ],
     "synonyms": [
       "security breach",
@@ -4321,8 +4289,7 @@
       "loan"
     ],
     "antonyms": [
-      "credit",
-      "surplus"
+      "credit"
     ]
   },
   {
@@ -4330,7 +4297,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "fair and properly paid work",
     "urduMeanings": [
-      "باعزت روزگار"
+      "باعزت روزگار",
+      "منصفانہ اور مناسب معاوضے والا روزگار"
     ],
     "synonyms": [
       "dignified employment",
@@ -4426,14 +4394,11 @@
     "otherMeanings": [],
     "synonyms": [
       "shortfall",
-      "loss",
-      "deficiency",
-      "imbalance"
+      "deficiency"
     ],
     "antonyms": [
       "surplus",
-      "excess",
-      "profit"
+      "excess"
     ],
     "usage": {
       "context": "Economic",
@@ -4544,7 +4509,6 @@
       "وفد"
     ],
     "synonyms": [
-      "envoy",
       "representative body",
       "delegates"
     ],
@@ -4711,7 +4675,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the removal of salt (especially from sea water)",
     "urduMeanings": [
-      "سمندری پانی صاف کرنے کا عمل"
+      "سمندر کے پانی سے نمک نکالنے کا عمل"
     ],
     "synonyms": [
       "desalinization"
@@ -4754,7 +4718,7 @@
       "urdu": "غیر پائیدار زرعی طریقوں نے زمین کے صحرا بننے کی رفتار بڑھا دی۔"
     },
     "urduMeanings": [
-      "صحرا بندی"
+      "صحرا زدگی"
     ],
     "synonyms": [
       "land degradation",
@@ -5039,7 +5003,8 @@
   {
     "word": "diminish",
     "urduMeanings": [
-      "کم کرنا"
+      "کم کرنا",
+      "کم ہونا"
     ],
     "englishDefinition": "to make or become smaller, less, or less important",
     "pronunciation": "/dɪˈmɪnɪʃ/",
@@ -5248,7 +5213,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "misinformation that is deliberately disseminated in order to influence or confuse rivals (foreign enemies or business competitors etc.)",
     "urduMeanings": [
-      "گمراہ کن معلومات"
+      "دانستہ طور پر پھیلائی گئی گمراہ کن معلومات"
     ],
     "synonyms": [
       "false information",
@@ -5282,10 +5247,7 @@
       "uproot",
       "oust"
     ],
-    "antonyms": [
-      "resettle",
-      "repatriate"
-    ]
+    "antonyms": []
   },
   {
     "word": "disrupt",
@@ -5441,7 +5403,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "watering crops drop by drop",
     "urduMeanings": [
-      "قطرہ آبپاشی"
+      "قطرہ قطرہ آبپاشی",
+      "ٹپکاؤ آبپاشی"
     ],
     "synonyms": [
       "micro-irrigation",
@@ -5507,7 +5470,6 @@
       "drug misuse"
     ],
     "antonyms": [
-      "rehabilitation",
       "sobriety"
     ],
     "usage": {
@@ -5690,8 +5652,7 @@
     ],
     "synonyms": [
       "effectiveness",
-      "productivity",
-      "competence"
+      "productivity"
     ],
     "antonyms": [
       "inefficiency",
@@ -5983,8 +5944,7 @@
       "utilize"
     ],
     "antonyms": [
-      "dismiss",
-      "neglect"
+      "dismiss"
     ],
     "usage": {
       "context": "CSS / BPSC / academic English",
@@ -6420,10 +6380,7 @@
       "judge",
       "analyze"
     ],
-    "antonyms": [
-      "ignore",
-      "overlook"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "Education",
       "english": "Students must learn to evaluate sources critically before using them in research papers.",
@@ -6456,10 +6413,7 @@
       "appraisal",
       "analysis"
     ],
-    "antonyms": [
-      "neglect",
-      "disregard"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "The final evaluation of the program included both quantitative and qualitative measures.",
@@ -6642,11 +6596,11 @@
       "urdu": "زرعی برآمدات پچھلے سال ملک کی زرمبادلہ آمدنی کا ایک چوتھائی تھیں۔"
     },
     "urduMeanings": [
-      "برآمد"
+      "برآمد کرنا"
     ],
     "synonyms": [
-      "shipment",
-      "goods"
+      "ship",
+      "send abroad"
     ],
     "antonyms": [
       "import"
@@ -6750,10 +6704,7 @@
       "component",
       "determinant"
     ],
-    "antonyms": [
-      "outcome",
-      "result"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Income level is a significant factor influencing access to quality education.",
@@ -6843,8 +6794,7 @@
     ],
     "synonyms": [
       "federative",
-      "federated",
-      "federalized"
+      "federated"
     ],
     "antonyms": [
       "unitary",
@@ -7075,8 +7025,7 @@
       "زرمبادلہ"
     ],
     "synonyms": [
-      "forex",
-      "foreign currency"
+      "forex"
     ],
     "antonyms": [],
     "usage": {
@@ -7133,10 +7082,7 @@
       "predict",
       "forecast"
     ],
-    "antonyms": [
-      "overlook",
-      "ignore"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Policy makers must foresee economic shocks to design effective safety nets.",
@@ -7160,10 +7106,7 @@
       "frame",
       "draft"
     ],
-    "antonyms": [
-      "neglect",
-      "abandon"
-    ]
+    "antonyms": []
   },
   {
     "word": "fossil fuel",
@@ -7203,10 +7146,7 @@
       "model",
       "schema"
     ],
-    "antonyms": [
-      "disorder",
-      "chaos"
-    ]
+    "antonyms": []
   },
   {
     "word": "free trade",
@@ -7324,11 +7264,9 @@
       "urdu": "سرحد کے ساتھ واقع کمیونٹیز کی ترقی کے لیے سرحد پار تعاون ضروری ہے۔"
     },
     "urduMeanings": [
-      "سرحد"
+      "کسی ملک کے آباد علاقے کے کنارے واقع غیر آباد خطہ"
     ],
     "synonyms": [
-      "border",
-      "boundary",
       "borderland"
     ],
     "antonyms": [
@@ -7386,10 +7324,7 @@
     "urduMeanings": [
       "بنیاد پرست"
     ],
-    "synonyms": [
-      "dogmatist",
-      "religious conservative"
-    ],
+    "synonyms": [],
     "antonyms": [
       "moderate",
       "liberal"
@@ -7437,8 +7372,7 @@
       "coming years"
     ],
     "antonyms": [
-      "past",
-      "history"
+      "past"
     ]
   },
   {
@@ -7563,7 +7497,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "including gender in all policies",
     "urduMeanings": [
-      "صنفی مساوات کو پالیسیوں میں شامل کرنا"
+      "تمام پالیسیوں میں صنفی پہلوؤں کو شامل کرنا"
     ],
     "synonyms": [
       "gender integration",
@@ -7628,9 +7562,7 @@
       "geostrategic",
       "geo-political"
     ],
-    "antonyms": [
-      "domestic"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Geopolitical tensions over maritime boundaries complicate regional trade agreements.",
@@ -7806,7 +7738,7 @@
       "urdu": "معاشی اصلاحات کو مارکیٹ کے جھٹکوں سے بچنے کے لیے بتدریج پالیسی تبدیلیوں کے ذریعے نافذ کیا گیا۔"
     },
     "urduMeanings": [
-      "بتدریج"
+      "تدریجی"
     ],
     "synonyms": [
       "incremental",
@@ -7948,7 +7880,7 @@
       "urdu": "سیلاب نے حکام کو پٹریوں کے معائنے تک ٹرین سروسز روکنے پر مجبور کر دیا۔"
     },
     "urduMeanings": [
-      "روکنا، تعطل"
+      "روکنا"
     ],
     "synonyms": [
       "stop",
@@ -8054,9 +7986,7 @@
       "thus",
       "consequently"
     ],
-    "antonyms": [
-      "however"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Traffic congestion was severe; hence the university encouraged flexible work hours.",
@@ -8151,7 +8081,8 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "emphasizing the organic or functional relation between parts and the whole",
     "urduMeanings": [
-      "کلی، مکمل"
+      "کلی",
+      "جامع"
     ],
     "synonyms": [
       "comprehensive",
@@ -8303,8 +8234,7 @@
       "بھوک"
     ],
     "synonyms": [
-      "starvation",
-      "famine"
+      "starvation"
     ],
     "antonyms": [
       "satiation",
@@ -8422,14 +8352,10 @@
       "مواخذہ"
     ],
     "synonyms": [
-      "removal",
-      "ouster",
-      "dismissal"
+      "accusation",
+      "charge"
     ],
-    "antonyms": [
-      "appointment",
-      "installation"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "The parliament initiated impeachment proceedings against the president following the corruption allegations.",
@@ -8549,8 +8475,7 @@
     ],
     "synonyms": [
       "motivate",
-      "encourage",
-      "reward"
+      "encourage"
     ],
     "antonyms": [
       "discourage",
@@ -8592,9 +8517,7 @@
       "جامعیت، شمولیت"
     ],
     "synonyms": [
-      "inclusiveness",
-      "openness",
-      "tolerance"
+      "inclusiveness"
     ],
     "antonyms": [
       "exclusivity",
@@ -8723,8 +8646,7 @@
       "صنعت کاری"
     ],
     "synonyms": [
-      "industrial development",
-      "mechanization"
+      "industrial development"
     ],
     "antonyms": [
       "deindustrialization"
@@ -8758,11 +8680,10 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the death rate during the first year of life",
     "urduMeanings": [
-      "بچوں کی اموات"
+      "شیر خوار بچوں کی شرحِ اموات"
     ],
     "synonyms": [
-      "infant death rate",
-      "neonatal mortality"
+      "infant death rate"
     ],
     "antonyms": [
       "infant survival rate"
@@ -8806,8 +8727,6 @@
     "partOfSpeech": "noun",
     "otherMeanings": [],
     "synonyms": [
-      "framework",
-      "foundation",
       "network",
       "systems"
     ],
@@ -8944,9 +8863,7 @@
       "organizational",
       "systemic"
     ],
-    "antonyms": [
-      "informal"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Institutional reforms are necessary to improve transparency in public services.",
@@ -9144,8 +9061,7 @@
       "انٹرنیٹ"
     ],
     "synonyms": [
-      "the net",
-      "world wide web"
+      "the net"
     ],
     "antonyms": [],
     "usage": {
@@ -9157,7 +9073,8 @@
   {
     "word": "interpret",
     "urduMeanings": [
-      "تشریح کرنا"
+      "تشریح کرنا",
+      "زبانی ترجمہ کرنا"
     ],
     "englishDefinition": "to explain or understand the meaning of something; to translate orally",
     "pronunciation": "/ɪnˈtɜːrprɪt/",
@@ -9174,12 +9091,10 @@
     "synonyms": [
       "explain",
       "construe",
-      "translate",
-      "analyze"
+      "translate"
     ],
     "antonyms": [
       "misinterpret",
-      "confuse",
       "misunderstand"
     ],
     "usage": {
@@ -9255,7 +9170,6 @@
       "سرمایہ کاری کرنا"
     ],
     "synonyms": [
-      "allocate",
       "fund",
       "finance"
     ],
@@ -9276,11 +9190,7 @@
     "urduMeanings": [
       "سرمایہ کاری"
     ],
-    "synonyms": [
-      "capital",
-      "funding",
-      "expenditure"
-    ],
+    "synonyms": [],
     "antonyms": [
       "divestment"
     ]
@@ -9566,7 +9476,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a landowner who leases to others",
     "urduMeanings": [
-      "زمیندار"
+      "مالک مکان"
     ],
     "synonyms": [
       "property owner",
@@ -9702,7 +9612,8 @@
   {
     "word": "legislation",
     "urduMeanings": [
-      "قانون سازی"
+      "قانون سازی",
+      "قوانین"
     ],
     "englishDefinition": "Laws enacted by a legislative body; also the process of making laws.",
     "pronunciation": "/ˌledʒɪˈsleɪʃən/",
@@ -9848,7 +9759,6 @@
       "شرحِ خواندگی"
     ],
     "synonyms": [
-      "alphabetization rate",
       "reading proficiency rate"
     ],
     "antonyms": [],
@@ -9876,7 +9786,6 @@
       "income source"
     ],
     "antonyms": [
-      "unemployment",
       "destitution"
     ]
   },
@@ -9950,8 +9859,7 @@
     ],
     "synonyms": [
       "statistical learning",
-      "automated learning",
-      "AI-based learning"
+      "automated learning"
     ],
     "antonyms": [],
     "usage": {
@@ -10012,7 +9920,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a state of poor nutrition; can result from insufficient or excessive or unbalanced diet or from inability to absorb foods",
     "urduMeanings": [
-      "غذائی قلت، کुपोषण"
+      "سوءِ تغذیہ",
+      "غذائی قلت"
     ],
     "synonyms": [
       "undernutrition",
@@ -10215,8 +10124,7 @@
       "ثالثی، مصالحت"
     ],
     "synonyms": [
-      "conciliation",
-      "arbitration"
+      "conciliation"
     ],
     "antonyms": [
       "litigation",
@@ -10456,7 +10364,6 @@
       "کم سے کم اجرت"
     ],
     "synonyms": [
-      "base pay",
       "statutory minimum"
     ],
     "antonyms": [],
@@ -10580,6 +10487,7 @@
       "urdu": "معاشی نمو اور غیر ملکی سرمایہ کاری کو متوجہ کرنے کے لیے بنیادی ڈھانچے کی جدیدیت ضروری ہے۔"
     },
     "urduMeanings": [
+      "جدید کاری",
       "جدیدیت"
     ],
     "synonyms": [
@@ -10674,8 +10582,7 @@
       "complex"
     ],
     "antonyms": [
-      "unidimensional",
-      "simple"
+      "unidimensional"
     ]
   },
   {
@@ -10705,7 +10612,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "working through many countries together",
     "urduMeanings": [
-      "کثیر الجہتی"
+      "کثیر الجہتی طرزِ عمل",
+      "کثیر الجہتی تعاون"
     ],
     "synonyms": [
       "collective diplomacy",
@@ -10776,9 +10684,7 @@
       "lower house",
       "house of representatives"
     ],
-    "antonyms": [
-      "Senate"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "The National Assembly debated the budget bill for three consecutive days before passing it.",
@@ -10907,10 +10813,7 @@
       "talks",
       "dialogue"
     ],
-    "antonyms": [
-      "conflict",
-      "impasse"
-    ]
+    "antonyms": []
   },
   {
     "word": "neighboring",
@@ -10921,8 +10824,7 @@
     ],
     "synonyms": [
       "adjacent",
-      "bordering",
-      "nearby"
+      "bordering"
     ],
     "antonyms": [
       "distant",
@@ -11093,7 +10995,7 @@
       "urdu": "مضمون نے انصاف کے بارے میں معیاری دعووں کا سماجی نتائج پر تجرباتی شواہد کے ساتھ موازنہ کیا۔"
     },
     "urduMeanings": [
-      "معیاری، مطلوبہ"
+      "ہدایتی، ضابطہ جاتی"
     ],
     "synonyms": [
       "prescriptive",
@@ -11167,7 +11069,7 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "showing small important differences",
     "urduMeanings": [
-      "باریک بینی والا"
+      "باریکیوں کو ملحوظ رکھنے والا"
     ],
     "synonyms": [
       "subtle",
@@ -11454,7 +11356,7 @@
       "urdu": "علاقے میں اسکول سے باہر بچوں کی بلند شرح بنیادی تعلیم تک رسائی میں فوری خامیوں کی نشاندہی کرتی ہے۔"
     },
     "urduMeanings": [
-      "اسکول سے باہر، غیر تعلیم یافتہ"
+      "اسکول سے باہر"
     ],
     "synonyms": [
       "unenrolled",
@@ -11600,7 +11502,7 @@
       "urdu": "دونوں تحقیقی منصوبے موسمی موافقت کی حکمتِ عملیوں کے حوالے سے اپنے موضوع میں جزوی طور پر ایک دوسرے سے مطابقت رکھتے ہیں۔"
     },
     "urduMeanings": [
-      "ایک دوسرے کو چھونا، تداخل"
+      "جزوی طور پر ایک دوسرے سے مطابقت رکھنا"
     ],
     "synonyms": [
       "intersect",
@@ -11651,8 +11553,7 @@
     "synonyms": [
       "supervision",
       "monitoring",
-      "scrutiny",
-      "governance"
+      "scrutiny"
     ],
     "antonyms": [
       "neglect",
@@ -11780,7 +11681,8 @@
       "urdu": "سرکاری اور نجی شراکت داری نے یونیورسٹی میں نئے ٹیکنالوجی انکیوبیٹر کو مالی معاونت فراہم کی۔"
     },
     "urduMeanings": [
-      "شراکت، اتحاد"
+      "شراکت",
+      "کاروباری شراکت داری"
     ],
     "synonyms": [
       "collaboration",
@@ -11797,7 +11699,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a form of social organization in which a male is the family head and title is traced through the male line",
     "urduMeanings": [
-      "مردانہ نظام"
+      "پدرشاہی نظام",
+      "مردسالارانہ نظام"
     ],
     "synonyms": [
       "male domination",
@@ -11881,12 +11784,9 @@
     "partOfSpeech": "noun",
     "englishDefinition": "creating lasting peace in a region",
     "urduMeanings": [
-      "امن کی تعمیر"
+      "قیامِ امن"
     ],
-    "synonyms": [
-      "reconciliation",
-      "post-conflict reconstruction"
-    ],
+    "synonyms": [],
     "antonyms": [
       "conflict escalation",
       "war-making"
@@ -12085,7 +11985,7 @@
       "urdu": "اس نے فیکلٹی اجلاس کے دوران اصلاح کے حق میں مؤثر انداز سے دلیل دی۔"
     },
     "urduMeanings": [
-      "مؤثر انداز سے"
+      "قائل کرنے والے انداز میں"
     ],
     "synonyms": [
       "convincingly",
@@ -12288,8 +12188,7 @@
       "عوام پرستی، پاپولزم"
     ],
     "synonyms": [
-      "mass-oriented politics",
-      "demagoguery"
+      "mass-oriented politics"
     ],
     "antonyms": [
       "elitism"
@@ -12406,7 +12305,6 @@
     ],
     "synonyms": [
       "bias",
-      "discrimination",
       "preconception"
     ],
     "antonyms": [
@@ -12487,6 +12385,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a large increase in prices",
     "urduMeanings": [
+      "قیمتوں میں بڑا اضافہ",
       "قیمتوں میں اضافہ"
     ],
     "synonyms": [
@@ -12790,16 +12689,13 @@
       "urdu": "ترقی پسندانہ محصولاتی تجاویز اعلیٰ آمدنی والے افراد پر شرحیں بڑھا کر آمدنی کی عدم مساوات کم کرنے کا ہدف رکھتی ہیں۔"
     },
     "urduMeanings": [
-      "ترقی پسند"
+      "تصاعدی"
     ],
     "synonyms": [
-      "reformist",
-      "forward-looking",
-      "modernizing"
+      "graduated"
     ],
     "antonyms": [
-      "conservative",
-      "reactionary"
+      "regressive"
     ]
   },
   {
@@ -13006,14 +12902,12 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a lack of sophistication",
     "urduMeanings": [
-      "صوبائی تعصب"
+      "تنگ نظری"
     ],
     "synonyms": [
-      "parochialism",
-      "localism"
+      "parochialism"
     ],
     "antonyms": [
-      "nationalism",
       "cosmopolitanism"
     ],
     "usage": {
@@ -13050,7 +12944,6 @@
       "عوامی انتظامیہ"
     ],
     "synonyms": [
-      "civil service",
       "public management"
     ],
     "antonyms": [
@@ -13070,13 +12963,9 @@
       "عوامی سفارت کاری"
     ],
     "synonyms": [
-      "soft power",
       "cultural diplomacy"
     ],
-    "antonyms": [
-      "hard power",
-      "coercive diplomacy"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Public diplomacy campaigns use cultural exchanges and media to improve a country's image abroad.",
@@ -13114,8 +13003,7 @@
     ],
     "synonyms": [
       "government sector",
-      "state sector",
-      "public enterprise"
+      "state sector"
     ],
     "antonyms": [
       "private sector"
@@ -13183,8 +13071,7 @@
       "grade"
     ],
     "antonyms": [
-      "inferiority",
-      "defect"
+      "inferiority"
     ]
   },
   {
@@ -13324,7 +13211,7 @@
       "urdu": "بین الاقوامی سطح پر نئی حکومت کی تسلیمیت اس کے شمولیتی انتخابات کے عزم پر منحصر تھی۔"
     },
     "urduMeanings": [
-      "تسلیم کرنا"
+      "تسلیم کیے جانے کی حیثیت"
     ],
     "synonyms": [
       "acknowledgment",
@@ -13362,17 +13249,10 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the period after the American Civil War when the southern states were reorganized and reintegrated into the Union; 1865-1877",
     "urduMeanings": [
-      "تعمیر نو"
+      "دورِ تعمیرِ نو"
     ],
-    "synonyms": [
-      "rebuilding",
-      "restoration",
-      "repair"
-    ],
-    "antonyms": [
-      "destruction",
-      "demolition"
-    ],
+    "synonyms": [],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Post-war reconstruction of urban infrastructure required years of coordinated investment.",
@@ -13389,12 +13269,10 @@
       "urdu": "پالیسی جھٹکے کے بعد معیشت کو قبل از بحران نمو کی شرح تک پہنچنے میں دو سال لگے۔"
     },
     "urduMeanings": [
-      "صحت یاب ہونا، واپس پانا"
+      "واپس حاصل کرنا، بحال ہونا"
     ],
     "synonyms": [
-      "recuperate",
-      "regain",
-      "heal"
+      "regain"
     ],
     "antonyms": [
       "deteriorate",
@@ -13519,10 +13397,7 @@
       "displaced person",
       "asylee"
     ],
-    "antonyms": [
-      "resident",
-      "citizen"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "The city established temporary shelters for refugees fleeing the conflict in neighboring regions.",
@@ -13562,10 +13437,7 @@
       "regional alliance",
       "regional grouping"
     ],
-    "antonyms": [
-      "global organization",
-      "single state"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "The regional bloc negotiated a common tariff schedule to facilitate intra-regional trade.",
@@ -13645,8 +13517,7 @@
     ],
     "synonyms": [
       "restoration",
-      "recovery",
-      "therapy"
+      "recovery"
     ],
     "antonyms": [
       "relapse"
@@ -13775,7 +13646,6 @@
       "قابلِ تجدید"
     ],
     "synonyms": [
-      "sustainable",
       "replenishable"
     ],
     "antonyms": [
@@ -13934,9 +13804,7 @@
       "supply",
       "means"
     ],
-    "antonyms": [
-      "scarcity"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "Natural resources like water and timber are vital for rural development.",
@@ -14021,8 +13889,7 @@
       "receipts"
     ],
     "antonyms": [
-      "expenditure",
-      "loss"
+      "expenditure"
     ],
     "usage": {
       "context": "CSS / BPSC / academic English",
@@ -14133,7 +14000,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "a plan showing the way forward",
     "urduMeanings": [
-      "راستہ نقشہ، منصوبہ"
+      "لائحۂ عمل، منصوبہ"
     ],
     "synonyms": [
       "plan",
@@ -14182,8 +14049,7 @@
       "نمونہ، رول ماڈل"
     ],
     "synonyms": [
-      "example",
-      "mentor"
+      "example"
     ],
     "antonyms": []
   },
@@ -14216,8 +14082,7 @@
       "قانون کی حکمرانی"
     ],
     "synonyms": [
-      "legal supremacy",
-      "equality before the law"
+      "legal supremacy"
     ],
     "antonyms": [
       "lawlessness",
@@ -14234,6 +14099,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the occurrence of surplus liquid (as water) exceeding the limit or capacity",
     "urduMeanings": [
+      "اضافی پانی کا بہاؤ",
+      "سطحی بہاؤ",
       "بہتا ہوا پانی"
     ],
     "synonyms": [
@@ -14314,7 +14181,9 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the relative proportion of salt in a solution",
     "urduMeanings": [
-      "شوریٰ، نمکیات"
+      "نمکینی",
+      "نمکیات کی مقدار",
+      "نمکیات"
     ],
     "synonyms": [
       "saltiness",
@@ -14592,8 +14461,7 @@
       "legislative chamber"
     ],
     "antonyms": [
-      "lower house",
-      "assembly"
+      "lower house"
     ],
     "usage": {
       "context": "CSS / BPSC / academic English",
@@ -14989,7 +14857,8 @@
       "urdu": "رپورٹ موسمیاتی عدمِ عمل کے طویل مدتی اخراجات کا ایک سبق آموز جائزہ پیش کرتی ہے۔"
     },
     "urduMeanings": [
-      "حوصلہ شکن، سبق آموز"
+      "سنجیدہ کر دینے والا",
+      "حقیقت پسندانہ"
     ],
     "synonyms": [
       "stark",
@@ -15341,7 +15210,8 @@
     "partOfSpeech": "adverb",
     "englishDefinition": "for a particular purpose or reason",
     "urduMeanings": [
-      "خصوصاً، واضح طور پر"
+      "خاص طور پر",
+      "مخصوص طور پر"
     ],
     "usage": {
       "context": "CSS / BPSC / academic English",
@@ -15376,8 +15246,7 @@
       "define"
     ],
     "antonyms": [
-      "generalize",
-      "omit"
+      "generalize"
     ]
   },
   {
@@ -16236,9 +16105,7 @@
       "duty",
       "import duty"
     ],
-    "antonyms": [
-      "free trade"
-    ]
+    "antonyms": []
   },
   {
     "word": "tax evasion",
@@ -16265,7 +16132,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the imposition of taxes; the practice of the government in levying taxes on the subjects of a state",
     "urduMeanings": [
-      "محصولات کی وصولی"
+      "محصولات کی وصولی",
+      "ٹیکس عائد کرنے کا عمل"
     ],
     "synonyms": [
       "tax system",
@@ -16387,7 +16255,6 @@
       "علاقائی سالمیت"
     ],
     "synonyms": [
-      "sovereignty",
       "national integrity"
     ],
     "antonyms": [
@@ -16450,7 +16317,7 @@
       "urdu": "نئی مفروضہ پیش کرنے سے پہلے جامع اور باریک بین ادب کا جائزہ لازمی ہے۔"
     },
     "urduMeanings": [
-      "مکمل، باریک بین"
+      "مکمل، نہایت احتیاط سے کیا گیا"
     ],
     "synonyms": [
       "comprehensive",
@@ -16476,13 +16343,9 @@
     ],
     "synonyms": [
       "limit",
-      "cutoff",
-      "benchmark"
+      "cutoff"
     ],
-    "antonyms": [
-      "ceiling",
-      "maximum"
-    ]
+    "antonyms": []
   },
   {
     "word": "thus",
@@ -16617,10 +16480,7 @@
       "trade deal",
       "commercial agreement"
     ],
-    "antonyms": [
-      "trade embargo",
-      "sanctions"
-    ],
+    "antonyms": [],
     "usage": {
       "context": "CSS / BPSC / academic English",
       "english": "The two countries signed a trade agreement to reduce tariffs on manufactured goods.",
@@ -16701,15 +16561,13 @@
     "otherMeanings": [],
     "synonyms": [
       "openness",
-      "accountability",
       "clarity",
       "candor"
     ],
     "antonyms": [
       "opacity",
       "secrecy",
-      "concealment",
-      "corruption"
+      "concealment"
     ],
     "usage": {
       "context": "Governance",
@@ -16738,7 +16596,6 @@
       "خزانہ"
     ],
     "synonyms": [
-      "finance ministry",
       "exchequer"
     ],
     "antonyms": [],
@@ -16855,8 +16712,7 @@
       "فیسِ تعلیم، ٹیوشن"
     ],
     "synonyms": [
-      "fees",
-      "instruction"
+      "fees"
     ],
     "antonyms": []
   },
@@ -16927,7 +16783,7 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "lacking the rights and advantages of other members of society",
     "urduMeanings": [
-      "محروم، پسماندہ"
+      "محروم"
     ],
     "synonyms": [
       "disadvantaged",
@@ -17127,7 +16983,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "organized opposition to authority; a conflict in which one faction tries to wrest control from another",
     "urduMeanings": [
-      "بغاوت، احتجاج"
+      "بغاوت، عوامی شورش"
     ],
     "synonyms": [
       "revolt",
@@ -17156,8 +17012,7 @@
       "شہری"
     ],
     "synonyms": [
-      "metropolitan",
-      "municipal"
+      "metropolitan"
     ],
     "antonyms": [
       "rural"
@@ -17190,7 +17045,7 @@
       "urdu": "محققین نے گزشتہ دہائی میں جنگلات کی کٹائی کا نقشہ بنانے کے لیے سیٹلائٹ تصاویر کا استعمال کیا۔"
     },
     "urduMeanings": [
-      "مؤثر استعمال کرنا"
+      "استعمال کرنا، بروئے کار لانا"
     ],
     "synonyms": [
       "use",
@@ -17582,8 +17437,7 @@
     ],
     "synonyms": [
       "waste disposal",
-      "refuse management",
-      "sanitation services"
+      "refuse management"
     ],
     "antonyms": [
       "littering",
@@ -17684,6 +17538,8 @@
     "partOfSpeech": "noun",
     "englishDefinition": "managing water resources fairly",
     "urduMeanings": [
+      "آبی حکمرانی",
+      "پانی کے وسائل کا منصفانہ انتظام",
       "پانی کا انتظام"
     ],
     "synonyms": [
@@ -17711,8 +17567,7 @@
       "aquatic pollution"
     ],
     "antonyms": [
-      "clean water",
-      "water quality"
+      "clean water"
     ],
     "usage": {
       "context": "CSS / BPSC / academic English",
@@ -17751,7 +17606,8 @@
       "urdu": "شہری پانی کی فراہمی کو بہتر بنانا پائپ نیٹ ورک کی تجدید اور مانگ کے انتظام دونوں پر منحصر ہے۔"
     },
     "urduMeanings": [
-      "پانی کی فراہمی"
+      "پانی کی فراہمی",
+      "پانی فراہم کرنے کا نظام"
     ],
     "synonyms": [
       "water provision",
@@ -17772,7 +17628,7 @@
       "urdu": "زرعی آبپاشی کے لیے زائد پمپنگ نے زرعی میدان میں پانی کی سطح کو نیچا کر دیا ہے۔"
     },
     "urduMeanings": [
-      "پانی کی سطح"
+      "زیرِ زمین پانی کی سطح"
     ],
     "synonyms": [
       "groundwater table",
@@ -17811,12 +17667,10 @@
       "urdu": "اوپر کے جنگل کا تحفظ نچلے حصّے کے واٹرشیڈ کی صحت برقرار رکھنے کے لیے نہایت اہم ہے۔"
     },
     "urduMeanings": [
-      "آبی حصہ، واٹرشیڈ"
+      "خطِ تقسیمِ آب",
+      "پانی کے بہاؤ کو دو دریائی نظاموں میں تقسیم کرنے والی بلند زمین"
     ],
-    "synonyms": [
-      "drainage basin",
-      "catchment area"
-    ],
+    "synonyms": [],
     "antonyms": []
   },
   {
@@ -17888,10 +17742,10 @@
       "urdu": "عوامی فلاحی پروگراموں کو طویل مدتی غربت کم کرنے کے لیے کمزور گھرانوں کو ہدف بنانا چاہیے۔"
     },
     "urduMeanings": [
-      "فلاح و بہبود"
+      "سرکاری امداد",
+      "سماجی امداد"
     ],
     "synonyms": [
-      "well-being",
       "public assistance",
       "social support"
     ],
@@ -17931,11 +17785,11 @@
       "urdu": "شہری سبز مقامات رہائشیوں میں ذہنی بہبود میں بہتری سے منسلک ہیں۔"
     },
     "urduMeanings": [
-      "بہبود، خوشحالی"
+      "بہبود",
+      "خوشحالی"
     ],
     "synonyms": [
-      "well-being",
-      "health"
+      "well-being"
     ],
     "antonyms": [
       "ill-health",
@@ -17950,8 +17804,7 @@
       "جبکہ"
     ],
     "synonyms": [
-      "while",
-      "although"
+      "while"
     ],
     "antonyms": [],
     "usage": {
@@ -18007,10 +17860,7 @@
     "urduMeanings": [
       "خواتین کے حقوق"
     ],
-    "synonyms": [
-      "gender equality",
-      "women's empowerment"
-    ],
+    "synonyms": [],
     "antonyms": [
       "sexism",
       "gender discrimination"
@@ -18026,7 +17876,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "people who work but stay poor",
     "urduMeanings": [
-      "کام کرنے والے غریب"
+      "برسرِ روزگار غریب افراد"
     ],
     "synonyms": [
       "employed poor",
@@ -18113,8 +17963,7 @@
     ],
     "synonyms": [
       "youth empowerment",
-      "youth capacity-building",
-      "youth mentoring"
+      "youth capacity-building"
     ],
     "antonyms": [
       "youth neglect",
@@ -18879,8 +18728,7 @@
     "englishDefinition": "the process of obtaining or purchasing goods, services, or works, especially for an organization or government",
     "urduMeanings": [
       "خریداری کا عمل",
-      "حصولِ سامان و خدمات",
-      "تدارکِ ضروریات"
+      "حصولِ سامان و خدمات"
     ],
     "synonyms": [
       "purchasing",

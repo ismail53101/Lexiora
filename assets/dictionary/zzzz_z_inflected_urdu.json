@@ -175,7 +175,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "ذمہ داری، حساب"
+      "حساب",
+      "روداد"
     ],
     "urduDerivedFrom": "account"
   },
@@ -2029,7 +2030,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "بیلٹ، رائے دہی"
+      "بیلٹ",
+      "ووٹ ڈالنے کا پرچہ"
     ],
     "urduDerivedFrom": "ballot"
   },
@@ -5779,7 +5781,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "معاوضہ دینا"
+      "معاوضہ دینا",
+      "تلافی کرنا"
     ],
     "urduDerivedFrom": "compensate"
   },
@@ -5984,7 +5987,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "نتیجہ اخذ کرنا"
+      "نتیجہ اخذ کرنا",
+      "اختتام کرنا"
     ],
     "urduDerivedFrom": "conclude"
   },
@@ -6401,7 +6405,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "all the people living at the same time or of approximately the same age",
     "urduMeanings": [
-      "موجودہ، عصرِ حاضر کا"
+      "موجودہ، عصرِ حاضر کا، ہم عصر"
     ],
     "urduDerivedFrom": "contemporary"
   },
@@ -8339,7 +8343,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "کم کرنا"
+      "کم کرنا",
+      "کم ہونا"
     ],
     "urduDerivedFrom": "diminish"
   },
@@ -8353,7 +8358,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "کم کرنا"
+      "کم کرنا",
+      "کم ہونا"
     ],
     "urduDerivedFrom": "diminish"
   },
@@ -10894,7 +10900,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "the commercial activity of selling and shipping goods to a foreign country",
     "urduMeanings": [
-      "برآمد"
+      "برآمد کرنا"
     ],
     "urduDerivedFrom": "export"
   },
@@ -15400,7 +15406,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "تشریح کرنا"
+      "تشریح کرنا",
+      "زبانی ترجمہ کرنا"
     ],
     "urduDerivedFrom": "interpret"
   },
@@ -15414,7 +15421,8 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "تشریح کرنا"
+      "تشریح کرنا",
+      "زبانی ترجمہ کرنا"
     ],
     "urduDerivedFrom": "interpret"
   },
@@ -19109,7 +19117,7 @@
     "partOfSpeech": "noun",
     "englishDefinition": "covering with a design in which one element covers a part of another (as with tiles or shingles)",
     "urduMeanings": [
-      "ایک دوسرے کو چھونا، تداخل"
+      "جزوی طور پر ایک دوسرے سے مطابقت رکھنا"
     ],
     "urduDerivedFrom": "overlap"
   },
@@ -22356,7 +22364,7 @@
       "urdu": ""
     },
     "urduMeanings": [
-      "صحت یاب ہونا، واپس پانا"
+      "واپس حاصل کرنا، بحال ہونا"
     ],
     "urduDerivedFrom": "recover"
   },
@@ -30200,7 +30208,7 @@
     "partOfSpeech": "adjective",
     "englishDefinition": "put to use",
     "urduMeanings": [
-      "مؤثر استعمال کرنا"
+      "استعمال کرنا، بروئے کار لانا"
     ],
     "urduDerivedFrom": "utilize"
   },
