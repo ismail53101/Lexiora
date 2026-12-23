@@ -4817,6 +4817,7 @@ class _WordEditorState extends State<WordEditor> {
   int? _selectedTableRow;
   int? _selectedTableCol;
   bool _allBlocksSelected = false;
+  DateTime? _selectAllAt;
   final Set<String> _selectedBlockIds = <String>{};
 
   TextStyleAttributes _activeTypingStyle = const TextStyleAttributes();
@@ -5182,6 +5183,14 @@ class _WordEditorState extends State<WordEditor> {
     // Focus returning to the same paragraph (e.g. after a menu or the
     // keyboard closes) must not wipe a document-wide selection.
     if (_xActive && blockId == _activeBlockId) return;
+    // Select all in progress: a stray focus change keeps the selection.
+    final sa = _selectAllAt;
+    if (_xActive &&
+        _allBlocksSelected &&
+        sa != null &&
+        DateTime.now().difference(sa).inMilliseconds < 1500) {
+      return;
+    }
     if (_xActive && !_xDragging) _clearCrossSelection(collapseNative: false);
     setState(() {
       _activeBlockId = blockId;
@@ -5763,37 +5772,40 @@ class _WordEditorState extends State<WordEditor> {
     _xAutoScroll?.cancel();
     _xAutoScroll = null;
     _xFixed = null;
-    _allBlocksSelected = true;
     _selectedBlockIds.clear();
     _selectedImageBlockId = null;
     _selectedTableBlockId = null;
 
-    // Anchor the document-wide range to the first paragraph. Keeping this
-    // field focused is important on Android: Select All must leave the
-    // keyboard available so Backspace/Delete can remove the selection.
     final first = paras.first;
     final last = paras.last;
-    _activeBlockId = first.id;
-    _editableStateOf(first.id)?.hideToolbar();
-    _blockFocusNodes[first.id]?.requestFocus();
+    // Stay in the paragraph the user is in. Moving focus to the first
+    // paragraph made Android hand focus straight back and the selection
+    // collapsed to that single paragraph.
+    final String act = _findParagraph(_activeBlockId) != null
+        ? _activeBlockId!
+        : first.id;
+    _activeBlockId = act;
+    _allBlocksSelected = true;
+    _selectAllAt = DateTime.now();
+    _editableStateOf(act)?.hideToolbar();
 
-    _xGraceUntil = DateTime.now().add(const Duration(milliseconds: 900));
+    _xGraceUntil = DateTime.now().add(const Duration(milliseconds: 1500));
     _setSelection(
       _DocPos(first.id, 0),
       _DocPos(last.id, last.plainText.length),
     );
     setState(() {
+      _allBlocksSelected = true;
       _selToolbarVisible = true;
       _lastNativeRange = true;
     });
     _queueOverlayRefresh();
 
-    // Re-open the IME after Flutter has transferred focus to the first
-    // paragraph. Do not use a delayed timer; the post-frame callback is tied
-    // to the editor rebuild and is cancelled naturally when it is disposed.
+    // Keep the keyboard available for Backspace / typing over the selection.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _isReadOnlyMode) return;
-      _blockFocusNodes[first.id]?.requestFocus();
+      final f = _blockFocusNodes[act];
+      if (f != null && !f.hasFocus) f.requestFocus();
       SystemChannels.textInput.invokeMethod<void>('TextInput.show');
     });
   }
@@ -5801,6 +5813,10 @@ class _WordEditorState extends State<WordEditor> {
   /// A tap (not a scroll) anywhere on the page releases the selection.
   void _clearSelectionOnTap() {
     if (_xDragging) return;
+    final sa = _selectAllAt;
+    if (sa != null && DateTime.now().difference(sa).inMilliseconds < 900) {
+      return;
+    }
     final had = _xActive || _allBlocksSelected || _selectedBlockIds.isNotEmpty;
     if (!had) return;
     _clearCrossSelection(collapseNative: true);
