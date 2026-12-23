@@ -365,11 +365,10 @@ class _GreetingRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Expanded(
               child: Text.rich(
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 TextSpan(
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontSize: 20,
