@@ -2299,6 +2299,24 @@ class _DocumentImporter {
         listType = ListType.bullet;
       }
 
+      // Paragraph spacing written by the app (and by Word) is read back, so a
+      // saved document re-opens with the same gaps between paragraphs.
+      double? spBefore;
+      double? spAfter;
+      double? spLine;
+      final sp = pPr.firstChild('spacing');
+      if (sp != null) {
+        final b = double.tryParse(sp.attr('before') ?? '');
+        final a = double.tryParse(sp.attr('after') ?? '');
+        final l = double.tryParse(sp.attr('line') ?? '');
+        final rule = sp.attr('lineRule');
+        if (b != null) spBefore = (b / 20.0).clamp(0.0, 72.0);
+        if (a != null) spAfter = (a / 20.0).clamp(0.0, 72.0);
+        if (l != null && (rule == null || rule == 'auto')) {
+          spLine = (l / 240.0).clamp(0.9, 3.0);
+        }
+      }
+
       attrs = attrs.copyWith(
         styleType: styleType,
         alignment: align,
@@ -2306,6 +2324,10 @@ class _DocumentImporter {
         firstLineIndent: firstLine,
         listType: listType,
         listLevel: listLevel,
+        intenseQuote: pStyle == 'intensequote',
+        spaceBefore: spBefore,
+        spaceAfter: spAfter,
+        lineSpacing: spLine,
       );
     }
 
@@ -2338,7 +2360,14 @@ class _DocumentImporter {
           colorVal = int.parse('FF$colorHex', radix: 16);
         }
         final hlName = rPr.firstChild('highlight')?.attr('val');
-        final hlVal = _mapWordHighlight(hlName);
+        int? hlVal = _mapWordHighlight(hlName);
+        if (hlVal == null) {
+          final shdFill = rPr.firstChild('shd')?.attr('fill');
+          if (shdFill != null &&
+              RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(shdFill)) {
+            hlVal = int.parse('FF$shdFill', radix: 16);
+          }
+        }
         final font = rPr.firstChild('rFonts')?.attr('ascii');
 
         style = style.copyWith(
@@ -3214,6 +3243,12 @@ class _WordExportService {
       ));
     }
 
+    mediaRels.add(
+      '<Relationship Id="rId${relIdCounter++}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+    );
+    mediaRels.add(
+      '<Relationship Id="rId${relIdCounter++}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>',
+    );
     for (final entry in hyperlinkRels.entries) {
       mediaRels.add(
         '<Relationship Id="${entry.value}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${_xmlEscape(entry.key)}" TargetMode="External"/>',
@@ -3228,6 +3263,8 @@ class _WordExportService {
   <Default Extension="xml" ContentType="application/xml"/>
   <Default Extension="png" ContentType="image/png"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>
   ${headerRelId != null ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : ''}
   ${footerRelId != null ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : ''}
 </Types>'''),
@@ -3251,16 +3288,30 @@ class _WordExportService {
 
     final bodyXml = StringBuffer();
     int numCounter = 0;
+    int numberedLists = 0;
+    bool prevNumbered = false;
+    bool usesBullets = false;
     for (final block in doc.blocks) {
       if (block is ParagraphBlock) {
+        int numId = 0;
         if (block.attributes.listType == ListType.numbered) {
           numCounter++;
+          if (!prevNumbered) numberedLists++;
+          numId = 100 + numberedLists;
+          prevNumbered = true;
         } else {
           numCounter = 0;
+          prevNumbered = false;
+          if (block.attributes.listType == ListType.bullet) {
+            numId = 1;
+            usesBullets = true;
+          }
         }
-        bodyXml.writeln(_buildParagraphXml(block, hyperlinkRels, numCounter));
+        bodyXml.writeln(_buildParagraphXml(block, hyperlinkRels, numCounter,
+            numId: numId));
       } else if (block is PageBreakBlock) {
         numCounter = 0;
+        prevNumbered = false;
         bodyXml.writeln('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
       } else if (block is TableBlock) {
         numCounter = 0;
@@ -3303,6 +3354,10 @@ class _WordExportService {
 </w:document>''';
 
     zipEntries.add(_ZipEntry('word/document.xml', utf8.encode(documentXml)));
+    zipEntries.add(_ZipEntry(
+        'word/styles.xml', utf8.encode(_buildStylesXml())));
+    zipEntries.add(_ZipEntry('word/numbering.xml',
+        utf8.encode(_buildNumberingXml(numberedLists, usesBullets))));
     await file.writeAsBytes(_buildZip(zipEntries), flush: true);
     return file;
   }
@@ -3342,8 +3397,9 @@ class _WordExportService {
   static String _buildParagraphXml(
     ParagraphBlock block,
     Map<String, String> hyperlinkRels,
-    int numCounter,
-  ) {
+    int numCounter, {
+    int numId = 0,
+  }) {
     final attrs = block.attributes;
     final align = switch (attrs.alignment) {
       TextAlignOption.center => 'center',
@@ -3351,17 +3407,19 @@ class _WordExportService {
       TextAlignOption.justify => 'both',
       TextAlignOption.left => 'left',
     };
-    final leftTwips = ((attrs.indentLeft + attrs.listLevel * 24) * 20).round();
+    final bool isList =
+        attrs.listType == ListType.bullet || attrs.listType == ListType.numbered;
+    final leftTwips = (attrs.indentLeft * 20).round();
     final firstLineTwips = (attrs.firstLineIndent * 20).round();
     final beforeTwips = (attrs.spaceBefore * 20).round();
     final afterTwips = (attrs.spaceAfter * 20).round();
     final lineTwips = (attrs.lineSpacing * 240).round();
 
+    // Bullets / numbers are real Word lists (numbering.xml); only checklists
+    // keep a text glyph.
     final listPrefix = switch (attrs.listType) {
-      ListType.bullet => '• ',
-      ListType.numbered => '$numCounter. ',
       ListType.checklist => attrs.isChecked ? '☑ ' : '☐ ',
-      ListType.none => '',
+      _ => '',
     };
 
     final runsXml = StringBuffer();
@@ -3377,13 +3435,40 @@ class _WordExportService {
     );
 
     for (final run in block.runs) {
+      // Children are written in the order the OOXML schema requires.
       final rPr = StringBuffer('<w:rPr>');
+      if (run.style.fontFamily != null) {
+        final fn = _xmlEscape(
+            _kDocxFontNames[run.style.fontFamily!] ?? run.style.fontFamily!);
+        rPr.write('<w:rFonts w:ascii="$fn" w:hAnsi="$fn" w:cs="$fn"/>');
+      }
       if (run.style.bold || (baseStyle.fontWeight?.index ?? 3) >= 5) {
         rPr.write('<w:b/>');
       }
       if (run.style.italic || baseStyle.fontStyle == FontStyle.italic) {
         rPr.write('<w:i/>');
       }
+      if (run.style.allCaps) rPr.write('<w:caps/>');
+      if (run.style.smallCaps) rPr.write('<w:smallCaps/>');
+      if (run.style.strikethrough) rPr.write('<w:strike/>');
+      if (run.style.shadow) rPr.write('<w:shadow/>');
+      final int? runColor = run.style.colorValue ??
+          (attrs.styleType != ParagraphStyleType.normal &&
+                  baseStyle.color != null
+              ? baseStyle.color!.value
+              : null);
+      if (runColor != null) {
+        final hex = (runColor & 0xFFFFFF)
+            .toRadixString(16)
+            .padLeft(6, '0')
+            .toUpperCase();
+        rPr.write('<w:color w:val="$hex"/>');
+      }
+      if (run.style.letterSpacing != null) {
+        rPr.write('<w:spacing w:val="${(run.style.letterSpacing! * 20).round()}"/>');
+      }
+      final sz = ((run.style.fontSize ?? baseStyle.fontSize ?? 12) * 2).round();
+      rPr.write('<w:sz w:val="$sz"/>');
       if (run.style.underline || run.style.linkUrl != null) {
         final uv = run.style.underline
             ? (run.style.underlineStyle == 1
@@ -3394,31 +3479,17 @@ class _WordExportService {
             : 'single';
         rPr.write('<w:u w:val="$uv"/>');
       }
-      if (run.style.allCaps) rPr.write('<w:caps/>');
-      if (run.style.smallCaps) rPr.write('<w:smallCaps/>');
-      if (run.style.shadow) rPr.write('<w:shadow/>');
-      if (run.style.letterSpacing != null) {
-        rPr.write('<w:spacing w:val="${(run.style.letterSpacing! * 20).round()}"/>');
+      if (run.style.highlightColorValue != null) {
+        final hx = (run.style.highlightColorValue! & 0xFFFFFF)
+            .toRadixString(16)
+            .padLeft(6, '0')
+            .toUpperCase();
+        rPr.write('<w:shd w:val="clear" w:color="auto" w:fill="$hx"/>');
       }
-      if (run.style.strikethrough) rPr.write('<w:strike/>');
       if (run.style.superscript) {
         rPr.write('<w:vertAlign w:val="superscript"/>');
       } else if (run.style.subscript) {
         rPr.write('<w:vertAlign w:val="subscript"/>');
-      }
-      final sz = ((run.style.fontSize ?? baseStyle.fontSize ?? 12) * 2).round();
-      rPr.write('<w:sz w:val="$sz"/>');
-      if (run.style.colorValue != null) {
-        final hex = (run.style.colorValue! & 0xFFFFFF)
-            .toRadixString(16)
-            .padLeft(6, '0')
-            .toUpperCase();
-        rPr.write('<w:color w:val="$hex"/>');
-      }
-      if (run.style.fontFamily != null) {
-        final fn = _xmlEscape(
-            _kDocxFontNames[run.style.fontFamily!] ?? run.style.fontFamily!);
-        rPr.write('<w:rFonts w:ascii="$fn" w:hAnsi="$fn" w:cs="$fn"/>');
       }
       rPr.write('</w:rPr>');
 
@@ -3433,14 +3504,115 @@ class _WordExportService {
       }
     }
 
-    return '''<w:p>
-  <w:pPr>
-    <w:jc w:val="$align"/>
-    <w:ind w:left="$leftTwips" w:firstLine="$firstLineTwips"/>
-    <w:spacing w:before="$beforeTwips" w:after="$afterTwips" w:line="$lineTwips" w:lineRule="auto"/>
-  </w:pPr>
-  $runsXml
-</w:p>''';
+    final String? styleId = switch (attrs.styleType) {
+      ParagraphStyleType.title => 'Title',
+      ParagraphStyleType.subtitle => 'Subtitle',
+      ParagraphStyleType.heading1 => 'Heading1',
+      ParagraphStyleType.heading2 => 'Heading2',
+      ParagraphStyleType.heading3 => 'Heading3',
+      ParagraphStyleType.heading4 => 'Heading4',
+      ParagraphStyleType.quote => attrs.intenseQuote ? 'IntenseQuote' : 'Quote',
+      ParagraphStyleType.code => 'Code',
+      _ => null,
+    };
+    final int? outline = switch (attrs.styleType) {
+      ParagraphStyleType.heading1 => 0,
+      ParagraphStyleType.heading2 => 1,
+      ParagraphStyleType.heading3 => 2,
+      ParagraphStyleType.heading4 => 3,
+      _ => null,
+    };
+    final pPr = StringBuffer('<w:pPr>');
+    if (styleId != null) pPr.write('<w:pStyle w:val="$styleId"/>');
+    if (isList && numId > 0) {
+      pPr.write(
+          '<w:numPr><w:ilvl w:val="${attrs.listLevel.clamp(0, 4)}"/><w:numId w:val="$numId"/></w:numPr>');
+    }
+    if (attrs.styleType == ParagraphStyleType.quote && attrs.intenseQuote) {
+      pPr.write('<w:pBdr>'
+          '<w:top w:val="single" w:sz="6" w:space="6" w:color="1F4E79"/>'
+          '<w:bottom w:val="single" w:sz="6" w:space="6" w:color="1F4E79"/>'
+          '</w:pBdr>');
+    }
+    pPr.write(
+        '<w:spacing w:before="$beforeTwips" w:after="$afterTwips" w:line="$lineTwips" w:lineRule="auto"/>');
+    if (!isList) {
+      pPr.write('<w:ind w:left="$leftTwips" w:firstLine="$firstLineTwips"/>');
+    }
+    pPr.write('<w:jc w:val="$align"/>');
+    if (outline != null) pPr.write('<w:outlineLvl w:val="$outline"/>');
+    pPr.write('</w:pPr>');
+    return '<w:p>$pPr$runsXml</w:p>';
+  }
+
+  /// word/styles.xml: the same sizes / weights / colours as the editor's own
+  /// paragraph styles, so Word shows headings, title and quotes like the app.
+  static String _buildStylesXml() {
+    String hex(Color c) =>
+        (c.value & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
+    String style(String id, String name, ParagraphStyleType t,
+        {String? basedOn = 'Normal', int? outline, bool intense = false}) {
+      final b = RichBlockEditingController.baseStyleForParagraph(
+        ParagraphAttributes(styleType: t, intenseQuote: intense),
+        isDarkCanvas: false,
+      );
+      final sz = ((b.fontSize ?? 12.5) * 2).round();
+      final bold = (b.fontWeight?.index ?? 3) >= 5;
+      final ital = b.fontStyle == FontStyle.italic;
+      final color = b.color != null ? '<w:color w:val="${hex(b.color!)}"/>' : '';
+      final fam = b.fontFamily == 'monospace'
+          ? '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>'
+          : '';
+      return '<w:style w:type="paragraph" w:styleId="$id"><w:name w:val="$name"/>'
+          '${basedOn != null ? '<w:basedOn w:val="$basedOn"/>' : ''}<w:qFormat/>'
+          '<w:pPr>${outline != null ? '<w:keepNext/><w:outlineLvl w:val="$outline"/>' : ''}</w:pPr>'
+          '<w:rPr>$fam${bold ? '<w:b/>' : ''}${ital ? '<i/>'.replaceAll('<i/>', '<w:i/>') : ''}$color<w:sz w:val="$sz"/></w:rPr></w:style>';
+    }
+
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:docDefaults><w:rPrDefault><w:rPr>'
+        '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="25"/>'
+        '</w:rPr></w:rPrDefault></w:docDefaults>'
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+        '${style('Title', 'Title', ParagraphStyleType.title)}'
+        '${style('Subtitle', 'Subtitle', ParagraphStyleType.subtitle)}'
+        '${style('Heading1', 'heading 1', ParagraphStyleType.heading1, outline: 0)}'
+        '${style('Heading2', 'heading 2', ParagraphStyleType.heading2, outline: 1)}'
+        '${style('Heading3', 'heading 3', ParagraphStyleType.heading3, outline: 2)}'
+        '${style('Heading4', 'heading 4', ParagraphStyleType.heading4, outline: 3)}'
+        '${style('Quote', 'Quote', ParagraphStyleType.quote)}'
+        '${style('IntenseQuote', 'Intense Quote', ParagraphStyleType.quote, intense: true)}'
+        '${style('Code', 'Code', ParagraphStyleType.code)}'
+        '</w:styles>';
+  }
+
+  /// word/numbering.xml: one bullet list (numId 1) and one decimal list per
+  /// numbered run (numId 101, 102, ...), each restarting at 1.
+  static String _buildNumberingXml(int numberedLists, bool usesBullets) {
+    String lvls(String fmt, String text0) {
+      final b = StringBuffer();
+      for (int i = 0; i < 5; i++) {
+        final left = 720 + i * 360;
+        final lvlText = fmt == 'bullet' ? '\u2022' : '%${i + 1}.';
+        b.write('<w:lvl w:ilvl="$i"><w:start w:val="1"/><w:numFmt w:val="$fmt"/>'
+            '<w:lvlText w:val="$lvlText"/><w:lvlJc w:val="left"/>'
+            '<w:pPr><w:ind w:left="$left" w:hanging="360"/></w:pPr></w:lvl>');
+      }
+      return b.toString();
+    }
+
+    final nums = StringBuffer();
+    nums.write('<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>');
+    for (int k = 1; k <= numberedLists; k++) {
+      nums.write('<w:num w:numId="${100 + k}"><w:abstractNumId w:val="1"/>'
+          '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>');
+    }
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>${lvls('bullet', '')}</w:abstractNum>'
+        '<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>${lvls('decimal', '')}</w:abstractNum>'
+        '$nums</w:numbering>';
   }
 
   static String _buildTableXml(TableBlock table) {
@@ -5733,6 +5905,17 @@ class _WordEditorState extends State<WordEditor> {
         );
       }
     }
+    // Flutter hides "Select all" once a whole paragraph is selected; the
+    // document-wide Select all must still be reachable from there.
+    if (!items.any((i) => i.type == ContextMenuButtonType.selectAll)) {
+      items.add(ContextMenuButtonItem(
+        type: ContextMenuButtonType.selectAll,
+        onPressed: () {
+          editableTextState.hideToolbar();
+          _selectAllDocument();
+        },
+      ));
+    }
     return AdaptiveTextSelectionToolbar.buttonItems(
       anchors: editableTextState.contextMenuAnchors,
       buttonItems: items,
@@ -5741,9 +5924,11 @@ class _WordEditorState extends State<WordEditor> {
 
   Future<void> _copySelection({bool clearSelection = true}) async {
     if (_xActive) {
-      final text = _crossSlices()
-          .map((x) => x.block.plainText.substring(x.start, x.end))
-          .join('\n');
+      final text = _allBlocksSelected
+          ? _WordExportService.toPlainText(_doc)
+          : _crossSlices()
+              .map((x) => x.block.plainText.substring(x.start, x.end))
+              .join('\n');
       if (text.isEmpty) return;
       _internalCopiedRuns = null;
       await Clipboard.setData(ClipboardData(text: text));
@@ -6510,22 +6695,15 @@ class _WordEditorState extends State<WordEditor> {
       sb.replaceRange(s.offset, e.offset, '');
     } else {
       final remove = <String>{};
-      bool nonParagraphBetween = false;
+      // Everything between the two ends goes (paragraphs, tables, images).
       for (int i = si + 1; i < ei; i++) {
-        final b = _doc.blocks[i];
-        if (b is ParagraphBlock) {
-          remove.add(b.id);
-        } else {
-          nonParagraphBetween = true; // images / tables are kept
-        }
+        remove.add(_doc.blocks[i].id);
       }
       sb.replaceRange(s.offset, sb.plainText.length, '');
       eb.replaceRange(0, e.offset, '');
-      if (!nonParagraphBetween) {
-        sb.runs = [...sb.runs, ...eb.runs.map((x) => x.copyWith())];
-        sb.normalizeRuns();
-        remove.add(eb.id);
-      }
+      sb.runs = [...sb.runs, ...eb.runs.map((x) => x.copyWith())];
+      sb.normalizeRuns();
+      remove.add(eb.id);
       _doc.blocks.removeWhere((b) => remove.contains(b.id));
     }
     _clearCrossSelection(collapseNative: false);
@@ -8579,13 +8757,31 @@ class _WordEditorState extends State<WordEditor> {
             atPageTop: atPageTop && i == 0));
       } else if (block is ImageBlock) {
         numberedCounters.clear();
-        widgets.add(_buildImageWidget(block));
+        widgets.add(_withSelectAllTint(_buildImageWidget(block)));
       } else if (block is TableBlock) {
         numberedCounters.clear();
-        widgets.add(_buildTableWidget(block));
+        widgets.add(_withSelectAllTint(_buildTableWidget(block)));
       }
     }
     return widgets;
+  }
+
+  /// While "Select all" is active, tables and images get the same selection
+  /// tint as the paragraphs, so the whole document visibly looks selected.
+  Widget _withSelectAllTint(Widget child) {
+    if (!_allBlocksSelected) return child;
+    return Stack(
+      children: [
+        child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ColoredBox(
+              color: Theme.of(context).colorScheme.primary.withOpacity(0.24),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildParagraphWidget(
